@@ -31,6 +31,9 @@ public sealed class VoiceMarkers : IDisposable
             ["bombe"] = "bombe", ["bombes"] = "bombe", ["bomb"] = "bombe", ["bombs"] = "bombe",
             ["drop near"] = "dropnear", ["drop"] = "dropnear", ["drop ner"] = "dropnear", ["draupnir"] = "dropnear", ["drop nir"] = "dropnear", ["drowpnir"] = "dropnear",
             ["vague"] = "vague", ["vagues"] = "vague", ["wave"] = "vague", ["waves"] = "vague",
+            // 2026-11-27 (Stacy): the Shugo "bingo" and the lightning (a perfect dodge to make)
+            ["shugoi"] = "bingo", ["shugoï"] = "bingo", ["shugo"] = "bingo", ["chugoi"] = "bingo", ["bingo"] = "bingo",
+            ["éclair"] = "eclair", ["éclairs"] = "eclair", ["eclair"] = "eclair", ["tonnerre"] = "eclair", ["foudre"] = "eclair", ["thunder"] = "eclair", ["lightning"] = "eclair",
         },
         ["en"] = new Dictionary<string, string>
         {
@@ -46,6 +49,8 @@ public sealed class VoiceMarkers : IDisposable
             ["bomb"] = "bombe", ["bombs"] = "bombe",
             ["drop near"] = "dropnear", ["drop"] = "dropnear", ["drop ner"] = "dropnear", ["draupnir"] = "dropnear", ["drop nir"] = "dropnear", ["drowpnir"] = "dropnear",
             ["wave"] = "vague", ["waves"] = "vague", ["vague"] = "vague",
+            ["shugoi"] = "bingo", ["shugo"] = "bingo", ["bingo"] = "bingo",
+            ["eclair"] = "eclair", ["thunder"] = "eclair", ["lightning"] = "eclair", ["tonnerre"] = "eclair",
         },
     };
 
