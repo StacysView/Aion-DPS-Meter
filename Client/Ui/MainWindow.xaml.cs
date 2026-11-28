@@ -1234,12 +1234,51 @@ public partial class MainWindow : Window
                 RecentFights.Save(_fightStore, fight);
                 _filedEvents = all.Count;
                 _fightHistoryWindow?.Refresh();
+                SendToForge(fight, directory);
             }
         }
         catch (Exception ex)
         {
             ShowUploadStatus($"Fight history: {ex.Message}");
         }
+    }
+
+    /// <summary>The local player's boss fight sent to Aion 2 Forge (Upload/ForgeUpload.cs), when the setting is on: in the background, the status
+    /// line says only a failure. Asked now, while the fight's ids still point at the same monsters (is the main target a boss).</summary>
+    private void SendToForge(FightDetail fight, Aion2.Aion2EntityDirectory? directory)
+    {
+        if (Headless || directory?.LocalCharacter is not { } me)
+        {
+            return;
+        }
+
+        var settings = MeterSettings.Load();
+        if (!settings.ForgeUpload)
+        {
+            return;
+        }
+
+        if (string.IsNullOrEmpty(settings.ForgeInstallKey))
+        {
+            settings.ForgeInstallKey = Upload.ForgeUpload.NewInstallKey();
+            settings.Save();
+        }
+
+        var payload = Upload.ForgeUpload.Build(fight, me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text,
+            id => BossCastBarData.IsBoss(directory, id) && !directory.IsKnownPlayer(id));
+        if (payload is null)
+        {
+            return;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
+            if (!ok)
+            {
+                Dispatcher.BeginInvoke(() => ShowUploadStatus($"Aion 2 Forge : {message}"));
+            }
+        });
     }
 
     /// <summary>The deaths and the stagger of every player of the fight, worked out now while the hit points and the monsters' bars are still there (FightExtras).</summary>

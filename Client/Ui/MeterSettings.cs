@@ -255,6 +255,12 @@ public sealed class MeterSettings
     /// <summary>The calls of the new raid's boss (Stacy, 2026-11-27: one tick per boss; Ludra has no calls yet).</summary>
     public bool RaidAlertsNewBoss { get; set; } = true;
 
+    /// <summary>The local player's boss fights sent to Aion 2 Forge, Stacy's site (Upload/ForgeUpload.cs; Stacy, 2026-11-28: automatic, can be switched off).</summary>
+    public bool ForgeUpload { get; set; } = true;
+
+    /// <summary>The secret of this install that the site ties the character to on the first fight sent (made once, kept).</summary>
+    public string? ForgeInstallKey { get; set; }
+
     /// <summary>... and said aloud.</summary>
     public bool RaidAlertsVoice { get; set; } = true;
 

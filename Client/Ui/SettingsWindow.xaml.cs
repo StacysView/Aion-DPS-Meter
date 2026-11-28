@@ -107,6 +107,7 @@ public partial class SettingsWindow : Window
         RaidAlertsBox.IsChecked = settings.RaidAlerts;
         RaidAlertsNewBossBox.IsChecked = settings.RaidAlertsNewBoss;
         RaidAlertsVoiceBox.IsChecked = settings.RaidAlertsVoice;
+        ForgeUploadBox.IsChecked = settings.ForgeUpload;
         TargetPowerBox.IsChecked = settings.TargetPower;
         ShortcutBarBox.IsChecked = settings.ShortcutBar;
         HideDuringMenusBox.IsChecked = settings.HideDuringMenus;
@@ -273,6 +274,7 @@ public partial class SettingsWindow : Window
         _settings.RaidAlerts = RaidAlertsBox.IsChecked ?? false;
         _settings.RaidAlertsNewBoss = RaidAlertsNewBossBox.IsChecked ?? false;
         _settings.RaidAlertsVoice = RaidAlertsVoiceBox.IsChecked ?? false;
+        _settings.ForgeUpload = ForgeUploadBox.IsChecked ?? false;
         _settings.TargetPower = TargetPowerBox.IsChecked ?? false;
         _settings.ShortcutBar = ShortcutBarBox.IsChecked ?? false;
         _settings.HideDuringMenus = HideDuringMenusBox.IsChecked ?? true;

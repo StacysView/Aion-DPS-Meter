@@ -4791,5 +4791,20 @@
     "en": "On screen",
     "de": "Auf dem Bildschirm",
     "fr": "À l'écran"
+  },
+  "Settings.Forge": {
+    "en": "Aion 2 Forge (website)",
+    "de": "Aion 2 Forge (Website)",
+    "fr": "Aion 2 Forge (site)"
+  },
+  "Settings.Forge.Upload": {
+    "en": "Send my boss fights to my character page",
+    "de": "Meine Bosskämpfe an meine Charakterseite senden",
+    "fr": "Envoyer mes combats de boss sur ma fiche"
+  },
+  "Settings.Forge.Hint": {
+    "en": "After each boss fight: your own damage per skill, crits, perfect, double and parried hits, and your share of the group. Never the other players' numbers or the chat. aion2-forge.stacysview.workers.dev",
+    "de": "Nach jedem Bosskampf: dein eigener Schaden pro Fertigkeit, Krits, perfekte, doppelte und parierte Treffer und dein Anteil an der Gruppe. Nie die Zahlen der anderen oder der Chat. aion2-forge.stacysview.workers.dev",
+    "fr": "Après chaque combat de boss : tes propres dégâts par compétence, critiques, coups parfaits, doubles et parés, et ta part du groupe. Jamais les chiffres des autres ni le chat. aion2-forge.stacysview.workers.dev"
   }
 }

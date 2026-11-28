@@ -52,21 +52,62 @@ public static class SelfCheck
         ok &= SelfCheckSideWindows.Run();
         ok &= SelfCheckHotkeys.Run();
         ok &= RunNoUploadScenario();
+        ok &= RunForgeUploadScenario();
         return ok;
     }
 
     /// <summary>Nothing goes to aiondps.com (Skeeve's site) any more (Stacy, 2026-10-21): the upload client holds no HTTP client
-    /// and sends nothing, no assembly type keeps one, and the own profile is no longer sent after a login by default.</summary>
+    /// and sends nothing, no assembly type keeps one, and the own profile is no longer sent after a login by default. The only thing that
+    /// leaves the PC is the player's own boss fights to Aion 2 Forge (Stacy's site, 2026-11-28; see RunForgeUploadScenario).</summary>
     private static bool RunNoUploadScenario()
     {
         Console.WriteLine("[selftest] no upload to the website");
         var all = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-        bool noHttp = typeof(SelfCheck).Assembly.GetTypes().SelectMany(t => t.GetFields(all))
+        bool noHttp = typeof(SelfCheck).Assembly.GetTypes().Where(t => !t.Name.Contains('<')).SelectMany(t => t.GetFields(all))
             .All(f => !typeof(System.Net.Http.HttpMessageInvoker).IsAssignableFrom(f.FieldType));
         var sent = AionDPS.Upload.UploadClient.SendProfilesAsync(null!).GetAwaiter().GetResult();
         bool nothingSent = !sent.Success && sent.Error == AionDPS.Upload.UploadClient.Disabled && !new MeterSettings().AutoUploadProfile;
         Console.WriteLine($"  -> no HTTP client anywhere in the meter; an upload sends nothing; no profile after a login: {noHttp && nothingSent}");
         return noHttp && nothingSent;
+    }
+
+    /// <summary>What goes to Aion 2 Forge (Upload/ForgeUpload.cs): only the local player's own hits on a boss, to Stacy's site and nowhere else;
+    /// a fight on a monster that is no boss, or too short, sends nothing.</summary>
+    private static bool RunForgeUploadScenario()
+    {
+        Console.WriteLine("[selftest] Aion 2 Forge upload");
+        const int me = 1, mate = 2, boss = 50, trash = 60;
+        var t0 = new DateTime(2026, 11, 28, 20, 0, 0, DateTimeKind.Utc);
+        var events = new List<DamageEvent>
+        {
+            new(t0, me, boss, 1000, false, "Fire", false, false, 101),
+            new(t0.AddSeconds(5), me, boss, 3000, false, "Fire", true, false, 101, HitKind.Crit),
+            new(t0.AddSeconds(10), me, boss, 500, false, "Bolt", false, false, 102, HitKind.Parry),
+            new(t0.AddSeconds(30), me, trash, 200, false, "Bolt", false, false, 102),
+            new(t0.AddSeconds(31), mate, boss, 9999, false, "Slash", true, false, 900),
+            new(t0.AddSeconds(32), me, me, 777, true, "Heal", false, false, 300),
+        };
+        var names = new Dictionary<int, string> { [me] = "Moi", [mate] = "Copain", [boss] = "Bargott", [trash] = "Larbin" };
+        var participants = new List<History.FightParticipant>
+        {
+            new("Moi", "Spiritmaster", "Elyos", true, false, 4700, 140, 0, 0),
+            new("Copain", "Gladiator", "Elyos", false, false, 9999, 300, 0, 0),
+        };
+        var summary = new History.FightSummary(0, "aion2", null, t0, t0.AddSeconds(32), "Bargott", "overlay", 14699, 2, "Moi");
+        var fight = new History.FightDetail(summary, participants, events, names);
+
+        var payload = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss);
+        string json = payload is null ? "" : Upload.ForgeUpload.ToJson(payload);
+        bool own = payload is { } p && p.Fight.Boss == "Bargott" && p.Fight.Damage == 4700 && p.Fight.Skills.Sum(s => s.Damage) == 4700
+            && p.Fight.Skills.First(s => s.Id == 101).Crits == 1 && p.Fight.Skills.First(s => s.Id == 102).Parry == 1
+            && !json.Contains("Copain") && !json.Contains("Slash") && !json.Contains("Heal") && p.Fight.PartySize == 2;
+        bool site = new Uri(Upload.ForgeUpload.Endpoint).Host == "aion2-forge.stacysview.workers.dev";
+        bool notBoss = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => false) is null;
+        var shortFight = fight with { Summary = summary with { EndedAt = t0.AddSeconds(5) } };
+        bool tooShort = Upload.ForgeUpload.Build(shortFight, "Moi", 1303, new string('a', 32), "test", id => id == boss) is null;
+        bool sameId = payload is not null && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('b', 32), "test", id => id == boss)?.Fight.Id == payload.Fight.Id;
+        Console.WriteLine($"  -> only my own hits ({own}), only to the forge ({site}), not for a non-boss ({notBoss}) or a short fight ({tooShort}), same fight = same id ({sameId})");
+        return own && site && notBoss && tooShort && sameId;
     }
 
     /// <summary>

@@ -773,6 +773,19 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- The own boss fights sent to Aion 2 Forge (Upload/ForgeUpload.cs). -->
+                            <TextBlock Text="{local:Loc Settings.Forge}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ForgeUploadBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Forge.Upload}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Forge.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
                             <!-- The overlays step aside while a game menu is open (SkeeveTV's idea, Stacy, 2026-11-14). -->
                             <TextBlock Text="{local:Loc Settings.HideDuringMenus}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
