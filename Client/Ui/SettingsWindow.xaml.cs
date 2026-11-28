@@ -273,6 +273,7 @@ public partial class SettingsWindow : Window
         _settings.BossCastBar = BossCastBarBox.IsChecked ?? false;
         _settings.RaidAlerts = RaidAlertsBox.IsChecked ?? false;
         _settings.RaidAlertsNewBoss = RaidAlertsNewBossBox.IsChecked ?? false;
+        _settings.RaidAlertsNewBossMigrated = true; // a tick made here is a choice, never turned off again
         _settings.RaidAlertsVoice = RaidAlertsVoiceBox.IsChecked ?? false;
         _settings.ForgeUpload = ForgeUploadBox.IsChecked ?? false;
         _settings.TargetPower = TargetPowerBox.IsChecked ?? false;

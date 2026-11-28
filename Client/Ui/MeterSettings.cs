@@ -252,8 +252,12 @@ public sealed class MeterSettings
     /// <summary>The new raid's alerts (Ui/RaidAlerts.cs; Stacy, 2026-11-27): the mechanic named in the middle of the screen when the boss winds it up.</summary>
     public bool RaidAlerts { get; set; } = true;
 
-    /// <summary>The calls of the new raid's boss (Stacy, 2026-11-27: one tick per boss; Ludra has no calls yet).</summary>
-    public bool RaidAlertsNewBoss { get; set; } = true;
+    /// <summary>The calls of the new raid's boss (Stacy, 2026-11-27: one tick per boss; Ludra has no calls yet).
+    /// Off by default since 2026-11-28 (Stacy): on screen and aloud only for whoever ticks it.</summary>
+    public bool RaidAlertsNewBoss { get; set; }
+
+    /// <summary>1.1.89 shipped the new boss's calls on for everyone: the first load after 1.1.91 turns them off once, a later tick stays.</summary>
+    public bool RaidAlertsNewBossMigrated { get; set; }
 
     /// <summary>The local player's boss fights sent to Aion 2 Forge, Stacy's site (Upload/ForgeUpload.cs; Stacy, 2026-11-28: automatic, can be switched off).</summary>
     public bool ForgeUpload { get; set; } = true;
@@ -437,6 +441,20 @@ public sealed class MeterSettings
                     {
                         loaded.VoiceMarkers = true;
                         loaded.VoiceMarkersMigrated = true;
+                        try
+                        {
+                            loaded.Save();
+                        }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                        {
+                            // saved at the next Save
+                        }
+                    }
+
+                    if (!loaded.RaidAlertsNewBossMigrated)
+                    {
+                        loaded.RaidAlertsNewBoss = false;
+                        loaded.RaidAlertsNewBossMigrated = true;
                         try
                         {
                             loaded.Save();
