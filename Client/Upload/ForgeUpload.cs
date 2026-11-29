@@ -10,7 +10,7 @@ namespace AionDPS.Upload;
 /// <summary>
 /// The local player's boss fights sent to Aion 2 Forge (Stacy's site, aion2-forge.stacysview.workers.dev; Stacy, 2026-11-28: "automatically").
 /// Only the player's own damage: per skill, hits, damage, crits, perfect, double and parried hits, plus the share of the group's damage - never
-/// another player's numbers, never the chat. Nothing goes to aiondps.com (Skeeve's site): <see cref="UploadClient"/> stays switched off.
+/// another player's numbers, never the chat. With it the player's own stat table, a short list of ids (<see cref="StatIds"/>). Nothing goes to aiondps.com (Skeeve's site): <see cref="UploadClient"/> stays switched off.
 /// The site links a character to the first install that sends for it (<see cref="MeterSettings.ForgeInstallKey"/>), so no one else can post as them.
 /// </summary>
 public static class ForgeUpload
@@ -26,13 +26,95 @@ public static class ForgeUpload
 
     public sealed record Character(string Name, int ServerId);
 
-    public sealed record Payload(string Version, string Install, Character Character, Fight Fight);
+    /// <summary>The stats the game's own stat window shows, put together the way it does (see <see cref="Totals(IReadOnlyDictionary{int, int})"/>).</summary>
+    public sealed record StatTotals(int Crit, int CritResist, int Accuracy, int AccuracyPve, int Attack);
 
-    private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    /// <summary>The local player's stat table at the fight (frame 0x4A36): only the ids of <see cref="StatIds"/>, percentages in hundredths as the frame sends them.</summary>
+    public sealed record Stats(long At, IReadOnlyDictionary<int, int> Raw, StatTotals Totals);
+
+    public sealed record Payload(string Version, string Install, Character Character, Fight Fight, Stats? Stats = null);
+
+    // no "stats": null for a player whose stat table has not come yet: the field is left out, as an older meter does
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    /// <summary>
+    /// The stat ids sent with a fight (Stacy, 2026-11-29: "the exact stats of my character on the site, no more copy-paste"): the ones of the stat
+    /// calculator (Skeeve's Combat/StatCalc.cs) and the parts of the game's totals (Skeeve's assets/aion2/stats/stat_sheet.json). Nothing else of the
+    /// table leaves the PC. A "p" stat is in hundredths of a percent (1234 = 12.34 %), a mult is in hundredths of a percent too (game: x (1 + v / 10000)).
+    /// </summary>
+    public static readonly IReadOnlyList<int> StatIds = new[]
+    {
+        // attack: 317 attack, 19 additional attack, 31/33 max/min weapon attack, 425 attack + (mult)
+        317, 19, 31, 33, 425,
+        // amplifications (p): 32 weapon, 28 all, 379 PvE, 520 boss, 44 crit damage, 589 front, 102 back
+        32, 28, 379, 520, 44, 589, 102,
+        // flat PvE / boss attack, crit attack, front / back attack
+        56, 50, 38, 587, 98,
+        // perfect, double (p)
+        442, 443,
+        // crit: 128 crit, 429 crit mult; 591 / 100 front / back crit; 133 crit resist, 430 its mult
+        128, 429, 591, 100, 133, 430,
+        // accuracy: 104 + 318, 427 mult; 110 PvE accuracy; 284 penetration
+        104, 318, 427, 110, 284,
+        // defense 52 + 307 (426 mult), HP 193 (196 mult)
+        52, 307, 426, 193, 196,
+    };
+
+    private static readonly HashSet<int> StatIdSet = new(StatIds);
+
+    /// <summary>
+    /// The totals of the game's stat window (stat_sheet.json, checked by Skeeve against a character's stat window on 2026-11-13): the parts added,
+    /// times (1 + mult / 10000), rounded down. Critique = 128 x (1 + 429); RES aux CRIT = 133 x (1 + 430); Precision = (104 + 318) x (1 + 427);
+    /// Precision JcE = 110 as it is; ATQ = (317 + 19 + 31 / 2 + 33 / 2) x (1 + 425).
+    /// </summary>
+    public static StatTotals Totals(IReadOnlyDictionary<int, int> stats)
+    {
+        double V(int id) => stats.TryGetValue(id, out int v) ? v : 0;
+        // + 1e-6: 1200 x 1.025 is 1229.9999... in doubles, and the game shows 1230
+        int Total(double sum, int mult) => (int)Math.Clamp(Math.Floor(sum * (1 + V(mult) / 10000.0) + 1e-6), int.MinValue, int.MaxValue);
+        return new StatTotals(
+            Total(V(128), 429),
+            Total(V(133), 430),
+            Total(V(104) + V(318), 427),
+            (int)V(110),
+            Total(V(317) + V(19) + 0.5 * V(31) + 0.5 * V(33), 425));
+    }
+
+    /// <summary>The stats sent with a fight, or null without a stat table (or one without any of the ids).</summary>
+    public static Stats? StatsOf(StatSnapshot? snapshot)
+    {
+        if (snapshot is null)
+        {
+            return null;
+        }
+
+        var raw = new SortedDictionary<int, int>();
+        foreach ((int id, int value) in snapshot.Values)
+        {
+            if (StatIdSet.Contains(id))
+            {
+                raw[id] = value;
+            }
+        }
+
+        if (raw.Count == 0)
+        {
+            return null;
+        }
+
+        DateTime at = snapshot.At.Kind == DateTimeKind.Utc ? snapshot.At : snapshot.At.ToUniversalTime();
+        return new Stats(new DateTimeOffset(at).ToUnixTimeMilliseconds(), raw, Totals(raw));
+    }
 
     /// <summary>The upload of a filed fight, or null when it is not the local player's boss fight: no own damage, too short, or the target the
-    /// player hit most is not a boss (<paramref name="isBoss"/>, asked with the fight's own ids while they are still live).</summary>
-    public static Payload? Build(FightDetail fight, string characterName, int serverId, string install, string version, Func<int, bool> isBoss)
+    /// player hit most is not a boss (<paramref name="isBoss"/>, asked with the fight's own ids while they are still live). <paramref name="stats"/> is
+    /// the local player's own stat table (only the ids of <see cref="StatIds"/> go).</summary>
+    public static Payload? Build(FightDetail fight, string characterName, int serverId, string install, string version, Func<int, bool> isBoss,
+        StatSnapshot? stats = null)
     {
         if (serverId <= 0 || string.IsNullOrWhiteSpace(characterName) || fight.Summary.Duration < MinDuration)
         {
@@ -79,7 +161,8 @@ public static class ForgeUpload
         long startMs = new DateTimeOffset(start).ToUnixTimeMilliseconds();
         string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{characterName}|{serverId}|{startMs}|{boss}")))[..32].ToLowerInvariant();
         return new Payload(version, install, new Character(characterName, serverId),
-            new Fight(id, boss, 0, startMs, (long)fight.Summary.Duration.TotalMilliseconds, damage, Math.Max(1, friends.Count), damage / (double)groupDamage, skills));
+            new Fight(id, boss, 0, startMs, (long)fight.Summary.Duration.TotalMilliseconds, damage, Math.Max(1, friends.Count), damage / (double)groupDamage, skills),
+            StatsOf(stats));
     }
 
     public static string ToJson(Payload payload) => JsonSerializer.Serialize(payload, Json);

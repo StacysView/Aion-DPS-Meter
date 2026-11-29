@@ -1244,7 +1244,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>The local player's boss fight sent to Aion 2 Forge (Upload/ForgeUpload.cs), when the setting is on: in the background, the status
-    /// line says only a failure. Asked now, while the fight's ids still point at the same monsters (is the main target a boss).</summary>
+    /// line says only a failure. Asked now, while the fight's ids still point at the same monsters (is the main target a boss); the player's own
+    /// stat table goes with it (a short list of ids, ForgeUpload.StatIds).</summary>
     private void SendToForge(FightDetail fight, Aion2.Aion2EntityDirectory? directory)
     {
         if (Headless || directory?.LocalCharacter is not { } me)
@@ -1265,7 +1266,7 @@ public partial class MainWindow : Window
         }
 
         var payload = Upload.ForgeUpload.Build(fight, me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text,
-            id => BossCastBarData.IsBoss(directory, id) && !directory.IsKnownPlayer(id));
+            id => BossCastBarData.IsBoss(directory, id) && !directory.IsKnownPlayer(id), directory.LocalStats);
         if (payload is null)
         {
             return;

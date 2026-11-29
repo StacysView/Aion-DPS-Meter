@@ -106,8 +106,26 @@ public static class SelfCheck
         var shortFight = fight with { Summary = summary with { EndedAt = t0.AddSeconds(5) } };
         bool tooShort = Upload.ForgeUpload.Build(shortFight, "Moi", 1303, new string('a', 32), "test", id => id == boss) is null;
         bool sameId = payload is not null && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('b', 32), "test", id => id == boss)?.Fight.Id == payload.Fight.Id;
+
+        // The player's own stat table goes with the fight (Stacy, 2026-11-29): the ids of the list only, and the totals of the game's stat window.
+        // 9999 and 58 (PvP attack) are not on the list and stay home; with no table yet, no "stats" field at all.
+        var table = new Dictionary<int, int>
+        {
+            [128] = 800, [429] = 1000, [133] = 300, [430] = 500, [104] = 1000, [318] = 200, [427] = 250, [110] = 150,
+            [317] = 2000, [19] = 100, [31] = 600, [33] = 400, [425] = 1500, [9999] = 4242, [58] = 777,
+        };
+        var withStats = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, new StatSnapshot(t0.AddMinutes(-3), table));
+        string statsJson = withStats is null ? "" : Upload.ForgeUpload.ToJson(withStats);
+        bool stats = withStats?.Stats is { } st && st.Totals == new Upload.ForgeUpload.StatTotals(880, 315, 1230, 150, 2990)
+            && st.At == new DateTimeOffset(t0.AddMinutes(-3)).ToUnixTimeMilliseconds() && st.Raw.Count == 13 && st.Raw[128] == 800
+            && st.Raw.Keys.All(Upload.ForgeUpload.StatIds.Contains) && !statsJson.Contains("4242") && !statsJson.Contains("777")
+            && statsJson.Contains("\"stats\":{") && statsJson.Contains("\"crit\":880") && statsJson.Contains("\"128\":800")
+            && !statsJson.Contains("Copain") && !statsJson.Contains("Slash") && withStats.Fight.Id == payload?.Fight.Id && withStats.Fight.Damage == 4700;
+        bool noStats = !json.Contains("\"stats\"") && payload?.Stats is null
+            && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, new StatSnapshot(t0, new Dictionary<int, int> { [9999] = 1 }))?.Stats is null;
         Console.WriteLine($"  -> only my own hits ({own}), only to the forge ({site}), not for a non-boss ({notBoss}) or a short fight ({tooShort}), same fight = same id ({sameId})");
-        return own && site && notBoss && tooShort && sameId;
+        Console.WriteLine($"  -> my own stats go with it, listed ids only, right totals ({stats}); no stat table = no stats field ({noStats})");
+        return own && site && notBoss && tooShort && sameId && stats && noStats;
     }
 
     /// <summary>
