@@ -123,9 +123,11 @@ public static class ForgeUpload
     /// <summary>The upload of a filed fight, or null when it is not the local player's boss fight: no own damage, too short, or the target the
     /// player hit most is not a boss (<paramref name="isBoss"/>, asked with the fight's own ids while they are still live). <paramref name="sheet"/> is
     /// the local player's stat sheet (the game's whole table, without the fight's buffs) and goes when there is one; else <paramref name="stats"/>, the
-    /// live table at the fight (only the ids of <see cref="StatIds"/> go).</summary>
+    /// live table at the fight (only the ids of <see cref="StatIds"/> go).
+    /// <paramref name="npcIdOf"/> gives the game's NPC id of the target (sent as bossId, and its French name from npc_names.json when the fight only
+    /// knows the placeholder "0x000062C0": NameFor knows boss_npcs.json only, while IsBoss also takes big elites - Stacy, 2026-11-29).</summary>
     public static Payload? Build(FightDetail fight, string characterName, int serverId, string install, string version, Func<int, bool> isBoss,
-        StatSnapshot? stats = null, StatSnapshot? sheet = null)
+        StatSnapshot? stats = null, StatSnapshot? sheet = null, Func<int, int?>? npcIdOf = null)
     {
         if (serverId <= 0 || string.IsNullOrWhiteSpace(characterName) || fight.Summary.Duration < MinDuration)
         {
@@ -152,6 +154,12 @@ public static class ForgeUpload
         }
 
         string boss = fight.Names.TryGetValue(target, out string? n) && !string.IsNullOrWhiteSpace(n) ? n : fight.Summary.TargetName;
+        int npcId = npcIdOf?.Invoke(target) ?? 0;
+        if (IsPlaceholderName(boss) && npcId > 0 && Aion2.Protocol.Aion2Npcs.NameOf(npcId, "fr") is { Length: > 0 } npcName)
+        {
+            boss = npcName;
+        }
+
         long damage = own.Sum(ev => ev.Amount);
         var friends = fight.Participants.Where(p => !p.IsEnemy).ToList();
         long groupDamage = Math.Max(damage, friends.Sum(p => p.Damage));
@@ -172,9 +180,13 @@ public static class ForgeUpload
         long startMs = new DateTimeOffset(start).ToUnixTimeMilliseconds();
         string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{characterName}|{serverId}|{startMs}|{boss}")))[..32].ToLowerInvariant();
         return new Payload(version, install, new Character(characterName, serverId),
-            new Fight(id, boss, 0, startMs, (long)fight.Summary.Duration.TotalMilliseconds, damage, Math.Max(1, friends.Count), damage / (double)groupDamage, skills),
+            new Fight(id, boss, Math.Max(0, npcId), startMs, (long)fight.Summary.Duration.TotalMilliseconds, damage, Math.Max(1, friends.Count), damage / (double)groupDamage, skills),
             StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis));
     }
+
+    /// <summary>No real name: empty, or the "0x0000ABCD" the window shows for an entity it cannot name.</summary>
+    public static bool IsPlaceholderName(string? name) =>
+        string.IsNullOrWhiteSpace(name) || System.Text.RegularExpressions.Regex.IsMatch(name.Trim(), "^0x[0-9A-Fa-f]{1,8}$");
 
     public static string ToJson(Payload payload) => JsonSerializer.Serialize(payload, Json);
 

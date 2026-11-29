@@ -143,10 +143,19 @@ public static class SelfCheck
         bool window = fromSheet?.Stats is { } ws && ws.Totals == game && ws.Basis == Upload.ForgeUpload.SheetBasis && ws.Raw[318] == 272 && ws.Raw[430] == 490
             && !ws.Raw.ContainsKey(1) && sheetJson.Contains("\"basis\":\"sheet\"") && sheetJson.Contains("\"critResist\":381") && sheetJson.Contains("\"hp\":18738")
             && fromLive is { Basis: Upload.ForgeUpload.LiveBasis, Totals: { Crit: 1479, Accuracy: 844, CritResist: 364, Attack: 3432, Hp: 18738 } };
+        // An elite the boss catalog does not know (Stacy, 2026-11-29: fights named "0x000062C0" on the forge): the window's placeholder gives way to the
+        // French name of npc_names.json (NPC 2000002 "Archer Draconute"), and the NPC id goes as bossId; a real name stays.
+        var unnamed = new History.FightDetail(summary with { TargetName = "0x00000032" }, participants, events,
+            new Dictionary<int, string>(names) { [boss] = "0x00000032" });
+        var elite = Upload.ForgeUpload.Build(unnamed, "Moi", 1303, new string('a', 32), "test", id => id == boss, npcIdOf: id => id == boss ? 2000002 : null);
+        var named = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, npcIdOf: id => id == boss ? 2000002 : null);
+        bool npcName = elite?.Fight is { Boss: "Archer Draconute", BossId: 2000002 } && named?.Fight is { Boss: "Bargott", BossId: 2000002 }
+            && payload?.Fight.BossId == 0 && Upload.ForgeUpload.IsPlaceholderName("0x000062C0") && !Upload.ForgeUpload.IsPlaceholderName("Bargott");
+        Console.WriteLine($"  -> an unnamed elite gets its French NPC name and its NPC id as bossId ({npcName})");
         Console.WriteLine($"  -> only my own hits ({own}), only to the forge ({site}), not for a non-boss ({notBoss}) or a short fight ({tooShort}), same fight = same id ({sameId})");
         Console.WriteLine($"  -> my own stats go with it, listed ids only, right totals ({stats}); no stat table = no stats field ({noStats})");
         Console.WriteLine($"  -> the whole table (sheet) wins over the fight's live table and gives the stat window's numbers ({window})");
-        return own && site && notBoss && tooShort && sameId && stats && noStats && window;
+        return own && site && notBoss && tooShort && sameId && stats && noStats && window && npcName;
     }
 
     /// <summary>

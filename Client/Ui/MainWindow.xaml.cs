@@ -1266,7 +1266,7 @@ public partial class MainWindow : Window
         }
 
         var payload = Upload.ForgeUpload.Build(fight, me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text,
-            id => BossCastBarData.IsBoss(directory, id) && !directory.IsKnownPlayer(id), directory.LocalStats, directory.StatSheet);
+            id => BossCastBarData.IsBoss(directory, id) && !directory.IsKnownPlayer(id), directory.LocalStats, directory.StatSheet, directory.NpcIdOf);
         if (payload is null)
         {
             return;
