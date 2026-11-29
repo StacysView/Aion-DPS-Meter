@@ -1114,6 +1114,8 @@ public sealed class Aion2FrameDecoder
             // of the last place left behind made "ghost" beeps (Stacy, 2026-10-17).
             _cubes?.Clear();
             _guards?.Clear();
+            // The players in view too (the game never says they are gone): forgotten here, in the order of the frames, before the new place's arrive.
+            _entities.ClearPlayersInView();
         }
     }
 
@@ -1261,13 +1263,14 @@ public sealed class Aion2FrameDecoder
                 int factionAt = k + 1 + frame[k] + 4;
                 _entities.NoteAppeared((int)id, factionAt < frame.Length && frame[factionAt] is 1 or 2 ? frame[factionAt] : 0, DateTime.Now);
 
-                // Friend or foe, as the frame itself says (found on 2026-11-14 in three Abyss recordings, 136 + 59 + 31 players): six bytes behind the name is 2 for a
-                // player of the own server and 1 for one of another server (every player known to be of another server carries 1, every one of the own server 2; the
-                // players the game draws in red are all 1). It comes with the first sight of the player, long before any frame that names his server.
-                int hostileAt = k + 1 + frame[k] + 6;
-                if (hostileAt < frame.Length && frame[hostileAt] is 1 or 2)
+                // The side of the Abyss matchup (found on 2026-11-14 in three Abyss recordings, 136 + 59 + 31 players): six bytes behind the name is 1 or 2. On Stacy's
+                // recordings (his server 1303 fights on side 2) every player of 1303 carries 2 and every one of 1301, the enemies, 1 - but it is the side itself, not
+                // "1 = enemy" (corrected 2026-11-29: for a character on side 1 his friends carry 1). Friend or foe is decided against the own side, see
+                // Aion2EntityDirectory.IsHostilePlayer. It comes with the first sight of the player, long before any frame that names his server.
+                int sideAt = k + 1 + frame[k] + 6;
+                if (sideAt < frame.Length && frame[sideAt] is 1 or 2)
                 {
-                    _entities.NoteHostile((int)id, frame[hostileAt] == 1);
+                    _entities.NoteSide((int)id, frame[sideAt]);
                 }
 
                 // A player in a guild: further on, the frame carries server id (u16: 17 05 = 1303,

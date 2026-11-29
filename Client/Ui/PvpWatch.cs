@@ -12,11 +12,14 @@ public sealed record PvpAlert(PvpAlertKind Kind, string Name, int? Power);
 
 /// <summary>
 /// The PvP side of the meter (Stacy, 2026-11-14): in the Abyss (zones 20, 22, 23) everything PvP is on, out of it everything is off. While on, it tells when
-/// an enemy comes into view and when one marks the local player as target. An enemy is a player of another server (the Abyss matches servers against each
-/// other; the camp is no use there: the opponents are of the same faction). Pure: the directory and the time are handed in, so a test can walk through it.
-/// A player whose server is not known (the game names it only for some) is not guessed: no alert for him until it is. Party members never count.
+/// an enemy comes into view and when one marks the local player as target. An enemy is a player of the other side of the Abyss matchup (see
+/// <see cref="Aion2EntityDirectory.IsHostilePlayer"/>); a player the meter cannot place is not guessed. Party members never count.
+/// Pure: the directory and the time are handed in, so a test can walk through it.
 /// The "enemy near" alert is one sound for the first enemy who comes while nobody was there (Stacy, 2026-11-14): while an enemy stays in view the others who
 /// join him make no sound; it is armed again once no enemy has been in view for <see cref="EmptyFor"/>.
+/// After an arrival (entering the Abyss, a teleport, a respawn: a new zone or a new own id) it stays quiet for <see cref="ArrivalQuiet"/> (2026-11-29): the
+/// game announces everybody around the new spot in a burst some seconds after the loading screen (recording of 15 November: the zone frame, 4.7 s later the
+/// new own id, then 30 players within 1.3 s), and what is there on arrival is no news.
 /// </summary>
 public sealed class PvpWatch
 {
@@ -29,6 +32,11 @@ public sealed class PvpWatch
     /// <summary>No enemy in view for this long before the "enemy near" alert may sound again.</summary>
     public static readonly TimeSpan EmptyFor = TimeSpan.FromSeconds(1);
 
+    /// <summary>No "enemy near" alert this long after an arrival (a new zone or a new own id); the enemies still in view then must leave first.</summary>
+    public static readonly TimeSpan ArrivalQuiet = TimeSpan.FromSeconds(8);
+
+    private DateTime _arrivedAt;
+    private int _zone, _localId = -1;
     private DateTime? _emptySince;
     private bool _nearArmed;
     private readonly Dictionary<int, DateTime> _lastTargeted = new();
@@ -57,11 +65,25 @@ public sealed class PvpWatch
             _emptySince = null;
             _nearArmed = false;
             _targetSeq = total;
+            _zone = zoneId;
+            _localId = entities.LocalPlayerId;
+            _arrivedAt = now;
             return [];
         }
 
         var alerts = new List<PvpAlert>();
         int me = entities.LocalPlayerId;
+        if (zoneId != _zone || me != _localId)
+        {
+            // An arrival inside the Abyss: another level, a teleport that changes the own id, a respawn.
+            _zone = zoneId;
+            _localId = me;
+            _arrivedAt = now;
+            _nearArmed = false;
+            _emptySince = null;
+        }
+
+        bool settling = now - _arrivedAt < ArrivalQuiet;
         var party = entities.PartyNames;
         // The enemies in view now (the first-sight frame marks them, the "gone" frame takes them away); the state is kept up even while the option is off.
         (int Id, string Name)? first = null;
@@ -74,7 +96,13 @@ public sealed class PvpWatch
             }
         }
 
-        if (first is null)
+        if (settling)
+        {
+            // Still arriving: nothing arms, and an enemy already there when it ends must leave before the next one rings.
+            _emptySince = null;
+            _nearArmed = false;
+        }
+        else if (first is null)
         {
             _emptySince ??= now;
             _nearArmed |= now - _emptySince.Value >= EmptyFor;

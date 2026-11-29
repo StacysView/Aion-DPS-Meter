@@ -73,7 +73,21 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             return InferLocalPlayer() ?? -1;
         }
 
-        internal set => _explicitLocalId = value;
+        internal set
+        {
+            // A new own id (a zone change, a death and its respawn): the game sends everybody around again, with a first-sight frame each, and never says the
+            // old ones are gone. Forgotten here, on the capture thread, in the order of the frames: done by the window's timer it came up to 100 ms late and
+            // also wiped the players the game had just announced around the new spot.
+            if (_explicitLocalId >= 0 && value != _explicitLocalId)
+            {
+                lock (_gate)
+                {
+                    _inView.Clear();
+                }
+            }
+
+            _explicitLocalId = value;
+        }
     }
 
     /// <summary>The user's own Aion 2 character name from Settings (empty = none).</summary>
@@ -132,6 +146,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 }
 
                 _movedIds.Add((previous, info.CombatId));
+            }
+
+            if (previous >= 0 && previous != info.CombatId)
+            {
+                _inView.Clear(); // a new own id: everybody around is announced again (see LocalPlayerId)
             }
 
             _character = info;
@@ -839,7 +858,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    private readonly Dictionary<int, bool> _hostileById = new();
+    private readonly Dictionary<int, int> _sideById = new();
     private readonly HashSet<int> _inView = new();
 
     /// <summary>The game said this player is gone from view (0x4736).</summary>
@@ -860,46 +879,128 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    /// <summary>The enemies in view right now: appeared, marked as enemies, and not gone since.</summary>
+    /// <summary>The enemies in view right now: appeared, counted as enemies (<see cref="IsHostilePlayer"/>), and not gone since.</summary>
     public IReadOnlyCollection<int> HostilePlayersInView()
     {
         lock (_gate)
         {
-            return _inView.Where(id => _hostileById.TryGetValue(id, out bool hostile) && hostile).ToList();
+            int ownSide = OwnSideLocked();
+            return _inView.Where(id => IsHostileLocked(id, ownSide)).ToList();
         }
     }
 
-    /// <summary>What the first-sight frame says of a player: true = an enemy (another server), false = a friend (the own server).</summary>
-    public void NoteHostile(int id, bool hostile)
+    /// <summary>The side of the Abyss matchup a player fights on, as his first-sight frame says it (1 or 2; the byte six bytes behind the name).</summary>
+    public void NoteSide(int id, int side)
+    {
+        if (side is 1 or 2)
+        {
+            lock (_gate)
+            {
+                _sideById[id] = side;
+            }
+        }
+    }
+
+    /// <summary>The side (1 or 2) of a player's first-sight frame, 0 when not told.</summary>
+    public int SideOf(int id)
     {
         lock (_gate)
         {
-            _hostileById[id] = hostile;
+            return _sideById.GetValueOrDefault(id);
         }
     }
 
-    /// <summary>The ids of the players the game marked as enemies.</summary>
+    /// <summary>The local player's own side of the Abyss matchup (1 or 2), 0 while unknown. The game never sends the local player a first-sight frame, so it is
+    /// learned from those who surely fight with him: the players of his own server and his party members (the side most of them carry).</summary>
+    public int OwnSide
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return OwnSideLocked();
+            }
+        }
+    }
+
+    private int OwnSideLocked()
+    {
+        int ownServer = _character?.ServerId ?? 0;
+        int one = 0, two = 0, allOne = 0, allTwo = 0;
+        foreach ((int id, int side) in _sideById)
+        {
+            bool friend = (ownServer > 0 && _serverById.TryGetValue(id, out int server) && server == ownServer)
+                || (_party.Count > 0 && _names.TryGetValue(id, out string? name) && _party.Contains(name));
+            if (side == 1)
+            {
+                allOne++;
+                one += friend ? 1 : 0;
+            }
+            else
+            {
+                allTwo++;
+                two += friend ? 1 : 0;
+            }
+        }
+
+        if (one != two)
+        {
+            return one > two ? 1 : 2;
+        }
+
+        // Nobody of the own server or party placed yet (the server is told only for players in a guild: 30 s to 3 min into the recordings of 14 to 22 November):
+        // the side nearly everybody around carries. The game sends the byte in the Abyss only, and there the own side is the crowd - the spawn point, the own
+        // bases (Stacy's recordings: 60 of 64, 64 of 81, 288 of 396 players on his side; Skeeve's of 18 November: 747 of 828). Taken from twenty players and
+        // three in four only - with ten and two in three a recording started in the middle of a fight took the enemies' side for half a minute - and the own
+        // server's or party's word replaces it as soon as there is one.
+        int total = allOne + allTwo;
+        return total >= MinCrowd && allOne * 4 >= total * 3 ? 1 : total >= MinCrowd && allTwo * 4 >= total * 3 ? 2 : 0;
+    }
+
+    /// <summary>The players with a side needed before the crowd tells the own side (see <see cref="OwnSide"/>).</summary>
+    private const int MinCrowd = 20;
+
+    /// <summary>The ids of the players counted as enemies now.</summary>
     public IReadOnlyCollection<int> HostilePlayerIds()
     {
         lock (_gate)
         {
-            return _hostileById.Where(kv => kv.Value).Select(kv => kv.Key).ToList();
+            int ownSide = OwnSideLocked();
+            return _sideById.Keys.Union(_appeared.Keys).Where(id => IsHostileLocked(id, ownSide)).ToList();
         }
     }
 
-    /// <summary>Whether a player is an enemy: the first-sight frame's word, else (no such frame) his server being another than the own one; false when neither is known.</summary>
+    /// <summary>
+    /// Whether a player is an enemy (fixed 2026-11-29). The side byte of the first-sight frame is the side of the Abyss matchup the player fights on - 1 or 2
+    /// for everybody, not "1 = enemy": the meter used to take every 1 for an enemy, which held only for a character on side 2 (Stacy's, server 1303, is; the
+    /// players of 1301 who fought him carried 1, those of 1303 carried 2, in every recording of 14 to 22 November). For a character on side 1 every friend was
+    /// an enemy: the alert rang at the spawn point full of friends. Now an enemy is a player whose side is the other one than <see cref="OwnSide"/>; while
+    /// that is unknown, a player whose faction byte is the other faction than the own one (SkeeveTV, MIT: his Abyss of 18 November mixed Elyos and Asmodians,
+    /// and only Asmodians struck his Elyos). A player of the own server is never an enemy; false when nothing tells.
+    /// </summary>
     public bool IsHostilePlayer(int id)
     {
         lock (_gate)
         {
-            if (_hostileById.TryGetValue(id, out bool hostile))
-            {
-                return hostile;
-            }
-
-            int own = _character?.ServerId ?? 0;
-            return own > 0 && _serverById.TryGetValue(id, out int server) && server != own;
+            return IsHostileLocked(id, OwnSideLocked());
         }
+    }
+
+    private bool IsHostileLocked(int id, int ownSide)
+    {
+        int ownServer = _character?.ServerId ?? 0;
+        if (ownServer > 0 && _serverById.TryGetValue(id, out int server) && server == ownServer)
+        {
+            return false;
+        }
+
+        if (ownSide != 0 && _sideById.TryGetValue(id, out int side))
+        {
+            return side != ownSide;
+        }
+
+        int ownFaction = ownServer / 1000 is 1 or 2 ? ownServer / 1000 : 0;
+        return ownFaction != 0 && _appeared.TryGetValue(id, out var seen) && seen.Faction != 0 && seen.Faction != ownFaction;
     }
 
     private readonly Dictionary<int, int> _serverById = new();
