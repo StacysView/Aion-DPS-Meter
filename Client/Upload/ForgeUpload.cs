@@ -10,7 +10,7 @@ namespace AionDPS.Upload;
 /// <summary>
 /// The local player's boss fights sent to Aion 2 Forge (Stacy's site, aion2-forge.stacysview.workers.dev; Stacy, 2026-11-28: "automatically").
 /// Only the player's own damage: per skill, hits, damage, crits, perfect, double and parried hits, plus the share of the group's damage - never
-/// another player's numbers, never the chat. With it the player's own stat table, a short list of ids (<see cref="StatIds"/>). Nothing goes to aiondps.com (Skeeve's site): <see cref="UploadClient"/> stays switched off.
+/// another player's numbers, never the chat. With it the player's own stat table, a short list of ids (<see cref="StatIds"/>), from the game's whole table when there is one (<see cref="SheetBasis"/>). Nothing goes to aiondps.com (Skeeve's site): <see cref="UploadClient"/> stays switched off.
 /// The site links a character to the first install that sends for it (<see cref="MeterSettings.ForgeInstallKey"/>), so no one else can post as them.
 /// </summary>
 public static class ForgeUpload
@@ -27,10 +27,15 @@ public static class ForgeUpload
     public sealed record Character(string Name, int ServerId);
 
     /// <summary>The stats the game's own stat window shows, put together the way it does (see <see cref="Totals(IReadOnlyDictionary{int, int})"/>).</summary>
-    public sealed record StatTotals(int Crit, int CritResist, int Accuracy, int AccuracyPve, int Attack);
+    public sealed record StatTotals(int Crit, int CritResist, int Accuracy, int AccuracyPve, int Attack, int Defense = 0, int Evasion = 0, int Hp = 0);
 
-    /// <summary>The local player's stat table at the fight (frame 0x4A36): only the ids of <see cref="StatIds"/>, percentages in hundredths as the frame sends them.</summary>
-    public sealed record Stats(long At, IReadOnlyDictionary<int, int> Raw, StatTotals Totals);
+    /// <summary>Where the stats come from: <see cref="SheetBasis"/> = the game's whole table (frame 0x4936, login / zone change / attribute change: what the stat
+    /// window shows, without the fight's buffs); <see cref="LiveBasis"/> = the live table at the fight (the 0x4A36 updates, buffs of the moment included,
+    /// and without accuracy 318 and crit resist + 430 when the meter started in the middle of a zone).</summary>
+    public const string SheetBasis = "sheet", LiveBasis = "live";
+
+    /// <summary>The local player's stat table: only the ids of <see cref="StatIds"/>, percentages in hundredths as the frame sends them; <paramref name="Basis"/> see <see cref="SheetBasis"/>.</summary>
+    public sealed record Stats(long At, IReadOnlyDictionary<int, int> Raw, StatTotals Totals, string Basis = LiveBasis);
 
     public sealed record Payload(string Version, string Install, Character Character, Fight Fight, Stats? Stats = null);
 
@@ -60,16 +65,18 @@ public static class ForgeUpload
         128, 429, 591, 100, 133, 430,
         // accuracy: 104 + 318, 427 mult; 110 PvE accuracy; 284 penetration
         104, 318, 427, 110, 284,
-        // defense 52 + 307 (426 mult), HP 193 (196 mult)
-        52, 307, 426, 193, 196,
+        // defense 52 + 307 (426 mult), HP 193 (196 mult), evasion 116 + 312 (428 mult)
+        52, 307, 426, 193, 196, 116, 312, 428,
     };
 
     private static readonly HashSet<int> StatIdSet = new(StatIds);
 
     /// <summary>
     /// The totals of the game's stat window (stat_sheet.json, checked by Skeeve against a character's stat window on 2026-11-13): the parts added,
-    /// times (1 + mult / 10000), rounded down. Critique = 128 x (1 + 429); RES aux CRIT = 133 x (1 + 430); Precision = (104 + 318) x (1 + 427);
-    /// Precision JcE = 110 as it is; ATQ = (317 + 19 + 31 / 2 + 33 / 2) x (1 + 425).
+    /// times (1 + mult / 10000), rounded down (HP rounded up). Critique = 128 x (1 + 429); RES aux CRIT = 133 x (1 + 430); Precision = (104 + 318) x (1 + 427);
+    /// Precision JcE = 110 as it is; ATQ = (317 + 19 + 31 / 2 + 33 / 2) x (1 + 425); DEF = (52 + 307) x (1 + 426); Esquive = (116 + 312) x (1 + 428);
+    /// PV = 193 x (1 + 196). Checked on Boulenbouche's stat window (Stacy, 2026-11-29): HP 18 738 to the point from the fight's table; 318, 430, 116 and 312
+    /// come only with the whole table (0x4936), see <see cref="SheetBasis"/>.
     /// </summary>
     public static StatTotals Totals(IReadOnlyDictionary<int, int> stats)
     {
@@ -81,11 +88,14 @@ public static class ForgeUpload
             Total(V(133), 430),
             Total(V(104) + V(318), 427),
             (int)V(110),
-            Total(V(317) + V(19) + 0.5 * V(31) + 0.5 * V(33), 425));
+            Total(V(317) + V(19) + 0.5 * V(31) + 0.5 * V(33), 425),
+            Total(V(52) + V(307), 426),
+            Total(V(116) + V(312), 428),
+            (int)Math.Clamp(Math.Ceiling(V(193) * (1 + V(196) / 10000.0) - 1e-6), int.MinValue, int.MaxValue));
     }
 
     /// <summary>The stats sent with a fight, or null without a stat table (or one without any of the ids).</summary>
-    public static Stats? StatsOf(StatSnapshot? snapshot)
+    public static Stats? StatsOf(StatSnapshot? snapshot, string basis = LiveBasis)
     {
         if (snapshot is null)
         {
@@ -107,14 +117,15 @@ public static class ForgeUpload
         }
 
         DateTime at = snapshot.At.Kind == DateTimeKind.Utc ? snapshot.At : snapshot.At.ToUniversalTime();
-        return new Stats(new DateTimeOffset(at).ToUnixTimeMilliseconds(), raw, Totals(raw));
+        return new Stats(new DateTimeOffset(at).ToUnixTimeMilliseconds(), raw, Totals(raw), basis);
     }
 
     /// <summary>The upload of a filed fight, or null when it is not the local player's boss fight: no own damage, too short, or the target the
-    /// player hit most is not a boss (<paramref name="isBoss"/>, asked with the fight's own ids while they are still live). <paramref name="stats"/> is
-    /// the local player's own stat table (only the ids of <see cref="StatIds"/> go).</summary>
+    /// player hit most is not a boss (<paramref name="isBoss"/>, asked with the fight's own ids while they are still live). <paramref name="sheet"/> is
+    /// the local player's stat sheet (the game's whole table, without the fight's buffs) and goes when there is one; else <paramref name="stats"/>, the
+    /// live table at the fight (only the ids of <see cref="StatIds"/> go).</summary>
     public static Payload? Build(FightDetail fight, string characterName, int serverId, string install, string version, Func<int, bool> isBoss,
-        StatSnapshot? stats = null)
+        StatSnapshot? stats = null, StatSnapshot? sheet = null)
     {
         if (serverId <= 0 || string.IsNullOrWhiteSpace(characterName) || fight.Summary.Duration < MinDuration)
         {
@@ -162,7 +173,7 @@ public static class ForgeUpload
         string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{characterName}|{serverId}|{startMs}|{boss}")))[..32].ToLowerInvariant();
         return new Payload(version, install, new Character(characterName, serverId),
             new Fight(id, boss, 0, startMs, (long)fight.Summary.Duration.TotalMilliseconds, damage, Math.Max(1, friends.Count), damage / (double)groupDamage, skills),
-            StatsOf(stats));
+            StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis));
     }
 
     public static string ToJson(Payload payload) => JsonSerializer.Serialize(payload, Json);

@@ -32,6 +32,7 @@ public static class SelfCheckOwnActivity
         ok &= RunSkillUses();
         ok &= RunSkillEntries();
         ok &= RunStats();
+        ok &= RunStatSheet();
         ok &= RunEffects();
         ok &= RunOpcodeLog();
         ok &= RunBuffers();
@@ -147,6 +148,32 @@ public static class SelfCheckOwnActivity
         bool update = merged is { Values.Count: 2 } && merged.Values[0x13] == 274 && merged.Values[0x34] == 2488 && merged.At == T0.AddSeconds(5)
             && first!.Values[0x13] == 239; // the earlier snapshot is not edited
         return Report("the stat table is read, an update merges one value into it, a heartbeat, a short frame and another entity's table change nothing", table && update && heartbeat && untouched);
+    }
+
+    /// <summary>The whole stat table (0x4936, Stacy, 2026-11-29: the forge's accuracy and crit resist were off without it): it carries what the 0x4A36
+    /// updates never do (318 accuracy, 430 crit resist +, the main attributes), replaces the live table and is the stat sheet; a buff's update moves the
+    /// live table only; a table without the attributes (a stand-in) and a frame that does not read to its end leave the sheet alone.</summary>
+    private static bool RunStatSheet()
+    {
+        var decoder = NewDecoder(out var directory);
+        static string Entry(int id, int value) => $"{id & 0xff:x2}{id >> 8:x2} {value & 0xff:x2}{(value >> 8) & 0xff:x2}{(value >> 16) & 0xff:x2}{(value >> 24) & 0xff:x2} ";
+        // 5 ids: 1 Force 86, 2 Dexterity 49, 128 crit 1323, 318 accuracy 272, 430 crit resist + 490 (Boulenbouche's ring and stat window)
+        string sheet = "4936 0000 05 " + Entry(1, 86) + Entry(2, 49) + Entry(128, 1323) + Entry(318, 272) + Entry(430, 490) + "0000000000000000";
+        decoder.Decode(Hex("4a36 " + SelfId + " 01 8000 4c050000 0000000000000000"), T0).ToArray(); // a live update before: crit 1356
+        decoder.Decode(Hex(sheet), T0.AddSeconds(1)).ToArray();
+        StatSnapshot? read = directory.StatSheet;
+        bool whole = read is { Values.Count: 5 } && read.Values[128] == 1323 && read.Values[318] == 272 && read.Values[430] == 490 && read.At == T0.AddSeconds(1)
+            && ReferenceEquals(directory.LocalStats, read);
+        // a buff: crit 1356 in the live table, the sheet keeps 1323
+        decoder.Decode(Hex("4a36 " + SelfId + " 01 8000 4c050000 0000000000000000"), T0.AddSeconds(2)).ToArray();
+        bool buff = directory.LocalStats is { } live && live.Values[128] == 1356 && live.Values[318] == 272 && ReferenceEquals(directory.StatSheet, read);
+        // a stand-in table (no attributes, 24 850 HP): live only; a frame one entry short of its count: nothing
+        decoder.Decode(Hex("4936 0000 01 " + Entry(193, 24850) + "0000000000000000"), T0.AddSeconds(3)).ToArray();
+        bool standIn = directory.LocalStats is { } other && other.Values.Count == 1 && other.Values[193] == 24850 && ReferenceEquals(directory.StatSheet, read);
+        decoder.Decode(Hex("4936 0000 02 " + Entry(1, 1) + "0000000000000000"), T0.AddSeconds(4)).ToArray();
+        bool guarded = ReferenceEquals(directory.StatSheet, read);
+        return Report("the whole stat table (0x4936) is the stat sheet and replaces the live table; a buff moves the live table only; a stand-in table and a short frame leave the sheet alone",
+            whole && buff && standIn && guarded);
     }
 
     private static bool RunEffects()

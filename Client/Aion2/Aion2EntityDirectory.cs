@@ -515,6 +515,44 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
+    private Combat.StatSnapshot? _sheet;
+
+    /// <summary>The local player's stat sheet: the last whole table (frame 0x4936) that carried the main attributes - what the game's stat window shows,
+    /// taken at the login, the last zone change or the last attribute change, never with a fight's own updates; null before one arrived (a meter started
+    /// in the middle of a zone). Immutable: a new snapshot replaces it.</summary>
+    public Combat.StatSnapshot? StatSheet
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _sheet;
+            }
+        }
+    }
+
+    /// <summary>A whole stat table (frame 0x4936, the own character's only): it replaces the live table (an id it leaves out is 0 now), and when it carries
+    /// the main attributes (ids 1..6) it is the character's stat sheet too (<see cref="StatSheet"/>); a table without them is a stand-in some places put on.</summary>
+    public void NoteStatSheet(DateTime at, IReadOnlyList<(int Id, int Value)> values)
+    {
+        var table = new Dictionary<int, int>(values.Count);
+        foreach ((int id, int value) in values)
+        {
+            table[id] = value;
+        }
+
+        lock (_gate)
+        {
+            _pendingStats.Clear();
+            var snapshot = new Combat.StatSnapshot(at, table);
+            _stats = snapshot;
+            if (table.Keys.Any(id => id is >= 1 and <= 6))
+            {
+                _sheet = snapshot;
+            }
+        }
+    }
+
     /// <summary>What the local player did - skill uses, effects, opcodes seen (see <see cref="Aion2OwnActivity"/>).</summary>
     public Aion2OwnActivity Own { get; } = new();
 

@@ -123,9 +123,30 @@ public static class SelfCheck
             && !statsJson.Contains("Copain") && !statsJson.Contains("Slash") && withStats.Fight.Id == payload?.Fight.Id && withStats.Fight.Damage == 4700;
         bool noStats = !json.Contains("\"stats\"") && payload?.Stats is null
             && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, new StatSnapshot(t0, new Dictionary<int, int> { [9999] = 1 }))?.Stats is null;
+        // Boulenbouche's stat window (Stacy, 2026-11-29, no buff): ATQ 3429, Precision 1036, CRIT 1443, RES aux CRIT 381, DEF 14702, Esquive 235, PV 18738.
+        // The live table the 1.1.92 meter sent at a boss fight (crit 1356 and accuracy 757 with the fight's buffs, no 318 nor 430: they come only with the
+        // whole table 0x4936) gave CRIT 1479, Precision 844, RES 364. The sheet below is that table with the whole table's parts (318 272, 430 490 = Dexterity
+        // 49 x 10, 116 + 312) and without the buffs; HP 17099 x 1.0958 = 18737.08, rounded up, is the fight's own table to the point.
+        var live = new Dictionary<int, int>
+        {
+            [19] = 408, [28] = 3672, [31] = 786, [33] = 430, [44] = 800, [50] = 90, [52] = 1670, [56] = 178, [104] = 757, [110] = 461, [128] = 1356, [133] = 364,
+            [193] = 17099, [196] = 958, [307] = 9216, [317] = 1890, [379] = 6335, [425] = 1812, [426] = 3510, [427] = 1160, [429] = 910, [442] = 3079, [443] = 1618, [520] = 200,
+        };
+        var sheet = new Dictionary<int, int>(live)
+        {
+            [1] = 86, [2] = 49, [5] = 53, [128] = 1323, [104] = 657, [318] = 272, [430] = 490, [116] = 200, [312] = 12, [428] = 1120, [425] = 1801, [52] = 1667,
+        };
+        var game = new Upload.ForgeUpload.StatTotals(1443, 381, 1036, 461, 3429, 14702, 235, 18738);
+        var fromLive = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, new StatSnapshot(t0, live))?.Stats;
+        var fromSheet = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, new StatSnapshot(t0, live), new StatSnapshot(t0.AddMinutes(-20), sheet));
+        string sheetJson = fromSheet is null ? "" : Upload.ForgeUpload.ToJson(fromSheet);
+        bool window = fromSheet?.Stats is { } ws && ws.Totals == game && ws.Basis == Upload.ForgeUpload.SheetBasis && ws.Raw[318] == 272 && ws.Raw[430] == 490
+            && !ws.Raw.ContainsKey(1) && sheetJson.Contains("\"basis\":\"sheet\"") && sheetJson.Contains("\"critResist\":381") && sheetJson.Contains("\"hp\":18738")
+            && fromLive is { Basis: Upload.ForgeUpload.LiveBasis, Totals: { Crit: 1479, Accuracy: 844, CritResist: 364, Attack: 3432, Hp: 18738 } };
         Console.WriteLine($"  -> only my own hits ({own}), only to the forge ({site}), not for a non-boss ({notBoss}) or a short fight ({tooShort}), same fight = same id ({sameId})");
         Console.WriteLine($"  -> my own stats go with it, listed ids only, right totals ({stats}); no stat table = no stats field ({noStats})");
-        return own && site && notBoss && tooShort && sameId && stats && noStats;
+        Console.WriteLine($"  -> the whole table (sheet) wins over the fight's live table and gives the stat window's numbers ({window})");
+        return own && site && notBoss && tooShort && sameId && stats && noStats && window;
     }
 
     /// <summary>

@@ -147,6 +147,12 @@ public sealed class Aion2FrameDecoder
             return Array.Empty<DamageEvent>();
         }
 
+        if (opcode == StatSheetOpcode)
+        {
+            DecodeStatSheet(frame, timestamp);
+            return Array.Empty<DamageEvent>();
+        }
+
         if (opcode == ChestRewardOpcode)
         {
             Aion2Chest.NoteOpened(timestamp);
@@ -482,6 +488,8 @@ public sealed class Aion2FrameDecoder
     /// <summary>The rewards of a chest just opened (bytes 15 57; Kinah first, then the items): seen only when the dungeon's end chest was opened, twice in 150
     /// recordings (Stacy, 2026-11-20 22:18 at the end of Ludra, 2026-11-21 22:13 his recording of it). See <see cref="Aion2Chest"/>.</summary>
     private const int ChestRewardOpcode = 0x1557;
+    /// <summary>The local player's whole stat table, the one the game's stat window shows (bytes 49 36, SkeeveTV's "attributes" frame): see <see cref="DecodeStatSheet"/>.</summary>
+    private const int StatSheetOpcode = 0x4936;
     private const int ActorTargetOpcode = 0x3238, OwnTargetOpcode = 0x3138, PlayerGoneOpcode = 0x4736;
 
     private const int DodgeSkillId = 11000100;
@@ -1608,6 +1616,31 @@ public sealed class Aion2FrameDecoder
         }
 
         _entities.Own.NoteCast(timestamp, skillId, (int)Math.Clamp(target, 0, 10_000_000));
+    }
+
+    /// <summary>
+    /// The local player's whole stat table (0x4936, layout by SkeeveTV: opcode | 00 00 | varint n | n x (stat id u16 LE, value i32 LE) | 8 bytes; no entity,
+    /// it is only ever the own character's). Sent at login, at every zone change and when an attribute moves, always whole (134 to 144 ids in 25 of Stacy's
+    /// recordings, 2026-11-09 to 11-27) and with the parts the 0x4A36 updates never carry: 104 + 318 (accuracy), 430 (crit resist +), 116 + 312 (evasion) and
+    /// the six main attributes (ids 1..6). It is the table the game's stat window is made from (Stacy, 2026-11-29: the forge's crit resist and accuracy
+    /// were off without it). A table without the attributes is a stand-in the game puts on in some places (2026-11-27 11:24, 62 ids, 24 850 HP): it
+    /// goes into the live table, never into the character's stat sheet. A frame that does not read to its last byte is ignored.
+    /// </summary>
+    private void DecodeStatSheet(ReadOnlySpan<byte> frame, DateTime timestamp)
+    {
+        int p = 4;
+        if (frame.Length < 6 || frame[2] != 0 || frame[3] != 0 || !TryReadVarint(frame, ref p, out long count) || count is < 1 or > 1000 || frame.Length != p + count * 6 + 8)
+        {
+            return;
+        }
+
+        var values = new List<(int Id, int Value)>((int)count);
+        for (long i = 0; i < count; i++, p += 6)
+        {
+            values.Add((BinaryPrimitives.ReadUInt16LittleEndian(frame[p..]), BinaryPrimitives.ReadInt32LittleEndian(frame[(p + 2)..])));
+        }
+
+        _entities.NoteStatSheet(timestamp, values);
     }
 
     /// <summary>
