@@ -151,11 +151,47 @@ public static class SelfCheck
         var named = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, npcIdOf: id => id == boss ? 2000002 : null);
         bool npcName = elite?.Fight is { Boss: "Archer Draconute", BossId: 2000002 } && named?.Fight is { Boss: "Bargott", BossId: 2000002 }
             && payload?.Fight.BossId == 0 && Upload.ForgeUpload.IsPlaceholderName("0x000062C0") && !Upload.ForgeUpload.IsPlaceholderName("Bargott");
+        // The Genus Insight goes with the fight (Stacy, 2026-11-29): the five boards of the real login frame 0x0090 of 2026-10-05 (SkeeveTV's capture and
+        // check against the pet window, MIT), through the shipped opcodes.json and the decoder: Cognia maxed (level 10, 9 lines, Boss attack 14 first,
+        // Iron wall 1.45 %), Fera level 7 / 31800 (HP 43, Fera attack 5, PvE accuracy 27 ...). No lock flag is known: no "locked" in the JSON.
+        byte[] genusBody = Convert.FromHexString("00905a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+            + "02020a0000000000000000000000030109000532000e00000000000000fb01028d01090000000000000002046e001e00000000000000030413000c00000000000000040413000600000000000000bb05018e0106000000000000000604bd019100000000000000070450021d00000000000000080468001900000000000000ab0209000000000000000000000000010000000000000000000000020000000000000000000000030000000000000000000000aa040000000000000000000000050000000000000000000000060000000000000000000000070000000000000000000000aa0800000000000000000000000309000000000000000000000000010000000000000000000000020000000000000000000000aa030000000000000000000000040000000000000000000000050000000000000000000000060000000000000000000000aa070000000000000000000000080000000000000000000000030307000000387c0000000000000301070003c1002b00000000000000010291010500000000000000aa02036e001b000000000000000303c1003c00000000000000040291010900000000000000050194010900000000000000aa0601c70006000000000000000207000000000000000000000000010000000000000000000000020000000000000000000000aa030000000000000000000000040000000000000000000000050000000000000000000000060000000000000000000000aa0307000000000000000000000000010000000000000000000000020000000000000000000000030000000000000000000000aa040000000000000000000000050000000000000000000000060000000000000000000000040407000000e2040000000000000301070002c7001400000000000000aa0102a001110000000000000002019e0107000000000000000301c1000f0000000000000004029c010800000000000000aa05019c01050000000000000006019a013a000000000000000207000000000000000000000000010000000000000000000000aa020000000000000000000000030000000000000000000000040000000000000000000000050000000000000000000000aa0600000000000000000000000307000000000000000000000000010000000000000000000000020000000000000000000000aa030000000000000000000000040000000000000000000000050000000000000000000000060000000000000000000000aa050507000000b0040000000000000301070001a4010a000000000000000101a8010e000000000000000202a8010d00000000000000030339006100000000000000aa0402a20149000000000000000502a3010e000000000000000601a8010d000000000000000207000000000000000000000000aa010000000000000000000000020000000000000000000000030000000000000000000000040000000000000000000000aa0500000000000000000000000600000000000000000000000307000000000000000000000000010000000000000000000000aa020000000000000000000000030000000000000000000000040000000000000000000000050000000000000000000000aa0600000000000000000000000606070000000019000000000000030107000262000600000000000000010334004f0000000000000002034f021200000000000000aa03012c001c0000000000000004034b020b000000000000000503ff001700000000000000060180000600000000000000aa0207000000000000000000000000010000000000000000000000020000000000000000000000030000000000000000000000aa0400000000000000000000000500000000000000000000000600000000000000000000000307000000000000000000000000aa0100000000000000000000000200000000000000000000000300000000000000000000000400000000000000000000002a05000000000000000000000006000000000000000000000001");
+        var genusWire = new List<byte>();
+        for (int length = genusBody.Length + 4; ; length >>= 7)
+        {
+            if (length < 0x80)
+            {
+                genusWire.Add((byte)length);
+                break;
+            }
+
+            genusWire.Add((byte)(length & 0x7f | 0x80));
+        }
+
+        genusWire.AddRange(genusBody);
+        IReadOnlyList<Aion2.Aion2GenusBoard>? boards;
+        using (var genusSource = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load()))
+        {
+            genusSource.Ingest(new Aion2.Capture.TcpSegment(t0, "10.0.0.1:7777", "192.168.0.2:50000", 400, genusWire.ToArray(), FromServer: true));
+            boards = ((Aion2.Aion2EntityDirectory)genusSource.Entities).LocalGenus;
+        }
+
+        var withGenus = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, genus: boards);
+        string genusJson = withGenus is null ? "" : Upload.ForgeUpload.ToJson(withGenus);
+        var g = withGenus?.Genus?.Boards.ToDictionary(b => b.Id);
+        string Lines(int id) => g is null ? "" : string.Join(" ", g[id].Lines.Select(l => $"{l.Page}.{l.Slot}:{l.Stat}={l.Value}"));
+        bool genus = g is { Count: 5 } && g[2] is { Key: "cognia", Level: 10, Progress: 0 } && g[2].Lines.Count == 9 && g[2].Lines[0] is { Stat: 50, Value: 14, Grade: 5 }
+            && g[2].Lines[6] is { Stat: 445, Value: 145 } && g[3] is { Key: "fera", Level: 7, Progress: 31800 } && g[6].Key == "specia"
+            && Lines(3) == "1.0:193=43 1.1:401=5 1.2:110=27 1.3:193=60 1.4:401=9 1.5:404=9 1.6:199=6"
+            && genusJson.Contains("\"genus\":{\"boards\":[{\"id\":2,\"key\":\"cognia\",\"level\":10") && !genusJson.Contains("locked")
+            && withGenus!.Fight.Id == payload?.Fight.Id && !json.Contains("\"genus\"") && payload?.Genus is null
+            && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, genus: [])?.Genus is null;
+        Console.WriteLine($"  -> my Genus Insight goes with it: five boards, levels, lines and grades as the pet window showed them; none known = no genus field ({genus})");
         Console.WriteLine($"  -> an unnamed elite gets its French NPC name and its NPC id as bossId ({npcName})");
         Console.WriteLine($"  -> only my own hits ({own}), only to the forge ({site}), not for a non-boss ({notBoss}) or a short fight ({tooShort}), same fight = same id ({sameId})");
         Console.WriteLine($"  -> my own stats go with it, listed ids only, right totals ({stats}); no stat table = no stats field ({noStats})");
         Console.WriteLine($"  -> the whole table (sheet) wins over the fight's live table and gives the stat window's numbers ({window})");
-        return own && site && notBoss && tooShort && sameId && stats && noStats && window && npcName;
+        return own && site && notBoss && tooShort && sameId && stats && noStats && window && npcName && genus;
     }
 
     /// <summary>

@@ -10,7 +10,7 @@ namespace AionDPS.Upload;
 /// <summary>
 /// The local player's boss fights sent to Aion 2 Forge (Stacy's site, aion2-forge.stacysview.workers.dev; Stacy, 2026-11-28: "automatically").
 /// Only the player's own damage: per skill, hits, damage, crits, perfect, double and parried hits, plus the share of the group's damage - never
-/// another player's numbers, never the chat. With it the player's own stat table, a short list of ids (<see cref="StatIds"/>), from the game's whole table when there is one (<see cref="SheetBasis"/>). Nothing goes to aiondps.com (Skeeve's site): <see cref="UploadClient"/> stays switched off.
+/// another player's numbers, never the chat. With it the player's own Genus Insight boards (<see cref="Genus"/>) and stat table, a short list of ids (<see cref="StatIds"/>), from the game's whole table when there is one (<see cref="SheetBasis"/>). Nothing goes to aiondps.com (Skeeve's site): <see cref="UploadClient"/> stays switched off.
 /// The site links a character to the first install that sends for it (<see cref="MeterSettings.ForgeInstallKey"/>), so no one else can post as them.
 /// </summary>
 public static class ForgeUpload
@@ -37,7 +37,17 @@ public static class ForgeUpload
     /// <summary>The local player's stat table: only the ids of <see cref="StatIds"/>, percentages in hundredths as the frame sends them; <paramref name="Basis"/> see <see cref="SheetBasis"/>.</summary>
     public sealed record Stats(long At, IReadOnlyDictionary<int, int> Raw, StatTotals Totals, string Basis = LiveBasis);
 
-    public sealed record Payload(string Version, string Install, Character Character, Fight Fight, Stats? Stats = null);
+    /// <summary>One rolled Genus line: preset page 1..3, slot 0..8, stat id, value as the game sends it (percent stats in hundredths), grade 1..5
+    /// (white, green, blue, gold, orange; 0 unknown). <paramref name="Locked"/> stays null: the frame's lock flag is not known (left out of the JSON).</summary>
+    public sealed record GenusLine(int Page, int Slot, int Stat, long Value, int Grade, bool? Locked = null);
+
+    /// <summary>One Genus Insight board: id 2 Cognia .. 6 Specia, its key, level 1..10, progress and the lines of its three pages.</summary>
+    public sealed record GenusBoard(int Id, string Key, int Level, long Progress, IReadOnlyList<GenusLine> Lines);
+
+    /// <summary>The local player's Genus Insight (Stacy, 2026-11-29: "Genus Insight" on the forge): the five boards of the login frame.</summary>
+    public sealed record Genus(IReadOnlyList<GenusBoard> Boards);
+
+    public sealed record Payload(string Version, string Install, Character Character, Fight Fight, Stats? Stats = null, Genus? Genus = null);
 
     // no "stats": null for a player whose stat table has not come yet: the field is left out, as an older meter does
     private static readonly JsonSerializerOptions Json = new()
@@ -120,14 +130,29 @@ public static class ForgeUpload
         return new Stats(new DateTimeOffset(at).ToUnixTimeMilliseconds(), raw, Totals(raw), basis);
     }
 
+    /// <summary>The Genus sent with a fight, or null without boards (a meter started after the login).</summary>
+    public static Genus? GenusOf(IReadOnlyList<Aion2.Aion2GenusBoard>? boards)
+    {
+        if (boards is null || boards.Count == 0)
+        {
+            return null;
+        }
+
+        return new Genus(boards.OrderBy(b => b.Id)
+            .Select(b => new GenusBoard(b.Id, b.Key, b.Level, b.Progress,
+                b.Lines.OrderBy(l => l.Page).ThenBy(l => l.Slot).Select(l => new GenusLine(l.Page, l.Slot, l.StatId, l.Value, l.Grade)).ToList()))
+            .ToList());
+    }
+
     /// <summary>The upload of a filed fight, or null when it is not the local player's boss fight: no own damage, too short, or the target the
     /// player hit most is not a boss (<paramref name="isBoss"/>, asked with the fight's own ids while they are still live). <paramref name="sheet"/> is
     /// the local player's stat sheet (the game's whole table, without the fight's buffs) and goes when there is one; else <paramref name="stats"/>, the
     /// live table at the fight (only the ids of <see cref="StatIds"/> go).
     /// <paramref name="npcIdOf"/> gives the game's NPC id of the target (sent as bossId, and its French name from npc_names.json when the fight only
-    /// knows the placeholder "0x000062C0": NameFor knows boss_npcs.json only, while IsBoss also takes big elites - Stacy, 2026-11-29).</summary>
+    /// knows the placeholder "0x000062C0": NameFor knows boss_npcs.json only, while IsBoss also takes big elites - Stacy, 2026-11-29).
+    /// <paramref name="genus"/> is the local player's Genus Insight (<see cref="GenusOf"/>), left out when unknown.</summary>
     public static Payload? Build(FightDetail fight, string characterName, int serverId, string install, string version, Func<int, bool> isBoss,
-        StatSnapshot? stats = null, StatSnapshot? sheet = null, Func<int, int?>? npcIdOf = null)
+        StatSnapshot? stats = null, StatSnapshot? sheet = null, Func<int, int?>? npcIdOf = null, IReadOnlyList<Aion2.Aion2GenusBoard>? genus = null)
     {
         if (serverId <= 0 || string.IsNullOrWhiteSpace(characterName) || fight.Summary.Duration < MinDuration)
         {
@@ -181,7 +206,7 @@ public static class ForgeUpload
         string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{characterName}|{serverId}|{startMs}|{boss}")))[..32].ToLowerInvariant();
         return new Payload(version, install, new Character(characterName, serverId),
             new Fight(id, boss, Math.Max(0, npcId), startMs, (long)fight.Summary.Duration.TotalMilliseconds, damage, Math.Max(1, friends.Count), damage / (double)groupDamage, skills),
-            StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis));
+            StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis), GenusOf(genus));
     }
 
     /// <summary>No real name: empty, or the "0x0000ABCD" the window shows for an entity it cannot name.</summary>

@@ -251,6 +251,12 @@ public sealed class Aion2FrameDecoder
                 DecodeAvoid(frame, timestamp, fields, layout.LittleEndian);
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.PetList:
+                // the same login frame carries the Genus Insight boards (Aion2Genus, layout by SkeeveTV)
+                if (Aion2Genus.Parse(frame) is { } genus)
+                {
+                    _entities.NoteLocalGenus(genus);
+                }
+
                 DecodePetList(frame, timestamp);
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.PetSouls:

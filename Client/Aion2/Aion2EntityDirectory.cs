@@ -572,6 +572,30 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
+    private IReadOnlyList<Aion2GenusBoard>? _genus;
+
+    /// <summary>The local player's Genus Insight boards (login frame 0x0090, see <see cref="Aion2Genus"/>), or null before one arrived (a meter started
+    /// after the login). The game sends it at each login, before the character record, so it is the character the next record names.</summary>
+    public IReadOnlyList<Aion2GenusBoard>? LocalGenus
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _genus;
+            }
+        }
+    }
+
+    /// <summary>Replaces the local player's Genus Insight boards.</summary>
+    public void NoteLocalGenus(IReadOnlyList<Aion2GenusBoard> boards)
+    {
+        lock (_gate)
+        {
+            _genus = boards.ToList();
+        }
+    }
+
     /// <summary>What the local player did - skill uses, effects, opcodes seen (see <see cref="Aion2OwnActivity"/>).</summary>
     public Aion2OwnActivity Own { get; } = new();
 
