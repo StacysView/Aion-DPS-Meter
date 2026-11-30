@@ -1100,6 +1100,8 @@ public partial class MainWindow : Window
     /// <summary>How long after the last hit a finished fight is filed in the history (and sent to the Forge) on its own,
     /// without waiting for a reset or the next fight (Stacy, 2026-11-30: "apres 1 minute max, le combat s'envoie").</summary>
     private static readonly TimeSpan IdleFileAfter = TimeSpan.FromSeconds(60);
+    /// <summary>Past this, the fight is filed and the screen cleared even if a boss still looks unfinished.</summary>
+    private static readonly TimeSpan IdleForceAfter = TimeSpan.FromMinutes(3);
     private DateTime? _idleLastHit;
     private DateTime _idleLastHitSeenAt;
     private DateTime? _idleFiledHit;
@@ -1133,7 +1135,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (lastHit is null || lastHit == _idleFiledHit || now - _idleLastHitSeenAt < IdleFileAfter || BossFightUnfinished())
+        // a boss seen hurt but alive (a phase without hits) holds the reset - but never past IdleForceAfter: a boss met earlier
+        // and left alive, or a death the meter missed, kept the last fight on screen forever (Stacy, 2026-11-30)
+        if (lastHit is null || lastHit == _idleFiledHit || now - _idleLastHitSeenAt < IdleFileAfter
+            || (now - _idleLastHitSeenAt < IdleForceAfter && BossFightUnfinished()))
         {
             return;
         }
