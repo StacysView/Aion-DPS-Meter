@@ -1093,7 +1093,53 @@ public partial class MainWindow : Window
         {
             _historyTickCounter = 0;
             RecordFinishedFights(flushAll: false);
+            FileIdleFight();
         }
+    }
+
+    /// <summary>How long after the last hit a finished fight is filed in the history (and sent to the Forge) on its own,
+    /// without waiting for a reset or the next fight (Stacy, 2026-11-30: "apres 1 minute max, le combat s'envoie").</summary>
+    private static readonly TimeSpan IdleFileAfter = TimeSpan.FromSeconds(60);
+    private DateTime? _idleLastHit;
+    private DateTime _idleLastHitSeenAt;
+    private DateTime? _idleFiledHit;
+
+    /// <summary>Files the fight on screen once nobody has hit anything for <see cref="IdleFileAfter"/> (wall clock, so the
+    /// packets' own clock does not matter). Never while a boss is hurt but alive (a phase without hits is not the end), never
+    /// twice for the same last hit, never in history mode. The screen is not cleared: the next fight still resets it as before.</summary>
+    private void FileIdleFight()
+    {
+        if (_historyMode)
+        {
+            return;
+        }
+
+        IReadOnlyList<DamageEvent> all = _aggregator.Events;
+        DateTime? lastHit = null;
+        for (int i = all.Count - 1; i >= 0; i--)
+        {
+            if (!all[i].IsHeal)
+            {
+                lastHit = all[i].Timestamp;
+                break;
+            }
+        }
+
+        DateTime now = DateTime.UtcNow;
+        if (lastHit != _idleLastHit)
+        {
+            _idleLastHit = lastHit;
+            _idleLastHitSeenAt = now;
+            return;
+        }
+
+        if (lastHit is null || lastHit == _idleFiledHit || now - _idleLastHitSeenAt < IdleFileAfter || BossFightUnfinished())
+        {
+            return;
+        }
+
+        _idleFiledHit = lastHit;
+        RecordFinishedFights(flushAll: true);
     }
 
     /// <summary>
