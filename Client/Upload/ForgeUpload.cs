@@ -77,6 +77,8 @@ public static class ForgeUpload
         104, 318, 427, 110, 284,
         // defense 52 + 307 (426 mult), HP 193 (196 mult), evasion 116 + 312 (428 mult)
         52, 307, 426, 193, 196, 116, 312, 428,
+        // MP 199 (197 mult), combat speed 282 (p), move speed 205 (p), multi-hit 146 (p) - the calculator shows the whole stat window (Stacy, 2026-11-30)
+        199, 197, 282, 205, 146,
     };
 
     private static readonly HashSet<int> StatIdSet = new(StatIds);
