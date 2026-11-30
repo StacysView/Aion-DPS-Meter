@@ -1106,7 +1106,7 @@ public partial class MainWindow : Window
 
     /// <summary>Files the fight on screen once nobody has hit anything for <see cref="IdleFileAfter"/> (wall clock, so the
     /// packets' own clock does not matter). Never while a boss is hurt but alive (a phase without hits is not the end), never
-    /// twice for the same last hit, never in history mode. The screen is not cleared: the next fight still resets it as before.</summary>
+    /// twice for the same last hit, never in history mode. The screen is then cleared (1.1.98).</summary>
     private void FileIdleFight()
     {
         if (_historyMode)
@@ -1139,7 +1139,9 @@ public partial class MainWindow : Window
         }
 
         _idleFiledHit = lastHit;
-        RecordFinishedFights(flushAll: true);
+        // files the fight (and sends it to the Forge), then clears the screen: no more last fight's damage left on display
+        // (Stacy, 2026-11-30: "qu'il se mette vraiment tout seul a reset apres 1 minute")
+        ClearDamageData();
     }
 
     /// <summary>
