@@ -24,9 +24,6 @@ public static class SelfCheck
         ok &= RunToolbarIconScenario();
         ok &= RunLiveAggregatorScenario();
         ok &= RunGameEventTimersScenario();
-        ok &= RunLowDpsTeaseScenario();
-        ok &= RunTeasePhrasesScenario();
-        ok &= RunTeaseSoundFileScenario();
         ok &= RunRecordingKeptScenario();
         ok &= SelfCheckAion2.Run();
         ok &= SelfCheckThemes.Run();
@@ -38,7 +35,6 @@ public static class SelfCheck
         ok &= SelfCheckBossCast.Run();
         ok &= SelfCheckOwnActivity.Run();
         ok &= SelfCheckRecap.Run();
-        ok &= SelfCheckChristmas.Run();
         ok &= SelfCheckRunDeaths.Run();
         ok &= SelfCheckStagger.Run();
         ok &= SelfCheckTinyUnnamed.Run();
@@ -243,7 +239,7 @@ public static class SelfCheck
         // network card or the character name do, and "" is no name, like none.
         var running = new MeterSettings { CaptureAdapterId = null, Aion2CharacterName = "Boulenbouche" };
         bool sameCapture = new MeterSettings { CaptureAdapterId = "", Aion2CharacterName = " Boulenbouche ", ShugoReminder = true }.CaptureKey() == running.CaptureKey()
-            && new MeterSettings { Aion2CharacterName = "Boulenbouche", TeaseSound = false }.CaptureKey() == running.CaptureKey();
+            && new MeterSettings { Aion2CharacterName = "Boulenbouche", ShugoReminder = false }.CaptureKey() == running.CaptureKey();
         bool changedCapture = new MeterSettings { CaptureAdapterId = @"\Device\NPF_{1}", Aion2CharacterName = "Boulenbouche" }.CaptureKey() != running.CaptureKey()
             && new MeterSettings { Aion2CharacterName = "Aahz" }.CaptureKey() != running.CaptureKey();
         Console.WriteLine($"  -> a restarted capture goes on writing the same file, both segments read back: {bothKept}");
@@ -287,234 +283,6 @@ public static class SelfCheck
         Console.WriteLine($"  -> the Shugo reminders for 21:00: 'soon' from 20:55, 'open' from 21:00 to 21:03: {reminder}");
         Console.WriteLine($"  -> written 2h20 / 20 min / 4:05: {text}");
         return site && open && midnight && threeMinutes && reminder && text;
-    }
-
-    /// <summary>
-    /// The boss-death banner's rules (see <see cref="LowDpsTease"/>), on a 60 s fight on a boss with
-    /// one add. The group: A 30,000 DPS, B 25,000 (half on the add), healer C 2,000, D 10,000 but dead
-    /// three times, E 12,000 and dead once; F a stranger alongside at 3,000.
-    /// </summary>
-    private static bool RunLowDpsTeaseScenario()
-    {
-        Console.WriteLine("[selftest] Banner at a boss's death:");
-        const int a = 1, b = 2, c = 3, d = 4, e = 5, f = 6, boss = 100, add = 101;
-        var start = new DateTime(2026, 10, 10, 14, 0, 0, DateTimeKind.Utc);
-        var dpsOf = new Dictionary<int, long> { [a] = 30_000, [b] = 25_000, [d] = 10_000, [e] = 12_000, [f] = 3_000 };
-        var fight = new List<DamageEvent>();
-        for (int s = 0; s < 60; s++)
-        {
-            var at = start.AddSeconds(s);
-            foreach ((int who, long dps) in dpsOf)
-            {
-                fight.Add(new DamageEvent(at, who, who == b && s % 2 == 1 ? add : boss, dps, IsHeal: false));
-            }
-
-            if (s % 10 == 0)
-            {
-                fight.Add(new DamageEvent(at, c, boss, 20_000, IsHeal: false));
-            }
-        }
-
-        fight.Add(new DamageEvent(start.AddSeconds(60), a, boss, 30_000, IsHeal: false));
-        var deaths = new Dictionary<int, int> { [d] = 4, [e] = 3 }; // 4 deaths make a line, 3 do not (Stacy, 2026-10-17)
-        int DeathsOf(int id) => deaths.GetValueOrDefault(id);
-        var group = new HashSet<int> { a, b, c, d, e };
-        var present = new[] { a, b, c, d, e, f };
-        var lines = LowDpsTease.Pick(fight, boss, present, group.Contains, DeathsOf);
-        // C (2,000) and E (12,000) are under half of A and B's average (27,750); D's four deaths say
-        // more than his 10,000; E's one death is no news. F is no member. A opens it as MVP.
-        bool rules = lines.Select(l => (l.PlayerId, l.Kind)).SequenceEqual(new[]
-            { (a, TeaseKind.Mvp), (c, TeaseKind.LowDps), (d, TeaseKind.Deaths), (e, TeaseKind.LowDps) })
-            && lines[2].Deaths == 4 && Math.Abs(lines[0].Dps - 30_500) < 1;
-
-        var strong = fight.Where(ev => ev.SourceObjectId is a or b).ToList();
-        bool noTeaseNoMvp = LowDpsTease.Pick(strong, boss, new[] { a, b }, group.Contains, _ => 0).Count == 0;
-        // A pair: E is judged against A alone - 12,000, under half of 30,500.
-        var pair = fight.Where(ev => ev.SourceObjectId is a or e).ToList();
-        var pairLines = LowDpsTease.Pick(pair, boss, new[] { a, e }, group.Contains, _ => 0);
-        bool pairRule = pairLines.Select(l => l.PlayerId).SequenceEqual(new[] { a, e });
-        var shortFight = fight.Where(ev => ev.Timestamp < start.AddSeconds(15)).ToList();
-        bool tooShort = LowDpsTease.Pick(shortFight, boss, present, group.Contains, DeathsOf).Count == 0;
-        var solo = fight.Where(ev => ev.SourceObjectId is d or f).ToList();
-        bool soloNobody = LowDpsTease.Pick(solo, boss, new[] { d, f }, id => id == d, DeathsOf).Count == 0;
-
-        var deck = new PhraseDeck(45, new Random(7));
-        var firstRound = Enumerable.Range(0, 45).Select(_ => deck.Draw()).ToList();
-        bool allOnce = firstRound.Distinct().Count() == 45;
-        bool noTwiceInARow = true;
-        int previous = firstRound[^1];
-        for (int i = 0; i < 45 * 20; i++)
-        {
-            int next = deck.Draw();
-            noTwiceInARow &= next != previous;
-            previous = next;
-        }
-
-        static bool IsWav(byte[] wav, double seconds) => wav.Length > 44 && System.Text.Encoding.ASCII.GetString(wav, 0, 4) == "RIFF"
-            && System.Text.Encoding.ASCII.GetString(wav, 8, 4) == "WAVE"
-            && BitConverter.ToInt32(wav, 40) == wav.Length - 44
-            && Math.Abs((wav.Length - 44) / 2.0 / 22050 - seconds) < 0.05;
-        bool sound = IsWav(TeaseSound.Wav(), 2.06) && IsWav(TeaseSound.Fanfare(), 2.75);
-
-        Console.WriteLine($"  -> MVP, then the low DPS (healer included) and the deaths, one line each, lowest first: {rules}");
-        Console.WriteLine($"  -> nobody far behind or dead twice: no banner, not even the MVP: {noTeaseNoMvp}");
-        Console.WriteLine($"  -> a pair: the other one is the reference: {pairRule}");
-        Console.WriteLine($"  -> a fight under 20 s, or a boss killed solo, shows nothing: {tooShort && soloNobody}");
-        Console.WriteLine($"  -> 45 draws give the 45 phrases, and none comes twice in a row over 20 decks: {allOnce && noTwiceInARow}");
-        Console.WriteLine($"  -> the sad trombone (2 s) and the MVP's fanfare (2.75 s) are valid WAVs: {sound}");
-        return rules && noTeaseNoMvp && pairRule && tooShort && soloNobody && allOnce && noTwiceInARow && sound;
-    }
-
-    /// <summary>Which sound file the banner plays (see <see cref="TeaseSound.SoundFile"/>): none, then the
-    /// one shipped in assets/sounds (mp3 before wav), and a player's own in the data folder over it.</summary>
-    private static bool RunTeaseSoundFileScenario()
-    {
-        Console.WriteLine("[selftest] Banner sound files (shipped, then one's own):");
-        string root = Path.Combine(Path.GetTempPath(), "aiondps-sounds-" + Guid.NewGuid().ToString("N"));
-        string data = Path.Combine(root, "data"), install = Path.Combine(root, "install"), sounds = Path.Combine(install, "assets", "sounds");
-        try
-        {
-            Directory.CreateDirectory(data);
-            Directory.CreateDirectory(sounds);
-            bool none = TeaseSound.SoundFile("Fanfare", data, install) is null;
-            File.WriteAllBytes(Path.Combine(sounds, "Fanfare.wav"), new byte[] { 1 });
-            bool shipped = TeaseSound.SoundFile("Fanfare", data, install) == Path.Combine(sounds, "Fanfare.wav");
-            File.WriteAllBytes(Path.Combine(sounds, "Fanfare.mp3"), new byte[] { 1 });
-            bool mp3First = TeaseSound.SoundFile("Fanfare", data, install) == Path.Combine(sounds, "Fanfare.mp3");
-            File.WriteAllBytes(Path.Combine(data, "fanfare.mp3"), new byte[] { 1 });
-            string? own = TeaseSound.SoundFile("Fanfare", data, install);
-            bool ownWins = own is not null && string.Equals(own, Path.Combine(data, "Fanfare.mp3"), StringComparison.OrdinalIgnoreCase);
-            bool otherName = TeaseSound.SoundFile("Trombone", data, install) is null;
-
-            // Halloween (Stacy, 2026-10-15): from 20 October to 4 November the sounds of
-            // assets/sounds/halloween take turns - mvp_* for the MVP, taquin_* for the teased - after
-            // a player's own file, before the shipped one.
-            string halloween = Path.Combine(sounds, "halloween");
-            Directory.CreateDirectory(halloween);
-            foreach (string name in new[] { "mvp_a.wav", "mvp_b.wav", "taquin_a.wav" })
-            {
-                File.WriteAllBytes(Path.Combine(halloween, name), new byte[] { 1 });
-            }
-
-            var oct15 = new DateTime(2026, 10, 15, 21, 0, 0);
-            var oct31 = new DateTime(2026, 10, 31, 21, 0, 0);
-            string? Sound(bool fanfare, DateTime day, int index) => TeaseSound.SoundFor(fanfare, day, data, install, count => index % count);
-            // The player's own fanfare.mp3 (above) is still there: it wins, Halloween or not.
-            bool ownFirst = string.Equals(Sound(true, oct15, 0), Path.Combine(data, "Fanfare.mp3"), StringComparison.OrdinalIgnoreCase)
-                && string.Equals(Sound(true, oct31, 0), Path.Combine(data, "Fanfare.mp3"), StringComparison.OrdinalIgnoreCase)
-                && Sound(false, oct15, 0) is null;
-            File.Delete(Path.Combine(data, "fanfare.mp3"));
-            bool turns = Sound(true, oct31, 0) == Path.Combine(halloween, "mvp_a.wav") && Sound(true, oct31, 1) == Path.Combine(halloween, "mvp_b.wav")
-                && Sound(false, oct31, 1) == Path.Combine(halloween, "taquin_a.wav");
-            bool rest = Sound(true, oct15, 0) == Path.Combine(sounds, "Fanfare.mp3");
-            File.WriteAllBytes(Path.Combine(data, "trombone.wav"), new byte[] { 1 });
-            bool ownOverHalloween = string.Equals(Sound(false, oct31, 0), Path.Combine(data, "Trombone.wav"), StringComparison.OrdinalIgnoreCase);
-
-            // The MVP's jingles of assets/sounds/mvp take turns all year with the shipped fanfare (Stacy,
-            // 2026-10-15) - after a player's own file, under Halloween's.
-            string mvp = Path.Combine(sounds, "mvp");
-            Directory.CreateDirectory(mvp);
-            File.WriteAllBytes(Path.Combine(mvp, "mvp_a.wav"), new byte[] { 1 });
-            File.WriteAllBytes(Path.Combine(mvp, "mvp_b.wav"), new byte[] { 1 });
-            bool mvpTurns = Sound(true, oct15, 0) == Path.Combine(sounds, "Fanfare.mp3") && Sound(true, oct15, 1) == Path.Combine(mvp, "mvp_a.wav")
-                && Sound(true, oct15, 2) == Path.Combine(mvp, "mvp_b.wav") && Sound(true, oct31, 0) == Path.Combine(halloween, "mvp_a.wav");
-
-            // The teasing sounds of assets/sounds/taquin take turns all year the same way (Stacy,
-            // 2026-10-15), in place of the meter's own trombone - under Halloween's too.
-            File.Delete(Path.Combine(data, "trombone.wav"));
-            string taquin = Path.Combine(sounds, "taquin");
-            Directory.CreateDirectory(taquin);
-            File.WriteAllBytes(Path.Combine(taquin, "taquin_a.wav"), new byte[] { 1 });
-            File.WriteAllBytes(Path.Combine(taquin, "taquin_b.wav"), new byte[] { 1 });
-            bool teaseTurns = Sound(false, oct15, 0) == Path.Combine(taquin, "taquin_a.wav") && Sound(false, oct15, 1) == Path.Combine(taquin, "taquin_b.wav")
-                && Sound(false, oct31, 0) == Path.Combine(halloween, "taquin_a.wav");
-
-            // The meter ships what Stacy chose: for Halloween five for the teased and four for the MVP;
-            // the eight MVP jingles; the five teasing sounds.
-            string shippedHalloween = Path.Combine(AppContext.BaseDirectory, "assets", "sounds", "halloween");
-            bool fiveShipped = Directory.Exists(shippedHalloween)
-                && Directory.GetFiles(shippedHalloween, "taquin_*.wav").Length == 5 && Directory.GetFiles(shippedHalloween, "mvp_*.wav").Length == 4;
-            // ...and the Toccata a hidden cube plays on appearing at Halloween (Stacy, 2026-10-20), a real WAV; on by default
-            bool cubeBox = AionDPS.Ui.CubeSound.HalloweenArrival() is Uri box && File.ReadAllBytes(box.LocalPath).AsSpan(0, 4).SequenceEqual("RIFF"u8);
-            string shippedMvp = Path.Combine(AppContext.BaseDirectory, "assets", "sounds", "mvp");
-            string shippedTaquin = Path.Combine(AppContext.BaseDirectory, "assets", "sounds", "taquin");
-            bool eightShipped = Directory.Exists(shippedMvp) && Directory.GetFiles(shippedMvp, "mvp_*.wav").Length == 8
-                && Directory.Exists(shippedTaquin) && Directory.GetFiles(shippedTaquin, "taquin_*.wav").Length == 5;
-
-            // One volume for every sound of the banner, the meter's own included (they are played from
-            // files too); half by default, as the files always were.
-            bool volume = new MeterSettings().SoundVolume == 0.5
-                && TeaseSound.BuiltInFile(fanfare: false) is string trombone && File.ReadAllBytes(trombone).AsSpan(0, 4).SequenceEqual("RIFF"u8)
-                && TeaseSound.BuiltInFile(fanfare: true) is string fanfareFile && new FileInfo(fanfareFile).Length > 40_000;
-            Console.WriteLine($"  -> no file: the meter's own sound; a shipped Fanfare.wav, then Fanfare.mp3 before it: {none && shipped && mp3First}");
-            Console.WriteLine($"  -> a player's own fanfare.mp3 wins over the shipped one; the trombone stays the meter's: {ownWins && otherName}");
-            Console.WriteLine($"  -> on 31 October the Halloween sounds take turns, a player's own still first; on 15 October none: {turns && ownFirst && rest && ownOverHalloween}");
-            Console.WriteLine($"  -> all year the MVP jingles take turns with the shipped fanfare, under Halloween's: {mvpTurns}");
-            Console.WriteLine($"  -> all year the teasing sounds take turns, under Halloween's: {teaseTurns}");
-            Console.WriteLine($"  -> Halloween's 5 + 4, the 8 MVP jingles and the 5 teasing sounds are shipped: {fiveShipped && eightShipped}");
-            Console.WriteLine($"  -> the Halloween Toccata for a hidden cube appearing is shipped, on by default: {cubeBox}");
-            Console.WriteLine($"  -> one volume, half by default; the meter's own sounds written as WAV files to be played at it: {volume}");
-            return none && shipped && mp3First && ownWins && otherName && turns && ownFirst && rest && ownOverHalloween && mvpTurns && teaseTurns
-                && fiveShipped && eightShipped && cubeBox && volume;
-        }
-        finally
-        {
-            try
-            {
-                Directory.Delete(root, recursive: true);
-            }
-            catch (IOException)
-            {
-            }
-        }
-    }
-
-    /// <summary>Every phrase of the banner is there in French and English, with what it fills in (the
-    /// DPS; the name and the DPS or the deaths) - a missing one would show as its raw key.</summary>
-    private static bool RunTeasePhrasesScenario()
-    {
-        Console.WriteLine("[selftest] Teasing phrases (French and English):");
-        var loc = LocalizationManager.Instance;
-        string language = loc.Language;
-        bool ok = true;
-        foreach (string lang in new[] { "fr", "en" })
-        {
-            loc.Language = lang;
-            for (int i = 1; i <= 30; i++)
-            {
-                string text = loc[$"Tease.Phrase.{i}"];
-                ok &= text != $"Tease.Phrase.{i}" && text.Contains("{0}") && !text.Contains("{1}");
-            }
-
-            foreach ((string family, int count) in new[] { ("Named", 40), ("Deaths", 20), ("Mvp", 6), ("Halloween", 11), ("HalloweenDeaths", 6) })
-            {
-                for (int i = 1; i <= count; i++)
-                {
-                    string text = loc[$"Tease.{family}.{i}"];
-                    ok &= text != $"Tease.{family}.{i}" && text.Contains("{0}") && text.Contains("{1}");
-                }
-            }
-
-            ok &= string.Format(loc["Tease.Line"], "Diva", "x") is "Diva : x" or "Diva: x";
-        }
-
-        loc.Language = language;
-
-        // The jokes on the pseudos of Stacy's group (2026-10-15), for them alone, whatever the case.
-        string[] group = { "Boulenbouche", "Azaède", "Kayzia", "bobow", "Mahérann" };
-        bool personal = group.All(name => PersonalTeases.For(name).Count >= 3
-                && PersonalTeases.For(name).All(p => p.Contains("{1}") && string.Format(p, name, "4 200").Contains("4 200")))
-            && PersonalTeases.For("BOULENBOUCHE").Count == PersonalTeases.For("Boulenbouche").Count
-            && PersonalTeases.For("BEON").Count == 0 && PersonalTeases.For("Diva").Count == 0;
-        // Halloween (phrases, sounds, the overlay's look) comes from 20 October to 4 November only
-        // (Stacy, 2026-10-15; first 24 October to 2 November).
-        bool halloween = !Ui.ThemeManager.IsHalloween(new DateTime(2026, 10, 19, 23, 59, 0)) && Ui.ThemeManager.IsHalloween(new DateTime(2026, 10, 20))
-            && Ui.ThemeManager.IsHalloween(new DateTime(2026, 10, 31, 21, 0, 0)) && Ui.ThemeManager.IsHalloween(new DateTime(2026, 11, 1, 23, 0, 0))
-            && !Ui.ThemeManager.IsHalloween(new DateTime(2026, 11, 2)) && !Ui.ThemeManager.IsHalloween(new DateTime(2027, 3, 31));
-        Console.WriteLine($"  -> 30 phrases with the DPS, 40 with the name, 20 for deaths, 6 for the MVP, 11 + 6 for Halloween, in both languages: {ok}");
-        Console.WriteLine($"  -> jokes on Boulenbouche, Azaède, Kayzia, bobow and Mahérann, for them alone: {personal}");
-        Console.WriteLine($"  -> Halloween from 20 October to 1 November only: {halloween}");
-        return ok && personal && halloween;
     }
 
     /// <summary>

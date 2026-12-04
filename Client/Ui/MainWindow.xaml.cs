@@ -231,33 +231,11 @@ public partial class MainWindow : Window
     private readonly HashSet<Schedule.BossAlert> _bossReminded = [];
     private static readonly System.Windows.Media.Brush EventOpenBrush = FrozenBrush(0x5B, 0xD7, 0x5B);
 
-    // The banner at a boss's death (Combat/LowDpsTease, Ui/TeaseBanner): the two settings, the deaths
-    // already shown (boss id, time of its 0 reading) and the phrases' decks - Tease.Phrase.1-30 take
-    // the DPS, Tease.Named.1-40 the name and the DPS, Tease.Deaths.1-20 the name and the deaths,
-    // Tease.Mvp.1-6 the name and the DPS; and a deck per player with jokes of their own
-    // (PersonalTeases). Around Halloween (LowDpsTease.IsHalloween), Tease.Halloween.1-11 (the name and
-    // the DPS) and Tease.HalloweenDeaths.1-6 (the name and the deaths) come one time in two.
-    private const int TeasePlainPhrases = 30, TeaseNamedPhrases = 40, TeaseDeathPhrases = 20, TeaseMvpPhrases = 6;
-    private const int TeaseHalloweenPhrases = 11, TeaseHalloweenDeathPhrases = 6;
-    private const int TeaseChristmasPhrases = 10, TeaseChristmasDeathPhrases = 6, TeaseChristmasMvpPhrases = 6;
-    private readonly PhraseDeck _teaseChristmasPhrases = new(TeaseChristmasPhrases);
-    private readonly PhraseDeck _teaseChristmasDeathPhrases = new(TeaseChristmasDeathPhrases);
-    private readonly PhraseDeck _teaseChristmasMvpPhrases = new(TeaseChristmasMvpPhrases);
-    private readonly Dictionary<string, PhraseDeck> _personalChristmasDecks = new(StringComparer.OrdinalIgnoreCase);
-    private readonly PhraseDeck _teaseHalloweenPhrases = new(TeaseHalloweenPhrases);
-    private readonly PhraseDeck _teaseHalloweenDeathPhrases = new(TeaseHalloweenDeathPhrases);
-    private readonly Dictionary<string, PhraseDeck> _personalTeaseDecks = new(StringComparer.OrdinalIgnoreCase);
-    private bool _teaseLowDps = true;
-    private bool _teaseSound = true;
     private bool _runDeathsRecap = true;
     private bool _ludraAutoRecord;
     private bool _voiceMarkersEnabled;
     private double _soundVolume = 0.5;
     private int _teaseTicks;
-    private readonly HashSet<(int Boss, DateTime DiedAt)> _teasedDeaths = new();
-    private readonly PhraseDeck _teasePhrases = new(TeasePlainPhrases + TeaseNamedPhrases);
-    private readonly PhraseDeck _teaseDeathPhrases = new(TeaseDeathPhrases);
-    private readonly PhraseDeck _teaseMvpPhrases = new(TeaseMvpPhrases);
 
     private static System.Windows.Media.Brush FrozenBrush(byte r, byte g, byte b)
     {
@@ -419,8 +397,6 @@ public partial class MainWindow : Window
         _showShugoTimer = settings.ShowShugoTimer;
         _shugoReminder = settings.ShugoReminder;
         ApplyFieldBossSettings(settings);
-        _teaseLowDps = false; // removed, whatever an old settings file says
-        _teaseSound = settings.TeaseSound;
         _runDeathsRecap = settings.RunDeathsRecap;
         _bossStartSound = settings.BossStartSound;
         _victorySound = settings.VictorySound;
@@ -1093,7 +1069,6 @@ public partial class MainWindow : Window
             CheckMomentSounds();
             CheckLudraRecording();
             CheckAutoScope();
-            // The banner at a boss's death (MVP, deaths, low DPS) and its sounds are gone (Stacy, 2026-11-23: "ça fait 2 mois, on s'en lasse"): CheckLowDpsTease is no longer called.
         }
 
         // Every five seconds is plenty: a fight only counts as finished 120 s after its last hit.
@@ -3346,159 +3321,6 @@ public partial class MainWindow : Window
     private bool IsTeammate(int id) =>
         _source?.Entities is Aion2.Aion2EntityDirectory directory
         && (IsGroupMember(id, directory) || (!RosterKnown(directory) && _alongsideIds.Contains(id)));
-
-    /// <summary>
-    /// At a boss's death (its hit points read 0), the banner: the group's members who died twice or
-    /// more, or finished far behind the best, and then the MVP (see Combat/LowDpsTease for the rules).
-    /// Once per death. The fight is the overlay's own - the boss's last run (split at silences and
-    /// resets to full, see FightSegmenter) with its adds - so the DPS is the one on screen. See
-    /// Ui/TeaseBanner and Ui/TeaseSound.
-    /// </summary>
-    private void CheckLowDpsTease()
-    {
-        if (!_teaseLowDps || _historyMode || _source?.Entities is not Aion2.Aion2EntityDirectory directory)
-        {
-            return;
-        }
-
-        var lines = TeaseLinesForDeaths(directory, out TeaseKind? localRole);
-        if (lines.Count > 0 && !Headless)
-        {
-            TeaseBanner.ShowLines(lines, this);
-            if (_teaseSound && localRole is TeaseKind role)
-            {
-                TeaseSound.Play(fanfare: role == TeaseKind.Mvp, _soundVolume, true); // the season's sounds come with the theme
-            }
-        }
-    }
-
-    /// <summary>The banner's lines for the bosses that died since the last call (none shown twice);
-    /// a gold line is the MVP's. <paramref name="localRole"/>: the local player's own part in it - only
-    /// they get a sound (Stacy, 2026-10-11): teased (whatever else) the trombone, the MVP the fanfare,
-    /// neither (null) none.</summary>
-    private List<(string Text, bool Gold)> TeaseLinesForDeaths(Aion2.Aion2EntityDirectory directory, out TeaseKind? localRole)
-    {
-        localRole = null;
-        var lines = new List<(string, bool)>();
-        var events = _aggregator.Events;
-        var damageOnly = events.Where(ev => !ev.IsHeal && ev.SourceObjectId != ev.TargetObjectId).ToList();
-        var bosses = damageOnly.Where(ev => directory.BossNpcIdOf(ev.TargetObjectId) is not null)
-            .Select(ev => ev.TargetObjectId).Distinct().ToList();
-        foreach (int bossId in bosses)
-        {
-            if (directory.HitPoints.Latest(bossId) is not { Hp: 0 } death || !_teasedDeaths.Add((bossId, death.At)))
-            {
-                continue;
-            }
-
-            var runs = FightSegmenter.Segment(events, bossId, RunClusterGapSeconds, TargetResetsOf(bossId));
-            if (runs.Count == 0)
-            {
-                continue;
-            }
-
-            DateTime? from = runs.Count > 1 ? runs[^1].Start : null;
-            var fight = BossFight.ShownHits(damageOnly, bossId, from, from is null ? null : DateTime.MaxValue,
-                id => directory.BossNpcIdOf(id) is not null, id => directory.IsKnownMonster(id));
-            if (fight.Count == 0)
-            {
-                continue;
-            }
-
-            DateTime start = fight.Min(ev => ev.Timestamp), end = fight.Max(ev => ev.Timestamp);
-            var present = fight.Select(ev => ev.SourceObjectId)
-                .Concat(events.Where(ev => ev.IsHeal && ev.Timestamp >= start && ev.Timestamp <= end).Select(ev => ev.SourceObjectId))
-                .Where(IsPlayerName);
-            // A death is the player's hit points reaching 0 inside the fight (see Deaths).
-            int DeathsOf(int id) => Deaths.Find(id, directory.HitPoints.SamplesAround(id, start, end).Select(s => (s.At, s.Hp)).ToList(),
-                    Array.Empty<DamageEvent>())
-                .Count(d => d.At >= start && d.At <= end);
-            var picked = LowDpsTease.Pick(fight, bossId, present, IsTeammate, DeathsOf);
-            bool IsLocal(int id) => directory.IsLocalPlayer(id) || directory.InferLocalPlayer() == id;
-            var mine = picked.Where(l => IsLocal(l.PlayerId)).Select(l => l.Kind).ToList();
-            if (mine.Any(kind => kind != TeaseKind.Mvp))
-            {
-                localRole = mine.First(kind => kind != TeaseKind.Mvp);
-            }
-            else if (mine.Contains(TeaseKind.Mvp))
-            {
-                localRole = TeaseKind.Mvp;
-            }
-            foreach (TeaseLine line in picked)
-            {
-                lines.Add((TeaseText(line, ResolveDisplayName(line.PlayerId)), line.Kind == TeaseKind.Mvp));
-            }
-        }
-
-        return lines;
-    }
-
-    /// <summary>One line of the banner: the next phrase of its deck, with the player's name and their
-    /// DPS or deaths - a DPS phrase that does not name the player gets the name before it. A player
-    /// with jokes of their own (PersonalTeases) gets one of them one time in two; around Halloween,
-    /// half of the other lines are Halloween's. <paramref name="today"/> stands in for the date in
-    /// the tests.</summary>
-    private string TeaseText(TeaseLine line, string name, DateTime? today = null)
-    {
-        var loc = LocalizationManager.Instance;
-        string rate = line.Dps.ToString("N0", CultureInfo.CurrentCulture);
-        bool halloween = ThemeManager.HalloweenOn(today ?? DateTime.Now) && Random.Shared.Next(2) == 0;
-        // Christmas (1 December - 6 January, Stacy 2026-10-29): the same one time in two, with Christmas phrases of its own (the MVP's too).
-        bool christmas = ThemeManager.ChristmasOn(today ?? DateTime.Now) && Random.Shared.Next(2) == 0;
-        switch (line.Kind)
-        {
-            case TeaseKind.Mvp:
-                return christmas
-                    ? string.Format(loc[$"Tease.ChristmasMvp.{_teaseChristmasMvpPhrases.Draw() + 1}"], name, rate)
-                    : string.Format(loc[$"Tease.Mvp.{_teaseMvpPhrases.Draw() + 1}"], name, rate);
-            case TeaseKind.Deaths:
-                if (christmas)
-                {
-                    return string.Format(loc[$"Tease.ChristmasDeaths.{_teaseChristmasDeathPhrases.Draw() + 1}"], name, line.Deaths);
-                }
-
-                return halloween
-                    ? string.Format(loc[$"Tease.HalloweenDeaths.{_teaseHalloweenDeathPhrases.Draw() + 1}"], name, line.Deaths)
-                    : string.Format(loc[$"Tease.Deaths.{_teaseDeathPhrases.Draw() + 1}"], name, line.Deaths);
-        }
-
-        IReadOnlyList<string> ownChristmas = christmas ? PersonalTeases.ForChristmas(name) : Array.Empty<string>();
-        if (ownChristmas.Count > 0 && Random.Shared.Next(2) == 0)
-        {
-            if (!_personalChristmasDecks.TryGetValue(name, out PhraseDeck? christmasDeck))
-            {
-                _personalChristmasDecks[name] = christmasDeck = new PhraseDeck(ownChristmas.Count);
-            }
-
-            return string.Format(ownChristmas[christmasDeck.Draw()], name, rate);
-        }
-
-        IReadOnlyList<string> own = PersonalTeases.For(name);
-        if (own.Count > 0 && Random.Shared.Next(2) == 0)
-        {
-            if (!_personalTeaseDecks.TryGetValue(name, out PhraseDeck? deck))
-            {
-                _personalTeaseDecks[name] = deck = new PhraseDeck(own.Count);
-            }
-
-            return string.Format(own[deck.Draw()], name, rate);
-        }
-
-        if (halloween)
-        {
-            return string.Format(loc[$"Tease.Halloween.{_teaseHalloweenPhrases.Draw() + 1}"], name, rate);
-        }
-
-        if (christmas)
-        {
-            return string.Format(loc[$"Tease.Christmas.{_teaseChristmasPhrases.Draw() + 1}"], name, rate);
-        }
-
-        int phrase = _teasePhrases.Draw();
-        return phrase >= TeasePlainPhrases
-            ? string.Format(loc[$"Tease.Named.{phrase - TeasePlainPhrases + 1}"], name, rate)
-            : string.Format(loc["Tease.Line"], name, string.Format(loc[$"Tease.Phrase.{phrase + 1}"], rate));
-    }
 
     /// <summary>
     /// Taken mode: one row per party member with the damage monsters dealt them over the fight on

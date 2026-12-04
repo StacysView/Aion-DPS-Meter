@@ -127,13 +127,6 @@ public sealed class MeterSettings
         set => _watchedFieldBosses = value ?? [];
     }
 
-    /// <summary>The banner at a boss's death - MVP, deaths, low DPS (Combat/LowDpsTease, Ui/TeaseBanner).
-    /// Its rules are fixed (Stacy, 2026-10-11): just this switch and <see cref="TeaseSound"/>.</summary>
-    public bool TeaseLowDps { get; set; } = true;
-
-    /// <summary>The banner's sad trombone (Ui/TeaseSound).</summary>
-    public bool TeaseSound { get; set; } = true;
-
     /// <summary>The "Morts du donjon" table that opens at the death of Eternal Ludra (Stacy, 2026-11-09; Combat/RunDeaths, Ui/RunDeathsWindow).</summary>
     public bool RunDeathsRecap { get; set; } = true;
 
@@ -304,8 +297,7 @@ public sealed class MeterSettings
     /// <summary>The dummy test overlay's width as dragged by its corner grip, 200 to 480 DIPs.</summary>
     public double DummyTestOverlayWidth { get; set; } = 250;
 
-    /// <summary>The volume of every sound of the banner, 0 to 1 (a slider, Stacy, 2026-10-15). Half by
-    /// default: what the sound files always played at.</summary>
+    /// <summary>The volume of the Shugo reminder, 0 to 1. Half by default (no control in Settings until lot 3 of the public refonte).</summary>
     public double SoundVolume { get; set; } = 0.5;
 
     /// <summary>Size of the compact overlay, as a factor of its 320 px design (its corner grip).</summary>

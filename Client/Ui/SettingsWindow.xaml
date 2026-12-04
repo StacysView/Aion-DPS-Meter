@@ -1013,32 +1013,6 @@
                              one switch for it, one for its sound, one volume (Stacy, 2026-10-11 and 15). -->
                         <StackPanel Visibility="{Binding IsChecked, ElementName=NavBanner, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{local:Loc Settings.Nav.Banner}" Style="{StaticResource PageTitle}"/>
-                            <TextBlock Text="{local:Loc Settings.Tease.Tooltip}" Style="{StaticResource PageHint}"/>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <CheckBox x:Name="TeaseLowDpsBox">
-                                        <TextBlock Text="{local:Loc Settings.Tease}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="TeaseSoundBox" IsEnabled="{Binding IsChecked, ElementName=TeaseLowDpsBox}">
-                                        <TextBlock Text="{local:Loc Settings.Tease.Sound}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <!-- "Test" plays the next MVP sound at the slider's volume, as the meter would. -->
-                                    <Border Style="{StaticResource Row}" IsEnabled="{Binding IsChecked, ElementName=TeaseSoundBox}">
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                                <Slider x:Name="SoundVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
-                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
-                                                <TextBlock Text="{Binding Value, ElementName=SoundVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
-                                                <Button x:Name="SoundTestButton" Content="{local:Loc Settings.Tease.Test}" Margin="14,0,0,0" Click="OnSoundTestClicked"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Tease.Volume}" Style="{StaticResource RowTitle}"/>
-                                        </DockPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
                             <!-- Hidden Cubes (Stacy, 2026-10-17): a beep like a parking sensor while the game announces one nearby,
                                  its distance in the overlay's footer (Aion2/Aion2HiddenCubes, Ui/CubeSound). -->
                             <TextBlock Text="{local:Loc Settings.Cube.Section}" Style="{StaticResource SectionLabel}"/>

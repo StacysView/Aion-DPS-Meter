@@ -64,8 +64,6 @@ public partial class SettingsWindow : Window
         ShugoReminderBox.IsChecked = settings.ShugoReminder;
         ShowFieldBossTimerBox.IsChecked = settings.ShowFieldBossTimer;
         FieldBossReminderBox.IsChecked = settings.FieldBossReminder;
-        TeaseLowDpsBox.IsChecked = settings.TeaseLowDps;
-        TeaseSoundBox.IsChecked = settings.TeaseSound;
         RunDeathsBox.IsChecked = settings.RunDeathsRecap;
         BossStartSoundBox.IsChecked = settings.BossStartSound;
         VictorySoundBox.IsChecked = settings.VictorySound;
@@ -93,7 +91,6 @@ public partial class SettingsWindow : Window
         }
 
         SelectComboItem(CubeSoundKindBox, settings.CubeSoundKind);
-        SoundVolumeSlider.Value = Math.Clamp(double.IsFinite(settings.SoundVolume) ? settings.SoundVolume : 0.5, 0, 1);
         OverlayOpacitySlider.Value = settings.OverlayOpacity;
         OverlayPanels panels = settings.EffectivePanels();
         MapPanelBox.IsChecked = panels.Map;
@@ -240,8 +237,6 @@ public partial class SettingsWindow : Window
         _settings.ShugoReminder = ShugoReminderBox.IsChecked ?? false;
         _settings.ShowFieldBossTimer = ShowFieldBossTimerBox.IsChecked ?? true;
         _settings.FieldBossReminder = FieldBossReminderBox.IsChecked ?? false;
-        _settings.TeaseLowDps = TeaseLowDpsBox.IsChecked ?? true;
-        _settings.TeaseSound = TeaseSoundBox.IsChecked ?? true;
         _settings.RunDeathsRecap = RunDeathsBox.IsChecked ?? true;
         _settings.BossStartSound = BossStartSoundBox.IsChecked ?? true;
         _settings.VictorySound = VictorySoundBox.IsChecked ?? true;
@@ -256,7 +251,6 @@ public partial class SettingsWindow : Window
         _settings.LudraAutoRecord = LudraAutoRecordBox.IsChecked ?? false;
         _settings.VoiceMarkers = VoiceMarkersBox.IsChecked ?? false;
         _settings.PetFlash = PetFlashBox.IsChecked ?? true;
-        _settings.SoundVolume = SoundVolumeSlider.Value;
         _settings.CubeSound = CubeSoundBox.IsChecked ?? true;
         _settings.CubeDistance = CubeDistanceBox.IsChecked ?? true;
         _settings.ShowMapOnCube = ShowMapOnCubeBox.IsChecked ?? true;
@@ -366,7 +360,6 @@ public partial class SettingsWindow : Window
     private void OnCubeTestClicked(object sender, RoutedEventArgs e) =>
         CubeSound.Play((CubeSoundKindBox.SelectedItem as ComboBoxItem)?.Tag as string, CubeVolumeSlider.Value);
 
-    private void OnSoundTestClicked(object sender, RoutedEventArgs e) => TeaseSound.Play(fanfare: true, SoundVolumeSlider.Value, true);
 
     private void OnDiagnosticClicked(object sender, RoutedEventArgs e)
     {
