@@ -85,6 +85,20 @@
 - [ ] **Step 4: Build + selftest ×2.**
 - [ ] **Step 5: Commit** « meter public : retrait des sons de moments et des musiques ».
 
+### Task 3b: Alertes de raid au milieu de l'écran → barre d'incantation
+
+**Files:**
+- Modify: `Client/Ui/RaidAlerts.cs` (retirer l'affichage `ScreenAnnounce.Show` de `Fire` et le paramètre `screen` ; garder `KeyOf` ; la voix reste en l'état tant que Stacy n'a pas tranché), `Client/Ui/MainWindow.xaml.cs` (`_raidAlertsScreen`, `ApplyRaidAlerts`, `OnRaidWindup` : ne plus écouter pour l'écran), `Client/Ui/MeterSettings.cs` (supprimer `RaidAlerts` ; garder `RaidAlertsVoice` et `RaidAlertsNewBoss`), `Client/Ui/SettingsWindow.xaml(.cs)` (case `RaidAlertsBox`), `Client/Ui/BossCastBar.cs` (`MechanicKey` : ajouter les skills du nouveau raid 1803770, 1803820, 1803725, 1803860, 1805730, 1805700, 1803776 avec une clé `Combat.Mechanic.*` chacun), `Client/assets/i18n/ui_strings.json` (un libellé FR/EN lisible par mécanique ; la mécanique `dropnear` reçoit un nom provisoire « Mécanique 1 (à renommer) » tant que Stacy n'en a pas choisi un).
+
+**Interfaces:**
+- Produces: `BossCastBar.MechanicKey(int skillId)` renvoie une clé pour chacun des 7 skills du nouveau raid.
+
+- [ ] **Step 1: Test** dans `SelfCheckPublic` : `BossCastBar.MechanicKey(id) is not null` pour chacun des 7 ids ci-dessus ; `typeof(MeterSettings).GetProperty("RaidAlerts") == null`.
+- [ ] **Step 2: Build, selftest** : échec attendu.
+- [ ] **Step 3: Implémenter** ; grep `_raidAlertsScreen\|RaidAlertsBox` = 0.
+- [ ] **Step 4: Build + selftest ×2.**
+- [ ] **Step 5: Commit** « meter public : alertes de raid via la barre d'incantation ».
+
 ### Task 4: Retrait du thème Monstres
 
 **Files:**
