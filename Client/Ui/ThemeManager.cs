@@ -37,13 +37,16 @@ public static class ThemeManager
     /// <summary>The same for Halloween.</summary>
     public static bool HalloweenOn(DateTime day) => Effective(Mode, day) == "Halloween";
 
+    /// <summary>Halloween dates: 20 October to 1 November.</summary>
+    public static bool IsHalloween(DateTime day) => day.Month == 10 && day.Day >= 20 || day.Month == 11 && day.Day <= 1;
+
     /// <summary>The theme drawn on <paramref name="day"/>: the picked one, or with "Auto" Winter from 2 November to 1 December, Halloween from 20 October to 1 November
-    /// (Combat.LowDpsTease.IsHalloween), else the dark one.</summary>
+    /// (<see cref="IsHalloween"/>), else the dark one.</summary>
     public static string Effective(string? theme, DateTime day)
     {
         string picked = Normalize(theme);
         // The Christmas theme is kept for the day Stacy sends its design: Auto does not pick it for now (December from the 2nd is the dark theme).
-        return picked != "Auto" ? picked : IsWinter(day) ? "Winter" : IsChristmas(day) ? "Christmas" : Combat.LowDpsTease.IsHalloween(day) ? "Halloween" : "Dark";
+        return picked != "Auto" ? picked : IsWinter(day) ? "Winter" : IsChristmas(day) ? "Christmas" : IsHalloween(day) ? "Halloween" : "Dark";
     }
 
     /// <summary>"Auto": the dates choose (Halloween, Christmas), else the dark theme. The default until a theme is picked.</summary>
