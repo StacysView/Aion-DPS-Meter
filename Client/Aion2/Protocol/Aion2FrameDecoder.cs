@@ -1799,7 +1799,9 @@ public sealed class Aion2FrameDecoder
         int code = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[afterName..]));
         // In the 1 against 1 arena the low bits of the code are not a faction (2026-11-24 captures: class code 7 = class 1 with bits 3, class code 16 = class 4 with bits 0; the real power sits at the
         // usual place, 207106 and 202984 against the own 206720): the class is kept whatever the bits, the faction only when they say Elyos or Asmodian
-        int? classId = code / 4 is >= 1 and <= 8 && code > 0 && (code % 4 is 1 or 2 || code < 40) ? code / 4 : null;
+        // 4 codes per class (4 * class id + 1..4, the official pcId order): a code that is a multiple of 4 is the LAST of its class, not the first of the next (04/12/2026: an Assassin, code 20, was shown as a Spiritmaster)
+        int classOfCode = code % 4 == 0 ? (code - 1) / 4 : code / 4;
+        int? classId = classOfCode is >= 1 and <= 8 && code > 0 && (code % 4 is 1 or 2 || code < 40) ? classOfCode : null;
         int? faction = classId is null || code % 4 is not (1 or 2) ? null : code % 4;
 
         var gear = new List<Aion2EquippedItem>();

@@ -2103,9 +2103,11 @@ public static class SelfCheckAion2
         }
 
         bool one = Case(new byte[] { 0xFF, 0x35 }, 6911, "Rival", 7, "00000000000026f4cb1fb604000008000000022903000000000000" + "01", 1, 207106);
-        bool two = Case(new byte[] { 0xD9, 0x76 }, 15193, "Second", 16, "0000000000000326f4cb1fd804000008000000e818030000000000" + "00", 4, 202984);
-        Console.WriteLine($"  -> class code 7 (class 1, bits 3), power 207106: {one}; class code 16 (class 4, bits 0), power 202984: {two}");
-        return one && two;
+        bool two = Case(new byte[] { 0xD9, 0x76 }, 15193, "Second", 16, "0000000000000326f4cb1fd804000008000000e818030000000000" + "00", 3, 202984);
+        // code 20 = the last Assassin code (17-20), seen on ByGambleR (official search pcId 20): class 4, not 5
+        bool three = Case(new byte[] { 0xDA, 0x76 }, 15194, "Third", 20, "0000000000000326f4cb1fd804000008000000e818030000000000" + "00", 4, 202984);
+        Console.WriteLine($"  -> class code 7 (class 1, bits 3), power 207106: {one}; class code 16 (class 3, bits 0), power 202984: {two}; class code 20 (class 4): {three}");
+        return one && two && three;
     }
 
     /// <summary>
