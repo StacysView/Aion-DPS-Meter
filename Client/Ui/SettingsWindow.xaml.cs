@@ -106,7 +106,6 @@ public partial class SettingsWindow : Window
         }
         ShowDamageTakenBox.IsChecked = settings.ShowDamageTaken;
         RecordFightHistoryBox.IsChecked = settings.RecordFightHistory;
-        PopulateCaptureAdapters(settings.CaptureAdapterId);
         Aion2CharacterNameBox.Text = settings.Aion2CharacterName ?? "";
 
         // Built from LocalizationManager.SupportedLanguages rather than hardcoded in XAML. Each item's
@@ -125,28 +124,6 @@ public partial class SettingsWindow : Window
         ThemeBox.SelectionChanged += (_, _) => PreviewLook();
         FontSizeBox.SelectionChanged += (_, _) => PreviewLook();
         OverlayOpacitySlider.ValueChanged += (_, _) => PreviewOpacity?.Invoke(OverlayOpacitySlider.Value);
-    }
-
-    /// <summary>Automatic (the adapter Windows routes internet traffic through), all adapters, then
-    /// every live adapter with the recommended one starred - a gaming VPN shows up as its own entry.</summary>
-    private void PopulateCaptureAdapters(string? saved)
-    {
-        var loc = LocalizationManager.Instance;
-        var adapters = AionDPS.Aion2.Capture.CaptureAdapters.List();
-        string auto = loc["Settings.CaptureAdapter.Auto"];
-        if (AionDPS.Aion2.Capture.CaptureAdapters.Recommended(adapters) is { } rec)
-        {
-            auto += $" ({rec.Name}, {rec.Ipv4})";
-        }
-
-        CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = auto, Tag = "" });
-        CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = loc["Settings.CaptureAdapter.All"], Tag = AionDPS.Aion2.Capture.CaptureAdapters.AllAdapters });
-        foreach (var adapter in adapters)
-        {
-            CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = adapter.Label, Tag = adapter.Id, ToolTip = adapter.Description });
-        }
-
-        CaptureAdapterBox.SelectedItem = CaptureAdapterBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (i.Tag as string) == (saved ?? "")) ?? CaptureAdapterBox.Items[0];
     }
 
     /// <summary>Matches by Tag, not Content: Content is now a {local:Loc ...} binding (so it reads
@@ -259,7 +236,6 @@ public partial class SettingsWindow : Window
         _settings.ShowDamageTaken = ShowDamageTakenBox.IsChecked ?? false;
         _settings.RecordFightHistory = RecordFightHistoryBox.IsChecked ?? true;
         _settings.Aion2CharacterName = string.IsNullOrWhiteSpace(Aion2CharacterNameBox.Text) ? null : Aion2CharacterNameBox.Text.Trim();
-        _settings.CaptureAdapterId = (CaptureAdapterBox.SelectedItem as ComboBoxItem)?.Tag as string is { Length: > 0 } adapterTag ? adapterTag : null;
 
         _saved = true;
         Saved?.Invoke();

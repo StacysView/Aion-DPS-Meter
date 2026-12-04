@@ -383,6 +383,12 @@ public sealed class MeterSettings
             loaded.ThemeAutoMigrated = true;
         }
 
+        if (!string.IsNullOrEmpty(loaded.CaptureAdapterId))
+        {
+            loaded.CaptureAdapterId = null; // the adapter choice is gone from the settings: always automatic
+            dirty = true;
+        }
+
         if (!ThemeManager.Themes.Contains(loaded.Theme))
         {
             loaded.Theme = ThemeManager.DefaultTheme; // the Monsters theme is gone (public meter, 2026-12-04)
