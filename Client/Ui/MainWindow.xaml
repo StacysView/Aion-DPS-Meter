@@ -763,7 +763,7 @@
                     <MenuItem Header="{local:Loc Main.MenuSettings}" Foreground="{DynamicResource Brush.Text}">
                         <MenuItem Header="{local:Loc Main.MenuSettings.AppSettings}" Click="OnSettingsClicked"/>
                         <MenuItem x:Name="AlwaysOnTopMenuItem" Header="{local:Loc Main.MenuSettings.AlwaysOnTop}" IsCheckable="True" Click="OnAlwaysOnTopClicked"/>
-                        <MenuItem x:Name="SendForgeMenuItem" Header="{local:Loc Main.MenuSettings.SendForge}" Click="OnSendForgeNowClicked"/>
+                        <MenuItem x:Name="SendForgeMenuItem" Header="{local:Loc Main.MenuSettings.SendForge}" Click="OnSendForgeNowClicked" Visibility="Collapsed"/>
                         <Separator Visibility="Collapsed"/>
                         <MenuItem Header="{local:Loc Main.MenuSettings.ProfileSettings}" IsEnabled="False" Visibility="Collapsed"/>
                         <MenuItem Header="{local:Loc Main.MenuSettings.KeyBindings}" IsEnabled="False" Visibility="Collapsed"/>
