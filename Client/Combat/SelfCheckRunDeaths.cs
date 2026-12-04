@@ -53,6 +53,22 @@ public static class SelfCheckRunDeaths
         var landed = HitRate.Of(new[] { Hit(), Hit(HitKind.Crit), Hit(HitKind.Parry), Hit(HitKind.Parry | HitKind.Double), Hit(tick: true), Hit(heal: true) });
         bool rate = landed.Hits == 4 && landed.Parried == 2 && landed.LandedPercent == 50.0 && HitRate.Of(Array.Empty<DamageEvent>()).LandedPercent is null;
         Console.WriteLine($"  -> landed hits: parried ones counted, ticks and heals not, none without a hit: {rate}");
-        return order && counts && noBoss && ludra && rate;
+        // The death ledger survives a long raid: the readings are trimmed past a limit, the deaths are not (Stacy, 2026-12-04: every death, boss to boss).
+        var hp = new AionDPS.Aion2.Aion2HitPoints();
+        hp.Note(7, t0, 100);
+        hp.Note(7, t0.AddSeconds(1), 0);
+        hp.Note(7, t0.AddSeconds(2), 0); // still down: one death
+        hp.Note(7, t0.AddSeconds(3), 50);
+        hp.Note(7, t0.AddSeconds(4), 0);
+        for (int i = 0; i < 25_000; i++)
+        {
+            hp.Note(7, t0.AddSeconds(10 + i), 60);
+        }
+
+        bool ledger = hp.DeathsBetween(7, t0, t0.AddHours(10)) == 2 && hp.DeathsBetween(7, t0.AddSeconds(2), t0.AddSeconds(5)) == 1
+            && hp.DeathsBetween(99, t0, t0.AddHours(1)) is null && hp.EntitiesWithReadings(t0.AddSeconds(24_000), t0.AddSeconds(24_001)).Contains(7) && hp.EntitiesWithReadings(t0.AddDays(1), t0.AddDays(2)).Count == 0
+            && hp.SamplesAround(7, t0, t0.AddSeconds(4)).Count == 0;
+        Console.WriteLine($"  -> deaths are counted from their own ledger (one per fall, kept when the readings are trimmed), players found by their readings: {ledger}");
+        return order && counts && noBoss && ludra && rate && ledger;
     }
 }

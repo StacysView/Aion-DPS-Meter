@@ -38,6 +38,11 @@ public sealed class Aion2HitPoints
                 track.Resets.Add(at);
             }
 
+            if (hp == 0 && (track.Samples.Count == 0 || track.Samples[^1].Hp != 0))
+            {
+                track.Deaths.Add(at); // kept apart from the samples: a long raid trims the samples, never its deaths
+            }
+
             track.HighestSeen = Math.Max(track.HighestSeen, hp);
             if (track.Samples.Count >= MaxSamplesPerEntity)
             {
@@ -92,6 +97,25 @@ public sealed class Aion2HitPoints
         }
     }
 
+    /// <summary>How many times the entity went down to 0 between two moments (inclusive); null when nothing was ever read of it.
+    /// Counted from a ledger of its own, so it stays whole however long the session and however many readings were trimmed.</summary>
+    public int? DeathsBetween(int entityId, DateTime from, DateTime to)
+    {
+        lock (_gate)
+        {
+            return _tracks.TryGetValue(entityId, out Track? track) ? track.Deaths.Count(d => d >= from && d <= to) : null;
+        }
+    }
+
+    /// <summary>The entities that had a reading between two moments (inclusive).</summary>
+    public IReadOnlyList<int> EntitiesWithReadings(DateTime from, DateTime to)
+    {
+        lock (_gate)
+        {
+            return _tracks.Where(t => t.Value.Samples.Any(s => s.At >= from && s.At <= to)).Select(t => t.Key).ToList();
+        }
+    }
+
     public void Clear()
     {
         lock (_gate)
@@ -105,5 +129,6 @@ public sealed class Aion2HitPoints
         public long HighestSeen;
         public readonly List<HpSample> Samples = new();
         public readonly List<DateTime> Resets = new();
+        public readonly List<DateTime> Deaths = new();
     }
 }

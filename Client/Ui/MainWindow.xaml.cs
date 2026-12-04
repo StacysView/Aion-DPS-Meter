@@ -1554,14 +1554,20 @@ public partial class MainWindow : Window
             }
         }
 
-        int? DeathsIn(int player, DateTime from, DateTime to)
+        // Everyone who was there, not only those who hit a boss (Stacy, 2026-12-04: "même celles qui survivent juste sur la carte"): a player
+        // the game sent hit points for in the run's span counts, so a death between two bosses, or of someone who never struck one, is in.
+        DateTime from = _runZone > DateTime.MinValue && _runZone < start ? _runZone : start;
+        var present = directory.HitPoints.EntitiesWithReadings(from, end).Where(IsPlayerName).ToHashSet();
+        foreach ((int player, _) in fought)
         {
-            var readings = directory.HitPoints.SamplesAround(player, from, to).Select(s => (s.At, s.Hp)).ToList();
-            return readings.Count == 0 ? null : Deaths.Find(player, readings, Array.Empty<DamageEvent>()).Count(d => d.At >= from && d.At <= to);
+            present.Add(player);
         }
 
+        int? DeathsIn(int player, DateTime a, DateTime b) => directory.HitPoints.DeathsBetween(player, a, b);
+        bool Was(int player, RunBoss boss) => fought.Contains((player, boss.NpcId)) || directory.HitPoints.EntitiesWithReadings(boss.Start, boss.End).Contains(player);
+
         return new RunDeathsData(bosses,
-            RunDeaths.Build(bosses, fought.Select(p => p.Player).Distinct().ToList(), DeathsIn, (player, boss) => fought.Contains((player, boss.NpcId)), ResolveDisplayName, _runZone),
+            RunDeaths.Build(bosses, present, DeathsIn, Was, ResolveDisplayName, _runZone),
             ResolveDisplayName, ResolveClassName);
     }
 
