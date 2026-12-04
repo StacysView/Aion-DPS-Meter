@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AionDPS.Ui"
-        Title="{local:Loc Settings.WindowTitle}" Height="640" Width="780" MinHeight="520" MinWidth="700"
+        Title="{local:Loc Settings.WindowTitle}" Height="700" Width="780" MinHeight="620" MinWidth="700"
         Background="Transparent" WindowStartupLocation="CenterOwner" Foreground="{DynamicResource Brush.Body}"
         TextElement.FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="{DynamicResource FontSize.Base}"
         WindowStyle="None" AllowsTransparency="True" ResizeMode="CanResizeWithGrip">
@@ -494,28 +494,36 @@
                 </StackPanel>
             </Grid>
 
-            <!-- The nine pages. -->
+            <!-- The thirteen pages, one subject each. -->
             <DockPanel Grid.Row="1" Margin="10,8,10,12">
                 <TextBlock x:Name="SidebarVersionText" DockPanel.Dock="Bottom" Foreground="{DynamicResource Brush.Faint}" FontSize="{DynamicResource Fs.11}" Margin="12,0,0,0"/>
                 <StackPanel>
-                    <RadioButton x:Name="NavInstall" Style="{StaticResource NavItem}" Tag="{StaticResource IconCapture}" IsChecked="True" Checked="OnNavChecked"
-                                 Content="{local:Loc Settings.AionInstallation}"/>
-                    <RadioButton x:Name="NavGeneral" Style="{StaticResource NavItem}" Tag="{StaticResource IconUpdates}" Checked="OnNavChecked"
-                                 Content="{local:Loc Settings.Nav.General}"/>
-                    <RadioButton x:Name="NavOverlay" Style="{StaticResource NavItem}" Tag="{StaticResource IconOverlay}" Checked="OnNavChecked"
-                                 Content="{local:Loc Settings.Nav.Overlay}"/>
+                    <RadioButton x:Name="NavAppearance" Style="{StaticResource NavItem}" Tag="{StaticResource IconOverlay}" IsChecked="True" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Appearance}"/>
+                    <RadioButton x:Name="NavDisplay" Style="{StaticResource NavItem}" Tag="{StaticResource IconOverlay}" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Display}"/>
+                    <RadioButton x:Name="NavFights" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Fights}"/>
+                    <RadioButton x:Name="NavTimers" Style="{StaticResource NavItem}" Tag="{StaticResource IconUpdates}" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Timers}"/>
+                    <RadioButton x:Name="NavRaids" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Raids}"/>
                     <RadioButton x:Name="NavPvp" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Pvp}"/>
                     <RadioButton x:Name="NavPets" Style="{StaticResource NavItem}" Tag="{StaticResource IconPets}" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Pets}"/>
-                    <RadioButton x:Name="NavBanner" Visibility="Collapsed" Style="{StaticResource NavItem}" Tag="{StaticResource IconSound}" Checked="OnNavChecked"
-                                 Content="{local:Loc Settings.Nav.Banner}"/>
-                    <RadioButton x:Name="NavFights" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
-                                 Content="{local:Loc Settings.Nav.Fights}"/>
+                    <RadioButton x:Name="NavCubes" Style="{StaticResource NavItem}" Tag="{StaticResource IconSound}" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Cubes}"/>
+                    <RadioButton x:Name="NavSounds" Style="{StaticResource NavItem}" Tag="{StaticResource IconSound}" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Sounds}"/>
+                    <RadioButton x:Name="NavForge" Style="{StaticResource NavItem}" Tag="{StaticResource IconUpdates}" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Forge}"/>
                     <RadioButton x:Name="NavHotkeys" Style="{StaticResource NavItem}" Tag="{StaticResource IconKeys}" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Hotkeys}"/>
                     <RadioButton x:Name="NavUpdates" Style="{StaticResource NavItem}" Tag="{StaticResource IconUpdates}" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Updates}"/>
+                    <RadioButton x:Name="NavAdvanced" Style="{StaticResource NavItem}" Tag="{StaticResource IconCapture}" Checked="OnNavChecked"
+                                 Content="{local:Loc Settings.Nav.Advanced}"/>
                 </StackPanel>
             </DockPanel>
 
@@ -530,62 +538,8 @@
 
                 <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" Padding="26,10,22,4">
                     <Grid>
-                        <!-- Capture: what the meter listens to, and who you are. -->
-                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavInstall, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{local:Loc Settings.AionInstallation}" Style="{StaticResource PageTitle}"/>
-                            <TextBlock Text="{local:Loc Settings.Aion2Hint}" Style="{StaticResource PageHint}"/>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <Border Style="{StaticResource Row}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                                <TextBlock Text="{local:Loc Settings.Aion2Character}" Style="{StaticResource RowTitle}"/>
-                                                <TextBlock Text="{local:Loc Settings.Aion2Character.Hint}" Style="{StaticResource RowHint}"/>
-                                            </StackPanel>
-                                            <TextBox x:Name="Aion2CharacterNameBox" Grid.Column="1" Width="230"/>
-                                        </Grid>
-                                    </Border>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <Border Style="{StaticResource Row}">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.CaptureAdapter}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.CaptureAdapter.Hint}" Style="{StaticResource RowHint}"/>
-                                            <ComboBox x:Name="CaptureAdapterBox" Margin="0,10,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-                            <!-- A capture to send when the meter shows something odd
-                                 (MainWindow.ToggleDiagnosticRecording). Stays on this PC until sent. -->
-                            <TextBlock Text="{local:Loc Settings.Diagnostic}" Style="{StaticResource SectionLabel}"/>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <Border Style="{StaticResource Row}">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Diagnostic.Hint}" Style="{StaticResource RowHint}" Margin="0"/>
-                                            <Button x:Name="DiagnosticButton" HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnDiagnosticClicked"/>
-                                            <TextBlock x:Name="DiagnosticStatusLine" Style="{StaticResource StatusLine}" Margin="0,8,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <!-- The microphone's words as markers (Ui/VoiceMarkers). -->
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="VoiceMarkersBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Voice}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Voice.Hint}" Style="{StaticResource RowHint}"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <TextBlock x:Name="VoiceStatusLine" Visibility="Collapsed" Style="{StaticResource StatusLine}" Margin="16,0,16,12"/>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-
-                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavGeneral, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{local:Loc Settings.Nav.General}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavAppearance, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Appearance}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
                             <TextBlock Text="{local:Loc Settings.Section.Look}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
@@ -629,6 +583,26 @@
                                 </StackPanel>
                             </Border>
 
+                            <TextBlock Text="{local:Loc Settings.Section.OverlayLook}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Width="210">
+                                                <Slider x:Name="OverlayOpacitySlider" Width="166" Minimum="0.2" Maximum="1" SmallChange="0.05" LargeChange="0.1"
+                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                                                <TextBlock Text="{Binding Value, ElementName=OverlayOpacitySlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.OverlayOpacity}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavDisplay, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Display}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
                             <TextBlock Text="{local:Loc Settings.Section.Window}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
@@ -645,61 +619,12 @@
                             </Border>
 
 
-                            <!-- The master volume of every sound (Ui/SoundMix; Stacy, 2026-11-15). -->
-                            <TextBlock Text="{local:Loc Settings.Section.Sounds}" Style="{StaticResource SectionLabel}"/>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <Border Style="{StaticResource Row}">
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Width="210">
-                                                <Slider x:Name="MasterVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
-                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
-                                                <TextBlock Text="{Binding Value, ElementName=MasterVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
-                                            </StackPanel>
-                                            <StackPanel>
-                                                <TextBlock Text="{local:Loc Settings.MasterVolume}" Style="{StaticResource RowTitle}"/>
-                                                <TextBlock Text="{local:Loc Settings.MasterVolume.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-
-                        <!-- Overlay: its look, the window, what it shows. -->
-                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavOverlay, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{local:Loc Settings.Nav.Overlay}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
                             <TextBlock Text="{local:Loc Settings.Section.OnOverlay}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <CheckBox x:Name="ShowShareBarsBox">
                                         <TextBlock Text="{local:Loc Settings.ShowShareBars}" Style="{StaticResource RowTitle}"/>
                                     </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="ShowBossHpBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowBossHp}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="ShowRiftTimerBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowRiftTimer}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="ShowShugoTimerBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowShugoTimer}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="ShugoReminderBox">
-                                        <TextBlock Text="{local:Loc Settings.ShugoReminder}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="ShowFieldBossTimerBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowFieldBossTimer}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="FieldBossReminderBox">
-                                        <TextBlock Text="{local:Loc Settings.FieldBossReminder}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <!-- Kept for its saved value; not offered any more. -->
                                 </StackPanel>
                             </Border>
 
@@ -723,42 +648,6 @@
                                             <TextBlock Text="{local:Loc Settings.PetPanelsOpacity}" Style="{StaticResource RowTitle}"/>
                                         </DockPanel>
                                     </Border>
-                                    <Border Style="{StaticResource Row}">
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Width="210">
-                                                <Slider x:Name="OverlayOpacitySlider" Width="166" Minimum="0.2" Maximum="1" SmallChange="0.05" LargeChange="0.1"
-                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
-                                                <TextBlock Text="{Binding Value, ElementName=OverlayOpacitySlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.OverlayOpacity}" Style="{StaticResource RowTitle}"/>
-                                        </DockPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- The boss cast bar (Ui/BossCastBar.cs, SkeeveTV's cast bar): a panel of its own over the game, off by default. -->
-                            <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource SectionLabel}"/>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <CheckBox x:Name="BossCastBarBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.BossCastBar.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- The own boss fights sent to Aion 2 Forge (Upload/ForgeUpload.cs). -->
-                            <TextBlock Text="{local:Loc Settings.Forge}" Style="{StaticResource SectionLabel}"/>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <CheckBox x:Name="ForgeUploadBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Forge.Upload}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Forge.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
                                 </StackPanel>
                             </Border>
 
@@ -800,6 +689,66 @@
                                 </StackPanel>
                             </Border>
 
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavFights, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Fights}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <!-- The dummy test (Ui/DummyTestWindow), also in the overlay menu. -->
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                <Border Style="{StaticResource Row}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
+                                                VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenDummyTestClicked"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.DummyTest}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.DummyTest.Hint}" Style="{StaticResource RowHint}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <CheckBox x:Name="AutoResetBox" DockPanel.Dock="Right" Padding="0" VerticalAlignment="Center"/>
+                                            <StackPanel>
+                                                <WrapPanel>
+                                                    <TextBlock Text="{local:Loc Settings.AutoReset}" Style="{StaticResource RowTitle}"/>
+                                                    <TextBox x:Name="AutoResetSecondsBox" Width="52" Height="28" Margin="8,0" TextAlignment="Center" MaxLength="3"
+                                                             IsEnabled="{Binding IsChecked, ElementName=AutoResetBox}" PreviewTextInput="OnDigitsOnly"/>
+                                                    <TextBlock Text="{local:Loc Settings.AutoReset.Seconds}" Style="{StaticResource RowTitle}"/>
+                                                </WrapPanel>
+                                                <TextBlock Text="{local:Loc Settings.AutoReset.Tooltip}" Style="{StaticResource RowHint}" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="ShowDamageTakenBox">
+                                        <TextBlock Text="{local:Loc Settings.ShowDamageTaken}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <!-- Local only (History/FightStore, %AppData%). -->
+                                    <CheckBox x:Name="RecordFightHistoryBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.RecordFightHistory}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.RecordFightHistory.Hint}" Style="{StaticResource RowHint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="RunDeathsBox">
+                                        <TextBlock Text="{local:Loc Settings.Tease.RunDeaths}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{local:Loc Settings.Section.OnOverlay}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ShowBossHpBox">
+                                        <TextBlock Text="{local:Loc Settings.ShowBossHp}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
                             <!-- Small windows of their own for the healing and the damage taken (Ui/ModeWindow; Stacy, 2026-10-29), optional. -->
                             <TextBlock Text="{local:Loc Settings.Side.Section}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
@@ -813,6 +762,51 @@
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="TakenWindowBox">
                                         <TextBlock Text="{local:Loc Settings.Side.Taken}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavTimers, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Timers}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ShowRiftTimerBox">
+                                        <TextBlock Text="{local:Loc Settings.ShowRiftTimer}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="ShowShugoTimerBox">
+                                        <TextBlock Text="{local:Loc Settings.ShowShugoTimer}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="ShugoReminderBox">
+                                        <TextBlock Text="{local:Loc Settings.ShugoReminder}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="ShowFieldBossTimerBox">
+                                        <TextBlock Text="{local:Loc Settings.ShowFieldBossTimer}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="FieldBossReminderBox">
+                                        <TextBlock Text="{local:Loc Settings.FieldBossReminder}" Style="{StaticResource RowTitle}"/>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavRaids, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Raids}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <!-- The boss cast bar (Ui/BossCastBar.cs, SkeeveTV's cast bar): a panel of its own over the game, off by default. -->
+                            <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="BossCastBarBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.BossCastBar.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
@@ -985,10 +979,8 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- The banner at a boss's death (Combat/LowDpsTease, Ui/TeaseBanner) and its sounds:
-                             one switch for it, one for its sound, one volume (Stacy, 2026-10-11 and 15). -->
-                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavBanner, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{local:Loc Settings.Nav.Banner}" Style="{StaticResource PageTitle}"/>
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavCubes, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Cubes}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
                             <!-- Hidden Cubes (Stacy, 2026-10-17): a beep like a parking sensor while the game announces one nearby,
                                  its distance in the overlay's footer (Aion2/Aion2HiddenCubes, Ui/CubeSound). -->
                             <TextBlock Text="{local:Loc Settings.Cube.Section}" Style="{StaticResource SectionLabel}"/>
@@ -1038,56 +1030,44 @@
                             </Border>
                         </StackPanel>
 
-                        <!-- Fights: when a new one starts, what the rows add, what is kept. -->
-                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavFights, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{local:Loc Settings.Nav.Fights}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
-                            <!-- The dummy test (Ui/DummyTestWindow), also in the overlay menu. -->
-                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                <Border Style="{StaticResource Row}">
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
-                                                VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenDummyTestClicked"/>
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.DummyTest}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.DummyTest.Hint}" Style="{StaticResource RowHint}"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
-                            </Border>
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavSounds, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Sounds}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <!-- The master volume of every sound (Ui/SoundMix; Stacy, 2026-11-15). -->
+                            <TextBlock Text="{local:Loc Settings.Section.Sounds}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <Border Style="{StaticResource Row}">
                                         <DockPanel>
-                                            <CheckBox x:Name="AutoResetBox" DockPanel.Dock="Right" Padding="0" VerticalAlignment="Center"/>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Width="210">
+                                                <Slider x:Name="MasterVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
+                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                                                <TextBlock Text="{Binding Value, ElementName=MasterVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
+                                            </StackPanel>
                                             <StackPanel>
-                                                <WrapPanel>
-                                                    <TextBlock Text="{local:Loc Settings.AutoReset}" Style="{StaticResource RowTitle}"/>
-                                                    <TextBox x:Name="AutoResetSecondsBox" Width="52" Height="28" Margin="8,0" TextAlignment="Center" MaxLength="3"
-                                                             IsEnabled="{Binding IsChecked, ElementName=AutoResetBox}" PreviewTextInput="OnDigitsOnly"/>
-                                                    <TextBlock Text="{local:Loc Settings.AutoReset.Seconds}" Style="{StaticResource RowTitle}"/>
-                                                </WrapPanel>
-                                                <TextBlock Text="{local:Loc Settings.AutoReset.Tooltip}" Style="{StaticResource RowHint}" Margin="0,6,0,0"/>
+                                                <TextBlock Text="{local:Loc Settings.MasterVolume}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.MasterVolume.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="ShowDamageTakenBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowDamageTaken}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <!-- Local only (History/FightStore, %AppData%). -->
-                                    <CheckBox x:Name="RecordFightHistoryBox">
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavForge, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Forge}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <!-- The own boss fights sent to Aion 2 Forge (Upload/ForgeUpload.cs). -->
+                            <TextBlock Text="{local:Loc Settings.Forge}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ForgeUploadBox">
                                         <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.RecordFightHistory}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.RecordFightHistory.Hint}" Style="{StaticResource RowHint}"/>
+                                            <TextBlock Text="{local:Loc Settings.Forge.Upload}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Forge.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="RunDeathsBox">
-                                        <TextBlock Text="{local:Loc Settings.Tease.RunDeaths}" Style="{StaticResource RowTitle}"/>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
+
                         </StackPanel>
 
                         <!-- Global shortcuts: click a box, press the combination (with Ctrl, Alt, Shift or
@@ -1181,6 +1161,59 @@
 
 
                         </StackPanel>
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavAdvanced, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{local:Loc Settings.Nav.Advanced}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <TextBlock Text="{local:Loc Settings.Aion2Hint}" Style="{StaticResource PageHint}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Row}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                                <TextBlock Text="{local:Loc Settings.Aion2Character}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.Aion2Character.Hint}" Style="{StaticResource RowHint}"/>
+                                            </StackPanel>
+                                            <TextBox x:Name="Aion2CharacterNameBox" Grid.Column="1" Width="230"/>
+                                        </Grid>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.CaptureAdapter}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.CaptureAdapter.Hint}" Style="{StaticResource RowHint}"/>
+                                            <ComboBox x:Name="CaptureAdapterBox" Margin="0,10,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                            <!-- A capture to send when the meter shows something odd
+                                 (MainWindow.ToggleDiagnosticRecording). Stays on this PC until sent. -->
+                            <TextBlock Text="{local:Loc Settings.Diagnostic}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Row}">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Diagnostic.Hint}" Style="{StaticResource RowHint}" Margin="0"/>
+                                            <Button x:Name="DiagnosticButton" HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnDiagnosticClicked"/>
+                                            <TextBlock x:Name="DiagnosticStatusLine" Style="{StaticResource StatusLine}" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <!-- The microphone's words as markers (Ui/VoiceMarkers). -->
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="VoiceMarkersBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Voice}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Voice.Hint}" Style="{StaticResource RowHint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <TextBlock x:Name="VoiceStatusLine" Visibility="Collapsed" Style="{StaticResource StatusLine}" Margin="16,0,16,12"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
                     </Grid>
                 </ScrollViewer>
             </DockPanel>

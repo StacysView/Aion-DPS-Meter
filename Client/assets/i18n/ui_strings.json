@@ -694,16 +694,6 @@
     "tr": "GitHub'da yeni sürümleri denetle (başlangıçta ve her 5 dakikada)",
     "zh": "在 GitHub 检查新版本（启动时及每 5 分钟一次）"
   },
-  "Settings.AionInstallation": {
-    "en": "Capture",
-    "de": "Erfassung",
-    "fr": "Capture",
-    "es": "Captura",
-    "ru": "Захват",
-    "pl": "Przechwytywanie",
-    "tr": "Yakalama",
-    "zh": "抓包"
-  },
   "Settings.Aion2Character": {
     "en": "My Aion 2 character",
     "de": "Mein Aion-2-Charakter",
@@ -1819,11 +1809,6 @@
     "de": "Vom 1. Dezember bis zum 6. Januar: Weihnachtslieder für einen versteckten Würfel, den MVP und die Gehänselten sowie Weihnachtssprüche im Banner.",
     "fr": "Du 1er décembre au 6 janvier : des chants de Noël pour un cube caché, le MVP et le taquiné, et des phrases de Noël dans le bandeau."
   },
-  "Settings.Nav.Overlay": {
-    "en": "Overlay",
-    "de": "Overlay",
-    "fr": "Overlay"
-  },
   "Settings.Section.Sounds": {
     "en": "Sounds",
     "de": "Töne",
@@ -1839,11 +1824,6 @@
     "de": "Regelt alle Töne des Meters auf einmal; die Lautstärken weiter unten behalten ihre eigenen Regler. Standard 70 %, also 30 % leiser als früher.",
     "fr": "Monte ou baisse tous les sons du meter d'un coup ; les volumes plus bas gardent leur propre curseur. 70 % par défaut, soit 30 % de moins qu'avant."
   },
-  "Settings.Nav.General": {
-    "en": "General",
-    "de": "Allgemein",
-    "fr": "Général"
-  },
   "Settings.Nav.Pvp": {
     "en": "PvP",
     "de": "PvP",
@@ -1853,11 +1833,6 @@
     "en": "Panels and windows",
     "de": "Anzeigen und Fenster",
     "fr": "Panneaux et fenêtres"
-  },
-  "Settings.Nav.Banner": {
-    "en": "Boss end & cubes",
-    "de": "Bossende & Würfel",
-    "fr": "Fin de boss & cubes"
   },
   "Settings.Nav.Fights": {
     "en": "Fights",
@@ -4180,5 +4155,50 @@
     "en": "Volume",
     "de": "Lautstärke",
     "fr": "Volume"
+  },
+  "Settings.Nav.Appearance": {
+    "en": "Appearance",
+    "de": "Darstellung",
+    "fr": "Apparence"
+  },
+  "Settings.Nav.Display": {
+    "en": "Display",
+    "de": "Anzeige",
+    "fr": "Affichage"
+  },
+  "Settings.Nav.Timers": {
+    "en": "Timers",
+    "de": "Timer",
+    "fr": "Minuteurs"
+  },
+  "Settings.Nav.Raids": {
+    "en": "Raids",
+    "de": "Raids",
+    "fr": "Raids"
+  },
+  "Settings.Nav.Cubes": {
+    "en": "Cubes",
+    "de": "Würfel",
+    "fr": "Cubes"
+  },
+  "Settings.Nav.Sounds": {
+    "en": "Sounds",
+    "de": "Töne",
+    "fr": "Sons"
+  },
+  "Settings.Nav.Forge": {
+    "en": "Forge",
+    "de": "Forge",
+    "fr": "Forge"
+  },
+  "Settings.Nav.Advanced": {
+    "en": "Advanced",
+    "de": "Erweitert",
+    "fr": "Avancé"
+  },
+  "Settings.Section.OverlayLook": {
+    "en": "Overlay",
+    "de": "Overlay",
+    "fr": "Overlay"
   }
 }
