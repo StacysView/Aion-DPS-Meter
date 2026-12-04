@@ -1304,6 +1304,41 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>"Send to Aion 2 Forge now" (Settings menu, 1.1.100): sends the stat sheet and the Genus at once, without a fight, so a Genus refreshed
+    /// in game reaches the site without waiting for a boss. Asked by the player, so it ignores the automatic-upload setting, and says what happened
+    /// on the status line (including when there is nothing to send yet).</summary>
+    private void OnSendForgeNowClicked(object sender, RoutedEventArgs e)
+    {
+        if (Headless || (_source?.Entities as Aion2.Aion2EntityDirectory)?.LocalCharacter is not { } me)
+        {
+            ShowUploadStatus("Aion 2 Forge : personnage non détecté (connecte-toi en jeu)");
+            return;
+        }
+
+        var directory = (Aion2.Aion2EntityDirectory)_source!.Entities;
+        var settings = MeterSettings.Load();
+        if (string.IsNullOrEmpty(settings.ForgeInstallKey))
+        {
+            settings.ForgeInstallKey = Upload.ForgeUpload.NewInstallKey();
+            settings.Save();
+        }
+
+        var payload = Upload.ForgeUpload.BuildSync(me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text,
+            directory.LocalStats, directory.StatSheet, directory.LocalGenus);
+        if (payload is null)
+        {
+            ShowUploadStatus("Aion 2 Forge : rien à envoyer pour l'instant (ouvre ta fiche de stats et ton Genus en jeu)");
+            return;
+        }
+
+        ShowUploadStatus("Aion 2 Forge : envoi…");
+        _ = Task.Run(async () =>
+        {
+            var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
+            Dispatcher.BeginInvoke(() => ShowUploadStatus(ok ? "Aion 2 Forge : stats et Genus envoyés" : $"Aion 2 Forge : {message}"));
+        });
+    }
+
     /// <summary>The local player's boss fight sent to Aion 2 Forge (Upload/ForgeUpload.cs), when the setting is on: in the background, the status
     /// line says only a failure. Asked now, while the fight's ids still point at the same monsters (is the main target a boss); the player's own
     /// stat sheet goes with it (the game's whole table, without the fight's buffs; the live table when the meter has not seen one yet), a short list of ids (ForgeUpload.StatIds).</summary>

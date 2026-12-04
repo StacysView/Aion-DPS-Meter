@@ -309,6 +309,16 @@
     "tr": "Uygulama ayarları",
     "zh": "应用设置"
   },
+  "Main.MenuSettings.SendForge": {
+    "en": "Send to Aion 2 Forge now",
+    "de": "Jetzt an Aion 2 Forge senden",
+    "fr": "Envoyer à la Forge maintenant",
+    "es": "Enviar a Aion 2 Forge ahora",
+    "ru": "Отправить в Aion 2 Forge сейчас",
+    "pl": "Wyślij do Aion 2 Forge teraz",
+    "tr": "Şimdi Aion 2 Forge'a gönder",
+    "zh": "立即发送到 Aion 2 Forge"
+  },
   "Main.MenuSettings.AlwaysOnTop": {
     "en": "Always on top",
     "de": "Immer im Vordergrund",

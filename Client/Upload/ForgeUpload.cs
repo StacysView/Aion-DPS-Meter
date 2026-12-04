@@ -47,7 +47,22 @@ public static class ForgeUpload
     /// <summary>The local player's Genus Insight (Stacy, 2026-11-29: "Genus Insight" on the forge): the five boards of the login frame.</summary>
     public sealed record Genus(IReadOnlyList<GenusBoard> Boards);
 
-    public sealed record Payload(string Version, string Install, Character Character, Fight Fight, Stats? Stats = null, Genus? Genus = null);
+    public sealed record Payload(string Version, string Install, Character Character, Fight? Fight, Stats? Stats = null, Genus? Genus = null);
+
+    /// <summary>A sync without a fight (the "Send to Aion 2 Forge now" menu item, 1.1.100): the stat sheet and the Genus only, so they reach the site
+    /// without waiting for a boss. Null when there is nothing to send. The site accepts a body without "fight" when stats or genus are there.</summary>
+    public static Payload? BuildSync(string characterName, int serverId, string install, string version,
+        StatSnapshot? stats, StatSnapshot? sheet, IReadOnlyList<Aion2.Aion2GenusBoard>? genus)
+    {
+        if (serverId <= 0 || string.IsNullOrWhiteSpace(characterName))
+        {
+            return null;
+        }
+
+        var s = StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis);
+        var g = GenusOf(genus);
+        return s is null && g is null ? null : new Payload(version, install, new Character(characterName, serverId), null, s, g);
+    }
 
     // no "stats": null for a player whose stat table has not come yet: the field is left out, as an older meter does
     private static readonly JsonSerializerOptions Json = new()

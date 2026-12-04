@@ -98,14 +98,14 @@ public static class SelfCheck
 
         var payload = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss);
         string json = payload is null ? "" : Upload.ForgeUpload.ToJson(payload);
-        bool own = payload is { } p && p.Fight.Boss == "Bargott" && p.Fight.Damage == 4700 && p.Fight.Skills.Sum(s => s.Damage) == 4700
-            && p.Fight.Skills.First(s => s.Id == 101).Crits == 1 && p.Fight.Skills.First(s => s.Id == 102).Parry == 1
-            && !json.Contains("Copain") && !json.Contains("Slash") && !json.Contains("Heal") && p.Fight.PartySize == 2;
+        bool own = payload is { } p && p.Fight!.Boss == "Bargott" && p.Fight!.Damage == 4700 && p.Fight!.Skills.Sum(s => s.Damage) == 4700
+            && p.Fight!.Skills.First(s => s.Id == 101).Crits == 1 && p.Fight!.Skills.First(s => s.Id == 102).Parry == 1
+            && !json.Contains("Copain") && !json.Contains("Slash") && !json.Contains("Heal") && p.Fight!.PartySize == 2;
         bool site = new Uri(Upload.ForgeUpload.Endpoint).Host == "aion2-forge.stacysview.workers.dev";
         bool notBoss = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => false) is null;
         var shortFight = fight with { Summary = summary with { EndedAt = t0.AddSeconds(5) } };
         bool tooShort = Upload.ForgeUpload.Build(shortFight, "Moi", 1303, new string('a', 32), "test", id => id == boss) is null;
-        bool sameId = payload is not null && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('b', 32), "test", id => id == boss)?.Fight.Id == payload.Fight.Id;
+        bool sameId = payload is not null && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('b', 32), "test", id => id == boss)?.Fight!.Id == payload.Fight!.Id;
 
         // The player's own stat table goes with the fight (Stacy, 2026-11-29): the ids of the list only, and the totals of the game's stat window.
         // 9999 and 58 (PvP attack) are not on the list and stay home; with no table yet, no "stats" field at all.
@@ -120,7 +120,7 @@ public static class SelfCheck
             && st.At == new DateTimeOffset(t0.AddMinutes(-3)).ToUnixTimeMilliseconds() && st.Raw.Count == 13 && st.Raw[128] == 800
             && st.Raw.Keys.All(Upload.ForgeUpload.StatIds.Contains) && !statsJson.Contains("4242") && !statsJson.Contains("777")
             && statsJson.Contains("\"stats\":{") && statsJson.Contains("\"crit\":880") && statsJson.Contains("\"128\":800")
-            && !statsJson.Contains("Copain") && !statsJson.Contains("Slash") && withStats.Fight.Id == payload?.Fight.Id && withStats.Fight.Damage == 4700;
+            && !statsJson.Contains("Copain") && !statsJson.Contains("Slash") && withStats.Fight!.Id == payload?.Fight!.Id && withStats.Fight!.Damage == 4700;
         bool noStats = !json.Contains("\"stats\"") && payload?.Stats is null
             && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, new StatSnapshot(t0, new Dictionary<int, int> { [9999] = 1 }))?.Stats is null;
         // Boulenbouche's stat window (Stacy, 2026-11-29, no buff): ATQ 3429, Precision 1036, CRIT 1443, RES aux CRIT 381, DEF 14702, Esquive 235, PV 18738.
@@ -150,7 +150,7 @@ public static class SelfCheck
         var elite = Upload.ForgeUpload.Build(unnamed, "Moi", 1303, new string('a', 32), "test", id => id == boss, npcIdOf: id => id == boss ? 2000002 : null);
         var named = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, npcIdOf: id => id == boss ? 2000002 : null);
         bool npcName = elite?.Fight is { Boss: "Archer Draconute", BossId: 2000002 } && named?.Fight is { Boss: "Bargott", BossId: 2000002 }
-            && payload?.Fight.BossId == 0 && Upload.ForgeUpload.IsPlaceholderName("0x000062C0") && !Upload.ForgeUpload.IsPlaceholderName("Bargott");
+            && payload?.Fight!.BossId == 0 && Upload.ForgeUpload.IsPlaceholderName("0x000062C0") && !Upload.ForgeUpload.IsPlaceholderName("Bargott");
         // The Genus Insight goes with the fight (Stacy, 2026-11-29): the five boards of the real login frame 0x0090 of 2026-10-05 (SkeeveTV's capture and
         // check against the pet window, MIT), through the shipped opcodes.json and the decoder: Cognia maxed (level 10, 9 lines, Boss attack 14 first,
         // Iron wall 1.45 %), Fera level 7 / 31800 (HP 43, Fera attack 5, PvE accuracy 27 ...). No lock flag is known: no "locked" in the JSON.
@@ -184,14 +184,21 @@ public static class SelfCheck
             && g[2].Lines[6] is { Stat: 445, Value: 145 } && g[3] is { Key: "fera", Level: 7, Progress: 31800 } && g[6].Key == "specia"
             && Lines(3) == "1.0:193=43 1.1:401=5 1.2:110=27 1.3:193=60 1.4:401=9 1.5:404=9 1.6:199=6"
             && genusJson.Contains("\"genus\":{\"boards\":[{\"id\":2,\"key\":\"cognia\",\"level\":10") && !genusJson.Contains("locked")
-            && withGenus!.Fight.Id == payload?.Fight.Id && !json.Contains("\"genus\"") && payload?.Genus is null
+            && withGenus!.Fight!.Id == payload?.Fight!.Id && !json.Contains("\"genus\"") && payload?.Genus is null
             && Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, genus: [])?.Genus is null;
         Console.WriteLine($"  -> my Genus Insight goes with it: five boards, levels, lines and grades as the pet window showed them; none known = no genus field ({genus})");
         Console.WriteLine($"  -> an unnamed elite gets its French NPC name and its NPC id as bossId ({npcName})");
         Console.WriteLine($"  -> only my own hits ({own}), only to the forge ({site}), not for a non-boss ({notBoss}) or a short fight ({tooShort}), same fight = same id ({sameId})");
         Console.WriteLine($"  -> my own stats go with it, listed ids only, right totals ({stats}); no stat table = no stats field ({noStats})");
         Console.WriteLine($"  -> the whole table (sheet) wins over the fight's live table and gives the stat window's numbers ({window})");
-        return own && site && notBoss && tooShort && sameId && stats && noStats && window && npcName && genus;
+        // "Send to Aion 2 Forge now" (1.1.100): the stat sheet without a fight; nothing to send = null; no fight field on the wire
+        var syncSheet = new StatSnapshot(t0, new Dictionary<int, int> { [318] = 272 });
+        var sync = Upload.ForgeUpload.BuildSync("Moi", 1303, new string('a', 32), "test", null, syncSheet, null);
+        bool syncOk = sync is { Fight: null, Stats: not null } && !Upload.ForgeUpload.ToJson(sync).Contains("fight")
+            && Upload.ForgeUpload.BuildSync("Moi", 1303, new string('a', 32), "test", null, null, null) is null
+            && Upload.ForgeUpload.BuildSync("", 1303, new string('a', 32), "test", null, syncSheet, null) is null;
+        Console.WriteLine($"  -> send now without a fight: stats only, no fight field, nothing to send = nothing ({syncOk})");
+        return own && site && notBoss && tooShort && sameId && stats && noStats && window && npcName && genus && syncOk;
     }
 
     /// <summary>
