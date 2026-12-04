@@ -37,7 +37,6 @@ public partial class SettingsWindow : Window
 
         CheckForUpdatesBox.IsChecked = settings.CheckForUpdates;
         SelectComboItem(ThemeBox, ThemeManager.Normalize(settings.Theme)); // a theme of an older build: Auto
-        PokemonTeamButton.Visibility = MomentSound.ThemeOn ? Visibility.Visible : Visibility.Collapsed;
         SelectComboItem(FontSizeBox, settings.FontSize);
         AlwaysOnTopBox.IsChecked = settings.AlwaysOnTopOnStartup;
         // Reflects the REAL registry state, not the last value this dialog wrote - see
@@ -65,16 +64,6 @@ public partial class SettingsWindow : Window
         ShowFieldBossTimerBox.IsChecked = settings.ShowFieldBossTimer;
         FieldBossReminderBox.IsChecked = settings.FieldBossReminder;
         RunDeathsBox.IsChecked = settings.RunDeathsRecap;
-        BossStartSoundBox.IsChecked = settings.BossStartSound;
-        VictorySoundBox.IsChecked = settings.VictorySound;
-        BattleMusicBox.IsChecked = settings.BattleMusicSound;
-        XpBarBox.IsChecked = settings.MonstersXpBar;
-        SelectComboItem(MonstersFontBox, settings.MonstersFont);
-        SelectComboItem(MonstersLookBox, settings.MonstersLook is "light" or "slate" ? settings.MonstersLook : "dark");
-        MomentVolumeSlider.Value = Math.Clamp(double.IsFinite(settings.MomentSoundVolume) ? settings.MomentSoundVolume : 0.6, 0, 1);
-        MusicVolumeSlider.Value = Math.Clamp(double.IsFinite(settings.MusicVolume) ? settings.MusicVolume : 0.35, 0, 1);
-        LudraThemeSoundBox.IsChecked = settings.LudraThemeSound;
-        CubeOpenSoundBox.IsChecked = settings.CubeOpenSound;
         LudraAutoRecordBox.IsChecked = settings.LudraAutoRecord;
         VoiceMarkersBox.IsChecked = settings.VoiceMarkers;
         PetFlashBox.IsChecked = settings.PetFlash;
@@ -101,9 +90,6 @@ public partial class SettingsWindow : Window
         PetPanelsOpacitySlider.Value = Math.Clamp(double.IsFinite(settings.PetPanelsOpacity) ? settings.PetPanelsOpacity : 0.85, 0.3, 1);
         PetMapSizeSlider.Value = Math.Clamp(double.IsFinite(settings.PetMapSize) ? settings.PetMapSize : 260, 160, 600);
         BossCastBarBox.IsChecked = settings.BossCastBar;
-        RaidAlertsBox.IsChecked = settings.RaidAlerts;
-        RaidAlertsNewBossBox.IsChecked = settings.RaidAlertsNewBoss;
-        RaidAlertsVoiceBox.IsChecked = settings.RaidAlertsVoice;
         ForgeUploadBox.IsChecked = settings.ForgeUpload;
         TargetPowerBox.IsChecked = settings.TargetPower;
         ShortcutBarBox.IsChecked = settings.ShortcutBar;
@@ -238,16 +224,6 @@ public partial class SettingsWindow : Window
         _settings.ShowFieldBossTimer = ShowFieldBossTimerBox.IsChecked ?? true;
         _settings.FieldBossReminder = FieldBossReminderBox.IsChecked ?? false;
         _settings.RunDeathsRecap = RunDeathsBox.IsChecked ?? true;
-        _settings.BossStartSound = BossStartSoundBox.IsChecked ?? true;
-        _settings.VictorySound = VictorySoundBox.IsChecked ?? true;
-        _settings.BattleMusicSound = BattleMusicBox.IsChecked ?? true;
-        _settings.MonstersXpBar = XpBarBox.IsChecked ?? true;
-        _settings.MonstersFont = (MonstersFontBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "pixel";
-        _settings.MonstersLook = (MonstersLookBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "dark";
-        _settings.MusicVolume = MusicVolumeSlider.Value;
-        _settings.MomentSoundVolume = MomentVolumeSlider.Value;
-        _settings.LudraThemeSound = LudraThemeSoundBox.IsChecked ?? true;
-        _settings.CubeOpenSound = CubeOpenSoundBox.IsChecked ?? true;
         _settings.LudraAutoRecord = LudraAutoRecordBox.IsChecked ?? false;
         _settings.VoiceMarkers = VoiceMarkersBox.IsChecked ?? false;
         _settings.PetFlash = PetFlashBox.IsChecked ?? true;
@@ -265,10 +241,6 @@ public partial class SettingsWindow : Window
         _settings.PetPanelsOpacity = PetPanelsOpacitySlider.Value;
         _settings.PetMapSize = PetMapSizeSlider.Value;
         _settings.BossCastBar = BossCastBarBox.IsChecked ?? false;
-        _settings.RaidAlerts = RaidAlertsBox.IsChecked ?? false;
-        _settings.RaidAlertsNewBoss = RaidAlertsNewBossBox.IsChecked ?? false;
-        _settings.RaidAlertsNewBossMigrated = true; // a tick made here is a choice, never turned off again
-        _settings.RaidAlertsVoice = RaidAlertsVoiceBox.IsChecked ?? false;
         _settings.ForgeUpload = ForgeUploadBox.IsChecked ?? false;
         _settings.TargetPower = TargetPowerBox.IsChecked ?? false;
         _settings.ShortcutBar = ShortcutBarBox.IsChecked ?? false;
@@ -339,24 +311,6 @@ public partial class SettingsWindow : Window
 
     /// <summary>The next MVP sound at the slider's volume, as the meter would play it.</summary>
     /// <summary>The chosen cube beep at the slider's volume.</summary>
-    /// <summary>The Monsters console's shiny moment, on demand (it comes by itself rarely).</summary>
-    /// <summary>The team of the Monsters theme: its button is there only while that theme is on.</summary>
-    private void OnPokemonTeamClicked(object sender, RoutedEventArgs e)
-    {
-        foreach (MainWindow window in Application.Current.Windows.OfType<MainWindow>())
-        {
-            window.OpenPokemonTeam();
-        }
-    }
-
-    private void OnShinyTestClicked(object sender, RoutedEventArgs e)
-    {
-        foreach (MainWindow window in Application.Current.Windows.OfType<MainWindow>())
-        {
-            window.PlayShinyMoment();
-        }
-    }
-
     private void OnCubeTestClicked(object sender, RoutedEventArgs e) =>
         CubeSound.Play((CubeSoundKindBox.SelectedItem as ComboBoxItem)?.Tag as string, CubeVolumeSlider.Value);
 
@@ -513,7 +467,6 @@ public partial class SettingsWindow : Window
         string theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _openedWith.Theme;
         string size = (FontSizeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _openedWith.FontSize;
         ThemeManager.Apply(Application.Current, theme, size);
-        PokemonTeamButton.Visibility = MomentSound.ThemeOn ? Visibility.Visible : Visibility.Collapsed;
         PreviewOpacity?.Invoke(OverlayOpacitySlider.Value); // the overlay's background is drawn from the theme's colours
     }
 

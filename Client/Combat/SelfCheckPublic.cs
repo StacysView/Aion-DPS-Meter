@@ -1,5 +1,6 @@
 using System.IO;
 using AionDPS.Ui;
+using AionDPS.Ui.Skin;
 
 namespace AionDPS.Combat;
 
@@ -30,6 +31,28 @@ public static class SelfCheckPublic
             && Directory.GetFiles(Path.Combine(install, "assets", "sounds", "winter"), "cube_*.wav").Length > 0;
         Console.WriteLine($"  -> no tease phrase, MVP or teasing sound is shipped, the seasons' cube sounds are: {noTeases && cubeSounds}");
         ok &= noTeases && cubeSounds;
+
+        bool noMonsters = !ThemeManager.Themes.Contains("Monsters") && SkinPack.IdFor("Monsters") is null
+            && !Directory.Exists(Path.Combine(install, "assets", "pokemon")) && !Directory.Exists(Path.Combine(install, "assets", "skins", "monstres"))
+            && Directory.Exists(Path.Combine(install, "assets", "skins", "hiver")) && Directory.Exists(Path.Combine(install, "assets", "skins", "noel"))
+            && !Directory.Exists(Path.Combine(install, "assets", "sounds", "moments")) && !Directory.Exists(Path.Combine(install, "assets", "sounds", "music"))
+            && !Directory.Exists(Path.Combine(install, "assets", "sounds", "battle")) && !Directory.Exists(Path.Combine(install, "assets", "sounds", "raid"));
+        Console.WriteLine($"  -> the Monsters theme, the Pokémon images, the moment sounds and the music are not shipped; the Winter and Christmas skins are: {noMonsters}");
+        ok &= noMonsters;
+
+        MeterSettings? old = MeterSettings.Parse("{\"Theme\":\"Monsters\",\"ThemeAutoMigrated\":true,\"VoiceMarkersMigrated\":true,\"TeaseLowDps\":true,\"MusicVolume\":0.2,\"BattleMusicSound\":false,"
+            + "\"RaidAlerts\":true,\"RaidAlertsVoice\":true,\"MomentSoundVolume\":0.3,\"MonstersLook\":\"slate\",\"CubeSoundVolume\":0.4,\"CubeSound\":false}", out _);
+        bool parsed = old is { Theme: "Auto", CubeSoundVolume: 0.4, CubeSound: false };
+        MeterSettings? kept = MeterSettings.Parse("{\"Theme\":\"Elyos\",\"ThemeAutoMigrated\":true,\"VoiceMarkersMigrated\":true}", out _);
+        parsed &= kept is { Theme: "Elyos" };
+        Console.WriteLine($"  -> an old settings file with the removed keys loads, keeps the other values, and the Monsters theme becomes the default one: {parsed}");
+        ok &= parsed;
+
+        string[] gone = ["TeaseLowDps", "TeaseSound", "BossStartSound", "LudraThemeSound", "CubeOpenSound", "VictorySound", "BattleMusicSound", "MusicVolume", "MusicPaused",
+            "MomentSoundVolume", "MonstersXpBar", "MonstersLook", "MonstersFont", "ShinyLastDay", "RaidAlerts", "RaidAlertsVoice", "RaidAlertsNewBoss"];
+        bool settingsGone = gone.All(name => typeof(MeterSettings).GetProperty(name) is null);
+        Console.WriteLine($"  -> the settings of the removed features are gone: {settingsGone}");
+        ok &= settingsGone;
 
         var deck = new PhraseDeck(5, new Random(3));
         var seen = Enumerable.Range(0, 5).Select(_ => deck.Draw()).Distinct().Count();

@@ -130,41 +130,6 @@ public sealed class MeterSettings
     /// <summary>The "Morts du donjon" table that opens at the death of Eternal Ludra (Stacy, 2026-11-09; Combat/RunDeaths, Ui/RunDeathsWindow).</summary>
     public bool RunDeathsRecap { get; set; } = true;
 
-    /// <summary>Stacy's own sound at the start of each boss fight (Ui/MomentSound, assets/sounds/moments/boss_start).</summary>
-    public bool BossStartSound { get; set; } = true;
-
-    /// <summary>Stacy's own music in a loop during Eternal Ludra's fight only (ludra_theme); it stops at the kill or a wipe.</summary>
-    public bool LudraThemeSound { get; set; } = true;
-
-    /// <summary>Stacy's own sound when the dungeon's end chest is opened (cube_open).</summary>
-    public bool CubeOpenSound { get; set; } = true;
-
-    /// <summary>The trainer's experience bar at the foot of the Monsters theme's screen (the experience itself counts anyway).</summary>
-    public bool MonstersXpBar { get; set; } = true;
-
-    /// <summary>The colours of the Monsters screen: "dark" (night blue, the default), "slate" or "light".</summary>
-    public string MonstersLook { get; set; } = "dark";
-
-    /// <summary>The font of the Monsters theme: "pixel" (the retro font, the default) or the name of a font of the PC.</summary>
-    public string MonstersFont { get; set; } = "pixel";
-
-    /// <summary>The day (yyyy-MM-dd) of the last shiny moment of the Monsters theme: at most one a day.</summary>
-    public string? ShinyLastDay { get; set; }
-
-    /// <summary>The battle music of the last boss of a dungeon (Monsters theme, Ui/BattleMusic, assets/sounds/battle).</summary>
-    public bool BattleMusicSound { get; set; } = true;
-
-    /// <summary>The victory jingle when a boss falls (Monsters theme, Ui/MomentSound "victory").</summary>
-    public bool VictorySound { get; set; } = true;
-
-    /// <summary>The volume of those three sounds, 0 to 1 (times the master volume).</summary>
-    public double MomentSoundVolume { get; set; } = 0.6;
-
-    /// <summary>The Monsters theme's background music (Ui/BackgroundMusic): its volume, 0 to 1, and whether the player paused it with the overlay's button.</summary>
-    public double MusicVolume { get; set; } = 0.35;
-
-    public bool MusicPaused { get; set; }
-
     /// <summary>The diagnostic capture recorded by itself in Ludra, from its first boss to the next zone change (Combat/LudraRecording).</summary>
     public bool LudraAutoRecord { get; set; }
 
@@ -242,24 +207,11 @@ public sealed class MeterSettings
     /// its target and the time left. On by default since Stacy tried it (2026-10-17).</summary>
     public bool BossCastBar { get; set; } = true;
 
-    /// <summary>The new raid's alerts (Ui/RaidAlerts.cs; Stacy, 2026-11-27): the mechanic named in the middle of the screen when the boss winds it up.</summary>
-    public bool RaidAlerts { get; set; } = true;
-
-    /// <summary>The calls of the new raid's boss (Stacy, 2026-11-27: one tick per boss; Ludra has no calls yet).
-    /// Off by default since 2026-11-28 (Stacy): on screen and aloud only for whoever ticks it.</summary>
-    public bool RaidAlertsNewBoss { get; set; }
-
-    /// <summary>1.1.89 shipped the new boss's calls on for everyone: the first load after 1.1.91 turns them off once, a later tick stays.</summary>
-    public bool RaidAlertsNewBossMigrated { get; set; }
-
     /// <summary>The local player's boss fights sent to Aion 2 Forge, Stacy's site (Upload/ForgeUpload.cs; Stacy, 2026-11-28: automatic, can be switched off).</summary>
     public bool ForgeUpload { get; set; } = true;
 
     /// <summary>The secret of this install that the site ties the character to on the first fight sent (made once, kept).</summary>
     public string? ForgeInstallKey { get; set; }
-
-    /// <summary>... and said aloud.</summary>
-    public bool RaidAlertsVoice { get; set; } = true;
 
     /// <summary>The target's combat power over the game (Ui/TargetPowerPanel.cs; Stacy, 2026-11-13): the player marked with tab or a click.</summary>
     public bool TargetPower { get; set; } = true;
@@ -416,6 +368,39 @@ public sealed class MeterSettings
     /// user finding an empty settings dialog.</summary>
     private static string LegacySettingsPath => Path.Combine(AppContext.BaseDirectory, "meter-settings.json");
 
+    /// <summary>The settings of a file's text, with the one-time migrations applied in memory; <paramref name="dirty"/> says one of them wants the file written back. Keys that no longer exist
+    /// (the removed teases, sounds, music, Monsters theme...) are ignored; a theme that no longer exists becomes the default one. Null for text that is not settings.</summary>
+    internal static MeterSettings? Parse(string json, out bool dirty)
+    {
+        dirty = false;
+        MeterSettings? loaded = JsonSerializer.Deserialize<MeterSettings>(json);
+        if (loaded is null)
+        {
+            return null;
+        }
+
+        if (!loaded.VoiceMarkersMigrated)
+        {
+            loaded.VoiceMarkers = true;
+            loaded.VoiceMarkersMigrated = true;
+            dirty = true;
+        }
+
+        if (!loaded.ThemeAutoMigrated)
+        {
+            // before "Auto" existed "Dark" was what nobody had picked: the dates (Halloween, Christmas) should work for them
+            loaded.Theme = string.Equals(loaded.Theme, "Dark", StringComparison.OrdinalIgnoreCase) ? ThemeManager.DefaultTheme : loaded.Theme;
+            loaded.ThemeAutoMigrated = true;
+        }
+
+        if (!ThemeManager.Themes.Contains(loaded.Theme))
+        {
+            loaded.Theme = ThemeManager.DefaultTheme; // the Monsters theme is gone (public meter, 2026-12-04)
+        }
+
+        return loaded;
+    }
+
     public static MeterSettings Load()
     {
         try
@@ -424,48 +409,21 @@ public sealed class MeterSettings
                 : File.Exists(LegacySettingsPath) ? LegacySettingsPath
                 : SettingsPath;
 
-            if (File.Exists(path))
+            if (File.Exists(path) && Parse(File.ReadAllText(path), out bool dirty) is MeterSettings loaded)
             {
-                var loaded = JsonSerializer.Deserialize<MeterSettings>(File.ReadAllText(path));
-                if (loaded is not null)
+                if (dirty)
                 {
-                    if (!loaded.VoiceMarkersMigrated)
+                    try
                     {
-                        loaded.VoiceMarkers = true;
-                        loaded.VoiceMarkersMigrated = true;
-                        try
-                        {
-                            loaded.Save();
-                        }
-                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                        {
-                            // saved at the next Save
-                        }
+                        loaded.Save();
                     }
-
-                    if (!loaded.RaidAlertsNewBossMigrated)
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
-                        loaded.RaidAlertsNewBoss = false;
-                        loaded.RaidAlertsNewBossMigrated = true;
-                        try
-                        {
-                            loaded.Save();
-                        }
-                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                        {
-                            // saved at the next Save
-                        }
+                        // saved at the next Save
                     }
-
-                    if (!loaded.ThemeAutoMigrated)
-                    {
-                        // before "Auto" existed "Dark" was what nobody had picked: the dates (Halloween, Christmas) should work for them
-                        loaded.Theme = string.Equals(loaded.Theme, "Dark", StringComparison.OrdinalIgnoreCase) ? ThemeManager.DefaultTheme : loaded.Theme;
-                        loaded.ThemeAutoMigrated = true;
-                    }
-
-                    return loaded;
                 }
+
+                return loaded;
             }
         }
         catch (JsonException)

@@ -606,7 +606,6 @@
                                                 <ComboBoxItem Content="{local:Loc Settings.ThemeHalloween}" Tag="Halloween"/>
                                                 <ComboBoxItem Content="{local:Loc Settings.ThemeWinter}" Tag="Winter"/>
                                                 <ComboBoxItem Content="{local:Loc Settings.ThemeChristmas}" Tag="Christmas"/>
-                                                <ComboBoxItem Content="{local:Loc Settings.ThemeMonsters}" Tag="Monsters"/>
                                             </ComboBox>
                                             <TextBlock Text="{local:Loc Settings.Theme}" Style="{StaticResource RowTitle}"/>
                                         </DockPanel>
@@ -751,24 +750,6 @@
                                             <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource RowTitle}"/>
                                             <TextBlock Text="{local:Loc Settings.BossCastBar.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
-                                    </CheckBox>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- The new raid's alerts (Ui/RaidAlerts.cs). -->
-                            <TextBlock Text="{local:Loc Settings.RaidAlerts}" Style="{StaticResource SectionLabel}"/>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <TextBlock Text="{local:Loc Settings.RaidAlerts.Hint}" Style="{StaticResource RowHint}"/>
-                                    <CheckBox x:Name="RaidAlertsBox" Margin="0,8,0,0">
-                                        <TextBlock Text="{local:Loc Settings.RaidAlerts.Screen}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <CheckBox x:Name="RaidAlertsVoiceBox" Margin="0,6,0,0">
-                                        <TextBlock Text="{local:Loc Settings.RaidAlerts.Voice}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <TextBlock Text="{local:Loc Settings.RaidAlerts.Bosses}" Style="{StaticResource RowHint}" Margin="0,10,0,0"/>
-                                    <CheckBox x:Name="RaidAlertsNewBossBox" Margin="0,4,0,0">
-                                        <TextBlock Text="{local:Loc Settings.RaidAlerts.NewBoss}" Style="{StaticResource RowTitle}"/>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
@@ -1110,69 +1091,6 @@
                                     <CheckBox x:Name="RunDeathsBox">
                                         <TextBlock Text="{local:Loc Settings.Tease.RunDeaths}" Style="{StaticResource RowTitle}"/>
                                     </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="BossStartSoundBox">
-                                        <TextBlock Text="{local:Loc Settings.Moments.BossStart}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <CheckBox x:Name="LudraThemeSoundBox" Margin="0,6,0,0">
-                                        <TextBlock Text="{local:Loc Settings.Moments.LudraTheme}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Button x:Name="ShinyTestButton" Content="{local:Loc Settings.Moments.ShinyTest}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="OnShinyTestClicked"/>
-                                    <Button x:Name="PokemonTeamButton" Content="{local:Loc Settings.Moments.Team}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="OnPokemonTeamClicked" Visibility="Collapsed"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock Text="{local:Loc Settings.Moments.Look}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <ComboBox x:Name="MonstersLookBox" MinWidth="140">
-                                            <ComboBoxItem Tag="dark" Content="{local:Loc Settings.Moments.Look.Dark}"/>
-                                            <ComboBoxItem Tag="slate" Content="{local:Loc Settings.Moments.Look.Slate}"/>
-                                            <ComboBoxItem Tag="light" Content="{local:Loc Settings.Moments.Look.Light}"/>
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock Text="{local:Loc Settings.Moments.Font}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <ComboBox x:Name="MonstersFontBox" MinWidth="160">
-                                            <ComboBoxItem Tag="pixel" Content="{local:Loc Settings.Moments.Font.Pixel}"/>
-                                            <ComboBoxItem Tag="Segoe UI" Content="Segoe UI"/>
-                                            <ComboBoxItem Tag="Verdana" Content="Verdana"/>
-                                            <ComboBoxItem Tag="Trebuchet MS" Content="Trebuchet MS"/>
-                                            <ComboBoxItem Tag="Consolas" Content="Consolas"/>
-                                            <ComboBoxItem Tag="Georgia" Content="Georgia"/>
-                                            <ComboBoxItem Tag="Comic Sans MS" Content="Comic Sans MS"/>
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <CheckBox x:Name="XpBarBox" Margin="0,6,0,0">
-                                        <TextBlock Text="{local:Loc Settings.Moments.XpBar}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <CheckBox x:Name="BattleMusicBox" Margin="0,6,0,0">
-                                        <TextBlock Text="{local:Loc Settings.Moments.Battle}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <CheckBox x:Name="VictorySoundBox" Margin="0,6,0,0">
-                                        <TextBlock Text="{local:Loc Settings.Moments.Victory}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <CheckBox x:Name="CubeOpenSoundBox" Margin="0,6,0,0">
-                                        <TextBlock Text="{local:Loc Settings.Moments.CubeOpen}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <Border Style="{StaticResource Row}">
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                                <Slider x:Name="MomentVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
-                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
-                                                <TextBlock Text="{Binding Value, ElementName=MomentVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Moments.FightVolume}" Style="{StaticResource RowTitle}"/>
-                                        </DockPanel>
-                                    </Border>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <Border Style="{StaticResource Row}">
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                                <Slider x:Name="MusicVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
-                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
-                                                <TextBlock Text="{Binding Value, ElementName=MusicVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Moments.MusicVolume}" Style="{StaticResource RowTitle}"/>
-                                        </DockPanel>
-                                    </Border>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
