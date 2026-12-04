@@ -4142,9 +4142,9 @@
     "fr": "Après chaque combat de boss : tes propres dégâts par compétence, critiques, coups parfaits, doubles et parés, et ta part du groupe. Jamais les chiffres des autres ni le chat. aion2-forge.stacysview.workers.dev"
   },
   "Combat.Mechanic.RaidFirst": {
-    "en": "Mechanic 1 (to be named)",
-    "de": "Mechanik 1 (noch zu benennen)",
-    "fr": "Mécanique 1 (à renommer)"
+    "en": "Wave",
+    "de": "Welle",
+    "fr": "Vague"
   },
   "Combat.Mechanic.RaidPuddle": {
     "en": "Puddle",
@@ -4153,8 +4153,8 @@
   },
   "Combat.Mechanic.RaidGrab": {
     "en": "Grab",
-    "de": "Griff",
-    "fr": "Saisie"
+    "de": "Grab",
+    "fr": "Grab"
   },
   "Combat.Mechanic.RaidBombRoll": {
     "en": "Bomb roll",
@@ -4162,9 +4162,9 @@
     "fr": "Bomb roll"
   },
   "Combat.Mechanic.RaidNoLook": {
-    "en": "No look",
-    "de": "No look",
-    "fr": "No look"
+    "en": "Don't look",
+    "de": "Don't look",
+    "fr": "Don't look"
   },
   "Combat.Mechanic.RaidChains": {
     "en": "Chains",
@@ -4174,7 +4174,7 @@
   "Combat.Mechanic.RaidBomb": {
     "en": "Thrown bomb",
     "de": "Geworfene Bombe",
-    "fr": "Bombe lancée"
+    "fr": "Bombe balancée"
   },
   "Settings.Tease.Volume": {
     "en": "Volume",
