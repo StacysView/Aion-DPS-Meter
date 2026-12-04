@@ -127,11 +127,6 @@ public sealed class MeterSettings
     /// <summary>The "Morts du donjon" table that opens at the death of Eternal Ludra (Stacy, 2026-11-09; Combat/RunDeaths, Ui/RunDeathsWindow).</summary>
     public bool RunDeathsRecap { get; set; } = true;
 
-    /// <summary>While a capture is recorded, a few words said into the microphone become markers in the file (Ui/VoiceMarkers).</summary>
-    public bool VoiceMarkers { get; set; } = true;
-
-    /// <summary>The settings window wrote VoiceMarkers = false at every Save from 1.1.39 to 1.1.88 (the option was hidden): that false is not a choice, the first load after the fix turns it back on (Stacy, 2026-11-27).</summary>
-    public bool VoiceMarkersMigrated { get; set; }
 
     /// <summary>A pet's line in the pet list panel and its card in the Pets window light up in purple for a moment when
     /// it gains souls or a level (Aion2PetCollection.Changed). Replaced the banner and fanfare of 0.9.7x (Stacy,
@@ -371,13 +366,6 @@ public sealed class MeterSettings
         if (loaded is null)
         {
             return null;
-        }
-
-        if (!loaded.VoiceMarkersMigrated)
-        {
-            loaded.VoiceMarkers = true;
-            loaded.VoiceMarkersMigrated = true;
-            dirty = true;
         }
 
         if (!loaded.ThemeAutoMigrated)

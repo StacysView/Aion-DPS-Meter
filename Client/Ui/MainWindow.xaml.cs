@@ -232,7 +232,6 @@ public partial class MainWindow : Window
     private static readonly System.Windows.Media.Brush EventOpenBrush = FrozenBrush(0x5B, 0xD7, 0x5B);
 
     private bool _runDeathsRecap = true;
-    private bool _voiceMarkersEnabled;
     private double _soundVolume = 0.5;
     private int _teaseTicks;
 
@@ -397,8 +396,6 @@ public partial class MainWindow : Window
         _shugoReminder = settings.ShugoReminder;
         ApplyFieldBossSettings(settings);
         _runDeathsRecap = settings.RunDeathsRecap;
-        _voiceMarkersEnabled = settings.VoiceMarkers;
-        UpdateVoiceMarkers();
         _cubeSound = settings.CubeSound;
         _cubeSoundKind = settings.CubeSoundKind;
         SoundMix.Master = Math.Clamp(double.IsFinite(settings.MasterVolume) ? settings.MasterVolume : SoundMix.DefaultMaster, 0, 1);
@@ -1729,8 +1726,6 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        _voice?.Dispose();
-        _voice = null;
         _pollTimer.Stop();
         _updateTimer.Stop();
         _eventsTimer.Stop();
@@ -2629,7 +2624,6 @@ public partial class MainWindow : Window
         System.IO.Directory.CreateDirectory(folder);
         _diagnosticFile = System.IO.Path.Combine(folder, $"{prefix}_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.jsonl");
         source.StartRecording(_diagnosticFile);
-        UpdateVoiceMarkers();
         return _diagnosticFile;
     }
 
@@ -2637,16 +2631,12 @@ public partial class MainWindow : Window
     {
         (_source as Aion2.Aion2PacketCombatSource)?.StopRecording();
         _diagnosticFile = null;
-        UpdateVoiceMarkers();
     }
 
-    // ---- the Ludra recording: the capture on file by itself in Ludra, the microphone's words as markers (Combat/LudraRecording, Ui/VoiceMarkers) ----
+    // ---- the Ludra recording: the capture on file by itself in Ludra, the diagnostic capture ----
 
     private DateTime? _autoRecordZone;
     private DateTime? _autoRecordDeclinedZone;
-    private VoiceMarkers? _voice;
-    private string? _voiceError;
-    private int _voiceMarkerCount;
 
     private DateTime? _autoScopeZone;
 
@@ -2673,76 +2663,6 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>The microphone listens while a recording runs and the setting is on, not otherwise.</summary>
-    private void UpdateVoiceMarkers()
-    {
-        bool wanted = _voiceMarkersEnabled && _diagnosticFile is not null && !Headless;
-        if (!wanted)
-        {
-            if (_diagnosticFile is not null && _voice is null)
-            {
-                (_source as Aion2.Aion2PacketCombatSource)?.WriteNote(DateTime.Now, $"voice markers off: {(_voiceMarkersEnabled ? "headless" : "setting is off")}");
-            }
-
-            _voice?.Dispose();
-            _voice = null;
-            return;
-        }
-
-        if (_voice is not null)
-        {
-            return;
-        }
-
-        var voice = new VoiceMarkers();
-        voice.Heard += OnVoiceMarker;
-        voice.Missed += OnVoiceMissed;
-        var source = _source as Aion2.Aion2PacketCombatSource;
-        if (voice.Start(out string? error))
-        {
-            _voice = voice;
-            _voiceError = null;
-            _voiceMarkerCount = 0;
-            source?.WriteNote(DateTime.Now, $"voice markers on, recognizer {voice.Language}: {string.Join(", ", voice.Listened)}");
-        }
-        else
-        {
-            voice.Dispose();
-            _voiceError = error;
-            source?.WriteNote(DateTime.Now, $"voice markers off: {error}");
-        }
-    }
-
-    /// <summary>One of the words heard but too unsure to count: noted in the file, to see afterwards why a word was missed.</summary>
-    private void OnVoiceMissed(string what, DateTime at) => (_source as Aion2.Aion2PacketCombatSource)?.WriteNote(at, "voice missed: " + what);
-
-    /// <summary>A word heard (on the recognizer's thread): the marker goes into the file, a short sound says it was taken.</summary>
-    private void OnVoiceMarker(string marker, DateTime at)
-    {
-        if (_source is Aion2.Aion2PacketCombatSource source && source.IsRecording)
-        {
-            source.WriteMarker(at, marker);
-            Interlocked.Increment(ref _voiceMarkerCount);
-            System.Media.SystemSounds.Asterisk.Play();
-        }
-    }
-
-    /// <summary>For Settings: what the microphone does, null when the voice markers are off.</summary>
-    private string? VoiceMarkerStatus()
-    {
-        var loc = LocalizationManager.Instance;
-        if (!_voiceMarkersEnabled)
-        {
-            return null;
-        }
-
-        if (_voice is not null)
-        {
-            return string.Format(loc["Settings.Voice.Listening"], _voice.Language, string.Join(", ", _voice.Listened), _voiceMarkerCount);
-        }
-
-        return _voiceError is not null ? string.Format(loc["Settings.Voice.Error"], _voiceError) : loc["Settings.Voice.Idle"];
-    }
 
     private void OnOverlayHistoryClicked(object sender, MouseButtonEventArgs e)
     {
@@ -5333,7 +5253,6 @@ public partial class MainWindow : Window
         _settingsWindow.ToggleDiagnostic = ToggleDiagnosticRecording;
         _settingsWindow.OpenDummyTest = () => OnDummyTestClicked(this, new RoutedEventArgs());
         _settingsWindow.CurrentDiagnostic = () => _diagnosticFile;
-        _settingsWindow.VoiceStatus = VoiceMarkerStatus;
         _settingsWindow.BeforeUpdateRestart = PrepareForUpdateRestart;
         if (_source is Aion2PacketCombatSource aion2)
         {

@@ -341,7 +341,7 @@ public sealed class Aion2PacketCombatSource : ICombatSource
 
     public bool IsRecording => _recording is not null;
 
-    /// <summary>A marker in the running recording (a word said into the microphone, Ui/VoiceMarkers); nothing when none runs.</summary>
+    /// <summary>A marker in the running recording (no longer written since the voice markers were removed); nothing when none runs.</summary>
     public void WriteMarker(DateTime at, string word) => _recording?.WriteMarker(at, word);
 
     /// <summary>A note in the running recording (the microphone's language, a word heard but not taken); nothing when none runs.</summary>
