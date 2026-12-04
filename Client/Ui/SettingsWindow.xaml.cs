@@ -121,6 +121,7 @@ public partial class SettingsWindow : Window
         // Live preview (Stacy, 2026-10-17): theme, text size and the overlay's opacity show at once on every open
         // window; Cancel (or closing without Save) puts back what was there.
         _openedWith = (ThemeManager.Normalize(settings.Theme), settings.FontSize, OverlayOpacitySlider.Value, LocalizationManager.Instance.Language);
+        BuildClassColorRows(settings);
         ThemeBox.SelectionChanged += (_, _) => PreviewLook();
         FontSizeBox.SelectionChanged += (_, _) => PreviewLook();
         OverlayOpacitySlider.ValueChanged += (_, _) => PreviewOpacity?.Invoke(OverlayOpacitySlider.Value);
@@ -187,6 +188,9 @@ public partial class SettingsWindow : Window
         _settings.Theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _settings.Theme;
         _settings.FontSize = (FontSizeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _settings.FontSize;
         _settings.Language = LocalizationManager.Instance.Language;
+        _settings.ClassColors = _classColorBoxes
+            .Where(kv => ClassColors.TryParse(kv.Value.Text) is { } c && !string.Equals($"#{c.R:X2}{c.G:X2}{c.B:X2}", ClassColors.Defaults[kv.Key], StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(kv => kv.Key, kv => "#" + ClassColors.TryParse(kv.Value.Text)!.Value.ToString().Substring(3));
         _settings.AlwaysOnTopOnStartup = AlwaysOnTopBox.IsChecked ?? false;
         _settings.ShowShareBars = ShowShareBarsBox.IsChecked ?? true;
         _settings.AutoReset = AutoResetBox.IsChecked ?? true;
@@ -451,6 +455,76 @@ public partial class SettingsWindow : Window
         PreviewOpacity?.Invoke(OverlayOpacitySlider.Value); // the overlay's background is drawn from the theme's colours
     }
 
+    private readonly Dictionary<string, TextBox> _classColorBoxes = new(StringComparer.Ordinal);
+    private static readonly string[] SwatchPalette =
+    {
+        "#E05A5A", "#F08C3C", "#F4D03F", "#49DD32", "#2FBF8F", "#46B7E1", "#0171E8", "#8C8CF2",
+        "#903DAD", "#F08CC4", "#FFFFFF", "#9AA8BC", "#5C6470", "#B5835A", "#E8C9A0", "#00D5C8",
+    };
+
+    /// <summary>One row per class: icon, name, a swatch (click: a palette) and the #RRGGBB code. Typing or picking
+    /// shows at once on the bars (live preview); closing without Save puts the saved colours back.</summary>
+    private void BuildClassColorRows(MeterSettings settings)
+    {
+        foreach (string className in ClassColors.Defaults.Keys)
+        {
+            string current = settings.ClassColors.TryGetValue(className, out string? saved) && ClassColors.TryParse(saved) is not null ? saved : ClassColors.Defaults[className];
+            var box = new TextBox { Text = current.ToUpperInvariant(), Width = 90, MaxLength = 7, VerticalAlignment = VerticalAlignment.Center };
+            var swatch = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(5), Margin = new Thickness(0, 0, 10, 0), Cursor = System.Windows.Input.Cursors.Hand, BorderThickness = new Thickness(1), BorderBrush = System.Windows.Media.Brushes.Gray };
+            var popupContent = new WrapPanel { Width = 8 * 30 };
+            var popup = new System.Windows.Controls.Primitives.Popup { PlacementTarget = swatch, StaysOpen = false, AllowsTransparency = true, Child = new Border { Padding = new Thickness(6), CornerRadius = new CornerRadius(6), Background = System.Windows.Media.Brushes.Black, Child = popupContent } };
+            foreach (string hex in SwatchPalette)
+            {
+                string pick = hex;
+                var dot = new Border { Width = 24, Height = 24, Margin = new Thickness(3), CornerRadius = new CornerRadius(4), Cursor = System.Windows.Input.Cursors.Hand, Background = new System.Windows.Media.SolidColorBrush(ClassColors.TryParse(pick)!.Value) };
+                dot.MouseLeftButtonUp += (_, _) => { box.Text = pick; popup.IsOpen = false; };
+                popupContent.Children.Add(dot);
+            }
+
+            swatch.MouseLeftButtonUp += (_, _) => popup.IsOpen = true;
+            box.TextChanged += (_, _) =>
+            {
+                if (ClassColors.TryParse(box.Text) is { } c)
+                {
+                    swatch.Background = new System.Windows.Media.SolidColorBrush(c);
+                    PreviewClassColors();
+                }
+            };
+            swatch.Background = new System.Windows.Media.SolidColorBrush(ClassColors.TryParse(current)!.Value);
+
+            var row = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
+            row.Children.Add(swatch);
+            row.Children.Add(popup);
+            row.Children.Add(box);
+            DockPanel.SetDock(box, Dock.Right);
+            row.Children.Add(new TextBlock { Text = AionDPS.Data.ClassCatalog.DisplayName(className, LocalizationManager.Instance.Language), VerticalAlignment = VerticalAlignment.Center, Foreground = (System.Windows.Media.Brush)FindResource("Brush.Body") });
+            ClassColorsPanel.Children.Add(row);
+            _classColorBoxes[className] = box;
+        }
+    }
+
+    private void PreviewClassColors()
+    {
+        var map = new Dictionary<string, string>();
+        foreach (var (name, box) in _classColorBoxes)
+        {
+            if (ClassColors.TryParse(box.Text) is { } c)
+            {
+                map[name] = $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+            }
+        }
+
+        ClassColors.Apply(map);
+    }
+
+    private void OnClassColorsResetClicked(object sender, RoutedEventArgs e)
+    {
+        foreach (var (name, box) in _classColorBoxes)
+        {
+            box.Text = ClassColors.Defaults[name];
+        }
+    }
+
     private void OnCancelClicked(object sender, RoutedEventArgs e)
     {
         Close();
@@ -495,6 +569,7 @@ public partial class SettingsWindow : Window
         {
             // Not saved: what the preview changed goes back.
             ThemeManager.Apply(Application.Current, _openedWith.Theme, _openedWith.FontSize);
+            ClassColors.Apply(_settings.ClassColors);
             PreviewOpacity?.Invoke(_openedWith.Opacity);
             LocalizationManager.Instance.Language = _openedWith.Language;
         }

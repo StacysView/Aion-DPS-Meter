@@ -4290,5 +4290,20 @@
     "fr": "Vérifie au démarrage puis toutes les 5 minutes s'il existe une nouvelle version sur GitHub.",
     "en": "Checks at startup then every 5 minutes whether a new version exists on GitHub.",
     "de": "Checks at startup then every 5 minutes whether a new version exists on GitHub."
+  },
+  "Settings.Section.ClassColors": {
+    "fr": "Couleurs des classes",
+    "en": "Class colours",
+    "de": "Klassenfarben"
+  },
+  "Settings.ClassColors.Hint": {
+    "fr": "Chaque classe a sa couleur sur les barres. Cliquez sur un carré pour choisir, ou tapez un code (#RRGGBB). Les barres changent tout de suite ; Annuler remet les anciennes couleurs.",
+    "en": "Each class has its own colour on the bars. Click a square to pick one, or type a code (#RRGGBB). The bars change right away; Cancel puts the old colours back.",
+    "de": "Each class has its own colour on the bars. Click a square to pick one, or type a code (#RRGGBB). The bars change right away; Cancel puts the old colours back."
+  },
+  "Settings.ClassColors.Reset": {
+    "fr": "Couleurs d'origine",
+    "en": "Original colours",
+    "de": "Original colours"
   }
 }

@@ -64,6 +64,16 @@ public static class SelfCheckPublic
         Console.WriteLine($"  -> the shuffled deck of sounds still gives every item once per round: {seen == 5}");
         ok &= seen == 5;
 
+        ClassColors.Apply(new Dictionary<string, string> { ["Brawler"] = "#FF0000", ["Ranger"] = "pas une couleur" });
+        bool changed = ClassColors.Hex("Brawler") == "#FF0000" && ClassColors.Hex("Ranger") == "#49DD32" && ClassColors.Hex("Templar") == "#0171E8";
+        MeterSettings? withColors = MeterSettings.Parse("{\"ClassColors\":{\"Cleric\":\"#123456\"},\"ThemeAutoMigrated\":true,\"VoiceMarkersMigrated\":true}", out _);
+        ClassColors.Apply(withColors!.ClassColors);
+        bool loaded = ClassColors.Hex("Cleric") == "#123456" && ClassColors.TryParse("12345") is null && ClassColors.TryParse("#0a0B0c") is { R: 10, G: 11, B: 12 };
+        ClassColors.Apply(null);
+        bool back = ClassColors.Hex("Cleric") == "#F4D03F" && ClassColors.Defaults.Count == 9;
+        Console.WriteLine($"  -> class colours: an override applies, a bad code is ignored, settings carry them, Original colours restores the 9 defaults: {changed && loaded && back}");
+        ok &= changed && loaded && back;
+
         Console.WriteLine(ok ? "[selftest] Public meter OK" : "[selftest] Public meter FAILED");
         return ok;
     }

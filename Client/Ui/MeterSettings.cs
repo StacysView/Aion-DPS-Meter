@@ -325,6 +325,10 @@ public sealed class MeterSettings
     /// adapter, else a NetworkInterface.Id. Matters when a gaming VPN carries the game's traffic.</summary>
     public string? CaptureAdapterId { get; set; }
 
+    /// <summary>Class colours the player changed (class name to #RRGGBB); a class missing here keeps its
+    /// default (Ui/ClassColors.Defaults). Edited in the Appearance page.</summary>
+    public Dictionary<string, string> ClassColors { get; set; } = new();
+
     /// <summary>The user's own Aion 2 character name. Aion 2 frames name every player but give no
     /// hint which one is you, so the meter matches this name; it fills it in by itself as soon as
     /// the stream reveals it (a party roster), and Settings lets it be typed for solo play.</summary>

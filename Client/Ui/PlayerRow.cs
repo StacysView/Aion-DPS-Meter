@@ -83,6 +83,13 @@ public sealed class PlayerRow : INotifyPropertyChanged
         set { _className = value; OnPropertyChanged(); OnPropertyChanged(nameof(ClassBrush)); OnPropertyChanged(nameof(ClassGradient)); }
     }
 
+    /// <summary>Redraws the bar after the class colours changed (settings preview).</summary>
+    public void RefreshClassColor()
+    {
+        OnPropertyChanged(nameof(ClassBrush));
+        OnPropertyChanged(nameof(ClassGradient));
+    }
+
     /// <summary>The class's colour (see <see cref="ClassColors"/>) - the row's share bar.</summary>
     public System.Windows.Media.Brush ClassBrush => ClassColors.For(ClassName);
 
