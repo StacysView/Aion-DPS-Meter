@@ -879,8 +879,8 @@ public sealed class PetPanelSet
     public int Moves { get; private set; }
 
     /// <summary>Says whether the Hidden Cubes may be drawn: false while the bag holds no cube key (the same rule as the beep and the distance,
-    /// <see cref="Aion2HiddenCubes.DetectorActive"/>). Null = always drawn.</summary>
-    public Func<bool>? CubesWanted { get; set; }
+    /// <see cref="Aion2HiddenCubes.DetectorActive(long?, bool, bool)"/>), asked per kind (argument: true for the Giant Cubes, which need 5 keys). Null = always drawn.</summary>
+    public Func<bool, bool>? CubesWanted { get; set; }
 
     /// <summary>The live Hidden Cubes on the shown map, while the player stands on it.</summary>
     private void ShowCubes()
@@ -894,7 +894,7 @@ public sealed class PetPanelSet
         var guards = new List<MapCube>();
         if (Model?.Map is { } map && _position.Map?.Key == map.Key && _position.Last is { } me)
         {
-            foreach ((float x, float y) in CubesWanted?.Invoke() == false ? [] : _cubes.Live(me.At))
+            foreach ((float x, float y) in _cubes.Live(me.At, CubesWanted?.Invoke(false) != false, CubesWanted?.Invoke(true) != false))
             {
                 (double px, double py) = map.ToPixel(x, y);
                 double metres = Math.Sqrt((x - me.X) * (double)(x - me.X) + (y - me.Y) * (double)(y - me.Y)) / 100.0;

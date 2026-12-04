@@ -571,6 +571,7 @@ public partial class MainWindow : Window
     private string? _cubeArrow;
     private DateTime _lastCubeBeep = DateTime.MinValue;
     private int _cubeArrivals = -1;
+    private int _giantCubeArrivals;
     private bool _cubeAlwaysOn;
     private string? _petMapKey;
 
@@ -657,7 +658,11 @@ public partial class MainWindow : Window
         double? meters = null;
         string? arrow = null;
         // No Hidden Cube key in the bag: nothing to open a cube with, so the detector stays quiet (unless it is forced on).
-        bool detector = Aion2HiddenCubes.DetectorActive(Aion2Stock.HiddenCubeKeys(), _cubeAlwaysOn);
+        // The gate is per cube: a Giant Cube takes 5 keys, a normal one 1 (a bag of 2 keys: the normal cubes sound, the giant ones do not).
+        long? keys = Aion2Stock.HiddenCubeKeys();
+        bool normalOn = Aion2HiddenCubes.DetectorActive(keys, _cubeAlwaysOn, false);
+        bool giantOn = Aion2HiddenCubes.DetectorActive(keys, _cubeAlwaysOn, true);
+        bool detector = normalOn || giantOn;
         // A cube just appeared (the game announces one only within some 100-120 m): one chime at once, before the radar beeps
         // that wait for the player's own place. The first tick only takes the count (no chime for cubes seen at start).
         if (_source is Aion2PacketCombatSource mapWatch)
@@ -678,27 +683,30 @@ public partial class MainWindow : Window
 
         if (_source is Aion2PacketCombatSource source)
         {
-            int arrivals = source.Cubes.Arrivals;
-            if (_cubeArrivals >= 0 && arrivals > _cubeArrivals && _cubeSound && detector)
+            int arrivals = source.Cubes.Arrivals - source.Cubes.GiantArrivals;
+            int giantArrivals = source.Cubes.GiantArrivals;
+            bool arrived = _cubeArrivals >= 0 && ((arrivals > _cubeArrivals && normalOn) || (giantArrivals > _giantCubeArrivals && giantOn));
+            if (arrived && _cubeSound)
             {
                 CubeSound.PlayArrival(_cubeVolume); // the season's sound comes with the theme
                 _lastCubeBeep = DateTime.UtcNow; // the next radar beep waits its turn after the chime
             }
 
-            if (_cubeArrivals >= 0 && arrivals > _cubeArrivals && _showMapOnCube && detector)
+            if (arrived && _showMapOnCube)
             {
                 ShowMapForCube();
             }
 
             _cubeArrivals = arrivals;
+            _giantCubeArrivals = giantArrivals;
         }
 
         if (detector && _source is Aion2PacketCombatSource aion2 && aion2.Position.Last is { } me && DateTime.UtcNow - me.At.ToUniversalTime() < TimeSpan.FromSeconds(5))
         {
             aion2.Cubes.DropFar(me.X, me.Y);
-            meters = aion2.Cubes.NearestMeters(me.X, me.Y, me.At);
+            meters = aion2.Cubes.NearestMeters(me.X, me.Y, me.At, normalOn, giantOn);
             // The way to it, as the pet map draws the world (map north up).
-            if (aion2.Cubes.Nearest(me.X, me.Y, me.At) is { } cube)
+            if (aion2.Cubes.Nearest(me.X, me.Y, me.At, normalOn, giantOn) is { } cube)
             {
                 arrow = Aion2HiddenCubes.Direction(me.X, me.Y, cube.X, cube.Y);
             }
@@ -894,7 +902,7 @@ public partial class MainWindow : Window
                 _petPanels?.Close();
                 _petPanels = new PetPanelSet(aion2.Pets, aion2.Position, aion2.Cubes, aion2.Guards, aion2.Shop)
                 {
-                    CubesWanted = () => Aion2HiddenCubes.DetectorActive(Aion2Stock.HiddenCubeKeys(), _cubeAlwaysOn),
+                    CubesWanted = giant => Aion2HiddenCubes.DetectorActive(Aion2Stock.HiddenCubeKeys(), _cubeAlwaysOn, giant),
                 };
                 _petPanels.SetHidden(WindowState == WindowState.Minimized || _petPanelsHiddenByKey);
             }

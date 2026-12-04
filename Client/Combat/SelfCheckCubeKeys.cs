@@ -69,7 +69,25 @@ public static class SelfCheckCubeKeys
             && Aion2HiddenCubes.DetectorActive(null, false) && Aion2HiddenCubes.DetectorActive(null, true);
         Console.WriteLine($"  -> the detector runs with a key, is silent with none, runs when forced on or when the bag is unknown: {gate}");
 
+        // the Giant Cube: announced like a normal one, but the gate is 5 keys and it is evaluated per cube
+        bool giantGate = !Aion2HiddenCubes.DetectorActive(4, false, true) && Aion2HiddenCubes.DetectorActive(5, false, true)
+            && Aion2HiddenCubes.DetectorActive(null, false, true) && Aion2HiddenCubes.DetectorActive(0, true, true)
+            && Aion2HiddenCubes.DetectorActive(1, false, false) && !Aion2HiddenCubes.DetectorActive(0, false, false);
+        Console.WriteLine($"  -> a giant cube is silent with 4 keys, runs with 5, with an unknown bag or forced on; a normal cube runs with 1: {giantGate}");
+
+        bool kinds = Aion2HiddenCubes.IsGiantCube(1201756) && !Aion2HiddenCubes.IsHiddenCube(1201756)
+            && !Aion2HiddenCubes.IsGiantCube(1200039) && !Aion2HiddenCubes.IsGiantCube(1500004);
+        var cubes = new Aion2HiddenCubes();
+        cubes.NoteSpawn(1, 1200039, 0, 0, t);      // a normal cube
+        cubes.NoteSpawn(2, 1201756, 5000, 0, t);   // a giant one, 50 m away
+        cubes.NoteSpawn(3, 1500004, 100, 0, t);    // an ore node: no cube at all
+        // a bag of 2 keys: the normal cube counts, the giant one does not (the gate is read per cube)
+        bool normalOnly = cubes.Live(t, normal: true, giant: false).Count == 1 && cubes.NearestMeters(0, 0, t, true, false) is double nm && nm < 1;
+        bool giantToo = cubes.Live(t).Count == 2 && cubes.Live(t, normal: false, giant: true).Count == 1 && cubes.NearestMeters(0, 0, t, false, true) is double gm && Math.Abs(gm - 50) < 0.01;
+        bool counted = cubes.Arrivals == 2 && cubes.GiantArrivals == 1;
+        Console.WriteLine($"  -> giant ids are not normal cubes, other env objects are no cube, and the kinds are told apart (2 keys: normal only; 5 keys: both): {kinds && normalOnly && giantToo && counted}");
+
         Aion2Stock.Reset();
-        return unknown && login && used && none && picked && gate;
+        return unknown && login && used && none && picked && gate && giantGate && kinds && normalOnly && giantToo && counted;
     }
 }

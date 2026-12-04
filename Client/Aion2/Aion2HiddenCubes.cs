@@ -8,6 +8,8 @@ namespace AionDPS.Aion2;
 /// Tools/aion2-dat/build_hidden_cubes.py (MIT). Checked on two real recordings (2026-10-08 and
 /// 2026-10-10: env 1200039 announced, then removed 20 to 45 s later). Thread-safe: written on the
 /// capture thread, read by the overlay's timer.
+/// The Giant Cubes (<see cref="IsGiantCube"/>) are kept in the same list: like a normal cube but opened with <see cref="GiantKeysNeeded"/> keys,
+/// so the key gate is evaluated per cube (<see cref="DetectorActive(long?, bool, bool)"/>).
 /// </summary>
 public sealed class Aion2HiddenCubes
 {
@@ -15,7 +17,7 @@ public sealed class Aion2HiddenCubes
     public static readonly TimeSpan MaxAge = TimeSpan.FromMinutes(5);
 
     private readonly object _gate = new();
-    private readonly Dictionary<int, (float X, float Y, DateTime At)> _live = new();
+    private readonly Dictionary<int, (float X, float Y, DateTime At, bool Giant)> _live = new();
 
     /// <summary>The env object ids of the Hidden Cubes: Verteron 1200036-41, 1200667, 1200707, 1201502-05, Altgard 1300081-83,
     /// 1300754, 1301199, 1301200, 1301242-45, and the Abyss ones (1100056, 1100094).</summary>
@@ -23,18 +25,35 @@ public sealed class Aion2HiddenCubes
         envId is >= 1200036 and <= 1200041 or 1200667 or 1200707 or >= 1201502 and <= 1201505 or >= 1300081 and <= 1300083 or 1300754
             or 1301199 or 1301200 or >= 1301242 and <= 1301245 or 1100056 or 1100094;
 
+    /// <summary>The env object id of the Giant Cube ("like the normal ones, but it takes 5 keys", Stacy, 2026-12-02): 1201756, read on his recording
+    /// cubegeant.jsonl (2026-12-02 22:29, 32 s on the Verteron map). It is the one env object the recording announces that is neither a gathering node
+    /// (1500000-41, listed in SkeeveTV's gather.json), a Fragment (1200860) nor an Abyss object, and the one Stacy's character ends up standing next to
+    /// (1.8 m at the last position frame). NOT confirmed by the game's data tables: the id is the best candidate of that recording, not a certainty.</summary>
+    public static bool IsGiantCube(long envId) => envId is 1201756;
+
+    /// <summary>Keys the bag must hold for a Giant Cube to be worth announcing (a normal cube takes 1).</summary>
+    public const long GiantKeysNeeded = 5;
+
     /// <summary>Whether the cube detector (chime, beeps, distance, map) is on: when the bag holds at least one Hidden Cube key, or whatever the bag holds when
     /// <paramref name="always"/> is set, or while the bag is unknown (<paramref name="keys"/> null: a recording started after the login), because a cube
     /// missed for a count the meter could not make is worse than a cube announced without a key (Stacy, 2026-10-27).</summary>
-    public static bool DetectorActive(long? keys, bool always) => always || keys is not long count || count > 0;
+    public static bool DetectorActive(long? keys, bool always) => DetectorActive(keys, always, false);
+
+    /// <summary>The same gate for one kind of cube: a Giant Cube needs <see cref="GiantKeysNeeded"/> keys in the bag, a normal one needs 1.
+    /// Forced on or an unknown bag (null) opens both.</summary>
+    public static bool DetectorActive(long? keys, bool always, bool giant) =>
+        always || keys is not long count || count >= (giant ? GiantKeysNeeded : 1);
 
     /// <summary>How many cubes have appeared so far (a new entity id each): the overlay plays its arrival chime when it grows,
     /// even before the player's own place is known for the radar beeps (Stacy, 2026-10-17).</summary>
     public int Arrivals { get; private set; }
 
+    /// <summary>How many of <see cref="Arrivals"/> were Giant Cubes: the overlay gates their chime by the 5-key rule, the others by the 1-key one.</summary>
+    public int GiantArrivals { get; private set; }
+
     public void NoteSpawn(int entityId, long envId, float x, float y, DateTime at)
     {
-        if (!IsHiddenCube(envId) || !float.IsFinite(x) || !float.IsFinite(y) || Math.Abs(x) >= 1_000_000 || Math.Abs(y) >= 1_000_000)
+        if (!(IsHiddenCube(envId) || IsGiantCube(envId)) || !float.IsFinite(x) || !float.IsFinite(y) || Math.Abs(x) >= 1_000_000 || Math.Abs(y) >= 1_000_000)
         {
             return;
         }
@@ -44,9 +63,13 @@ public sealed class Aion2HiddenCubes
             if (!_live.ContainsKey(entityId))
             {
                 Arrivals++;
+                if (IsGiantCube(envId))
+                {
+                    GiantArrivals++;
+                }
             }
 
-            _live[entityId] = (x, y, at);
+            _live[entityId] = (x, y, at, IsGiantCube(envId));
         }
     }
 
@@ -58,12 +81,13 @@ public sealed class Aion2HiddenCubes
         }
     }
 
-    /// <summary>Every cube announced and not yet gone, as of <paramref name="now"/> (capture time).</summary>
-    public IReadOnlyList<(float X, float Y)> Live(DateTime now)
+    /// <summary>Every cube announced and not yet gone, as of <paramref name="now"/> (capture time). <paramref name="normal"/> and
+    /// <paramref name="giant"/> pick the kinds wanted (the key gate of each is the caller's: <see cref="DetectorActive(long?, bool, bool)"/>).</summary>
+    public IReadOnlyList<(float X, float Y)> Live(DateTime now, bool normal = true, bool giant = true)
     {
         lock (_gate)
         {
-            return _live.Values.Where(c => now - c.At < MaxAge).Select(c => (c.X, c.Y)).ToList();
+            return _live.Values.Where(c => now - c.At < MaxAge && (c.Giant ? giant : normal)).Select(c => (c.X, c.Y)).ToList();
         }
     }
 
@@ -86,16 +110,16 @@ public sealed class Aion2HiddenCubes
     }
 
     /// <summary>Metres from (x, y) to the nearest live cube (world units are centimetres), null without one.</summary>
-    public double? NearestMeters(float x, float y, DateTime now)
+    public double? NearestMeters(float x, float y, DateTime now, bool normal = true, bool giant = true)
     {
-        var cubes = Live(now);
+        var cubes = Live(now, normal, giant);
         return cubes.Count == 0 ? null : cubes.Min(c => Math.Sqrt((c.X - x) * (double)(c.X - x) + (c.Y - y) * (double)(c.Y - y))) / 100.0;
     }
 
     /// <summary>The nearest live cube to (x, y) (world centimetres), null without one.</summary>
-    public (float X, float Y)? Nearest(float x, float y, DateTime now)
+    public (float X, float Y)? Nearest(float x, float y, DateTime now, bool normal = true, bool giant = true)
     {
-        var cubes = Live(now);
+        var cubes = Live(now, normal, giant);
         return cubes.Count == 0 ? null : cubes.MinBy(c => (c.X - x) * (double)(c.X - x) + (c.Y - y) * (double)(c.Y - y));
     }
 
