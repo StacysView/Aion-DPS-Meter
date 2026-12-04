@@ -406,6 +406,7 @@ public partial class MainWindow : Window
         _pvpNear = settings.PvpAlertNear;
         _pvpTargeted = settings.PvpAlertTargeted;
         _cubeVolume = Math.Clamp(double.IsFinite(settings.CubeSoundVolume) ? settings.CubeSoundVolume : 0.7, 0, 1);
+        _pvpVolume = Math.Clamp(settings.PvpAlertVolume is double pv && double.IsFinite(pv) ? pv : _cubeVolume, 0, 1);
         _cubeDistance = settings.CubeDistance;
         _showMapOnCube = settings.ShowMapOnCube;
         ShortcutBar.Visibility = settings.ShortcutBar ? Visibility.Visible : Visibility.Collapsed;
@@ -495,7 +496,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _cubeTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private bool _cubeSound = true;
     private string _cubeSoundKind = "ping";
-    private double _cubeVolume = 0.7;
+    private double _cubeVolume = 0.7, _pvpVolume = 0.7;
     private bool _cubeDistance = true;
     private double? _cubeMeters;
     private string? _cubeArrow;
@@ -573,11 +574,11 @@ public partial class MainWindow : Window
             _lastPvpSound = DateTime.UtcNow;
             if (alerts.Any(a => a.Kind == PvpAlertKind.TargetedByEnemy))
             {
-                CubeSound.PlayPvpTargeted(_cubeVolume);
+                CubeSound.PlayPvpTargeted(_pvpVolume);
             }
             else
             {
-                CubeSound.PlayPvpNear(_cubeVolume);
+                CubeSound.PlayPvpNear(_pvpVolume);
             }
         }
     }

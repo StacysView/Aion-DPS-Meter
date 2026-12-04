@@ -68,6 +68,9 @@ public sealed class MeterSettings
 
     public double CubeSoundVolume { get; set; } = 0.7;
 
+    /// <summary>The volume of the PvP alerts (an enemy near, a target on you), 0 to 1; null: the cube sound's own volume, as before the public refonte.</summary>
+    public double? PvpAlertVolume { get; set; }
+
     /// <summary>The master volume of all the meter's sounds (Ui/SoundMix), 0 to 1; 70 % by default, 30 % quieter than before.</summary>
     public double MasterVolume { get; set; } = 0.7;
 
@@ -168,7 +171,7 @@ public sealed class MeterSettings
 
     /// <summary>Locked pet panels let every click through to the game; unlocked they can be dragged, the map zoomed with
     /// the wheel and its dots hovered for the pet's name.</summary>
-    public bool PetPanelsLocked { get; set; }
+    public bool PetPanelsLocked { get; set; } = true;
 
     /// <summary>How opaque the pet panels' dark background is, 0.2 to 1.</summary>
     public double PetPanelsOpacity { get; set; } = 0.85;
@@ -218,7 +221,7 @@ public sealed class MeterSettings
 
     /// <summary>A locked cast bar lets every click through and shows only real casts; unlocked it can be dragged and
     /// resized, with a sample row. Unlocked by default (Stacy's choice, 2026-10-17).</summary>
-    public bool BossCastBarLocked { get; set; }
+    public bool BossCastBarLocked { get; set; } = true;
 
     /// <summary>How opaque the cast bar's dark background is, 0.3 to 1.</summary>
     public double BossCastBarOpacity { get; set; } = 0.85;

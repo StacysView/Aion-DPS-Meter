@@ -230,6 +230,8 @@ public partial class SettingsWindow : Window
         _settings.HealWindow = HealWindowBox.IsChecked ?? false;
         _settings.TakenWindow = TakenWindowBox.IsChecked ?? false;
         _settings.CubeSoundVolume = CubeVolumeSlider.Value;
+        _settings.PvpAlertVolume = PvpVolumeSlider.Value;
+        _settings.SoundVolume = ShugoVolumeSlider.Value;
         _settings.CubeSoundKind = (CubeSoundKindBox.SelectedItem as ComboBoxItem)?.Tag as string ?? CubeSound.Kinds[0];
         _settings.OverlayOpacity = OverlayOpacitySlider.Value;
         _settings.SetPanels(new OverlayPanels(MapPanelBox.IsChecked == true, MapPetDotsBox.IsChecked == true, PetListPanelBox.IsChecked == true));
@@ -307,6 +309,13 @@ public partial class SettingsWindow : Window
 
     /// <summary>The next MVP sound at the slider's volume, as the meter would play it.</summary>
     /// <summary>The chosen cube beep at the slider's volume.</summary>
+    /// <summary>The Sounds tab's test: the cube's sound at the general volume as set on the slider, whatever was saved.</summary>
+    private void OnSoundTestClicked(object sender, RoutedEventArgs e)
+    {
+        SoundMix.Master = MasterVolumeSlider.Value;
+        CubeSound.Play((CubeSoundKindBox.SelectedItem as ComboBoxItem)?.Tag as string, 0.7);
+    }
+
     private void OnCubeTestClicked(object sender, RoutedEventArgs e) =>
         CubeSound.Play((CubeSoundKindBox.SelectedItem as ComboBoxItem)?.Tag as string, CubeVolumeSlider.Value);
 

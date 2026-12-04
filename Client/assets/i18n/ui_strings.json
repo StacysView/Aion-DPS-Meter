@@ -4151,11 +4151,6 @@
     "de": "Geworfene Bombe",
     "fr": "Bombe balancée"
   },
-  "Settings.Tease.Volume": {
-    "en": "Volume",
-    "de": "Lautstärke",
-    "fr": "Volume"
-  },
   "Settings.Nav.Appearance": {
     "en": "Appearance",
     "de": "Darstellung",
@@ -4200,5 +4195,100 @@
     "en": "Overlay",
     "de": "Overlay",
     "fr": "Overlay"
+  },
+  "Settings.Volume": {
+    "en": "Volume",
+    "de": "Lautstärke",
+    "fr": "Volume"
+  },
+  "Settings.PvpVolume": {
+    "en": "PvP alerts volume",
+    "de": "Lautstärke der PvP-Warnungen",
+    "fr": "Volume des alertes PvP"
+  },
+  "Settings.ShugoVolume": {
+    "en": "Shugo reminder volume",
+    "de": "Lautstärke der Shugo-Erinnerung",
+    "fr": "Volume du rappel Shugo"
+  },
+  "Settings.AlwaysOnTop.Hint": {
+    "fr": "L'overlay reste affiché par-dessus le jeu dès l'ouverture du meter.",
+    "en": "The overlay stays on top of the game as soon as the meter starts.",
+    "de": "The overlay stays on top of the game as soon as the meter starts."
+  },
+  "Settings.StartWithWindows.Hint": {
+    "fr": "Le meter se lance tout seul à l'ouverture de Windows, pour ne rien rater.",
+    "en": "The meter starts by itself when Windows starts, so you never miss a fight.",
+    "de": "The meter starts by itself when Windows starts, so you never miss a fight."
+  },
+  "Settings.ShowShareBars.Hint": {
+    "fr": "Une barre colorée derrière chaque nom montre la part des dégâts de chacun.",
+    "en": "A coloured bar behind each name shows everyone's share of the damage.",
+    "de": "A coloured bar behind each name shows everyone's share of the damage."
+  },
+  "Settings.Tease.RunDeaths.Hint": {
+    "fr": "Récapitulatif des morts du donjon affiché à la fin du combat contre Ludra éternel.",
+    "en": "A recap of the dungeon's deaths shown when eternal Ludra is defeated.",
+    "de": "A recap of the dungeon's deaths shown when eternal Ludra is defeated."
+  },
+  "Settings.ShowBossHp.Hint": {
+    "fr": "Une barre de vie du boss apparaît sur l'overlay pendant le combat.",
+    "en": "A boss health bar appears on the overlay during the fight.",
+    "de": "A boss health bar appears on the overlay during the fight."
+  },
+  "Settings.Side.Taken.Hint": {
+    "fr": "Ouvre une fenêtre à part qui détaille les dégâts que vous avez subis.",
+    "en": "Opens a separate window detailing the damage you have taken.",
+    "de": "Opens a separate window detailing the damage you have taken."
+  },
+  "Settings.ShowRiftTimer.Hint": {
+    "fr": "Compte à rebours de la prochaine Faille, visible en bas de l'overlay.",
+    "en": "Countdown to the next Rift, shown at the bottom of the overlay.",
+    "de": "Countdown to the next Rift, shown at the bottom of the overlay."
+  },
+  "Settings.ShowShugoTimer.Hint": {
+    "fr": "Compte à rebours du Shugo, visible en bas de l'overlay.",
+    "en": "Countdown to the Shugo, shown at the bottom of the overlay.",
+    "de": "Countdown to the Shugo, shown at the bottom of the overlay."
+  },
+  "Settings.ShugoReminder.Hint": {
+    "fr": "Une voix vous prévient 5 minutes avant, puis quand le Shugo ouvre.",
+    "en": "A voice warns you 5 minutes before, then when the Shugo opens.",
+    "de": "A voice warns you 5 minutes before, then when the Shugo opens."
+  },
+  "Settings.ShowFieldBossTimer.Hint": {
+    "fr": "Les boss de terrain que vous suivez affichent leur retour dans le pied de l'overlay.",
+    "en": "The field bosses you follow show their respawn in the overlay footer.",
+    "de": "The field bosses you follow show their respawn in the overlay footer."
+  },
+  "Settings.FieldBossReminder.Hint": {
+    "fr": "Un message au milieu de l'écran 5 minutes avant le retour du boss, puis à son retour.",
+    "en": "A message in the middle of the screen 5 minutes before the boss returns, then when it does.",
+    "de": "A message in the middle of the screen 5 minutes before the boss returns, then when it does."
+  },
+  "Settings.Panels.List.Hint": {
+    "fr": "Affiche la liste de vos familiers dans une fenêtre posée au-dessus du jeu.",
+    "en": "Shows your pet list in a window placed over the game.",
+    "de": "Shows your pet list in a window placed over the game."
+  },
+  "Settings.PetFlash.Hint": {
+    "fr": "La ligne du familier clignote brièvement quand il gagne des âmes.",
+    "en": "A pet's row blinks briefly when it gains souls.",
+    "de": "A pet's row blinks briefly when it gains souls."
+  },
+  "Settings.Cube.Distance.Hint": {
+    "fr": "Indique à quelle distance se trouve le cube le plus proche.",
+    "en": "Shows how far the nearest cube is.",
+    "de": "Shows how far the nearest cube is."
+  },
+  "Settings.Cube.ShowMap.Hint": {
+    "fr": "La carte s'ouvre toute seule quand un cube apparaît, même si elle est cachée.",
+    "en": "The map opens by itself when a cube appears, even if it is hidden.",
+    "de": "The map opens by itself when a cube appears, even if it is hidden."
+  },
+  "Settings.CheckForUpdates.Hint": {
+    "fr": "Vérifie au démarrage puis toutes les 5 minutes s'il existe une nouvelle version sur GitHub.",
+    "en": "Checks at startup then every 5 minutes whether a new version exists on GitHub.",
+    "de": "Checks at startup then every 5 minutes whether a new version exists on GitHub."
   }
 }

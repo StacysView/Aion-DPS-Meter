@@ -608,12 +608,18 @@
                                 <StackPanel>
                                     <!-- Same value as the View menu's "Always on top" (MeterSettings.AlwaysOnTopOnStartup). -->
                                     <CheckBox x:Name="AlwaysOnTopBox">
-                                        <TextBlock Text="{local:Loc Settings.AlwaysOnTop}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.AlwaysOnTop}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.AlwaysOnTop.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <!-- Not deferred to Save: writes the HKCU Run key at once (OnStartWithWindowsChanged). -->
                                     <CheckBox x:Name="StartWithWindowsBox" Checked="OnStartWithWindowsChanged" Unchecked="OnStartWithWindowsChanged">
-                                        <TextBlock Text="{local:Loc Settings.StartWithWindows}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.StartWithWindows}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.StartWithWindows.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
@@ -623,7 +629,10 @@
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <CheckBox x:Name="ShowShareBarsBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowShareBars}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.ShowShareBars}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.ShowShareBars.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
@@ -736,7 +745,10 @@
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="RunDeathsBox">
-                                        <TextBlock Text="{local:Loc Settings.Tease.RunDeaths}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Tease.RunDeaths}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Tease.RunDeaths.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
@@ -744,7 +756,10 @@
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <CheckBox x:Name="ShowBossHpBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowBossHp}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.ShowBossHp}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.ShowBossHp.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
@@ -761,7 +776,10 @@
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="TakenWindowBox">
-                                        <TextBlock Text="{local:Loc Settings.Side.Taken}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Side.Taken}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Side.Taken.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
@@ -773,24 +791,50 @@
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <CheckBox x:Name="ShowRiftTimerBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowRiftTimer}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.ShowRiftTimer}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.ShowRiftTimer.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="ShowShugoTimerBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowShugoTimer}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.ShowShugoTimer}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.ShowShugoTimer.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="ShugoReminderBox">
-                                        <TextBlock Text="{local:Loc Settings.ShugoReminder}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.ShugoReminder}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.ShugoReminder.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="ShowFieldBossTimerBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowFieldBossTimer}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.ShowFieldBossTimer}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.ShowFieldBossTimer.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="FieldBossReminderBox">
-                                        <TextBlock Text="{local:Loc Settings.FieldBossReminder}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.FieldBossReminder}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.FieldBossReminder.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Slider x:Name="ShugoVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
+                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                                                <TextBlock Text="{Binding Value, ElementName=ShugoVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.ShugoVolume}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
                                 </StackPanel>
                             </Border>
 
@@ -839,6 +883,17 @@
                                             <TextBlock Text="{local:Loc Settings.PvpAlertTargeted.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
                                     </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}" IsEnabled="{Binding IsChecked, ElementName=PvpAutoBox}">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Slider x:Name="PvpVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
+                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+                                                <TextBlock Text="{Binding Value, ElementName=PvpVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.PvpVolume}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
                                 </StackPanel>
                             </Border>
 
@@ -958,7 +1013,10 @@
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="PetListPanelBox" Click="OnPanelBoxClicked">
-                                        <TextBlock Text="{local:Loc Settings.Panels.List}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Panels.List}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Panels.List.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <Border Style="{StaticResource Row}" IsEnabled="{Binding IsChecked, ElementName=MapPanelBox}">
@@ -973,7 +1031,10 @@
                                     </Border>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="PetFlashBox">
-                                        <TextBlock Text="{local:Loc Settings.PetFlash}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.PetFlash}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.PetFlash.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
@@ -1008,16 +1069,22 @@
                                                 <TextBlock Text="{Binding Value, ElementName=CubeVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
                                                 <Button x:Name="CubeTestButton" Content="{local:Loc Settings.Tease.Test}" Margin="14,0,0,0" Click="OnCubeTestClicked"/>
                                             </StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Tease.Volume}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Volume}" Style="{StaticResource RowTitle}"/>
                                         </DockPanel>
                                     </Border>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="CubeDistanceBox">
-                                        <TextBlock Text="{local:Loc Settings.Cube.Distance}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Cube.Distance}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Cube.Distance.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="ShowMapOnCubeBox">
-                                        <TextBlock Text="{local:Loc Settings.Cube.ShowMap}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Cube.ShowMap}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Cube.ShowMap.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="CubeAlwaysOnBox">
@@ -1042,6 +1109,7 @@
                                                 <Slider x:Name="MasterVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
                                                         TickFrequency="0.05" IsSnapToTickEnabled="True"/>
                                                 <TextBlock Text="{Binding Value, ElementName=MasterVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
+                                                <Button x:Name="SoundTestButton" Content="{local:Loc Settings.Tease.Test}" Margin="14,0,0,0" Click="OnSoundTestClicked"/>
                                             </StackPanel>
                                             <StackPanel>
                                                 <TextBlock Text="{local:Loc Settings.MasterVolume}" Style="{StaticResource RowTitle}"/>
@@ -1145,7 +1213,10 @@
                                     </Border>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="CheckForUpdatesBox">
-                                        <TextBlock Text="{local:Loc Settings.CheckForUpdates}" Style="{StaticResource RowTitle}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.CheckForUpdates}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.CheckForUpdates.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <!-- The patch notes of this version again (Ui/PatchNotesWindow), as shown once after the update. -->
