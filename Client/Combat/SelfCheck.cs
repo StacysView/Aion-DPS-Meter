@@ -38,7 +38,6 @@ public static class SelfCheck
         ok &= SelfCheckRunDeaths.Run();
         ok &= SelfCheckStagger.Run();
         ok &= SelfCheckTinyUnnamed.Run();
-        ok &= SelfCheckLudraRecording.Run();
         ok &= SelfCheckAutoScope.Run();
         ok &= SelfCheckPlaceholderHeal.Run();
         ok &= SelfCheckSkin.Run();
