@@ -221,7 +221,9 @@ public static class Aion2PetZones
             return PetSource.FieldEvent;
         }
 
-        if (tables.Count > 0)
+        // "Dungeon only" says a dungeon: the other tables (a headquarters or garrison layer, the Clusters of Growth, an Abyss map that is not out) are
+        // no dungeon (Stacy, 2026-12-04: a pet labelled "donjon seulement" whose sources showed no dungeon).
+        if (tables.Any(t => t.StartsWith("Dungeon", StringComparison.Ordinal)))
         {
             return PetSource.Dungeon;
         }
