@@ -571,11 +571,7 @@
                                             <TextBlock x:Name="DiagnosticStatusLine" Style="{StaticResource StatusLine}" Margin="0,8,0,0"/>
                                         </StackPanel>
                                     </Border>
-                                    <!-- Ludra on file by itself, and the microphone's words as markers (MainWindow.CheckLudraRecording, Ui/VoiceMarkers). -->
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="LudraAutoRecordBox">
-                                        <TextBlock Text="{local:Loc Settings.Diagnostic.Ludra}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
+                                    <!-- The microphone's words as markers (Ui/VoiceMarkers). -->
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="VoiceMarkersBox">
                                         <StackPanel>
@@ -704,7 +700,6 @@
                                         <TextBlock Text="{local:Loc Settings.FieldBossReminder}" Style="{StaticResource RowTitle}"/>
                                     </CheckBox>
                                     <!-- Kept for its saved value; not offered any more. -->
-                                    <CheckBox x:Name="CompactOverlayBox" Visibility="Collapsed"/>
                                 </StackPanel>
                             </Border>
 

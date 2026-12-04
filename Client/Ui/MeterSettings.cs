@@ -20,12 +20,6 @@ public sealed class MeterSettings
     /// <summary>Share-of-group bar under each row's Damage/DPS line (see PlayerRow.SharePercent).</summary>
     public bool ShowShareBars { get; set; } = true;
 
-    /// <summary>Hide UI shows one compact panel - the fought target with its hit points, then a
-    /// line per player with DPS, share and total - instead of a chip per player, follows the newest
-    /// boss fight by itself, and opens a player's skill breakdown on a click. On by default; off
-    /// brings back the click-through chips.</summary>
-    public bool CompactOverlay { get; set; } = true;
-
     /// <summary>Start from zero when a fight begins after <see cref="AutoResetSeconds"/>
     /// without any damage: the meter shows the current fight, the previous one stays readable
     /// until then and is kept in the fight history.</summary>
@@ -129,9 +123,6 @@ public sealed class MeterSettings
 
     /// <summary>The "Morts du donjon" table that opens at the death of Eternal Ludra (Stacy, 2026-11-09; Combat/RunDeaths, Ui/RunDeathsWindow).</summary>
     public bool RunDeathsRecap { get; set; } = true;
-
-    /// <summary>The diagnostic capture recorded by itself in Ludra, from its first boss to the next zone change (Combat/LudraRecording).</summary>
-    public bool LudraAutoRecord { get; set; }
 
     /// <summary>While a capture is recorded, a few words said into the microphone become markers in the file (Ui/VoiceMarkers).</summary>
     public bool VoiceMarkers { get; set; } = true;
@@ -324,10 +315,6 @@ public sealed class MeterSettings
     /// can turn it off. The "Check for updates" menu item still works when it is off -- that one
     /// is the user asking, not the program deciding.</summary>
     public bool CheckForUpdates { get; set; } = true;
-
-    /// <summary>Once: whether the own character profile went to aiondps.com after a login. Uploads are gone (Stacy,
-    /// 2026-10-21); kept so older settings files still read, never used.</summary>
-    public bool AutoUploadProfile { get; set; }
 
 
     /// <summary>Network adapter the Aion 2 packet capture listens on (Aion2/Capture/CaptureAdapters):

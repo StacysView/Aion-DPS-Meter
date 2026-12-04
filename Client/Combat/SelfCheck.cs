@@ -63,7 +63,7 @@ public static class SelfCheck
         bool noHttp = typeof(SelfCheck).Assembly.GetTypes().Where(t => !t.Name.Contains('<')).SelectMany(t => t.GetFields(all))
             .All(f => !typeof(System.Net.Http.HttpMessageInvoker).IsAssignableFrom(f.FieldType));
         var sent = AionDPS.Upload.UploadClient.SendProfilesAsync(null!).GetAwaiter().GetResult();
-        bool nothingSent = !sent.Success && sent.Error == AionDPS.Upload.UploadClient.Disabled && !new MeterSettings().AutoUploadProfile;
+        bool nothingSent = !sent.Success && sent.Error == AionDPS.Upload.UploadClient.Disabled;
         Console.WriteLine($"  -> no HTTP client anywhere in the meter; an upload sends nothing; no profile after a login: {noHttp && nothingSent}");
         return noHttp && nothingSent;
     }

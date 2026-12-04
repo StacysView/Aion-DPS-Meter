@@ -232,7 +232,6 @@ public partial class MainWindow : Window
     private static readonly System.Windows.Media.Brush EventOpenBrush = FrozenBrush(0x5B, 0xD7, 0x5B);
 
     private bool _runDeathsRecap = true;
-    private bool _ludraAutoRecord;
     private bool _voiceMarkersEnabled;
     private double _soundVolume = 0.5;
     private int _teaseTicks;
@@ -398,7 +397,6 @@ public partial class MainWindow : Window
         _shugoReminder = settings.ShugoReminder;
         ApplyFieldBossSettings(settings);
         _runDeathsRecap = settings.RunDeathsRecap;
-        _ludraAutoRecord = settings.LudraAutoRecord;
         _voiceMarkersEnabled = settings.VoiceMarkers;
         UpdateVoiceMarkers();
         _cubeSound = settings.CubeSound;
@@ -975,7 +973,6 @@ public partial class MainWindow : Window
         {
             _teaseTicks = 0;
             CheckLudraRun();
-            CheckLudraRecording();
             CheckAutoScope();
         }
 
@@ -2644,38 +2641,6 @@ public partial class MainWindow : Window
     private string? _voiceError;
     private int _voiceMarkerCount;
 
-    /// <summary>Once a second: a boss of Ludra in this zone starts the recording (setting LudraAutoRecord), the next zone change ends it.</summary>
-    private void CheckLudraRecording()
-    {
-        if (_historyMode || _source is not Aion2.Aion2PacketCombatSource || _source.Entities is not Aion2.Aion2EntityDirectory directory)
-        {
-            return;
-        }
-
-        if (_autoRecordZone is not null && _diagnosticFile is null)
-        {
-            _autoRecordDeclinedZone = _autoRecordZone; // stopped by hand: not again in this zone
-            _autoRecordZone = null;
-        }
-
-        DateTime zone = directory.LocalCharacter?.ReceivedAt ?? DateTime.MinValue;
-        bool here = _ludraAutoRecord && _autoRecordZone is null && _diagnosticFile is null && LudraRecording.LudraBossHere(directory, zone);
-        switch (LudraRecording.Next(_ludraAutoRecord, _diagnosticFile is not null, _autoRecordZone, zone, _autoRecordDeclinedZone, here))
-        {
-            case LudraRecordingStep.Start:
-                if (StartDiagnosticFile("ludra") is not null)
-                {
-                    _autoRecordZone = zone;
-                }
-
-                break;
-            case LudraRecordingStep.Stop:
-                StopDiagnosticFile();
-                _autoRecordZone = null;
-                break;
-        }
-    }
-
     private DateTime? _autoScopeZone;
 
     /// <summary>Once a second: the Abyss puts the PvP tab, Ludra's first boss the Raid tab, leaving them the Group tab (Combat/AutoScope). Never saved as the tab to start with.</summary>
@@ -3712,27 +3677,6 @@ public partial class MainWindow : Window
     private System.Windows.Threading.DispatcherTimer? _profileUploadTimer;
     private string? _lastProfileUploadHash;
     private bool _profileUploadHintShown;
-
-    private void ScheduleOwnProfileUpload()
-    {
-        if (Headless || !MeterSettings.Load().AutoUploadProfile)
-        {
-            return;
-        }
-
-        if (_profileUploadTimer is null)
-        {
-            _profileUploadTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
-            _profileUploadTimer.Tick += async (_, _) =>
-            {
-                _profileUploadTimer.Stop();
-                await UploadOwnProfileAsync();
-            };
-        }
-
-        _profileUploadTimer.Stop();
-        _profileUploadTimer.Start();
-    }
 
     private async Task UploadOwnProfileAsync()
     {

@@ -1364,11 +1364,6 @@
     "tr": "Kaydediliyor: {0}",
     "zh": "正在记录：{0}"
   },
-  "Settings.Diagnostic.Ludra": {
-    "en": "Record Ludra by itself: from its first boss until you leave the dungeon",
-    "de": "Ludra von selbst aufnehmen: vom ersten Boss bis zum Verlassen des Dungeons",
-    "fr": "Enregistrer Ludra tout seul : du premier boss jusqu'à la sortie du donjon"
-  },
   "Settings.Voice": {
     "en": "Voice markers while recording (microphone)",
     "de": "Sprachmarken während der Aufnahme (Mikrofon)",
@@ -1808,11 +1803,6 @@
     "en": "Lv. {0} · max",
     "de": "Stufe {0} · max",
     "fr": "Niv. {0} · max"
-  },
-  "Settings.Tease.Volume": {
-    "en": "Volume",
-    "de": "Lautstärke",
-    "fr": "Volume"
   },
   "Settings.Tease.Test": {
     "en": "Test",
@@ -2514,16 +2504,6 @@
     "de": "Würfel {0} m",
     "fr": "Cube caché à {0} m"
   },
-  "Settings.Moments.FightVolume": {
-    "en": "Boss sounds volume (Monsters theme)",
-    "de": "Lautstärke der Boss-Sounds (Monster-Thema)",
-    "fr": "Volume des sons de boss (thème Monstres)"
-  },
-  "Settings.Moments.MusicVolume": {
-    "en": "Background music volume (Monsters theme)",
-    "de": "Lautstärke der Hintergrundmusik (Monster-Thema)",
-    "fr": "Volume de la musique de fond (thème Monstres)"
-  },
   "Monsters.Music.Play": {
     "en": "Play the music",
     "de": "Musik abspielen",
@@ -2574,26 +2554,6 @@
     "de": "ST.{0}",
     "fr": "NIV.{0}"
   },
-  "Settings.Moments.ShinyTest": {
-    "en": "See the shiny effect (Monsters theme)",
-    "de": "Shiny-Effekt ansehen (Monster-Thema)",
-    "fr": "Voir l'effet shiny (thème Monstres)"
-  },
-  "Settings.Moments.XpBar": {
-    "en": "Trainer experience bar (Monsters theme)",
-    "de": "Trainer-Erfahrungsleiste (Monster-Thema)",
-    "fr": "Barre d'expérience du dresseur (thème Monstres)"
-  },
-  "Settings.Moments.Battle": {
-    "en": "Battle music for the last boss of a dungeon (Monsters theme)",
-    "de": "Kampfmusik für den letzten Boss eines Dungeons (Monster-Thema)",
-    "fr": "Musique de combat du dernier boss d'un donjon (thème Monstres)"
-  },
-  "Settings.Moments.Victory": {
-    "en": "Victory jingle when a boss falls (Monsters theme)",
-    "de": "Siegesmelodie, wenn ein Boss fällt (Monster-Thema)",
-    "fr": "Jingle de victoire à la mort d'un boss (thème Monstres)"
-  },
   "Monsters.BossAppears": {
     "en": "A WILD BOSS APPEARED!",
     "de": "EIN WILDER BOSS ERSCHEINT!",
@@ -2603,21 +2563,6 @@
     "en": "{0} WAS DEFEATED!",
     "de": "{0} WURDE BESIEGT!",
     "fr": "{0} EST VAINCU !"
-  },
-  "Settings.Moments.BossStart": {
-    "en": "Sound at the start of each boss fight (Monsters theme only)",
-    "de": "Sound zu Beginn jedes Bosskampfs (nur Monster-Thema)",
-    "fr": "Son au début de chaque combat de boss (thème Monstres seulement)"
-  },
-  "Settings.Moments.LudraTheme": {
-    "en": "Music during Eternal Ludra, stops at the kill or a wipe (Monsters theme only)",
-    "de": "Musik während Ewiger Ludra, stoppt beim Sieg oder Wipe (nur Monster-Thema)",
-    "fr": "Musique pendant Ludra éternel (thème Monstres seulement)"
-  },
-  "Settings.Moments.CubeOpen": {
-    "en": "Sound when the end chest of the dungeon opens (Monsters theme only)",
-    "de": "Sound, wenn die Endtruhe des Dungeons geöffnet wird (nur Monster-Thema)",
-    "fr": "Son quand on ouvre le cube de fin du donjon (thème Monstres seulement)"
   },
   "Settings.Tease.RunDeaths": {
     "en": "Show the deaths of the whole Ludra dungeon once Eternal Ludra is killed",
@@ -4171,11 +4116,6 @@
     "de": "Öffnet sich bei Stufe {0}",
     "fr": "S’ouvre au niveau {0}"
   },
-  "Settings.Moments.Team": {
-    "en": "Pokémon team (Monsters theme)",
-    "de": "Pokémon-Team (Monster-Thema)",
-    "fr": "Équipe de Pokémon (thème Monstres)"
-  },
   "Monsters.Pokemon.NoEvolution": {
     "en": "does not evolve",
     "de": "entwickelt sich nicht",
@@ -4185,66 +4125,6 @@
     "en": "Are you sure you want to close the patch notes? They present the new Pokémon theme, and they will not come back on their own (Settings → Updates shows them again).",
     "de": "Möchtest du die Patchnotes wirklich schließen? Sie stellen das neue Pokémon-Thema vor und erscheinen nicht von selbst wieder (Einstellungen → Updates zeigt sie erneut).",
     "fr": "Voulez-vous vraiment fermer les notes de version ? Elles présentent le nouveau thème Pokémon et ne reviendront pas toutes seules (Paramètres → Mises à jour les réaffiche)."
-  },
-  "Settings.Moments.Look": {
-    "en": "Screen colours (Monsters theme)",
-    "de": "Bildschirmfarben (Monster-Thema)",
-    "fr": "Couleurs de l'écran (thème Monstres)"
-  },
-  "Settings.Moments.Look.Dark": {
-    "en": "Night blue",
-    "de": "Nachtblau",
-    "fr": "Nuit bleue"
-  },
-  "Settings.Moments.Look.Slate": {
-    "en": "Slate",
-    "de": "Schiefer",
-    "fr": "Ardoise"
-  },
-  "Settings.Moments.Look.Light": {
-    "en": "Light",
-    "de": "Hell",
-    "fr": "Clair"
-  },
-  "Settings.Moments.Font": {
-    "en": "Font (Monsters theme)",
-    "de": "Schrift (Monster-Thema)",
-    "fr": "Police (thème Monstres)"
-  },
-  "Settings.Moments.Font.Pixel": {
-    "en": "Pixel (retro)",
-    "de": "Pixel (Retro)",
-    "fr": "Pixel (rétro)"
-  },
-  "Settings.RaidAlerts": {
-    "en": "Boss attack calls",
-    "de": "Ansagen der Boss-Angriffe",
-    "fr": "Calls des attaques de boss"
-  },
-  "Settings.RaidAlerts.Hint": {
-    "en": "Names the mechanic as soon as the boss winds it up. Tick \"On screen\", \"Voice\", or both. Nothing is written in the game chat.",
-    "de": "Nennt die Mechanik, sobald der Boss sie startet. \"Auf dem Bildschirm\", \"Stimme\" oder beides. Im Spielchat wird nichts geschrieben.",
-    "fr": "Nomme la mécanique dès que le boss la lance. Coche « À l'écran », « À la voix », ou les deux. Rien n'est écrit dans le chat du jeu."
-  },
-  "Settings.RaidAlerts.Voice": {
-    "en": "Voice",
-    "de": "Stimme",
-    "fr": "À la voix"
-  },
-  "Settings.RaidAlerts.Bosses": {
-    "en": "Calls for these bosses:",
-    "de": "Ansagen für diese Bosse:",
-    "fr": "Calls pour ces boss :"
-  },
-  "Settings.RaidAlerts.NewBoss": {
-    "en": "Bargott",
-    "de": "Bargott",
-    "fr": "Bargott"
-  },
-  "Settings.RaidAlerts.Screen": {
-    "en": "On screen",
-    "de": "Auf dem Bildschirm",
-    "fr": "À l'écran"
   },
   "Settings.Forge": {
     "en": "Aion 2 Forge (website)",
@@ -4260,5 +4140,45 @@
     "en": "After each boss fight: your own damage per skill, crits, perfect, double and parried hits, and your share of the group. Never the other players' numbers or the chat. aion2-forge.stacysview.workers.dev",
     "de": "Nach jedem Bosskampf: dein eigener Schaden pro Fertigkeit, Krits, perfekte, doppelte und parierte Treffer und dein Anteil an der Gruppe. Nie die Zahlen der anderen oder der Chat. aion2-forge.stacysview.workers.dev",
     "fr": "Après chaque combat de boss : tes propres dégâts par compétence, critiques, coups parfaits, doubles et parés, et ta part du groupe. Jamais les chiffres des autres ni le chat. aion2-forge.stacysview.workers.dev"
+  },
+  "Combat.Mechanic.RaidFirst": {
+    "en": "Mechanic 1 (to be named)",
+    "de": "Mechanik 1 (noch zu benennen)",
+    "fr": "Mécanique 1 (à renommer)"
+  },
+  "Combat.Mechanic.RaidPuddle": {
+    "en": "Puddle",
+    "de": "Pfütze",
+    "fr": "Flaque"
+  },
+  "Combat.Mechanic.RaidGrab": {
+    "en": "Grab",
+    "de": "Griff",
+    "fr": "Saisie"
+  },
+  "Combat.Mechanic.RaidBombRoll": {
+    "en": "Bomb roll",
+    "de": "Bombenrolle",
+    "fr": "Bomb roll"
+  },
+  "Combat.Mechanic.RaidNoLook": {
+    "en": "No look",
+    "de": "No look",
+    "fr": "No look"
+  },
+  "Combat.Mechanic.RaidChains": {
+    "en": "Chains",
+    "de": "Ketten",
+    "fr": "Chaînes"
+  },
+  "Combat.Mechanic.RaidBomb": {
+    "en": "Thrown bomb",
+    "de": "Geworfene Bombe",
+    "fr": "Bombe lancée"
+  },
+  "Settings.Tease.Volume": {
+    "en": "Volume",
+    "de": "Lautstärke",
+    "fr": "Volume"
   }
 }

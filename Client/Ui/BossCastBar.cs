@@ -90,6 +90,14 @@ public static class BossCastBarData
     public static string? MechanicKey(int skillId) => skillId switch
     {
         1801962 or 1801966 or 1801969 => "Combat.Mechanic.KetuAdds",
+        // the new raid's boss (the skill ids come from the captures where Stacy named each mechanic aloud, 2026-11-27/28)
+        1803770 => "Combat.Mechanic.RaidFirst",
+        1803820 => "Combat.Mechanic.RaidPuddle",
+        1803725 => "Combat.Mechanic.RaidGrab",
+        1803860 => "Combat.Mechanic.RaidBombRoll",
+        1805730 => "Combat.Mechanic.RaidNoLook",
+        1805700 => "Combat.Mechanic.RaidChains",
+        1803776 => "Combat.Mechanic.RaidBomb",
         _ => (skillId / 10) switch
         {
             180183 => "Combat.Mechanic.KetuScythes",

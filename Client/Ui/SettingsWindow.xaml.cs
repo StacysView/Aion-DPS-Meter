@@ -43,7 +43,6 @@ public partial class SettingsWindow : Window
         // OnStartWithWindowsChanged's own remarks.
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled();
         ShowShareBarsBox.IsChecked = settings.ShowShareBars;
-        CompactOverlayBox.IsChecked = settings.CompactOverlay;
         AutoResetBox.IsChecked = settings.AutoReset;
         Loaded += (_, _) =>
         {
@@ -64,7 +63,6 @@ public partial class SettingsWindow : Window
         ShowFieldBossTimerBox.IsChecked = settings.ShowFieldBossTimer;
         FieldBossReminderBox.IsChecked = settings.FieldBossReminder;
         RunDeathsBox.IsChecked = settings.RunDeathsRecap;
-        LudraAutoRecordBox.IsChecked = settings.LudraAutoRecord;
         VoiceMarkersBox.IsChecked = settings.VoiceMarkers;
         PetFlashBox.IsChecked = settings.PetFlash;
         CubeSoundBox.IsChecked = settings.CubeSound;
@@ -214,7 +212,6 @@ public partial class SettingsWindow : Window
         _settings.Language = LocalizationManager.Instance.Language;
         _settings.AlwaysOnTopOnStartup = AlwaysOnTopBox.IsChecked ?? false;
         _settings.ShowShareBars = ShowShareBarsBox.IsChecked ?? true;
-        _settings.CompactOverlay = CompactOverlayBox.IsChecked ?? true;
         _settings.AutoReset = AutoResetBox.IsChecked ?? true;
         _settings.AutoResetSeconds = int.TryParse(AutoResetSecondsBox.Text, out int seconds) ? Math.Clamp(seconds, 1, 600) : 10;
         _settings.ShowBossHp = ShowBossHpBox.IsChecked ?? false;
@@ -224,7 +221,6 @@ public partial class SettingsWindow : Window
         _settings.ShowFieldBossTimer = ShowFieldBossTimerBox.IsChecked ?? true;
         _settings.FieldBossReminder = FieldBossReminderBox.IsChecked ?? false;
         _settings.RunDeathsRecap = RunDeathsBox.IsChecked ?? true;
-        _settings.LudraAutoRecord = LudraAutoRecordBox.IsChecked ?? false;
         _settings.VoiceMarkers = VoiceMarkersBox.IsChecked ?? false;
         _settings.PetFlash = PetFlashBox.IsChecked ?? true;
         _settings.CubeSound = CubeSoundBox.IsChecked ?? true;

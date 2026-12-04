@@ -54,6 +54,11 @@ public static class SelfCheckPublic
         Console.WriteLine($"  -> the settings of the removed features are gone: {settingsGone}");
         ok &= settingsGone;
 
+        bool castNames = new[] { 1803770, 1803820, 1803725, 1803860, 1805730, 1805700, 1803776 }.All(id => BossCastBarData.MechanicKey(id) is not null)
+            && BossCastBarData.MechanicKey(1803771) is null;
+        Console.WriteLine($"  -> the cast bar names the seven mechanics of the new raid (the middle-of-the-screen alerts are gone): {castNames}");
+        ok &= castNames;
+
         var deck = new PhraseDeck(5, new Random(3));
         var seen = Enumerable.Range(0, 5).Select(_ => deck.Draw()).Distinct().Count();
         Console.WriteLine($"  -> the shuffled deck of sounds still gives every item once per round: {seen == 5}");
