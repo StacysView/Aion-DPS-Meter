@@ -12,7 +12,8 @@ namespace AionDPS.Ui;
 /// </summary>
 internal sealed class AlertPlacer : Window
 {
-    public AlertPlacer(Window meter, Action<double, double> done)
+    /// <param name="inGrid">Shown by "arrange the screen": the sample alone, no hint nor button; the place is kept at each drop.</param>
+    public AlertPlacer(Window meter, Action<double, double> done, bool inGrid = false)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         WindowStyle = WindowStyle.None;
@@ -33,8 +34,12 @@ internal sealed class AlertPlacer : Window
         var ok = new Button { Content = loc["Settings.AlertPlace.Done"], Padding = new Thickness(18, 4, 18, 4), HorizontalAlignment = HorizontalAlignment.Center, Cursor = Cursors.Hand };
         var panel = new StackPanel();
         panel.Children.Add(sample);
-        panel.Children.Add(hint);
-        panel.Children.Add(ok);
+        if (!inGrid)
+        {
+            panel.Children.Add(hint);
+            panel.Children.Add(ok);
+        }
+
         Content = panel;
 
         MouseLeftButtonDown += (_, e) =>
@@ -42,10 +47,14 @@ internal sealed class AlertPlacer : Window
             if (e.OriginalSource is not (Button or ContentPresenter or System.Windows.Documents.Run))
             {
                 DragMove();
+                if (inGrid)
+                {
+                    Keep();
+                }
             }
         };
         KeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(); } };
-        ok.Click += (_, _) =>
+        void Keep()
         {
             var screen = System.Windows.Forms.Screen.FromHandle(new WindowInteropHelper(meter).Handle);
             DpiScale dpi = VisualTreeHelper.GetDpi(this);
@@ -53,6 +62,11 @@ internal sealed class AlertPlacer : Window
             Point centre = sample.TranslatePoint(new Point(sample.ActualWidth / 2, sample.ActualHeight / 2), this);
             double x = (Left + centre.X) * dpi.DpiScaleX, y = (Top + centre.Y) * dpi.DpiScaleY;
             done(Math.Clamp((x - screen.Bounds.Left) / screen.Bounds.Width, 0, 1), Math.Clamp((y - screen.Bounds.Top) / screen.Bounds.Height, 0, 1));
+        }
+
+        ok.Click += (_, _) =>
+        {
+            Keep();
             Close();
         };
         Loaded += (_, _) =>
@@ -62,7 +76,10 @@ internal sealed class AlertPlacer : Window
             Point centre = sample.TranslatePoint(new Point(sample.ActualWidth / 2, sample.ActualHeight / 2), this);
             Left = (screen.Bounds.Left + screen.Bounds.Width * TeaseBanner.MiddleX) / dpi.DpiScaleX - centre.X;
             Top = (screen.Bounds.Top + screen.Bounds.Height * TeaseBanner.MiddleY) / dpi.DpiScaleY - centre.Y;
-            Activate();
+            if (!inGrid)
+            {
+                Activate();
+            }
         };
     }
 }

@@ -297,7 +297,7 @@ internal static class Program
                 (loc["Settings.Arrange.PetList"], false, _ => { }),
             };
             var host = new System.Windows.Controls.Grid { Background = Ui.ArrangeWindow.GridBrush() };
-            host.Children.Add(Ui.ArrangeWindow.BuildCard(toggles, () => { }, () => { }));
+            host.Children.Add(Ui.ArrangeWindow.BuildCard(toggles, () => { }));
             var window = new System.Windows.Window
             {
                 WindowStyle = System.Windows.WindowStyle.None, ShowInTaskbar = false, Left = -20000, Top = 0, Width = 760, Height = 470,

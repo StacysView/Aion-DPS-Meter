@@ -771,16 +771,20 @@ public partial class MainWindow : Window
         };
 
         PetPanelWindow.SnapGrid = ArrangeWindow.Grid;
-        _arrange = new ArrangeWindow(this, () => new AlertPlacer(this, (x, y) =>
+        _arrange = new ArrangeWindow(this, toggles);
+        // the middle-of-the-screen alert is simply shown with the grid, to drag like the windows (Stacy, 2026-12-06: « on veut juste qu'il s'affiche »)
+        var alertSample = new AlertPlacer(this, (x, y) =>
         {
             MeterSettings onDisk = MeterSettings.Load();
             onDisk.AlertX = x;
             onDisk.AlertY = y;
             onDisk.Save();
             ApplyFieldBossSettings(onDisk);
-        }).Show(), toggles);
+        }, inGrid: true);
         _arrange.Closed += (_, _) =>
         {
+            _alertSample = null;
+            alertSample.Close();
             _arrange = null;
             PetPanelWindow.SnapGrid = null;
             _dummyTestOverlay?.SetMoveMode(false);
@@ -791,6 +795,8 @@ public partial class MainWindow : Window
         };
         _arrange.Show();
         _arrange.Activate();
+        _alertSample = alertSample;
+        alertSample.Show();
         SetLocks(false); // after the grid: the panels come up above it
         _dummyTestOverlay?.SetMoveMode(true);
         Dispatcher.BeginInvoke(KeepArrangedOnTop, System.Windows.Threading.DispatcherPriority.Background);
@@ -818,7 +824,14 @@ public partial class MainWindow : Window
         _castBar?.KeepOnTop();
         _targetPower?.KeepOnTop();
         _timerPanel?.KeepOnTop();
+        if (_alertSample is { } sample)
+        {
+            NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(sample).Handle);
+        }
     }
+
+    /// <summary>The sample alert shown while the screen is arranged (dragged like the windows), null otherwise.</summary>
+    private AlertPlacer? _alertSample;
 
     /// <summary>Shows the timers in their own small window (<see cref="TimerPanel"/>) when it is on, closes it otherwise; the footer line
     /// takes them back then. Called wherever the cast bar is applied.</summary>

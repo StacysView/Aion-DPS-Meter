@@ -33,7 +33,7 @@ internal sealed class ArrangeWindow : Window
         window.Top = Math.Round(window.Top / Grid) * Grid;
     }
 
-    public ArrangeWindow(Window meter, Action placeAlert, IReadOnlyList<(string Label, bool On, Action<bool> Set)> toggles)
+    public ArrangeWindow(Window meter, IReadOnlyList<(string Label, bool On, Action<bool> Set)> toggles)
     {
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
@@ -50,7 +50,7 @@ internal sealed class ArrangeWindow : Window
         Height = screen.Bounds.Height / dpi.DpiScaleY;
 
         Background = GridBrush();
-        Content = BuildCard(toggles, placeAlert, Close);
+        Content = BuildCard(toggles, Close);
 
         KeyDown += (_, e) =>
         {
@@ -65,10 +65,10 @@ internal sealed class ArrangeWindow : Window
 
     /// <summary>
     /// The card on top of the grid: title and hint, one switch line per window that can be shown or hidden (on = shown and kept on, off =
-    /// hidden, to see the final look; a change applies at once), then the alert placement and "Done". Colours are theme brushes.
+    /// hidden, to see the final look; a change applies at once), then "Done" (the sample alert is shown beside, to drag like the rest). Colours are theme brushes.
     /// Built apart from the window so the off-screen picture (arrange-shot) draws the very same card.
     /// </summary>
-    internal static Border BuildCard(IReadOnlyList<(string Label, bool On, Action<bool> Set)> toggles, Action placeAlert, Action close)
+    internal static Border BuildCard(IReadOnlyList<(string Label, bool On, Action<bool> Set)> toggles, Action close)
     {
         LocalizationManager loc = LocalizationManager.Instance;
 
@@ -87,8 +87,6 @@ internal sealed class ArrangeWindow : Window
             list.Children.Add(row);
         }
 
-        // placing the alert is one more line of the list (Stacy, 2026-12-06: « un bouton comme les autres »), an arrow instead of a switch
-        list.Children.Add(ActionRow(loc["Settings.AlertPlace.Button"], placeAlert));
 
         Border done = PillButton(loc["Settings.Arrange.Done"], primary: true, close);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
@@ -115,30 +113,6 @@ internal sealed class ArrangeWindow : Window
         card.SetResourceReference(Border.BackgroundProperty, "Brush.SurfaceTop");
         card.SetResourceReference(Border.BorderBrushProperty, "Brush.Brand");
         return card;
-    }
-
-    /// <summary>A line shaped like the switch lines that runs an action on click (an arrow on the right instead of the switch).</summary>
-    private static Border ActionRow(string text, Action click)
-    {
-        var label = new TextBlock { Text = text, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
-        label.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Body");
-        var arrow = new TextBlock { Text = "›", FontSize = 20, Margin = new Thickness(14, -4, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-        arrow.SetResourceReference(TextBlock.ForegroundProperty, "Brush.BrandLight");
-        var line = new DockPanel();
-        DockPanel.SetDock(arrow, Dock.Right);
-        line.Children.Add(arrow);
-        line.Children.Add(label);
-        var row = new Border
-        {
-            Child = line, Cursor = Cursors.Hand, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
-            Padding = new Thickness(12, 8, 10, 8), Margin = new Thickness(3), MinHeight = 40,
-        };
-        row.SetResourceReference(Border.BackgroundProperty, "Brush.Card");
-        row.SetResourceReference(Border.BorderBrushProperty, "Brush.Frame");
-        row.MouseEnter += (_, _) => row.SetResourceReference(Border.BorderBrushProperty, "Brush.FrameHover");
-        row.MouseLeave += (_, _) => row.SetResourceReference(Border.BorderBrushProperty, "Brush.Frame");
-        row.MouseLeftButtonUp += (_, _) => click();
-        return row;
     }
 
     /// <summary>A rounded button: filled with the brand colour when it is the main one, otherwise a quiet frame.</summary>
