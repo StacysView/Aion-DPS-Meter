@@ -44,6 +44,12 @@ public static class ThemedChrome
             // No icon file: the title strip just starts with the text.
         }
 
+        if (ForgeLogo.Anvil is { } anvil)
+        {
+            icon.Source = anvil;
+            icon.Width = icon.Height = 20;
+        }
+
         var title = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(30, 0, 0, 0) };
         title.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
         title.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(Window.Title)) { Source = window });

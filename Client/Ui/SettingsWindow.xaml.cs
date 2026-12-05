@@ -39,6 +39,12 @@ public partial class SettingsWindow : Window
         {
         }
 
+        if (ForgeLogo.Anvil is { } anvil)
+        {
+            AppIconImage.Source = anvil;
+            AppIconImage.Width = AppIconImage.Height = 22;
+        }
+
         CheckForUpdatesBox.IsChecked = settings.CheckForUpdates;
         SelectComboItem(ThemeBox, ThemeManager.Normalize(settings.Theme)); // a theme of an older build: Auto
         SelectComboItem(FontSizeBox, settings.FontSize);

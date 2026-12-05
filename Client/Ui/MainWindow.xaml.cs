@@ -3344,6 +3344,12 @@ public partial class MainWindow : Window
             // just shows no icon at all, same as before this existed.
         }
 
+        if (ForgeLogo.Anvil is { } anvil)
+        {
+            AppIconImage.Source = anvil; // the Forge's anvil in the corner
+            AppIconImage.Width = AppIconImage.Height = 20;
+        }
+
         MobBossFilter.ApplyTemplate();
         _mobBossSearchBox = MobBossFilter.Template.FindName("PART_SearchBox", MobBossFilter) as TextBox;
         if (_mobBossSearchBox is null)

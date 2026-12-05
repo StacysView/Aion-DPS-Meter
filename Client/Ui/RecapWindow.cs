@@ -110,24 +110,13 @@ public sealed class RecapWindow : Window
         _sub.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Muted");
         _sub.Margin = new Thickness(0, 3, 0, 0);
         _sub.TextWrapping = TextWrapping.Wrap;
+        _sub.ToolTip = loc["Recap.Note"]; // the explanation of the « ~ » estimates, on hover instead of a block at the bottom
         titles.Children.Add(_name);
         titles.Children.Add(_sub);
         DockPanel.SetDock(_headIcon, Dock.Left);
         header.Children.Add(_headIcon);
         header.Children.Add(titles);
         main.Children.Add(header);
-
-        var footer = new StackPanel { Margin = new Thickness(2, 8, 10, 0) };
-        DockPanel.SetDock(footer, Dock.Bottom);
-        TextBlock note = Text(loc["Recap.Note"], "Brush.Muted", 11);
-        note.TextWrapping = TextWrapping.Wrap;
-        note.FontStyle = FontStyles.Italic;
-        TextBlock credit = Text(loc["Recap.Credit"], "Brush.Faint", 10.5);
-        credit.TextWrapping = TextWrapping.Wrap;
-        credit.Margin = new Thickness(0, 4, 0, 0);
-        footer.Children.Add(note);
-        footer.Children.Add(credit);
-        main.Children.Add(footer);
 
         _bodyScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _body };
         main.Children.Add(_bodyScroll);
