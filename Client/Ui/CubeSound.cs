@@ -13,7 +13,28 @@ public static class CubeSound
     public static readonly string[] Kinds = { "ping", "double", "sonar", "crystal" };
 
     private const int SampleRate = 44100;
-    private static readonly MediaPlayer[] Players = { new(), new(), new() };
+    private static readonly MediaPlayer[] Players = MakePlayers();
+
+    /// <summary>The three players; a sound that fails to play (a codec, a file) is written to pvp.log for the diagnostic.</summary>
+    private static MediaPlayer[] MakePlayers()
+    {
+        var players = new MediaPlayer[] { new(), new(), new() };
+        foreach (MediaPlayer p in players)
+        {
+            p.MediaFailed += (_, e) =>
+            {
+                try
+                {
+                    File.AppendAllText(Path.Combine(AppDataFolder.Path, "pvp.log"), $"{DateTime.Now:HH:mm:ss.f} SON EN ÉCHEC {p.Source}: {e.ErrorException?.Message}{Environment.NewLine}");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                }
+            };
+        }
+
+        return players;
+    }
     private static int _next;
     private static readonly Dictionary<string, Uri> Files = new();
 

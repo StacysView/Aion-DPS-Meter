@@ -563,6 +563,7 @@ public partial class MainWindow : Window
 
         // The PvP view itself already comes and goes with the Abyss (CheckAutoScope); this is the alerts, on in the Abyss and off outside.
         IReadOnlyList<PvpAlert> alerts = _pvpWatch.Poll(entities, live.Position.ZoneId, DateTime.UtcNow, _pvpNear, _pvpTargeted);
+        PvpLog(entities, live.Position.ZoneId, alerts);
 
         // One sound at a time, not a burst when many players mark the player at once.
         if (alerts.Count > 0 && DateTime.UtcNow - _lastPvpSound >= TimeSpan.FromSeconds(3))
@@ -576,6 +577,36 @@ public partial class MainWindow : Window
             {
                 CubeSound.PlayPvpNear(_pvpVolume);
             }
+        }
+    }
+
+    private DateTime _pvpLogAt;
+
+    /// <summary>Diagnostic (Stacy, 2026-12-05: no PvP sound in the Abyss although a recording sets off the alerts): pvp.log in the data folder, a line a
+    /// second while in the Abyss and one per alert, with the volumes. Kept under 1 MB.</summary>
+    private void PvpLog(Aion2EntityDirectory entities, int zone, IReadOnlyList<PvpAlert> alerts)
+    {
+        DateTime now = DateTime.Now;
+        if (!PvpWatch.IsAbyss(zone) && alerts.Count == 0 || alerts.Count == 0 && now - _pvpLogAt < TimeSpan.FromSeconds(1))
+        {
+            return;
+        }
+
+        _pvpLogAt = now;
+        try
+        {
+            string path = System.IO.Path.Combine(AppDataFolder.Path, "pvp.log");
+            if (File.Exists(path) && new FileInfo(path).Length > 1_000_000)
+            {
+                File.Delete(path);
+            }
+
+            string line = $"{now:HH:mm:ss.f} zone {zone} me {entities.LocalPlayerId} side {entities.OwnSide} hostile {entities.HostilePlayersInView().Count} active {_pvpWatch.Active} near {_pvpNear} targeted {_pvpTargeted} vol {_pvpVolume:0.00} master {SoundMix.Master:0.00}"
+                + (alerts.Count > 0 ? " ALERT " + string.Join(", ", alerts.Select(a => $"{a.Kind} {a.Name}")) + (DateTime.UtcNow - _lastPvpSound >= TimeSpan.FromSeconds(3) ? " -> son" : " (son en pause)") : "");
+            File.AppendAllText(path, line + Environment.NewLine);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
         }
     }
 
