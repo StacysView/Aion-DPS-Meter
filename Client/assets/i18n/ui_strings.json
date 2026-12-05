@@ -155,9 +155,9 @@
     "fr": "Liste des boss : SkeeveAN (licence MIT)"
   },
   "FieldBosses.Order.Title": {
-    "en": "My order",
-    "de": "Meine Reihenfolge",
-    "fr": "Mon ordre"
+    "en": "Display order",
+    "de": "Anzeigereihenfolge",
+    "fr": "Ordre d'affichage"
   },
   "FieldBosses.Order.Hint": {
     "en": "Drag a line up or down. The first boss is the one shown first in the overlay and the timers.",

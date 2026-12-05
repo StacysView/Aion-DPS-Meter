@@ -143,14 +143,14 @@ public sealed class FieldBossWindow : Window
     }
 
     /// <summary>
-    /// "My order": the followed bosses as a numbered list the user reorders by dragging a line up or down; the first one is shown first in the footer
-    /// and the timers window (Stacy, 2026-12-06). Shown from two followed bosses on.
+    /// "Display order": the followed bosses as a numbered list the user reorders by dragging a line up or down; the first one is shown first in the footer
+    /// and the timers window (Stacy, 2026-12-06). Shown as soon as one boss is followed (it joins the list at once, at the end).
     /// </summary>
     private UIElement? BuildOrder(string language)
     {
         var loc = LocalizationManager.Instance;
         var known = _order.Select(npc => (Npc: npc, Map: Aion2FieldBosses.Maps.FirstOrDefault(m => m.Bosses.Any(b => b.Npc == npc)))).Where(x => x.Map is not null).ToList();
-        if (known.Count < 2)
+        if (known.Count < 1)
         {
             return null;
         }
