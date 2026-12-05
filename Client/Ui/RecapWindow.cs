@@ -35,6 +35,7 @@ public sealed class RecapWindow : Window
     private readonly StackPanel _body = new() { Margin = new Thickness(0, 0, 8, 0) };
     private readonly TextBlock _name = new();
     private readonly TextBlock _sub = new();
+    private readonly Image _headIcon = new() { Width = 46, Height = 46, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _pill = new();
     private readonly ScrollViewer _bodyScroll;
     private readonly Grid _root = new();
@@ -67,8 +68,23 @@ public sealed class RecapWindow : Window
         var side = new Border { Background = new SolidColorBrush(Color.FromArgb(0x38, 0, 0, 0)), BorderThickness = new Thickness(0, 0, 1, 0) };
         side.SetResourceReference(Border.BorderBrushProperty, "Brush.SideLine");
         var sideDock = new DockPanel();
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(18, 16, 0, 4) };
+        if (ForgeImage("anvil.png", 30) is { } anvil)
+        {
+            anvil.Margin = new Thickness(0, 0, 9, 0);
+            brand.Children.Add(anvil);
+        }
+
+        var brandText = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        brandText.Children.Add(Text("Aion 2 Forge", "Brush.Heading", 14, bold: true));
+        TextBlock brandSub = Text("aion2forge.app", "Brush.Dim", 10.5);
+        brandSub.Foreground = new SolidColorBrush(Color.FromRgb(0x5E, 0xE6, 0xC5));
+        brandText.Children.Add(brandSub);
+        brand.Children.Add(brandText);
+        DockPanel.SetDock(brand, Dock.Top);
+        sideDock.Children.Add(brand);
         TextBlock sideHead = Text(loc["Recap.Characters"], "Brush.Dim", 11.5, bold: true);
-        sideHead.Margin = new Thickness(22, 16, 0, 8);
+        sideHead.Margin = new Thickness(22, 14, 0, 8);
         DockPanel.SetDock(sideHead, Dock.Top);
         sideDock.Children.Add(sideHead);
         sideDock.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _characters });
@@ -96,6 +112,8 @@ public sealed class RecapWindow : Window
         _sub.TextWrapping = TextWrapping.Wrap;
         titles.Children.Add(_name);
         titles.Children.Add(_sub);
+        DockPanel.SetDock(_headIcon, Dock.Left);
+        header.Children.Add(_headIcon);
         header.Children.Add(titles);
         main.Children.Add(header);
 
@@ -184,6 +202,8 @@ public sealed class RecapWindow : Window
         {
             _name.Text = loc["Recap.Title"];
             _sub.Text = "";
+            _headIcon.Source = null;
+            _headIcon.Visibility = Visibility.Collapsed;
             _pill.Visibility = Visibility.Collapsed;
             TextBlock empty = Text(loc["Recap.Empty"], "Brush.Muted", 13);
             empty.TextWrapping = TextWrapping.Wrap;
@@ -196,6 +216,10 @@ public sealed class RecapWindow : Window
         DateTime seenAt = character.SavedAt.ToLocalTime();
         bool online = Aion2Tickets.CurrentName == character.Name;
         _name.Text = character.Name;
+        string? headClass = Aion2.Protocol.Aion2SkillNames.ClassFromCode(character.ClassCode);
+        _headIcon.Source = headClass is null ? null : new ClassIconConverter().Convert(headClass, typeof(ImageSource), null, _culture) as ImageSource;
+        _headIcon.Visibility = _headIcon.Source is null ? Visibility.Collapsed : Visibility.Visible;
+        _name.Foreground = headClass is null ? (Brush)FindResource("Brush.Heading") : ClassColors.For(headClass);
         var sub = new List<string>();
         if (character.Level > 0)
         {
@@ -228,7 +252,20 @@ public sealed class RecapWindow : Window
         _pill.Visibility = Visibility.Visible;
         _pill.SetResourceReference(Border.BackgroundProperty, open > 0 ? "Brush.BrandSelect" : "Brush.Button");
         TextBlock pillText = Text(open > 0 ? string.Format(_culture, loc["Recap.Open"], open) : loc["Recap.AllDone"], open > 0 ? "Brush.BrandText" : "Brush.Label", 11.5, bold: true);
-        _pill.Child = pillText;
+        if (open == 0 && ForgeImage("hammer.png", 18) is { } hammer)
+        {
+            // everything done: the Forge's hammer, in the Forge's green (« ✓ tout est fait »)
+            pillText.Foreground = new SolidColorBrush(Color.FromRgb(0x5E, 0xE6, 0xC5));
+            hammer.Margin = new Thickness(0, 0, 6, 0);
+            var done = new StackPanel { Orientation = Orientation.Horizontal };
+            done.Children.Add(hammer);
+            done.Children.Add(pillText);
+            _pill.Child = done;
+        }
+        else
+        {
+            _pill.Child = pillText;
+        }
         _pill.ToolTip = online ? loc["Recap.Online"] : null;
         _bodyScroll.ScrollToVerticalOffset(offset);
     }
@@ -379,7 +416,7 @@ public sealed class RecapWindow : Window
         grid.Children.Add(basic);
         grid.Children.Add(charged);
         stack.Children.Add(grid);
-        return Card(stack);
+        return Card(stack, Color.FromRgb(0x4C, 0x8D, 0xFF));
     }
 
     private UIElement Meter(string label, int value, int cap, bool locked)
@@ -433,7 +470,7 @@ public sealed class RecapWindow : Window
         }
 
         stack.Children.Add(grid);
-        return Card(stack);
+        return Card(stack, Color.FromRgb(0xB8, 0xA6, 0xFF));
     }
 
     /// <summary>This week: the Ascension rite and the daily dungeon (from the game), the Odyle energy bought from the Brisenwind trade guild
@@ -480,7 +517,7 @@ public sealed class RecapWindow : Window
         AddManualRow(grid, loc["Recap.ConvertSmall"], own.ConvertSmall, ChecklistManual.ConvertSmallMax, loc["Recap.HandOwn"],
             d => ChecklistManual.Step(character.Name, ChecklistManual.Counter.ConvertSmall, d, DateTime.Now), ref open);
         stack.Children.Add(grid);
-        return Card(stack);
+        return Card(stack, Color.FromRgb(0x5E, 0xE6, 0xC5));
     }
 
     /// <summary>The time left in the lower Abyss (as read) and of the Quai premium membership.</summary>
@@ -512,7 +549,7 @@ public sealed class RecapWindow : Window
         var stack = new StackPanel();
         stack.Children.Add(CardTitle(loc["Recap.Time"], null));
         stack.Children.Add(grid);
-        return Card(stack);
+        return Card(stack, Color.FromRgb(0xFF, 0x9F, 0x43));
     }
 
     // ---- rows ----
@@ -751,12 +788,53 @@ public sealed class RecapWindow : Window
         return line;
     }
 
-    private static Border Card(UIElement child)
+    /// <summary>A card with a coloured stripe on its left and a faint tint of the same colour at the top (the Forge site's look: one colour per section).</summary>
+    private static UIElement Card(UIElement child, Color? accent = null)
     {
-        var border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 14, 10), Margin = new Thickness(0, 0, 0, 10), Child = child };
+        var border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 12, 14, 10), Margin = new Thickness(0, 0, 0, 10), Child = child };
         border.SetResourceReference(Border.BackgroundProperty, "Brush.Card");
         border.SetResourceReference(Border.BorderBrushProperty, "Brush.Frame");
-        return border;
+        if (accent is not { } color)
+        {
+            return border;
+        }
+
+        var holder = new Grid { Margin = border.Margin };
+        border.Margin = new Thickness(0);
+        var tint = new Border
+        {
+            CornerRadius = new CornerRadius(10), IsHitTestVisible = false,
+            Background = new LinearGradientBrush(Color.FromArgb(0x26, color.R, color.G, color.B), Color.FromArgb(0x00, color.R, color.G, color.B), 90),
+        };
+        var stripe = new Border
+        {
+            Width = 3, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(7, 12, 0, 12),
+            Background = new SolidColorBrush(color), IsHitTestVisible = false,
+        };
+        holder.Children.Add(border);
+        holder.Children.Add(tint);
+        holder.Children.Add(stripe);
+        return holder;
+    }
+
+    /// <summary>One of the Forge's pictures (assets/app/forge); null when the file is missing.</summary>
+    private static Image? ForgeImage(string file, double size)
+    {
+        string path = System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "app", "forge", file);
+        if (!System.IO.File.Exists(path))
+        {
+            return null;
+        }
+
+        var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+        bitmap.BeginInit();
+        bitmap.UriSource = new Uri(path, UriKind.Absolute);
+        bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        bitmap.EndInit();
+        bitmap.Freeze();
+        var image = new Image { Source = bitmap, Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+        return image;
     }
 
     private static UIElement Hint(string text)

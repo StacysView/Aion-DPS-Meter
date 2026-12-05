@@ -279,6 +279,47 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "recap-shot")
+        {
+            // The day recap drawn into a picture (off screen, invented characters): recap-shot <file.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            Aion2.Aion2Tickets.Reset();
+            DateTime at = DateTime.UtcNow;
+            foreach ((string who, int level, int cls, int hoursAgo) in new[] { ("Kayzia", 40, 9, 48), ("Azaede", 52, 25, 5), ("Boulenbouche", 55, 30, 0) })
+            {
+                DateTime when = at.AddHours(-hoursAgo);
+                Aion2.Aion2Tickets.ReceiveList([new Aion2.TicketReading(Aion2.Aion2Tickets.OdyleId, new Aion2.TicketValue(420, 1350, 0)), new Aion2.TicketReading(1, new Aion2.TicketValue(1, 0, 0))], when);
+                Aion2.Aion2Tickets.NoteCharacter(who, 2001, when.AddSeconds(2), level, cls);
+            }
+
+            var recap = new Ui.RecapWindow { Left = -20000, Top = 0, ShowActivated = false };
+            recap.SelectedCharacter = "Boulenbouche";
+            recap.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var content = (System.Windows.FrameworkElement)recap.Content;
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(recap.ActualWidth), (int)Math.Ceiling(recap.ActualHeight), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(content);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine($"recap-shot: written {recap.ActualWidth:0}x{recap.ActualHeight:0}");
+                recap.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-replay")
         {
             if (args.Length < 2)
