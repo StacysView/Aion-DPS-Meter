@@ -527,12 +527,12 @@
                 </StackPanel>
             </DockPanel>
 
-            <!-- Right: the open page over Cancel / Save. -->
+            <!-- Right: the open page over Close / Save. -->
             <DockPanel Grid.Row="1" Grid.Column="1">
                 <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.SideLine}" BorderThickness="0,1,0,0" Padding="20,12,26,14">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="{local:Loc Settings.Cancel}" Click="OnCancelClicked" Margin="0,0,10,0"/>
-                        <Button Content="{local:Loc Settings.Save}" Click="OnSaveClicked" Style="{StaticResource Primary}"/>
+                        <Button Content="{local:Loc Settings.Close}" Click="OnCancelClicked" Margin="0,0,10,0"/>
+                        <Button x:Name="SaveButton" Content="{local:Loc Settings.Save}" Click="OnSaveClicked" Style="{StaticResource Primary}" MinWidth="110"/>
                     </StackPanel>
                 </Border>
 

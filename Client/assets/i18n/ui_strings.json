@@ -4490,5 +4490,25 @@
     "en": "here!",
     "de": "da!",
     "fr": "là !"
+  },
+  "Settings.Close": {
+    "en": "Close",
+    "de": "Schließen",
+    "fr": "Fermer",
+    "es": "Cerrar",
+    "ru": "Закрыть",
+    "pl": "Zamknij",
+    "tr": "Kapat",
+    "zh": "关闭"
+  },
+  "Settings.SavedFlash": {
+    "en": "✓ Saved",
+    "de": "✓ Gespeichert",
+    "fr": "✓ Enregistré",
+    "es": "✓ Guardado",
+    "ru": "✓ Сохранено",
+    "pl": "✓ Zapisano",
+    "tr": "✓ Kaydedildi",
+    "zh": "✓ 已保存"
   }
 }

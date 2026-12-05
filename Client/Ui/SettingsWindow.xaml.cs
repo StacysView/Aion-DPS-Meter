@@ -180,11 +180,17 @@ public partial class SettingsWindow : Window
         }
     }
 
-    private void OnSaveClicked(object sender, RoutedEventArgs e)
+    /// <summary>Save applies at once and leaves the window open (Stacy, 2026-12-05: « enregistrer ne ferme pas l'onglet paramètres »):
+    /// "Close" closes it. The button says "Saved" for a moment.</summary>
+    private void OnSaveClicked(object sender, RoutedEventArgs e) => SaveNow();
+
+    private System.Windows.Threading.DispatcherTimer? _savedFlash;
+
+    private bool SaveNow()
     {
         if (!HotkeysAreDistinct())
         {
-            return;
+            return false;
         }
 
         _settings.CheckForUpdates = CheckForUpdatesBox.IsChecked ?? true;
@@ -241,9 +247,25 @@ public partial class SettingsWindow : Window
         _settings.Hotkeys = HotkeyBoxes().ToDictionary(box => (MeterHotkey)Enum.Parse(typeof(MeterHotkey), (string)box.Tag), box => box.Text);
         _settings.Aion2CharacterName = string.IsNullOrWhiteSpace(Aion2CharacterNameBox.Text) ? null : Aion2CharacterNameBox.Text.Trim();
 
-        _saved = true;
         Saved?.Invoke();
-        Close();
+        // What is saved now is what closing goes back to (OnClosing), and the map size is measured from here.
+        _openedWith = (ThemeManager.Normalize(_settings.Theme), _settings.FontSize, OverlayOpacitySlider.Value, LocalizationManager.Instance.Language);
+        _petMapSizeShown = PetMapSizeSlider.Value;
+        FlashSaved();
+        return true;
+    }
+
+    private void FlashSaved()
+    {
+        SaveButton.Content = LocalizationManager.Instance["Settings.SavedFlash"];
+        _savedFlash?.Stop();
+        _savedFlash = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.6) };
+        _savedFlash.Tick += (_, _) =>
+        {
+            _savedFlash?.Stop();
+            SaveButton.Content = LocalizationManager.Instance["Settings.Save"];
+        };
+        _savedFlash.Start();
     }
 
     /// <summary>
@@ -276,8 +298,12 @@ public partial class SettingsWindow : Window
 
     private void OnArrangeClicked(object sender, RoutedEventArgs e)
     {
-        OnSaveClicked(sender, e);
-        ArrangeScreen?.Invoke();
+        // the grid covers the screen: this window closes, like before
+        if (SaveNow())
+        {
+            Close();
+            ArrangeScreen?.Invoke();
+        }
     }
 
     /// <summary>The file being recorded right now, if any.</summary>
@@ -457,7 +483,6 @@ public partial class SettingsWindow : Window
     private double _petMapSizeShown;
 
     private (string Theme, string FontSize, double Opacity, string Language) _openedWith;
-    private bool _saved;
 
     /// <summary>Set by the main window: repaints the overlay's background at this opacity (live preview).</summary>
     public Action<double>? PreviewOpacity { get; set; }
@@ -612,9 +637,8 @@ public partial class SettingsWindow : Window
     /// maximizing too, same as MainWindow's own.</summary>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
-        if (!_saved)
         {
-            // Not saved: what the preview changed goes back.
+            // What the preview changed since the last Save goes back (nothing when it was just saved).
             ThemeManager.Apply(Application.Current, _openedWith.Theme, _openedWith.FontSize);
             ClassColors.Apply(_settings.ClassColors);
             PreviewOpacity?.Invoke(_openedWith.Opacity);
