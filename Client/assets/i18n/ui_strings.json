@@ -4412,9 +4412,9 @@
     "fr": "Organise ton écran"
   },
   "Settings.Arrange.Drag": {
-    "en": "Switch on what you want to see, then drag each window where you want it, it snaps to the grid. The overlay and the Heal / Taken windows move by their title, the panels by their body; resize by the corner.",
+    "en": "Switch on what you want to see, then drag each window into place.",
     "de": "Zieh jedes Fenster an seinen Platz, es rastet am Raster ein. Overlay und Heil-/Schadensfenster am Titel, Anzeigen am Inhalt; Größe über die Ecke.",
-    "fr": "Active ce que tu veux voir, puis fais glisser chaque fenêtre où tu veux, elle s'aimante à la grille. L'overlay et les fenêtres Soins / Reçus se déplacent par leur titre, les panneaux par leur contenu ; agrandis par le coin."
+    "fr": "Active ce que tu veux voir, puis glisse chaque fenêtre à sa place."
   },
   "Settings.Arrange.Done": {
     "en": "Done",

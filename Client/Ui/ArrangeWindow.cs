@@ -87,11 +87,11 @@ internal sealed class ArrangeWindow : Window
             list.Children.Add(row);
         }
 
-        Border alert = PillButton(loc["Settings.AlertPlace.Button"], primary: false, placeAlert);
-        alert.Margin = new Thickness(0, 0, 8, 0);
+        // placing the alert is one more line of the list (Stacy, 2026-12-06: « un bouton comme les autres »), an arrow instead of a switch
+        list.Children.Add(ActionRow(loc["Settings.AlertPlace.Button"], placeAlert));
+
         Border done = PillButton(loc["Settings.Arrange.Done"], primary: true, close);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
-        buttons.Children.Add(alert);
         buttons.Children.Add(done);
 
         var stack = new StackPanel { Width = 540 };
@@ -115,6 +115,30 @@ internal sealed class ArrangeWindow : Window
         card.SetResourceReference(Border.BackgroundProperty, "Brush.SurfaceTop");
         card.SetResourceReference(Border.BorderBrushProperty, "Brush.Brand");
         return card;
+    }
+
+    /// <summary>A line shaped like the switch lines that runs an action on click (an arrow on the right instead of the switch).</summary>
+    private static Border ActionRow(string text, Action click)
+    {
+        var label = new TextBlock { Text = text, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
+        label.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Body");
+        var arrow = new TextBlock { Text = "›", FontSize = 20, Margin = new Thickness(14, -4, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+        arrow.SetResourceReference(TextBlock.ForegroundProperty, "Brush.BrandLight");
+        var line = new DockPanel();
+        DockPanel.SetDock(arrow, Dock.Right);
+        line.Children.Add(arrow);
+        line.Children.Add(label);
+        var row = new Border
+        {
+            Child = line, Cursor = Cursors.Hand, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
+            Padding = new Thickness(12, 8, 10, 8), Margin = new Thickness(3), MinHeight = 40,
+        };
+        row.SetResourceReference(Border.BackgroundProperty, "Brush.Card");
+        row.SetResourceReference(Border.BorderBrushProperty, "Brush.Frame");
+        row.MouseEnter += (_, _) => row.SetResourceReference(Border.BorderBrushProperty, "Brush.FrameHover");
+        row.MouseLeave += (_, _) => row.SetResourceReference(Border.BorderBrushProperty, "Brush.Frame");
+        row.MouseLeftButtonUp += (_, _) => click();
+        return row;
     }
 
     /// <summary>A rounded button: filled with the brand colour when it is the main one, otherwise a quiet frame.</summary>
