@@ -30,6 +30,9 @@ internal sealed class TeaseBanner : Window
     private static readonly TimeSpan Shown = TimeSpan.FromSeconds(6);
     // The banner up at each place: the top (a boss's death), the middle (the Shugo reminder).
     private static readonly Dictionary<bool, TeaseBanner> Current = new();
+    /// <summary>Where the middle alert's centre sits, as a fraction of the screen (the "Place the alert" button of Settings).</summary>
+    public static double MiddleX { get; set; } = 0.5;
+    public static double MiddleY { get; set; } = 0.5;
     private readonly IntPtr _meter;
     private readonly bool _middle;
 
@@ -133,8 +136,8 @@ internal sealed class TeaseBanner : Window
         DpiScale dpi = VisualTreeHelper.GetDpi(this);
         double left = screen.Bounds.Left / dpi.DpiScaleX, top = screen.Bounds.Top / dpi.DpiScaleY;
         double width = screen.Bounds.Width / dpi.DpiScaleX, height = screen.Bounds.Height / dpi.DpiScaleY;
-        Left = left + (width - ActualWidth) / 2;
-        Top = _middle ? top + (height - ActualHeight) / 2 : top + height * 0.12;
+        Left = _middle ? left + width * MiddleX - ActualWidth / 2 : left + (width - ActualWidth) / 2;
+        Top = _middle ? top + height * MiddleY - ActualHeight / 2 : top + height * 0.12;
         NativeOverlay.KeepOnTop(new WindowInteropHelper(this).Handle);
     }
 }

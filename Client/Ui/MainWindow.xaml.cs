@@ -4874,6 +4874,8 @@ public partial class MainWindow : Window
 
     private void ApplyFieldBossSettings(MeterSettings settings)
     {
+        TeaseBanner.MiddleX = double.IsFinite(settings.AlertX) ? Math.Clamp(settings.AlertX, 0, 1) : 0.5;
+        TeaseBanner.MiddleY = double.IsFinite(settings.AlertY) ? Math.Clamp(settings.AlertY, 0, 1) : 0.5;
         _showFieldBossTimer = settings.ShowFieldBossTimer;
         _fieldBossReminder = settings.FieldBossReminder;
         _watchedFieldBosses = [.. settings.WatchedFieldBosses];
@@ -5252,6 +5254,16 @@ public partial class MainWindow : Window
         _settingsWindow.OpenDummyTest = () => OnDummyTestClicked(this, new RoutedEventArgs());
         _settingsWindow.CurrentDiagnostic = () => _diagnosticFile;
         _settingsWindow.BeforeUpdateRestart = PrepareForUpdateRestart;
+        _settingsWindow.PlaceAlert = () => new AlertPlacer(this, (x, y) =>
+        {
+            MeterSettings onDisk = MeterSettings.Load();
+            onDisk.AlertX = x;
+            onDisk.AlertY = y;
+            onDisk.Save();
+            settings.AlertX = x; // this window's copy, so its own Save does not put the old place back
+            settings.AlertY = y;
+            ApplyFieldBossSettings(onDisk);
+        }).Show();
         if (_source is Aion2PacketCombatSource aion2)
         {
             _settingsWindow.AttachPets(aion2.Pets, aion2.Position); // the live map of the Familiers page
@@ -5286,6 +5298,8 @@ public partial class MainWindow : Window
             settings.WatchedFieldBosses = onDisk.WatchedFieldBosses; // the stars may have changed since this window opened
             settings.HealWindowBounds = onDisk.HealWindowBounds; // the small windows were moved since this window opened
             settings.TakenWindowBounds = onDisk.TakenWindowBounds;
+            settings.AlertX = onDisk.AlertX;
+            settings.AlertY = onDisk.AlertY;
             settings.Save();
             ThemeManager.Apply(Application.Current, settings.Theme, settings.FontSize); // repaints every open window
             // Only another network card or character name restarts the capture: a restart for nothing

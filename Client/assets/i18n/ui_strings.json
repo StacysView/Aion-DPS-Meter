@@ -2394,6 +2394,36 @@
     "de": "Das Shugo-Fest ist offen!",
     "fr": "La fête Shugo est ouverte !"
   },
+  "Settings.AlertPlace": {
+    "en": "Place of the alerts",
+    "de": "Ort der Warnungen",
+    "fr": "Emplacement des alertes"
+  },
+  "Settings.AlertPlace.Hint": {
+    "en": "The Shugo and field boss alerts appear in the middle of the screen. Move them where you like: they will always appear there.",
+    "de": "Die Shugo- und Feldboss-Warnungen erscheinen in der Bildschirmmitte. Verschiebe sie, wohin du willst: dort erscheinen sie immer.",
+    "fr": "Les alertes Shugo et boss de terrain s'affichent au milieu de l'écran. Déplace-les où tu veux : elles apparaîtront toujours là."
+  },
+  "Settings.AlertPlace.Button": {
+    "en": "Place the alert",
+    "de": "Warnung platzieren",
+    "fr": "Placer l'alerte"
+  },
+  "Settings.AlertPlace.Sample": {
+    "en": "Alert shown here",
+    "de": "Warnung erscheint hier",
+    "fr": "L'alerte s'affichera ici"
+  },
+  "Settings.AlertPlace.Drag": {
+    "en": "Drag this alert where you want it, then press OK. Esc cancels.",
+    "de": "Zieh diese Warnung an die gewünschte Stelle und drücke OK. Esc bricht ab.",
+    "fr": "Fais glisser cette alerte où tu veux, puis appuie sur OK. Échap annule."
+  },
+  "Settings.AlertPlace.Done": {
+    "en": "OK",
+    "de": "OK",
+    "fr": "OK"
+  },
   "Main.BossReminder": {
     "en": "{0} in {1} min",
     "de": "{0} in {1} Min.",

@@ -433,6 +433,10 @@ public partial class SettingsWindow : Window
     /// <summary>Set by the main window: repaints the overlay's background at this opacity (live preview).</summary>
     public Action<double>? PreviewOpacity { get; set; }
 
+    /// <summary>Opens the draggable sample of the middle-of-the-screen alert (set by MainWindow).</summary>
+    public Action? PlaceAlert { get; set; }
+    private void OnPlaceAlertClicked(object sender, RoutedEventArgs e) => PlaceAlert?.Invoke();
+
     private void PreviewLook()
     {
         string theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _openedWith.Theme;

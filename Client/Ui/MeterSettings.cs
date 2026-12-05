@@ -91,6 +91,9 @@ public sealed class MeterSettings
     public bool HideWithoutGame { get; set; } = true;
 
     /// <summary>The panels are hidden too while another program is in front of the game (alt-tab); off unless chosen.</summary>
+    /// <summary>The middle-of-the-screen alerts' place: the centre, as a fraction of the screen (Stacy, 2026-12-05).</summary>
+    public double AlertX { get; set; } = 0.5;
+    public double AlertY { get; set; } = 0.5;
     public bool HideWhenGameNotInFront { get; set; } = true;
 
     /// <summary>In the Abyss the meter goes to the PvP view by itself and the PvP alerts are on; out of it all is back (Stacy, 2026-11-14).</summary>
