@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -32,7 +33,7 @@ internal sealed class ArrangeWindow : Window
         window.Top = Math.Round(window.Top / Grid) * Grid;
     }
 
-    public ArrangeWindow(Window meter, Action placeAlert)
+    public ArrangeWindow(Window meter, Action placeAlert, IReadOnlyList<(string Label, bool On, Action<bool> Set)> toggles)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         WindowStyle = WindowStyle.None;
@@ -65,6 +66,16 @@ internal sealed class ArrangeWindow : Window
         };
         alert.Click += (_, _) => placeAlert();
         done.Click += (_, _) => Close();
+        // the list of windows: tick = shown (and kept on), untick = hidden, to see the final look
+        var list = new UniformGrid { Columns = 2, Margin = new Thickness(0, 0, 0, 12), HorizontalAlignment = HorizontalAlignment.Center };
+        foreach ((string label, bool on, Action<bool> set) in toggles)
+        {
+            var box = new CheckBox { Content = label, IsChecked = on, Margin = new Thickness(10, 3, 18, 3), Foreground = Brushes.White, Cursor = Cursors.Hand, FontSize = 12.5 };
+            box.Checked += (_, _) => set(true);
+            box.Unchecked += (_, _) => set(false);
+            list.Children.Add(box);
+        }
+
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         buttons.Children.Add(alert);
         buttons.Children.Add(done);
@@ -72,6 +83,7 @@ internal sealed class ArrangeWindow : Window
         title.HorizontalAlignment = HorizontalAlignment.Center;
         card.Children.Add(title);
         card.Children.Add(hint);
+        card.Children.Add(list);
         card.Children.Add(buttons);
         Content = new Border
         {

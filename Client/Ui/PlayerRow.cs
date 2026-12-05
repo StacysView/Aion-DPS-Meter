@@ -20,6 +20,8 @@ public sealed class PlayerRow : INotifyPropertyChanged
     private long _damageTaken;
     private bool _showShareBar = true;
     private bool _showDamageTaken = true;
+    private long _healDone;
+    private bool _showDetail;
     private bool _showRelicAp;
     private string _defenseDisplay = "";
     private string _pvpDisplay = "";
@@ -242,14 +244,30 @@ public sealed class PlayerRow : INotifyPropertyChanged
         set { _damageTaken = value; OnPropertyChanged(); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); }
     }
 
-    public string TakenDisplay => ShowDamageTaken && DamageTaken > 0 ? $"↓ {DamageTaken:N0}" : "";
+    public string TakenDisplay => ShowDamageTaken && DamageTaken > 0 ? (ShowDetail ? $"🛡 {DamageTaken:N0}" : $"↓ {DamageTaken:N0}") : "";
+
+    /// <summary>Healing done inside the shown window - the detailed rows' "✚" figure (0 in the Heal and Taken windows).</summary>
+    public long HealDone
+    {
+        get => _healDone;
+        set { _healDone = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); }
+    }
+
+    /// <summary>Detailed rows: under the name, "✚ healing" and "🛡 damage received" (the Heal and Taken windows are the same data, written in the bar).</summary>
+    public bool ShowDetail
+    {
+        get => _showDetail;
+        set { _showDetail = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealDisplay)); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); }
+    }
+
+    public string HealDisplay => ShowDetail && HealDone > 0 ? $"✚ {HealDone:N0}" : "";
 
     /// <summary>Whether the second info line (AP/Taken/Defense/Pvp) has anything to show at all -
     /// per the user, that line should default to invisible (and its Auto row collapse to zero
     /// height with it) rather than sit there empty, since AP/Taken/Defense are all opt-in settings
     /// now and most rows will have none of them on.</summary>
     public bool HasSecondaryInfo =>
-        ApDisplay.Length > 0 || TakenDisplay.Length > 0 || DefenseDisplay.Length > 0 || PvpDisplay.Length > 0;
+        ApDisplay.Length > 0 || HealDisplay.Length > 0 || TakenDisplay.Length > 0 || DefenseDisplay.Length > 0 || PvpDisplay.Length > 0;
 
     /// <summary>Mirror MeterSettings.ShowShareBars/ShowDamageTaken - set on every refresh so a
     /// changed setting reaches rows that already exist.</summary>

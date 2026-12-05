@@ -1207,6 +1207,8 @@
                                         <StackPanel Grid.Row="2" Orientation="Horizontal"
                                                     Visibility="{Binding HasSecondaryInfo, Converter={StaticResource BoolToVis}}">
                                             <TextBlock Text="{Binding ApDisplay}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11"/>
+                                            <TextBlock Text="{Binding HealDisplay}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" Margin="6,0,0,0"
+                                                       ToolTip="Healing done in the shown window"/>
                                             <TextBlock Text="{Binding TakenDisplay}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" Margin="6,0,0,0"
                                                        ToolTip="Damage this player received in the shown window"/>
                                             <TextBlock Text="{Binding DefenseDisplay}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" Margin="6,0,0,0"
@@ -2106,6 +2108,7 @@
                                          Visibility="{Binding ShowShareBar, Converter={StaticResource BoolToVis}}"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding ApDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="{DynamicResource Fs.10}"/>
+                                <TextBlock Text="{Binding HealDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="{DynamicResource Fs.10}" Margin="6,0,0,0"/>
                                 <TextBlock Text="{Binding TakenDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="{DynamicResource Fs.10}" Margin="6,0,0,0"/>
                                 <TextBlock Text="{Binding DefenseDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="{DynamicResource Fs.10}" Margin="6,0,0,0"/>
                                 <TextBlock Text="{Binding PvpDisplay}" Foreground="{DynamicResource Brush.Accent}" FontSize="{DynamicResource Fs.10}" Margin="6,0,0,0"/>

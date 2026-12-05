@@ -543,6 +543,13 @@
                             <TextBlock Text="{local:Loc Settings.Section.Look}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
+                                    <CheckBox x:Name="DetailedRowsBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Detailed}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Detailed.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
                                     <!-- The "modern classic" look and three variants of it (Ui/Themes, ThemeManager);
                                          the overlay, this window, the spells and the history follow it on Save. -->
                                     <Border Style="{StaticResource Row}">
@@ -1116,6 +1123,13 @@
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.Cube.ShowMap}" Style="{StaticResource RowTitle}"/>
                                             <TextBlock Text="{local:Loc Settings.Cube.ShowMap.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="CubeNotifyBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Cube.Notify}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Cube.Notify.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>

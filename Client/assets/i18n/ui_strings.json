@@ -4412,9 +4412,9 @@
     "fr": "Organise ton écran"
   },
   "Settings.Arrange.Drag": {
-    "en": "Drag each window where you want it, it snaps to the grid. The overlay and the Heal / Taken windows move by their title, the panels by their body; resize by the corner.",
+    "en": "Tick what you want to see, then drag each window where you want it, it snaps to the grid. The overlay and the Heal / Taken windows move by their title, the panels by their body; resize by the corner.",
     "de": "Zieh jedes Fenster an seinen Platz, es rastet am Raster ein. Overlay und Heil-/Schadensfenster am Titel, Anzeigen am Inhalt; Größe über die Ecke.",
-    "fr": "Fais glisser chaque fenêtre où tu veux, elle s'aimante à la grille. L'overlay et les fenêtres Soins / Reçus se déplacent par leur titre, les panneaux par leur contenu ; agrandis par le coin."
+    "fr": "Coche ce que tu veux voir, puis fais glisser chaque fenêtre où tu veux, elle s'aimante à la grille. L'overlay et les fenêtres Soins / Reçus se déplacent par leur titre, les panneaux par leur contenu ; agrandis par le coin."
   },
   "Settings.Arrange.Done": {
     "en": "Done",
@@ -4750,5 +4750,100 @@
     "pl": "Kliknij, aby uporządkować wg tej kolumny; kliknij ponownie, aby wrócić do zwykłej kolejności.",
     "tr": "Bu sütuna göre sıralamak için tıkla; tekrar tıkla, olağan sıraya döner.",
     "zh": "点击按此列排序；再点一次恢复默认顺序。"
+  },
+  "Settings.Arrange.Timers": {
+    "en": "Timers",
+    "de": "Timer",
+    "fr": "Minuteurs",
+    "es": "Temporizadores",
+    "ru": "Таймеры",
+    "pl": "Timery",
+    "tr": "Zamanlayıcılar",
+    "zh": "计时器"
+  },
+  "Settings.Arrange.Heal": {
+    "en": "Healing",
+    "de": "Heilung",
+    "fr": "Soins",
+    "es": "Curación",
+    "ru": "Лечение",
+    "pl": "Leczenie",
+    "tr": "İyileştirme",
+    "zh": "治疗"
+  },
+  "Settings.Arrange.Taken": {
+    "en": "Damage taken",
+    "de": "Erlittener Schaden",
+    "fr": "Dégâts reçus",
+    "es": "Daño recibido",
+    "ru": "Полученный урон",
+    "pl": "Otrzymane obrażenia",
+    "tr": "Alınan hasar",
+    "zh": "承受伤害"
+  },
+  "Settings.Arrange.TargetPower": {
+    "en": "Target's power",
+    "de": "Kraft des Ziels",
+    "fr": "Puissance de la cible",
+    "es": "Poder del objetivo",
+    "ru": "Сила цели",
+    "pl": "Siła celu",
+    "tr": "Hedefin gücü",
+    "zh": "目标战力"
+  },
+  "Settings.Arrange.CastBar": {
+    "en": "Boss cast bar",
+    "de": "Boss-Zauberleiste",
+    "fr": "Barre d'incantation",
+    "es": "Barra de lanzamiento",
+    "ru": "Каст босса",
+    "pl": "Pasek rzucania bossa",
+    "tr": "Boss büyü çubuğu",
+    "zh": "首领施法条"
+  },
+  "Settings.Arrange.Map": {
+    "en": "Map",
+    "de": "Karte",
+    "fr": "Carte",
+    "es": "Mapa",
+    "ru": "Карта",
+    "pl": "Mapa",
+    "tr": "Harita",
+    "zh": "地图"
+  },
+  "Settings.Arrange.PetList": {
+    "en": "Pet list",
+    "de": "Haustierliste",
+    "fr": "Liste des familiers",
+    "es": "Lista de mascotas",
+    "ru": "Список питомцев",
+    "pl": "Lista chowańców",
+    "tr": "Evcil hayvan listesi",
+    "zh": "宠物列表"
+  },
+  "Settings.Cube.Notify": {
+    "en": "Notify me when a cube is nearby",
+    "de": "Benachrichtigen, wenn ein Würfel in der Nähe ist",
+    "fr": "Me prévenir quand un cube est à proximité"
+  },
+  "Settings.Cube.Notify.Hint": {
+    "en": "A short message in the middle of the screen when a Hidden Cube appears.",
+    "de": "Eine kurze Meldung in der Bildschirmmitte, sobald ein Versteckter Würfel erscheint.",
+    "fr": "Un court message au milieu de l'écran quand un cube caché apparaît."
+  },
+  "Main.CubeNotify": {
+    "en": "Cube detected nearby",
+    "de": "Würfel in der Nähe erkannt",
+    "fr": "Cube détecté à proximité"
+  },
+  "Settings.Detailed": {
+    "en": "Detailed rows",
+    "de": "Detaillierte Zeilen",
+    "fr": "Barres détaillées"
+  },
+  "Settings.Detailed.Hint": {
+    "en": "Under each name: healing done (✚) and damage received (🛡) - the Heal and Taken windows, written right in the bar.",
+    "de": "Unter jedem Namen: geleistete Heilung (✚) und erlittener Schaden (🛡).",
+    "fr": "Sous chaque nom : les soins faits (✚) et les dégâts reçus (🛡) — les fenêtres Soins et Reçus, écrites directement dans la barre."
   }
 }

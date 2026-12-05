@@ -407,6 +407,8 @@ public partial class MainWindow : Window
         _pvpVolume = Math.Clamp(settings.PvpAlertVolume is double pv && double.IsFinite(pv) ? pv : _cubeVolume, 0, 1);
         _cubeDistance = settings.CubeDistance;
         _showMapOnCube = settings.ShowMapOnCube;
+        _cubeNotify = settings.CubeNotify;
+        _detailedRows = settings.DetailedRows;
         ShortcutBar.Visibility = settings.ShortcutBar ? Visibility.Visible : Visibility.Collapsed;
         _themeName = settings.Theme;
         _cubeAlwaysOn = settings.CubeAlwaysOn;
@@ -492,6 +494,8 @@ public partial class MainWindow : Window
 
     private readonly DispatcherTimer _cubeTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private bool _cubeSound = true;
+    private bool _cubeNotify;
+    private bool _detailedRows;
     private string _cubeSoundKind = "ping";
     private double _cubeVolume = 0.7, _pvpVolume = 0.7;
     private bool _cubeDistance = true;
@@ -657,6 +661,11 @@ public partial class MainWindow : Window
                 ShowMapForCube();
             }
 
+            if (arrived && _cubeNotify)
+            {
+                TeaseBanner.ShowLines([(LocalizationManager.Instance["Main.CubeNotify"], true)], this, middle: true);
+            }
+
             _cubeArrivals = arrivals;
             _giantCubeArrivals = giantArrivals;
         }
@@ -733,23 +742,33 @@ public partial class MainWindow : Window
             MeterSettings onDisk = MeterSettings.Load();
             onDisk.PetPanelsLocked = onDisk.TargetPowerLocked = onDisk.BossCastBarLocked = locked;
             onDisk.Save();
-            // While arranging, EVERY window is there, even the ones switched off (Stacy, 2026-12-05: « tout, même ce qui n'est pas
-            // activé »); only this copy turns them on, the file keeps the switches, and "Done" puts the real ones back.
-            MeterSettings shown = onDisk;
-            if (!locked)
-            {
-                shown = MeterSettings.Load();
-                shown.SetPanels(new OverlayPanels(true, shown.EffectivePanels().PetDots, true));
-                shown.BossCastBar = true;
-                shown.TargetPower = true;
-                shown.HealWindow = true;
-                shown.TakenWindow = true;
-            }
-
-            ApplyPetPanels(shown);
-            ApplyCastBar(shown);
-            SyncSideWindows(shown);
+            ApplyAll(onDisk);
         }
+
+        // The windows that can be shown or hidden from the grid (Stacy, 2026-12-05: « une petite liste avec tous les trucs qu'on peut
+        // cocher directement ... pour avoir vraiment l'aperçu qu'on veut »): ticked = on, as in the settings; a change applies at once.
+        LocalizationManager loc = LocalizationManager.Instance;
+        void Toggle(Action<MeterSettings, bool> set, bool on)
+        {
+            MeterSettings onDisk = MeterSettings.Load();
+            set(onDisk, on);
+            onDisk.Save();
+            ApplyAll(onDisk);
+            Dispatcher.BeginInvoke(KeepArrangedOnTop, System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        MeterSettings now = MeterSettings.Load();
+        OverlayPanels panels = now.EffectivePanels();
+        var toggles = new List<(string Label, bool On, Action<bool> Set)>
+        {
+            (loc["Settings.Arrange.Timers"], now.TimerPlace == "Window", on => Toggle((m, v) => { m.TimerPlace = v ? "Window" : "Overlay"; m.TimerPanel = v; }, on)),
+            (loc["Settings.Arrange.Heal"], now.HealWindow, on => Toggle((m, v) => m.HealWindow = v, on)),
+            (loc["Settings.Arrange.Taken"], now.TakenWindow, on => Toggle((m, v) => m.TakenWindow = v, on)),
+            (loc["Settings.Arrange.TargetPower"], now.TargetPower, on => Toggle((m, v) => m.TargetPower = v, on)),
+            (loc["Settings.Arrange.CastBar"], now.BossCastBar, on => Toggle((m, v) => m.BossCastBar = v, on)),
+            (loc["Settings.Arrange.Map"], panels.Map, on => Toggle((m, v) => { OverlayPanels p = m.EffectivePanels(); m.SetPanels(new OverlayPanels(v, p.PetDots, p.List)); }, on)),
+            (loc["Settings.Arrange.PetList"], panels.List, on => Toggle((m, v) => { OverlayPanels p = m.EffectivePanels(); m.SetPanels(new OverlayPanels(p.Map, p.PetDots, v)); }, on)),
+        };
 
         PetPanelWindow.SnapGrid = ArrangeWindow.Grid;
         _arrange = new ArrangeWindow(this, () => new AlertPlacer(this, (x, y) =>
@@ -759,7 +778,7 @@ public partial class MainWindow : Window
             onDisk.AlertY = y;
             onDisk.Save();
             ApplyFieldBossSettings(onDisk);
-        }).Show());
+        }).Show(), toggles);
         _arrange.Closed += (_, _) =>
         {
             _arrange = null;
@@ -774,20 +793,31 @@ public partial class MainWindow : Window
         _arrange.Activate();
         SetLocks(false); // after the grid: the panels come up above it
         _dummyTestOverlay?.SetMoveMode(true);
-        Dispatcher.BeginInvoke(() =>
-        {
-            NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(this).Handle);
-            foreach (Window side in new Window?[] { _healWindow, _takenWindow }.OfType<Window>())
-            {
-                NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(side).Handle);
-            }
+        Dispatcher.BeginInvoke(KeepArrangedOnTop, System.Windows.Threading.DispatcherPriority.Background);
+    }
 
-            _dummyTestOverlay?.KeepOnTop();
-            _petPanels?.BringToFront();
-            _castBar?.KeepOnTop();
-            _targetPower?.KeepOnTop();
-            _timerPanel?.KeepOnTop();
-        }, System.Windows.Threading.DispatcherPriority.Background);
+    /// <summary>Every panel applied from one settings copy (the grid's ticks, its lock).</summary>
+    private void ApplyAll(MeterSettings settings)
+    {
+        ApplyPetPanels(settings);
+        ApplyCastBar(settings);
+        SyncSideWindows(settings);
+    }
+
+    /// <summary>The shown windows above the grid, the grid's own card on top of them.</summary>
+    private void KeepArrangedOnTop()
+    {
+        NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+        foreach (Window side in new Window?[] { _healWindow, _takenWindow }.OfType<Window>())
+        {
+            NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(side).Handle);
+        }
+
+        _dummyTestOverlay?.KeepOnTop();
+        _petPanels?.BringToFront();
+        _castBar?.KeepOnTop();
+        _targetPower?.KeepOnTop();
+        _timerPanel?.KeepOnTop();
     }
 
     /// <summary>Shows the timers in their own small window (<see cref="TimerPanel"/>) when it is on, closes it otherwise; the footer line
@@ -796,7 +826,7 @@ public partial class MainWindow : Window
     {
         _timerPlace = settings.TimerPlace;
         // While the screen is arranged the timer window is there to be placed, whatever the place chosen (Stacy, 2026-12-05).
-        if (Headless || (settings.TimerPlace != "Window" && _arrange is null))
+        if (Headless || settings.TimerPlace != "Window")
         {
             _timerPanel?.ClosePanel();
             _timerPanel = null;
@@ -1980,6 +2010,15 @@ public partial class MainWindow : Window
             .GroupBy(ev => ev.TargetObjectId)
             .ToDictionary(g => g.Key, g => g.Sum(ev => ev.Amount));
 
+        // Healing done by each player inside the shown window (the detailed rows' "✚" figure), the same events as the Heal window's.
+        var healDoneById = filteredSpan is (DateTime healStart, DateTime healEnd) && _detailedRows
+            ? _aggregator.Events
+                .Where(ev => ev.IsHeal && ev.Timestamp >= healStart && ev.Timestamp <= healEnd && IsPlayerName(ev.SourceObjectId)
+                    && (_source?.Entities as Aion2.Aion2EntityDirectory)?.SummonOwnerOf(ev.TargetObjectId) is null)
+                .GroupBy(ev => ev.SourceObjectId)
+                .ToDictionary(g => g.Key, g => g.Sum(ev => ev.Amount))
+            : new Dictionary<int, long>();
+
         // ClassFilter, per the user: was purely decorative until other players' classes started
         // being detected at all (see ResolveClassName) -- now that a class can actually be known
         // for someone besides "You", picking one filters the grid down to it for real. An empty
@@ -2032,6 +2071,8 @@ public partial class MainWindow : Window
                     ? BossFight.Dps(filtered, t, sourceId)
                     : DpsCalculator.AllDpsWallClock(_aggregator.Events, sourceId);
             row.DamageTaken = damageTakenById.GetValueOrDefault(sourceId);
+            row.HealDone = healDoneById.GetValueOrDefault(sourceId);
+            row.ShowDetail = _detailedRows;
             row.Deaths = 0;
             row.ShowShareBar = _showShareBars;
             row.ShowDamageTaken = _showDamageTaken;
@@ -2364,13 +2405,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void SaveSideWindow(bool heal, ModeWindow window, bool keepOn)
+    private static void SaveSideWindow(bool heal, ModeWindow window, bool keepOn)
     {
         MeterSettings settings = MeterSettings.Load();
-        if (_arrange is not null && keepOn)
-        {
-            keepOn = heal ? settings.HealWindow : settings.TakenWindow; // shown only to be placed: moving it does not switch it on
-        }
 
         if (heal)
         {

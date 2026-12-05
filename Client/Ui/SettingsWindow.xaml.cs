@@ -77,6 +77,8 @@ public partial class SettingsWindow : Window
         CubeDistanceBox.IsChecked = settings.CubeDistance;
         ShowMapOnCubeBox.IsChecked = settings.ShowMapOnCube;
         CubeAlwaysOnBox.IsChecked = settings.CubeAlwaysOn;
+        CubeNotifyBox.IsChecked = settings.CubeNotify;
+        DetailedRowsBox.IsChecked = settings.DetailedRows;
         HealWindowBox.IsChecked = settings.HealWindow;
         TakenWindowBox.IsChecked = settings.TakenWindow;
         CubeVolumeSlider.Value = Math.Clamp(double.IsFinite(settings.CubeSoundVolume) ? settings.CubeSoundVolume : 0.7, 0, 1);
@@ -221,6 +223,8 @@ public partial class SettingsWindow : Window
         _settings.CubeDistance = CubeDistanceBox.IsChecked ?? true;
         _settings.ShowMapOnCube = ShowMapOnCubeBox.IsChecked ?? true;
         _settings.CubeAlwaysOn = CubeAlwaysOnBox.IsChecked ?? false;
+        _settings.CubeNotify = CubeNotifyBox.IsChecked ?? false;
+        _settings.DetailedRows = DetailedRowsBox.IsChecked ?? false;
         _settings.HealWindow = HealWindowBox.IsChecked ?? false;
         _settings.TakenWindow = TakenWindowBox.IsChecked ?? false;
         _settings.CubeSoundVolume = CubeVolumeSlider.Value;

@@ -84,6 +84,12 @@ public sealed class MeterSettings
     /// session (Stacy, 2026-10-17).</summary>
     public bool ShowMapOnCube { get; set; } = true;
 
+    /// <summary>Detailed rows (Stacy, 2026-12-05): under each name, the healing done and the damage received (Ui/PlayerRow.DetailDisplay).</summary>
+    public bool DetailedRows { get; set; }
+
+    /// <summary>A short message in the middle of the screen when a Hidden Cube appears nearby (Stacy, 2026-12-05) - off by default.</summary>
+    public bool CubeNotify { get; set; }
+
     /// <summary>The shortcut bar under the meter's list (Stacy, 2026-11-14): pets, field bosses, the day's recap, the dungeon's deaths, the dummy test. Off by default.</summary>
     public bool ShortcutBar { get; set; }
 
