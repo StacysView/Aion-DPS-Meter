@@ -420,7 +420,7 @@ public partial class SettingsWindow : Window
         e.Handled = !e.Text.All(char.IsDigit);
 
     private IEnumerable<TextBox> HotkeyBoxes() =>
-        new[] { HotkeyOverlayBox, HotkeyResetBox, HotkeyModeBox, HotkeyPauseBox, HotkeyOpenSettingsBox, HotkeyToggleMapBox };
+        new[] { HotkeyOverlayBox, HotkeyResetBox, HotkeyModeBox, HotkeyPauseBox, HotkeyOpenSettingsBox, HotkeyToggleMapBox, HotkeyScopeBox, HotkeySideWindowsBox, HotkeyMuteBox, HotkeyRecapBox, HotkeyArrangeBox, HotkeyFieldBossesBox, HotkeyHistoryBox, HotkeyTimersBox, HotkeyOverlayBiggerBox, HotkeyOverlaySmallerBox, HotkeyTargetPowerBox, HotkeyCastBarBox };
 
     /// <summary>The map or the list switched on or off: lock and opacity apply to whichever panel is on.</summary>
     private void OnPanelBoxClicked(object sender, RoutedEventArgs e) => UpdatePanelRows();

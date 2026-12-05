@@ -1139,6 +1139,81 @@
     "de": "Karte über dem Spiel ein-/ausblenden",
     "fr": "Afficher / masquer la carte au-dessus du jeu"
   },
+  "Settings.Hotkey.Scope": {
+    "en": "Next tab (All / Group / Raid / PvP)",
+    "de": "Nächster Reiter (Alle / Gruppe / Raid / PvP)",
+    "fr": "Onglet suivant (Tous / Groupe / Raid / PvP)"
+  },
+  "Settings.Hotkey.SideWindows": {
+    "en": "Show / hide the Heal and Taken windows",
+    "de": "Heil- und Schadensfenster ein-/ausblenden",
+    "fr": "Afficher / masquer les fenêtres Soins et Reçus"
+  },
+  "Settings.Hotkey.Mute": {
+    "en": "Mute / unmute every sound",
+    "de": "Alle Töne aus / an",
+    "fr": "Couper / remettre tous les sons"
+  },
+  "Settings.Hotkey.Recap": {
+    "en": "Open the day recap",
+    "de": "Tagesübersicht öffnen",
+    "fr": "Ouvrir le Récap du jour"
+  },
+  "Settings.Hotkey.Arrange": {
+    "en": "Arrange the screen (open / close)",
+    "de": "Bildschirm anordnen (öffnen / schließen)",
+    "fr": "Organiser l'écran (ouvrir / fermer)"
+  },
+  "Settings.Hotkey.FieldBosses": {
+    "en": "Open the field bosses",
+    "de": "Feldbosse öffnen",
+    "fr": "Ouvrir les boss de terrain"
+  },
+  "Settings.Hotkey.History": {
+    "en": "Open the fight history",
+    "de": "Kampfverlauf öffnen",
+    "fr": "Ouvrir l'historique des combats"
+  },
+  "Settings.Hotkey.Timers": {
+    "en": "Show / hide the timers",
+    "de": "Timer ein-/ausblenden",
+    "fr": "Afficher / masquer les minuteurs"
+  },
+  "Settings.Hotkey.OverlayBigger": {
+    "en": "Overlay bigger",
+    "de": "Overlay größer",
+    "fr": "Agrandir l'overlay"
+  },
+  "Settings.Hotkey.OverlaySmaller": {
+    "en": "Overlay smaller",
+    "de": "Overlay kleiner",
+    "fr": "Réduire l'overlay"
+  },
+  "Settings.Hotkey.TargetPower": {
+    "en": "Show / hide the target's power",
+    "de": "Kampfkraft des Ziels ein-/ausblenden",
+    "fr": "Afficher / masquer la puissance de la cible"
+  },
+  "Settings.Hotkey.CastBar": {
+    "en": "Show / hide the boss cast bar",
+    "de": "Zauberleiste des Bosses ein-/ausblenden",
+    "fr": "Afficher / masquer la barre d'incantation"
+  },
+  "Main.SoundsMuted": {
+    "en": "Sounds off",
+    "de": "Töne aus",
+    "fr": "Sons coupés"
+  },
+  "Main.SoundsBack": {
+    "en": "Sounds back on",
+    "de": "Töne wieder an",
+    "fr": "Sons remis"
+  },
+  "Settings.Hotkeys.More": {
+    "en": "Windows and display",
+    "de": "Fenster und Anzeige",
+    "fr": "Fenêtres et affichage"
+  },
   "Settings.Hotkeys.GameKeys": {
     "en": "A key set here no longer reaches the game while the meter runs: pick one your skill bar does not use.",
     "de": "Eine hier gesetzte Taste kommt nicht mehr im Spiel an, solange der Meter läuft: nimm eine, die deine Skillleiste nicht nutzt.",

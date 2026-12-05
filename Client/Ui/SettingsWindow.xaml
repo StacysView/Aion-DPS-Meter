@@ -1234,6 +1234,94 @@
                                     </Border>
                                 </StackPanel>
                             </Border>
+                            <TextBlock Text="{local:Loc Settings.Hotkeys.More}" Style="{StaticResource RowTitle}" FontWeight="SemiBold" Margin="2,18,0,8"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyScopeBox" DockPanel.Dock="Right" Tag="Scope" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.Scope}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeySideWindowsBox" DockPanel.Dock="Right" Tag="SideWindows" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.SideWindows}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyMuteBox" DockPanel.Dock="Right" Tag="Mute" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.Mute}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyRecapBox" DockPanel.Dock="Right" Tag="Recap" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.Recap}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyArrangeBox" DockPanel.Dock="Right" Tag="Arrange" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.Arrange}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyFieldBossesBox" DockPanel.Dock="Right" Tag="FieldBosses" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.FieldBosses}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyHistoryBox" DockPanel.Dock="Right" Tag="History" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.History}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyTimersBox" DockPanel.Dock="Right" Tag="Timers" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.Timers}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyOverlayBiggerBox" DockPanel.Dock="Right" Tag="OverlayBigger" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.OverlayBigger}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyOverlaySmallerBox" DockPanel.Dock="Right" Tag="OverlaySmaller" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.OverlaySmaller}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyTargetPowerBox" DockPanel.Dock="Right" Tag="TargetPower" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.TargetPower}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <TextBox x:Name="HotkeyCastBarBox" DockPanel.Dock="Right" Tag="CastBar" Style="{StaticResource KeyBox}" PreviewKeyDown="OnHotkeyBoxKeyDown"/>
+                                            <TextBlock Text="{local:Loc Settings.Hotkey.CastBar}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
                             <!-- A registered key is taken from the game (RegisterHotKey), bare F keys included. -->
                             <TextBlock Text="{local:Loc Settings.Hotkeys.GameKeys}" Style="{StaticResource PageHint}" Margin="2,12,0,0"/>
                         </StackPanel>

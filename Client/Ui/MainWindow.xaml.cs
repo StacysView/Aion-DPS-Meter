@@ -399,7 +399,7 @@ public partial class MainWindow : Window
         _runDeathsRecap = settings.RunDeathsRecap;
         _cubeSound = settings.CubeSound;
         _cubeSoundKind = settings.CubeSoundKind;
-        SoundMix.Master = Math.Clamp(double.IsFinite(settings.MasterVolume) ? settings.MasterVolume : SoundMix.DefaultMaster, 0, 1);
+        SoundMix.Master = _soundsMuted ? 0 : Math.Clamp(double.IsFinite(settings.MasterVolume) ? settings.MasterVolume : SoundMix.DefaultMaster, 0, 1);
         _pvpAuto = settings.PvpAuto;
         _pvpNear = settings.PvpAlertNear;
         _pvpTargeted = settings.PvpAlertTargeted;
@@ -2654,7 +2654,120 @@ public partial class MainWindow : Window
             case MeterHotkey.ToggleMap:
                 TogglePanelsFromHotkey();
                 break;
+            case MeterHotkey.Scope:
+                NextScopeFromHotkey();
+                break;
+            case MeterHotkey.SideWindows:
+                ToggleSideWindowsFromHotkey();
+                break;
+            case MeterHotkey.Mute:
+                ToggleMuteFromHotkey();
+                break;
+            case MeterHotkey.Recap:
+                OnRecapClicked(this, new RoutedEventArgs());
+                break;
+            case MeterHotkey.Arrange:
+                if (_arrange is { } arranging)
+                {
+                    arranging.Close();
+                }
+                else
+                {
+                    ArrangeScreen();
+                }
+
+                break;
+            case MeterHotkey.FieldBosses:
+                OnFieldBossesClicked(this, new RoutedEventArgs());
+                break;
+            case MeterHotkey.History:
+                OnFightHistoryClicked(this, new RoutedEventArgs());
+                break;
+            case MeterHotkey.Timers:
+                ToggleTimersFromHotkey();
+                break;
+            case MeterHotkey.OverlayBigger:
+                ResizeOverlayFromHotkey(0.1);
+                break;
+            case MeterHotkey.OverlaySmaller:
+                ResizeOverlayFromHotkey(-0.1);
+                break;
+            case MeterHotkey.TargetPower:
+                ToggleSettingFromHotkey(m => m.TargetPower = !m.TargetPower);
+                break;
+            case MeterHotkey.CastBar:
+                ToggleSettingFromHotkey(m => m.BossCastBar = !m.BossCastBar);
+                break;
         }
+    }
+
+    // ---- The shortcuts added on 2026-12-06 (Stacy's picks; every key can be changed in Settings > Shortcuts) ----
+
+    /// <summary>The overlay's next tab: All, Group, Raid, PvP, then All again (kept like a click on the tab).</summary>
+    private void NextScopeFromHotkey() =>
+        SetScope(_scope switch { MeterScope.All => MeterScope.Group, MeterScope.Group => MeterScope.Raid, MeterScope.Raid => MeterScope.Pvp, _ => MeterScope.All });
+
+    /// <summary>Every sound off for now (not saved: the meter starts with its sounds again), with a word in the middle of the screen.</summary>
+    private bool _soundsMuted;
+
+    private void ToggleMuteFromHotkey()
+    {
+        _soundsMuted = !_soundsMuted;
+        double saved = MeterSettings.Load().MasterVolume;
+        SoundMix.Master = _soundsMuted ? 0 : Math.Clamp(double.IsFinite(saved) ? saved : SoundMix.DefaultMaster, 0, 1);
+        TeaseBanner.ShowLines([(LocalizationManager.Instance[_soundsMuted ? "Main.SoundsMuted" : "Main.SoundsBack"], true)], this, middle: true);
+    }
+
+    /// <summary>Which of the heal / taken windows were on before the shortcut hid them, put back by the next press (both when none was).</summary>
+    private (bool Heal, bool Taken) _sideWindowsBeforeHide = (true, true);
+
+    private void ToggleSideWindowsFromHotkey() => ToggleSettingFromHotkey(m =>
+    {
+        if (m.HealWindow || m.TakenWindow)
+        {
+            _sideWindowsBeforeHide = (m.HealWindow, m.TakenWindow);
+            m.HealWindow = m.TakenWindow = false;
+        }
+        else
+        {
+            (m.HealWindow, m.TakenWindow) = _sideWindowsBeforeHide;
+        }
+    });
+
+    /// <summary>Where the timers were (overlay footer or their own window) before the shortcut hid them.</summary>
+    private string _timerPlaceBeforeHide = "Overlay";
+
+    private void ToggleTimersFromHotkey() => ToggleSettingFromHotkey(m =>
+    {
+        if (m.TimerPlace != "None")
+        {
+            _timerPlaceBeforeHide = m.TimerPlace;
+            m.TimerPlace = "None";
+        }
+        else
+        {
+            m.TimerPlace = _timerPlaceBeforeHide;
+        }
+
+        m.TimerPanel = m.TimerPlace == "Window";
+    });
+
+    /// <summary>One setting changed from a shortcut: saved and applied at once.</summary>
+    private void ToggleSettingFromHotkey(Action<MeterSettings> change)
+    {
+        MeterSettings onDisk = MeterSettings.Load();
+        change(onDisk);
+        onDisk.Save();
+        ApplyAll(onDisk);
+        UpdateEventTimers();
+    }
+
+    private void ResizeOverlayFromHotkey(double step)
+    {
+        SetCompactOverlayScale(Math.Round((CompactOverlayScale.ScaleX + step) * 10) / 10);
+        MeterSettings onDisk = MeterSettings.Load();
+        onDisk.OverlayScale = CompactOverlayScale.ScaleX;
+        onDisk.Save();
     }
 
     /// <summary>The settings shortcut (F9): opens Settings, or brings the open one to the front. It never closes it, so
