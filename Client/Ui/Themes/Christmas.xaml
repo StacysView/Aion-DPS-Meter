@@ -47,13 +47,13 @@
     <Color x:Key="Color.Dim">#C1ADB1</Color>
     <Color x:Key="Color.Faint">#B4A0A4</Color>
     <Color x:Key="Color.NavText">#DAC9CC</Color>
-    <Color x:Key="Color.Brand">#D8323B</Color>
-    <Color x:Key="Color.BrandEdge">#F05A60</Color>
-    <Color x:Key="Color.BrandLight">#FF969A</Color>
-    <Color x:Key="Color.BrandText">#FFE1D9</Color>
-    <Color x:Key="Color.BrandSelect">#55D8323B</Color>
-    <Color x:Key="Color.BrandNav">#40D8323B</Color>
-    <Color x:Key="Color.OnBrand">#FFFFFF</Color>
+    <Color x:Key="Color.Brand">#E3B84A</Color>
+    <Color x:Key="Color.BrandEdge">#F1CE6E</Color>
+    <Color x:Key="Color.BrandLight">#F7DE9C</Color>
+    <Color x:Key="Color.BrandText">#FBEBC0</Color>
+    <Color x:Key="Color.BrandSelect">#55E3B84A</Color>
+    <Color x:Key="Color.BrandNav">#40E3B84A</Color>
+    <Color x:Key="Color.OnBrand">#1B0E08</Color>
     <Color x:Key="Color.OverlayFrame">#CCDFC5A6</Color>
     <Color x:Key="Color.ModeSwitch">#51252D</Color>
     <SolidColorBrush x:Key="Brush.Window" Color="{StaticResource Color.Window}"/>

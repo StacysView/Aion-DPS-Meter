@@ -167,7 +167,7 @@ internal static class Program
             // The settings window drawn into a picture (never shown on screen): settings-shot <page: Pets|Overlay|General|Pvp|...> <file.png>
             var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
             app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
-            Ui.ThemeManager.Apply(app, null, null);
+            Ui.ThemeManager.Apply(app, args.Length > 4 ? args[4] : null, null); // optional 5th argument: the theme
             var window = new Ui.SettingsWindow(new Ui.MeterSettings());
             var collection = new Aion2.Aion2PetCollection();
             var ids = Aion2.Protocol.Aion2PetCatalog.PetIds.ToList();
