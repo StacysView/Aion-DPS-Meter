@@ -1250,6 +1250,13 @@
                                     </Border>
                                 </StackPanel>
                             </Border>
+                            <TextBlock Text="{local:Loc Settings.About}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="{local:Loc Settings.About.Made}" Style="{StaticResource RowTitle}"/>
+                                    <TextBlock Text="{local:Loc Settings.About.Contact}" Style="{StaticResource RowHint}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
 
                     </Grid>
