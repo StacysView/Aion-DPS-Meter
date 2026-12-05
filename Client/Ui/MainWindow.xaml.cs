@@ -495,6 +495,7 @@ public partial class MainWindow : Window
     private bool _cubeDistance = true;
     private double? _cubeMeters;
     private string? _cubeArrow;
+    private string _cubeHeight = "";
     private DateTime _lastCubeBeep = DateTime.MinValue;
     private int _cubeArrivals = -1;
     private int _giantCubeArrivals;
@@ -583,6 +584,7 @@ public partial class MainWindow : Window
         TickPvp();
         double? meters = null;
         string? arrow = null;
+        string height = "";
         // No Hidden Cube key in the bag: nothing to open a cube with, so the detector stays quiet (unless it is forced on).
         // The gate is per cube: a Giant Cube takes 5 keys, a normal one 1 (a bag of 2 keys: the normal cubes sound, the giant ones do not).
         long? keys = Aion2Stock.HiddenCubeKeys();
@@ -636,12 +638,15 @@ public partial class MainWindow : Window
             {
                 arrow = Aion2HiddenCubes.Direction(me.X, me.Y, cube.X, cube.Y);
             }
+
+            height = Aion2HiddenCubes.HeightArrow(aion2.Cubes.NearestHeightDelta(me.X, me.Y, aion2.Position.LastZ, me.At, normalOn, giantOn));
         }
 
         bool shownChanged = (_cubeMeters is null) != (meters is null) || (meters is double m && _cubeMeters is double old && Math.Round(m) != Math.Round(old))
-            || arrow != _cubeArrow;
+            || arrow != _cubeArrow || height != _cubeHeight;
         _cubeMeters = meters;
         _cubeArrow = arrow;
+        _cubeHeight = height;
         if (shownChanged && _cubeDistance)
         {
             UpdateEventTimers();
@@ -4384,7 +4389,7 @@ public partial class MainWindow : Window
         if (_cubeDistance && _cubeMeters is double cubeMeters)
         {
             // "Cube caché à 23 m ↗": the arrow points the way on the map (north up).
-            string cubeText = string.Format(loc["Main.Overlay.CubeNear"], Math.Round(cubeMeters)) + (_cubeArrow is { } way ? " " + way : "");
+            string cubeText = string.Format(loc["Main.Overlay.CubeNear"], Math.Round(cubeMeters)) + (_cubeArrow is { } way ? " " + way : "") + (_cubeHeight.Length > 0 ? " " + _cubeHeight : "");
             var cubeRun = new System.Windows.Documents.Run(cubeText);
             cubeRun.Foreground = EventOpenBrush;
             if (OverlayEventsText.Inlines.FirstInline is { } first)

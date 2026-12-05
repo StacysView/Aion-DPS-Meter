@@ -17,7 +17,7 @@ public sealed class Aion2HiddenCubes
     public static readonly TimeSpan MaxAge = TimeSpan.FromMinutes(5);
 
     private readonly object _gate = new();
-    private readonly Dictionary<int, (float X, float Y, DateTime At, bool Giant)> _live = new();
+    private readonly Dictionary<int, (float X, float Y, DateTime At, bool Giant, float Z)> _live = new();
 
     /// <summary>The env object ids of the Hidden Cubes: Verteron 1200036-41, 1200667, 1200707, 1201502-05, Altgard 1300081-83,
     /// 1300754, 1301199, 1301200, 1301242-45, and the Abyss ones (1100056, 1100094).</summary>
@@ -51,7 +51,7 @@ public sealed class Aion2HiddenCubes
     /// <summary>How many of <see cref="Arrivals"/> were Giant Cubes: the overlay gates their chime by the 5-key rule, the others by the 1-key one.</summary>
     public int GiantArrivals { get; private set; }
 
-    public void NoteSpawn(int entityId, long envId, float x, float y, DateTime at)
+    public void NoteSpawn(int entityId, long envId, float x, float y, DateTime at, float z = float.NaN)
     {
         if (!(IsHiddenCube(envId) || IsGiantCube(envId)) || !float.IsFinite(x) || !float.IsFinite(y) || Math.Abs(x) >= 1_000_000 || Math.Abs(y) >= 1_000_000)
         {
@@ -69,7 +69,7 @@ public sealed class Aion2HiddenCubes
                 }
             }
 
-            _live[entityId] = (x, y, at, IsGiantCube(envId));
+            _live[entityId] = (x, y, at, IsGiantCube(envId), z);
         }
     }
 
@@ -122,6 +122,32 @@ public sealed class Aion2HiddenCubes
         var cubes = Live(now, normal, giant);
         return cubes.Count == 0 ? null : cubes.MinBy(c => (c.X - x) * (double)(c.X - x) + (c.Y - y) * (double)(c.Y - y));
     }
+
+    /// <summary>Height of the nearest live cube above (positive) or below (negative) the player's own height, in metres (world units are
+    /// centimetres); null when either height is unknown.</summary>
+    public double? NearestHeightDelta(float x, float y, float playerZ, DateTime now, bool normal = true, bool giant = true)
+    {
+        if (!float.IsFinite(playerZ))
+        {
+            return null;
+        }
+
+        lock (_gate)
+        {
+            var cubes = _live.Values.Where(c => now - c.At < MaxAge && (c.Giant ? giant : normal)).ToList();
+            if (cubes.Count == 0)
+            {
+                return null;
+            }
+
+            var near = cubes.MinBy(c => (c.X - x) * (double)(c.X - x) + (c.Y - y) * (double)(c.Y - y));
+            return float.IsFinite(near.Z) ? (near.Z - (double)playerZ) / 100.0 : null;
+        }
+    }
+
+    /// <summary>The height arrow (Stacy, 2026-12-05): "▲" when the cube is clearly above the player, "▼" clearly below, "" within 3 m of the
+    /// same height or unknown.</summary>
+    public static string HeightArrow(double? deltaMetres) => deltaMetres switch { > 3 => "▲", < -3 => "▼", _ => "" };
 
     private static readonly string[] Arrows = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 

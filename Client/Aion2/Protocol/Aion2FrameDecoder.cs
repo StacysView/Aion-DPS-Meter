@@ -1137,7 +1137,8 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
-        _position.NotePosition(BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 1)..]), BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 5)..]), timestamp);
+        _position.NotePosition(BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 1)..]), BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 5)..]), timestamp,
+            frame.Length >= p + 13 ? BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 9)..]) : float.NaN);
     }
 
     /// <summary>Where x sits after the entity id in a movement frame (second byte 0x37), by its first byte; null for
@@ -1168,7 +1169,8 @@ public sealed class Aion2FrameDecoder
             offset = (frame[p] & 1) != 0 ? 2 : 1;
         }
 
-        _position.NotePosition(BinaryPrimitives.ReadSingleLittleEndian(frame[(p + offset)..]), BinaryPrimitives.ReadSingleLittleEndian(frame[(p + offset + 4)..]), timestamp);
+        _position.NotePosition(BinaryPrimitives.ReadSingleLittleEndian(frame[(p + offset)..]), BinaryPrimitives.ReadSingleLittleEndian(frame[(p + offset + 4)..]), timestamp,
+            frame.Length >= p + offset + 12 ? BinaryPrimitives.ReadSingleLittleEndian(frame[(p + offset + 8)..]) : float.NaN);
     }
 
     /// <summary>The flight frame 0x2A37 (about 10 a second while flying): entity varint | 4 bytes | the velocity vx, vy, vz in
@@ -1223,7 +1225,7 @@ public sealed class Aion2FrameDecoder
         float z = BinaryPrimitives.ReadSingleLittleEndian(frame[^4..]);
         if (float.IsFinite(z) && Math.Abs(z) < 50_000)
         {
-            _position.NotePosition(BinaryPrimitives.ReadSingleLittleEndian(frame[^12..]), BinaryPrimitives.ReadSingleLittleEndian(frame[^8..]), timestamp);
+            _position.NotePosition(BinaryPrimitives.ReadSingleLittleEndian(frame[^12..]), BinaryPrimitives.ReadSingleLittleEndian(frame[^8..]), timestamp, z);
         }
     }
 
@@ -2131,7 +2133,8 @@ public sealed class Aion2FrameDecoder
         long envId = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 2)..]);
         float x = System.Buffers.Binary.BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 6)..]);
         float y = System.Buffers.Binary.BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 10)..]);
-        _cubes.NoteSpawn(unchecked((int)entityId), envId, x, y, timestamp);
+        float z = frame.Length >= p + 18 ? System.Buffers.Binary.BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 14)..]) : float.NaN;
+        _cubes.NoteSpawn(unchecked((int)entityId), envId, x, y, timestamp, z);
     }
 
     /// <summary>"An NPC is gone" (0x4236): entity varint, then two bytes. A cast it was winding up is over.</summary>

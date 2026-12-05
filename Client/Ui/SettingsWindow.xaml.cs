@@ -435,6 +435,19 @@ public partial class SettingsWindow : Window
 
     /// <summary>Opens the draggable sample of the middle-of-the-screen alert (set by MainWindow).</summary>
     public Action? PlaceAlert { get; set; }
+
+    private void OnCopyDiscordClicked(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText("stacyop");
+            CopyDiscordButton.Content = LocalizationManager.Instance["Settings.About.Copied"];
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // the clipboard is busy (another program holds it): nothing copied, the button stays as it is
+        }
+    }
     private void OnPlaceAlertClicked(object sender, RoutedEventArgs e) => PlaceAlert?.Invoke();
 
     private void PreviewLook()

@@ -2429,15 +2429,25 @@
     "de": "Info",
     "fr": "À propos"
   },
+  "Settings.About.Copy": {
+    "en": "Copy the username",
+    "de": "Namen kopieren",
+    "fr": "Copier le pseudo"
+  },
+  "Settings.About.Copied": {
+    "en": "Copied",
+    "de": "Kopiert",
+    "fr": "Copié"
+  },
   "Settings.About.Made": {
     "en": "Made by Stacy",
     "de": "Von Stacy entwickelt",
     "fr": "Fait par Stacy"
   },
   "Settings.About.Contact": {
-    "en": "Feedback, a bug, an idea? I'm on Discord: stacyop",
-    "de": "Feedback, ein Fehler, eine Idee? Ich bin auf Discord: stacyop",
-    "fr": "Un retour, un bug, une idée ? Je suis disponible sur Discord : stacyop"
+    "en": "Feedback, a bug, an idea? Write to me on Discord:",
+    "de": "Feedback, ein Fehler, eine Idee? Schreib mir auf Discord:",
+    "fr": "Un retour, un bug, une idée ? Écris-moi sur Discord :"
   },
   "Main.BossReminder": {
     "en": "{0} in {1} min",

@@ -163,7 +163,10 @@ public sealed class Aion2PlayerPosition
     }
 
     /// <summary>A place of the local player from a position or movement frame. Implausible values are ignored.</summary>
-    public void NotePosition(float x, float y, DateTime at)
+    /// <summary>The height of the last place (world centimetres, the float after y in the frames), NaN while unknown.</summary>
+    public float LastZ { get; private set; } = float.NaN;
+
+    public void NotePosition(float x, float y, DateTime at, float z = float.NaN)
     {
         if (!IsPlausible(x, y))
         {
@@ -174,6 +177,7 @@ public sealed class Aion2PlayerPosition
         lock (_gate)
         {
             _last = (x, y, at);
+            LastZ = z;
             // A capture time going backwards (a replay restarted) does not hold the event back.
             raise = _raisedAt is not DateTime raised || at - raised >= Throttle || at < raised;
             if (raise)
