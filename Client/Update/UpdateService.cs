@@ -54,9 +54,25 @@ public static class UpdateService
         Manager.DownloadUpdatesAsync(update, progress);
 
     /// <summary>
-    /// Swaps in the downloaded version and relaunches. This exits the process, so callers must
+    /// Swaps in the downloaded version and relaunches, without Velopack's progress window. This exits the process, so callers must
     /// treat it as the last thing they do -- anything that still needs saving has to be saved
     /// before the call, not after it.
     /// </summary>
-    public static void ApplyAndRestart(UpdateInfo update) => Manager.ApplyUpdatesAndRestart(update);
+    public static void ApplyAndRestart(UpdateInfo update)
+    {
+        // Silent (Stacy, 2026-12-05: « cette fenêtre... on peut la faire mieux ? ») : Velopack's own progress dialog ("Mise à jour de ...,
+        // veuillez patienter") is not shown; the meter closes, the new version swaps in and opens again by itself.
+        try
+        {
+            Manager.WaitExitThenApplyUpdates(update, silent: true, restart: true);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // the quiet way failed to start: the usual one (with its dialog) still updates
+            Manager.ApplyUpdatesAndRestart(update);
+            return;
+        }
+
+        Environment.Exit(0);
+    }
 }
