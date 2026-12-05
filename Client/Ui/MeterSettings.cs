@@ -91,7 +91,7 @@ public sealed class MeterSettings
     public bool HideWithoutGame { get; set; } = true;
 
     /// <summary>The panels are hidden too while another program is in front of the game (alt-tab); off unless chosen.</summary>
-    public bool HideWhenGameNotInFront { get; set; }
+    public bool HideWhenGameNotInFront { get; set; } = true;
 
     /// <summary>In the Abyss the meter goes to the PvP view by itself and the PvP alerts are on; out of it all is back (Stacy, 2026-11-14).</summary>
     public bool PvpAuto { get; set; } = true;

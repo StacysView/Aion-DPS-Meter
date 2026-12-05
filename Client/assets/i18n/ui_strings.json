@@ -1740,9 +1740,9 @@
     "fr": "Afficher le Shugo sur l'overlay"
   },
   "Settings.ShugoReminder": {
-    "en": "Shout a reminder 5 min before the Shugo and when it opens",
-    "de": "5 Min. vor dem Shugo-Fest und zum Start per Sprachansage erinnern",
-    "fr": "Prévenir à la voix 5 min avant le Shugo et à l'ouverture"
+    "en": "Warn 5 min before the Shugo and when it opens",
+    "de": "5 Min. vor dem Shugo-Fest und zum Start warnen",
+    "fr": "Prévenir 5 min avant le Shugo et à l'ouverture"
   },
   "Main.ShugoReminder": {
     "en": "Shugo Festival in {0} min!",
@@ -2225,9 +2225,9 @@
     "fr": "Barre de raccourcis"
   },
   "Settings.ShortcutBar.Hint": {
-    "en": "Small buttons under the meter's list: Pets, Field bosses, Recap of the day, Dungeon deaths, Dummy test.",
+    "en": "Small buttons under the meter's list: Pets, Field bosses, Recap of the day, Raid death recap, Dummy test.",
     "de": "Kleine Schaltflächen unter der Liste: Haustiere, Feldbosse, Tagesübersicht, Tode im Dungeon, Puppentest.",
-    "fr": "Des petits boutons sous la liste du meter : Familiers, Boss de terrain, Récap du jour, Morts du donjon, Test sur mannequin."
+    "fr": "Des petits boutons sous la liste du meter : Familiers, Boss de terrain, Récap du jour, Récap des morts de raid, Test sur mannequin."
   },
   "Settings.TargetPower": {
     "en": "Target's combat power",
@@ -2384,6 +2384,16 @@
     "de": "Öffne einmal die Feldboss-Liste der Weltkarte im Spiel, um die Zeit zu erfahren",
     "fr": "Ouvre une fois la liste des boss de la carte du monde en jeu pour connaître l'heure"
   },
+  "Main.ShugoIn5": {
+    "en": "Shugo Festival in 5 min",
+    "de": "Shugo-Fest in 5 Min.",
+    "fr": "Fête Shugo dans 5 min"
+  },
+  "Main.ShugoOpenNow": {
+    "en": "Shugo Festival is open!",
+    "de": "Das Shugo-Fest ist offen!",
+    "fr": "La fête Shugo est ouverte !"
+  },
   "Main.BossReminder": {
     "en": "{0} in {1} min",
     "de": "{0} in {1} Min.",
@@ -2515,19 +2525,19 @@
     "fr": "{0} EST VAINCU !"
   },
   "Settings.Tease.RunDeaths": {
-    "en": "Show the deaths of the whole Ludra dungeon once Eternal Ludra is killed",
-    "de": "Todestabelle des ganzen Ludra-Dungeons nach dem Sieg über Ewiger Ludra anzeigen",
-    "fr": "Afficher les morts de tout le donjon Ludra quand Ludra éternel est tué"
+    "en": "Raid death recap at the end of the final boss",
+    "de": "Todesübersicht des Raids nach dem letzten Boss",
+    "fr": "Récap des morts de raid à la fin du boss final"
   },
   "Main.MenuApp.RunDeaths": {
-    "en": "Dungeon deaths",
-    "de": "Tode im Dungeon",
-    "fr": "Morts du donjon"
+    "en": "Raid death recap",
+    "de": "Todesübersicht des Raids",
+    "fr": "Récap des morts de raid"
   },
   "RunDeaths.Title": {
-    "en": "Dungeon deaths",
-    "de": "Tode im Dungeon",
-    "fr": "Morts du donjon"
+    "en": "Raid death recap",
+    "de": "Todesübersicht des Raids",
+    "fr": "Récap des morts de raid"
   },
   "RunDeaths.Player": {
     "en": "Player",
@@ -3237,8 +3247,8 @@
     "fr": "Test sur mannequin"
   },
   "DummyTest.Intro": {
-    "en": "Hit a training dummy for a fixed time, change one skill level, test again, and see what the change was really worth.",
-    "fr": "Frappe un mannequin d'entraînement pendant une durée fixe, change un niveau de sort, recommence, puis vois ce que ce changement valait vraiment."
+    "en": "Hit a training dummy for a fixed time, change one skill level, test again, and see what the change was really worth. Order: 1) Setup: read your skills (step 1). 2) Runs: hit the dummy. 3) change one skill level in game, then switch to another skill set and back to your main set so the game sends the new levels. 4) Read the skills again, hit the dummy again, then compare in Results.",
+    "fr": "Frappe un mannequin d'entraînement pendant une durée fixe, change un niveau de sort, recommence, puis vois ce que ce changement valait vraiment. Ordre : 1) Préparation : lis tes sorts (étape 1). 2) Essais : frappe le mannequin. 3) Change un niveau de sort en jeu, puis passe sur un autre set de sorts et reviens sur ton set de base : c'est ce qui fait envoyer les nouveaux niveaux par le jeu. 4) Relis les sorts, frappe de nouveau le mannequin, puis compare dans Résultats."
   },
   "DummyTest.Unavailable": {
     "en": "The dummy test is not available yet: the meter has not finished starting.",
@@ -3454,7 +3464,7 @@
   },
   "DummyTest.Skills.Hint.Open": {
     "en": "Open the skills tab in game, then press 'I read the skills'.",
-    "fr": "Ouvre l'onglet des sorts en jeu puis appuie sur « J'ai lu les sorts »."
+    "fr": "Ouvre l'onglet des sorts en jeu puis appuie sur « J'ai lu les sorts ». Si tu viens de changer un niveau : change de set de sorts et reviens sur ton set de base d'abord, sinon le jeu n'envoie pas la nouvelle valeur."
   },
   "DummyTest.Skills.Hint.Waiting": {
     "en": "Waiting for the game's skill list. Open the skills tab in game (or change a level) so that it sends one. The line above turns green by itself.",
@@ -3466,7 +3476,7 @@
   },
   "DummyTest.Skills.NotYet": {
     "en": "The game has not sent a skill list since 'Prepare reading'. Open the skills tab in game (or change a level): the line turns green by itself when the list arrives.",
-    "fr": "Le jeu n'a envoyé aucune liste de sorts depuis « Préparer la lecture ». Ouvre l'onglet des sorts en jeu (ou change un niveau) : la ligne passe au vert toute seule quand la liste arrive."
+    "fr": "Le jeu n'a envoyé aucune liste de sorts depuis « Préparer la lecture ». Ouvre l'onglet des sorts en jeu (ou change de set de sorts et reviens sur ton set de base) : la ligne passe au vert toute seule quand la liste arrive."
   },
   "DummyTest.Skills.Why": {
     "en": "The meter reads your skill levels from the game's skill list. Only levels you confirmed count for the conclusions about levels; the damage of the run is kept either way.",
@@ -4227,9 +4237,9 @@
     "de": "Countdown to the Shugo, shown at the bottom of the overlay."
   },
   "Settings.ShugoReminder.Hint": {
-    "fr": "Une voix vous prévient 5 minutes avant, puis quand le Shugo ouvre.",
-    "en": "A voice warns you 5 minutes before, then when the Shugo opens.",
-    "de": "A voice warns you 5 minutes before, then when the Shugo opens."
+    "fr": "Un message s'affiche au milieu de l'écran 5 minutes avant, puis quand le Shugo ouvre.",
+    "en": "A message appears in the middle of the screen 5 minutes before, then when the Shugo opens.",
+    "de": "A message appears in the middle of the screen 5 minutes before, then when the Shugo opens."
   },
   "Settings.ShowFieldBossTimer.Hint": {
     "fr": "Les boss de terrain que vous suivez affichent leur retour dans le pied de l'overlay.",

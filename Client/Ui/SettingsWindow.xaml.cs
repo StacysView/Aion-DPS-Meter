@@ -42,7 +42,6 @@ public partial class SettingsWindow : Window
         // Reflects the REAL registry state, not the last value this dialog wrote - see
         // OnStartWithWindowsChanged's own remarks.
         StartWithWindowsBox.IsChecked = StartupRegistration.IsEnabled();
-        ShowShareBarsBox.IsChecked = settings.ShowShareBars;
         AutoResetBox.IsChecked = settings.AutoReset;
         Loaded += (_, _) =>
         {
@@ -103,8 +102,6 @@ public partial class SettingsWindow : Window
         {
             box.Text = hotkeys[(MeterHotkey)Enum.Parse(typeof(MeterHotkey), (string)box.Tag)].ToString();
         }
-        ShowDamageTakenBox.IsChecked = settings.ShowDamageTaken;
-        RecordFightHistoryBox.IsChecked = settings.RecordFightHistory;
         Aion2CharacterNameBox.Text = settings.Aion2CharacterName ?? "";
 
         // Built from LocalizationManager.SupportedLanguages rather than hardcoded in XAML. Each item's
@@ -191,7 +188,6 @@ public partial class SettingsWindow : Window
             .Where(kv => ClassColors.TryParse(kv.Value.Text) is { } c && !string.Equals($"#{c.R:X2}{c.G:X2}{c.B:X2}", ClassColors.Defaults[kv.Key], StringComparison.OrdinalIgnoreCase))
             .ToDictionary(kv => kv.Key, kv => "#" + ClassColors.TryParse(kv.Value.Text)!.Value.ToString().Substring(3));
         _settings.AlwaysOnTopOnStartup = AlwaysOnTopBox.IsChecked ?? false;
-        _settings.ShowShareBars = ShowShareBarsBox.IsChecked ?? true;
         _settings.AutoReset = AutoResetBox.IsChecked ?? true;
         _settings.AutoResetSeconds = int.TryParse(AutoResetSecondsBox.Text, out int seconds) ? Math.Clamp(seconds, 1, 600) : 10;
         _settings.ShowBossHp = ShowBossHpBox.IsChecked ?? false;
@@ -210,7 +206,6 @@ public partial class SettingsWindow : Window
         _settings.TakenWindow = TakenWindowBox.IsChecked ?? false;
         _settings.CubeSoundVolume = CubeVolumeSlider.Value;
         _settings.PvpAlertVolume = PvpVolumeSlider.Value;
-        _settings.SoundVolume = ShugoVolumeSlider.Value;
         _settings.CubeSoundKind = (CubeSoundKindBox.SelectedItem as ComboBoxItem)?.Tag as string ?? CubeSound.Kinds[0];
         _settings.OverlayOpacity = OverlayOpacitySlider.Value;
         _settings.SetPanels(new OverlayPanels(MapPanelBox.IsChecked == true, MapPetDotsBox.IsChecked == true, PetListPanelBox.IsChecked == true));
@@ -235,8 +230,6 @@ public partial class SettingsWindow : Window
         _settings.BossCastBarOpacity = PetPanelsOpacitySlider.Value;
         PetMapSizeMoved = Math.Abs(PetMapSizeSlider.Value - _petMapSizeShown) > 0.5;
         _settings.Hotkeys = HotkeyBoxes().ToDictionary(box => (MeterHotkey)Enum.Parse(typeof(MeterHotkey), (string)box.Tag), box => box.Text);
-        _settings.ShowDamageTaken = ShowDamageTakenBox.IsChecked ?? false;
-        _settings.RecordFightHistory = RecordFightHistoryBox.IsChecked ?? true;
         _settings.Aion2CharacterName = string.IsNullOrWhiteSpace(Aion2CharacterNameBox.Text) ? null : Aion2CharacterNameBox.Text.Trim();
 
         _saved = true;

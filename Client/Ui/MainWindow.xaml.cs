@@ -232,7 +232,6 @@ public partial class MainWindow : Window
     private static readonly System.Windows.Media.Brush EventOpenBrush = FrozenBrush(0x5B, 0xD7, 0x5B);
 
     private bool _runDeathsRecap = true;
-    private double _soundVolume = 0.5;
     private int _teaseTicks;
 
     private static System.Windows.Media.Brush FrozenBrush(byte r, byte g, byte b)
@@ -383,7 +382,7 @@ public partial class MainWindow : Window
     /// <summary>Re-reads the display settings - called once at startup and again after Settings is saved.</summary>
     private void RefreshCharacterSettings(MeterSettings settings)
     {
-        _showShareBars = settings.ShowShareBars;
+        _showShareBars = true; // always on (no option)
         // This build is the compact overlay only (no full window to switch to).
         _compactOverlay = true;
         _autoReset = settings.AutoReset;
@@ -412,7 +411,6 @@ public partial class MainWindow : Window
         SyncSideWindows(settings);
         ApplyPetPanels(settings);
         ApplyCastBar(settings);
-        _soundVolume = Math.Clamp(double.IsFinite(settings.SoundVolume) ? settings.SoundVolume : 0.5, 0, 1);
         UpdateEventTimers();
         SetCompactOverlayScale(settings.OverlayScale);
         // Both overlay looks paint their background with this brush (DynamicResource): the theme's two
@@ -426,7 +424,7 @@ public partial class MainWindow : Window
         {
             ShowOverlayPanels();
         }
-        _showDamageTaken = settings.ShowDamageTaken;
+        _showDamageTaken = true; // always on (no option)
     }
 
     /// <summary>
@@ -1111,7 +1109,7 @@ public partial class MainWindow : Window
 
     private void InitializeFightHistory(MeterSettings settings)
     {
-        _recordFightHistory = settings.RecordFightHistory;
+        _recordFightHistory = true; // always on (no option)
         if (_fightStore is not null)
         {
             return;
@@ -4869,9 +4867,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        // Said aloud, no banner (Stacy, 2026-11-16).
+        // A banner in the middle of the screen, no voice (Stacy, 2026-12-05).
         _shugoReminded = alert;
-        ShugoSound.Play(alert.Open, _soundVolume);
+        TeaseBanner.ShowLines([(LocalizationManager.Instance[alert.Open ? "Main.ShugoOpenNow" : "Main.ShugoIn5"], true)], this, middle: true);
     }
 
     private void ApplyFieldBossSettings(MeterSettings settings)
@@ -5260,7 +5258,12 @@ public partial class MainWindow : Window
         }
 
         _settingsWindow.PreviewOpacity = opacity =>
-            Resources["Brush.OverlayBg"] = ThemeManager.OverlayBackground(Application.Current.Resources, Math.Clamp(opacity, 0.2, 1.0));
+        {
+            // live: the seasonal looks paint their own copy of the brush, so they are redrawn too
+            _overlayOpacity = Math.Clamp(opacity, 0.2, 1.0);
+            Resources["Brush.OverlayBg"] = ThemeManager.OverlayBackground(Application.Current.Resources, _overlayOpacity);
+            ApplySeasonLooks();
+        };
         _settingsWindow.Saved += () =>
         {
             // The panels' places, map zoom, pins and followed zone are changed outside this window while it is open (a drag, the

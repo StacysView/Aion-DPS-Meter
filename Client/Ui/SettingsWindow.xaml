@@ -638,17 +638,6 @@
                             </Border>
 
 
-                            <TextBlock Text="{local:Loc Settings.Section.OnOverlay}" Style="{StaticResource SectionLabel}"/>
-                            <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <CheckBox x:Name="ShowShareBarsBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.ShowShareBars}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.ShowShareBars.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                </StackPanel>
-                            </Border>
 
                             <TextBlock Text="{local:Loc Settings.Section.Panels}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
@@ -745,18 +734,6 @@
                                         </DockPanel>
                                     </Border>
                                     <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="ShowDamageTakenBox">
-                                        <TextBlock Text="{local:Loc Settings.ShowDamageTaken}" Style="{StaticResource RowTitle}"/>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <!-- Local only (History/FightStore, %AppData%). -->
-                                    <CheckBox x:Name="RecordFightHistoryBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.RecordFightHistory}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.RecordFightHistory.Hint}" Style="{StaticResource RowHint}"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="RunDeathsBox">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.Tease.RunDeaths}" Style="{StaticResource RowTitle}"/>
@@ -837,17 +814,6 @@
                                             <TextBlock Text="{local:Loc Settings.FieldBossReminder.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
                                     </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <Border Style="{StaticResource Row}">
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                                <Slider x:Name="ShugoVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
-                                                        TickFrequency="0.05" IsSnapToTickEnabled="True"/>
-                                                <TextBlock Text="{Binding Value, ElementName=ShugoVolumeSlider, StringFormat={}{0:P0}}" Style="{StaticResource Percent}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.ShugoVolume}" Style="{StaticResource RowTitle}"/>
-                                        </DockPanel>
-                                    </Border>
                                 </StackPanel>
                             </Border>
 
