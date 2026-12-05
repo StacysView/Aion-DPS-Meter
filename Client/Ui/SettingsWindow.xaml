@@ -704,16 +704,51 @@
                             <TextBlock Text="{local:Loc Settings.Nav.Fights}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
                             <!-- The dummy test (Ui/DummyTestWindow), also in the overlay menu. -->
                             <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                <Border Style="{StaticResource Row}">
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
-                                                VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenDummyTestClicked"/>
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.DummyTest}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.DummyTest.Hint}" Style="{StaticResource RowHint}"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
+                                <StackPanel>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
+                                                    VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenDummyTestClicked"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{local:Loc Settings.DummyTest}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.DummyTest.Hint}" Style="{StaticResource RowHint}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
+                                                    VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenRecapClicked"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{local:Loc Main.MenuApp.Recap}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.OpenRecap.Hint}" Style="{StaticResource RowHint}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
+                                                    VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenFieldBossesClicked"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{local:Loc Main.MenuApp.FieldBosses}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.OpenFieldBosses.Hint}" Style="{StaticResource RowHint}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
+                                                    VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenRunDeathsClicked"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{local:Loc Main.MenuApp.RunDeaths}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.OpenRunDeaths.Hint}" Style="{StaticResource RowHint}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>

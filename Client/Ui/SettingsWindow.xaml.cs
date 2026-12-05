@@ -253,6 +253,14 @@ public partial class SettingsWindow : Window
 
     private void OnOpenDummyTestClicked(object sender, RoutedEventArgs e) => OpenDummyTest?.Invoke();
 
+    /// <summary>The windows also reached from the shortcut bar, opened from here too (Stacy, 2026-12-05: "pas besoin d'aller dans les raccourcis").</summary>
+    public Action? OpenRecap { get; set; }
+    public Action? OpenFieldBosses { get; set; }
+    public Action? OpenRunDeaths { get; set; }
+    private void OnOpenRecapClicked(object sender, RoutedEventArgs e) => OpenRecap?.Invoke();
+    private void OnOpenFieldBossesClicked(object sender, RoutedEventArgs e) => OpenFieldBosses?.Invoke();
+    private void OnOpenRunDeathsClicked(object sender, RoutedEventArgs e) => OpenRunDeaths?.Invoke();
+
     /// <summary>The file being recorded right now, if any.</summary>
     public Func<string?>? CurrentDiagnostic { get; set; }
 

@@ -5257,6 +5257,9 @@ public partial class MainWindow : Window
         _settingsWindow = new SettingsWindow(settings) { Owner = this };
         _settingsWindow.ToggleDiagnostic = ToggleDiagnosticRecording;
         _settingsWindow.OpenDummyTest = () => OnDummyTestClicked(this, new RoutedEventArgs());
+        _settingsWindow.OpenRecap = () => OnRecapClicked(this, new RoutedEventArgs());
+        _settingsWindow.OpenFieldBosses = () => OnFieldBossesClicked(this, new RoutedEventArgs());
+        _settingsWindow.OpenRunDeaths = () => OnRunDeathsClicked(this, new RoutedEventArgs());
         _settingsWindow.CurrentDiagnostic = () => _diagnosticFile;
         _settingsWindow.BeforeUpdateRestart = PrepareForUpdateRestart;
         _settingsWindow.PlaceAlert = () => new AlertPlacer(this, (x, y) =>

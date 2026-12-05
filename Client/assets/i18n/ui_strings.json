@@ -3919,6 +3919,21 @@
     "de": "Zwei Skill-Stufen an einer Trainingspuppe vergleichen, Skill für Skill.",
     "fr": "Compare deux réglages de niveaux de sorts sur un mannequin d'entraînement, sort par sort."
   },
+  "Settings.OpenRecap.Hint": {
+    "en": "What is left to do today and this week, per character: Od energy, Shugo, Nightmare, daily dungeon, tasks...",
+    "de": "Was heute und diese Woche pro Charakter noch zu tun ist: Od-Energie, Shugo, Albtraum, täglicher Dungeon, Aufgaben...",
+    "fr": "Ce qu'il reste à faire aujourd'hui et cette semaine, par personnage : énergie Od, Shugo, Cauchemar, donjon du jour, tâches…"
+  },
+  "Settings.OpenFieldBosses.Hint": {
+    "en": "When each field boss comes back; star the ones you want to be warned about.",
+    "de": "Wann jeder Feldboss zurückkommt; markiere die, vor denen du gewarnt werden willst.",
+    "fr": "Quand chaque boss de terrain revient ; mets une étoile à ceux dont tu veux être prévenu."
+  },
+  "Settings.OpenRunDeaths.Hint": {
+    "en": "Who died how many times in the last raid, boss by boss.",
+    "de": "Wer im letzten Raid wie oft gestorben ist, Boss für Boss.",
+    "fr": "Qui est mort combien de fois pendant le dernier raid, boss par boss."
+  },
   "Settings.DummyTest.Open": {
     "en": "Open",
     "de": "Öffnen",

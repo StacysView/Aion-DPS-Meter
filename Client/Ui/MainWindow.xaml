@@ -1312,7 +1312,6 @@
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
                                 <Condition Binding="{Binding IsSelf}" Value="True"/>
-                                <Condition Binding="{Binding Source={x:Static skin:SkinState.Current}, Path=Active}" Value="True"/>
                             </MultiDataTrigger.Conditions>
                             <Setter Property="Visibility" Value="Visible"/>
                         </MultiDataTrigger>
@@ -1924,7 +1923,6 @@
                                                     <MultiDataTrigger>
                                                         <MultiDataTrigger.Conditions>
                                                             <Condition Binding="{Binding IsSelf}" Value="True"/>
-                                                            <Condition Binding="{Binding Source={x:Static skin:SkinState.Current}, Path=Active}" Value="True"/>
                                                         </MultiDataTrigger.Conditions>
                                                         <Setter Property="Foreground" Value="{DynamicResource Brush.SelfDps}"/>
                                                     </MultiDataTrigger>
@@ -1932,7 +1930,6 @@
                                                     <MultiDataTrigger>
                                                         <MultiDataTrigger.Conditions>
                                                             <Condition Binding="{Binding IsSelf}" Value="True"/>
-                                                            <Condition Binding="{Binding Source={x:Static skin:SkinState.Current}, Path=Active}" Value="True"/>
                                                             <Condition Binding="{Binding Source={x:Static skin:SkinState.Current}, Path=HpBars}" Value="False"/>
                                                         </MultiDataTrigger.Conditions>
                                                         <Setter Property="Effect">
