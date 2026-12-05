@@ -1,4 +1,4 @@
-using AionDPS.Aion2;
+﻿using AionDPS.Aion2;
 
 namespace AionDPS.Schedule;
 
@@ -10,7 +10,7 @@ public readonly record struct BossFooterEntry(string ShortName, BossPhase Phase,
 /// true for 2 minutes from its return. The same boss, respawn and kind are the same alert.</summary>
 public readonly record struct BossAlert(int Npc, DateTime Respawn, bool Back);
 
-/// <summary>The watched field bosses (a setting) as the overlay's footer and the mid-screen reminder show them.</summary>
+/// <summary>The watched field bosses (a setting, in the order of priority chosen in the boss window) as the overlay's footer and the mid-screen reminder show them.</summary>
 public static class FieldBossTimers
 {
     public static readonly TimeSpan ReminderLead = TimeSpan.FromMinutes(5);
@@ -31,15 +31,10 @@ public static class FieldBossTimers
             list.Add(new BossFooterEntry(ShortName(boss, language), status.Phase, left, status.Estimated, TeleportOf(boss)));
         }
 
-        // Only the next one on the footer (Stacy, 2026-10-18; the timer panel takes three): a boss that is there first, then the soonest back, then an unknown one;
-        // a tie keeps the order watched.
-        return list
-            .Select((entry, index) => (entry, index))
-            .OrderBy(e => e.entry.Phase == BossPhase.Now ? TimeSpan.Zero : e.entry.Left ?? TimeSpan.MaxValue)
-            .ThenBy(e => e.index)
-            .Take(take)
-            .Select(e => e.entry)
-            .ToList();
+        // The list order is the priority (Stacy, 2026-12-06: « une liste qui organise l'ordre », a boss nobody kills stays up and would hide the others
+        // when the soonest came first): the first of the list is shown first, whatever the state of the others. The reminders in the middle of the screen
+        // still come for every watched boss.
+        return list.Take(take).ToList();
     }
 
     /// <summary>Every reminder that is due now, in the order watched (two bosses can come back close together).</summary>

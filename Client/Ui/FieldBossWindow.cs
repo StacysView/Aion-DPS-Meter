@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -30,9 +30,10 @@ public sealed class FieldBossWindow : Window
     private readonly HashSet<string> _opened = [];
     private readonly List<Action<DateTime>> _updaters = [];
     private HashSet<int> _watched = [];
+    private List<int> _order = [];
     private string _signature = "";
 
-    public FieldBossWindow()
+    public FieldBossWindow(IEnumerable<int>? watchedForShot = null)
     {
         Title = LocalizationManager.Instance["FieldBosses.Title"];
         Width = 460;
@@ -55,9 +56,16 @@ public sealed class FieldBossWindow : Window
         Content = root;
         ThemedChrome.Apply(this);
 
+        if (watchedForShot is not null)
+        {
+            _order = [.. watchedForShot]; // the off-screen picture (boss-shot): an invented list, never the user's
+            _watched = [.. _order];
+        }
+        else
         try
         {
-            _watched = [.. MeterSettings.Load().WatchedFieldBosses];
+            _order = [.. MeterSettings.Load().WatchedFieldBosses];
+            _watched = [.. _order];
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
@@ -91,7 +99,7 @@ public sealed class FieldBossWindow : Window
         var maps = Aion2FieldBosses.Maps.Select(m => (Map: m, Known: m.Bosses.Any(b => Aion2FieldBosses.StatusOf(b, now).Phase != BossPhase.Unknown)))
             .OrderByDescending(x => x.Known).ToList();
         string signature = language + "|" + string.Join(";", maps.Select(x => x.Map.Key + (x.Known ? "+" : "-")))
-            + "|" + string.Join(",", _watched.Order());
+            + "|" + string.Join(",", _order);
         if (signature != _signature)
         {
             _signature = signature;
@@ -118,6 +126,11 @@ public sealed class FieldBossWindow : Window
             Text = loc["FieldBosses.Help"], TextWrapping = TextWrapping.Wrap, Foreground = Muted, FontSize = 12, Margin = new Thickness(18, 14, 14, 8),
         });
 
+        if (BuildOrder(language) is { } order)
+        {
+            _list.Children.Add(order);
+        }
+
         foreach (var (map, known) in maps)
         {
             _list.Children.Add(BuildMap(map, known, language));
@@ -127,6 +140,107 @@ public sealed class FieldBossWindow : Window
         {
             Text = loc["FieldBosses.Credit"], Foreground = Muted, FontSize = 11, Margin = new Thickness(18, 6, 14, 14),
         });
+    }
+
+    /// <summary>
+    /// "My order": the followed bosses as a numbered list the user reorders by dragging a line up or down; the first one is shown first in the footer
+    /// and the timers window (Stacy, 2026-12-06). Shown from two followed bosses on.
+    /// </summary>
+    private UIElement? BuildOrder(string language)
+    {
+        var loc = LocalizationManager.Instance;
+        var known = _order.Select(npc => (Npc: npc, Map: Aion2FieldBosses.Maps.FirstOrDefault(m => m.Bosses.Any(b => b.Npc == npc)))).Where(x => x.Map is not null).ToList();
+        if (known.Count < 2)
+        {
+            return null;
+        }
+
+        var stack = new StackPanel();
+        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Order.Title"], FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
+        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Order.Hint"], TextWrapping = TextWrapping.Wrap, Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 2, 0, 6) });
+
+        for (int i = 0; i < known.Count; i++)
+        {
+            (int npc, FieldBossMap? map) = known[i];
+            FieldBoss boss = map!.Bosses.First(b => b.Npc == npc);
+            var grip = new TextBlock { Text = "⠿", FontSize = 16, Foreground = Muted, Width = 22, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center };
+            var number = new TextBlock { Text = (i + 1).ToString(CultureInfo.InvariantCulture), Foreground = VioletText, FontWeight = FontWeights.SemiBold, Width = 20, VerticalAlignment = VerticalAlignment.Center };
+            var name = new TextBlock { Text = Aion2FieldBosses.DisplayName(map, boss, language), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            var line = new DockPanel { LastChildFill = true };
+            DockPanel.SetDock(grip, Dock.Left);
+            DockPanel.SetDock(number, Dock.Left);
+            line.Children.Add(grip);
+            line.Children.Add(number);
+            line.Children.Add(name);
+            var row = new Border
+            {
+                Child = line, Height = 28, Margin = new Thickness(0, 1, 0, 1), Padding = new Thickness(4, 0, 6, 0), CornerRadius = new CornerRadius(6),
+                Background = CardBack, BorderThickness = new Thickness(0, 2, 0, 0), BorderBrush = Brushes.Transparent, Cursor = Cursors.SizeNS, AllowDrop = true,
+            };
+            Point? start = null;
+            row.PreviewMouseLeftButtonDown += (_, e) => start = e.GetPosition(row);
+            row.PreviewMouseLeftButtonUp += (_, _) => start = null;
+            row.MouseMove += (_, e) =>
+            {
+                if (e.LeftButton == MouseButtonState.Pressed && start is { } from && (e.GetPosition(row) - from).Length > 4)
+                {
+                    start = null;
+                    DragDrop.DoDragDrop(row, new DataObject("forge.boss", npc), DragDropEffects.Move);
+                }
+            };
+            row.DragEnter += (_, e) => row.BorderBrush = VioletText;
+            row.DragLeave += (_, _) => row.BorderBrush = Brushes.Transparent;
+            row.DragOver += (_, e) =>
+            {
+                e.Effects = e.Data.GetDataPresent("forge.boss") ? DragDropEffects.Move : DragDropEffects.None;
+                e.Handled = true;
+            };
+            row.Drop += (_, e) =>
+            {
+                row.BorderBrush = Brushes.Transparent;
+                if (e.Data.GetData("forge.boss") is int moved)
+                {
+                    MoveBefore(moved, npc);
+                }
+
+                e.Handled = true;
+            };
+            stack.Children.Add(row);
+        }
+
+        return new Border { Background = CardBack, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 8), Margin = new Thickness(12, 4, 8, 4), Child = stack };
+    }
+
+    /// <summary>Puts <paramref name="moved"/> just above <paramref name="target"/> in the list, saves it and tells the meter.</summary>
+    private void MoveBefore(int moved, int target)
+    {
+        if (moved == target)
+        {
+            return;
+        }
+
+        MeterSettings settings = MeterSettings.Load();
+        var list = settings.WatchedFieldBosses.ToList();
+        list = Reorder(list, moved, target);
+        settings.WatchedFieldBosses = list;
+        settings.Save();
+        _order = list;
+        _watched = [.. list];
+        WatchedChanged?.Invoke();
+        Tick();
+    }
+
+    /// <summary>The list with <paramref name="moved"/> taken out and put right before <paramref name="target"/> (unchanged if either is missing).</summary>
+    internal static List<int> Reorder(List<int> list, int moved, int target)
+    {
+        if (!list.Contains(moved) || !list.Contains(target) || moved == target)
+        {
+            return list;
+        }
+
+        var result = list.Where(n => n != moved).ToList();
+        result.Insert(result.IndexOf(target), moved);
+        return result;
     }
 
     private UIElement BuildMap(FieldBossMap map, bool known, string language)
@@ -265,6 +379,7 @@ public sealed class FieldBossWindow : Window
 
         settings.WatchedFieldBosses = list;
         settings.Save();
+        _order = list;
         _watched = [.. list];
         WatchedChanged?.Invoke();
         Tick();

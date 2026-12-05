@@ -1,4 +1,4 @@
-using AionDPS.Aion2;
+﻿using AionDPS.Aion2;
 
 namespace AionDPS.Combat;
 
@@ -140,7 +140,11 @@ public static class SelfCheckBossLoot
         var unknown = AionDPS.Schedule.FieldBossTimers.Footer([2101217], t, "fr");
         ok &= Report("unknown watched boss: Unknown, Left null", unknown.Count == 1 && unknown[0].Phase == BossPhase.Unknown && unknown[0].Left is null);
         var ordered = AionDPS.Schedule.FieldBossTimers.Footer([2101217, 2101074], t, "fr");
-        ok &= Report("only the next boss: a known one before an unknown one", ordered.Count == 1 && ordered[0].ShortName == "Gartua");
+        ok &= Report("the list order is the priority: the first watched boss is shown, even an unknown one", ordered.Count == 1 && ordered[0].Phase == BossPhase.Unknown);
+        var reordered = AionDPS.Schedule.FieldBossTimers.Footer([2101074, 2101217], t, "fr");
+        ok &= Report("moved up the list, a known boss comes first", reordered.Count == 1 && reordered[0].ShortName == "Gartua");
+        var three = AionDPS.Schedule.FieldBossTimers.Footer([2101217, 2101074], t, "fr", 3);
+        ok &= Report("three entries follow the list order", three.Count == 2 && three[0].Phase == BossPhase.Unknown && three[1].ShortName == "Gartua");
 
         var r4 = AionDPS.Schedule.FieldBossTimers.Reminders(watched, t.AddMinutes(-4));
         ok &= Report("4 min before: Back=false", r4.Count == 1 && r4[0] is { Back: false, Npc: 2101074 } && r4[0].Respawn == t);

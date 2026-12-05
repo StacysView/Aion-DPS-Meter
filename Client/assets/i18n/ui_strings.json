@@ -154,6 +154,16 @@
     "de": "Bossliste: SkeeveAN (MIT-Lizenz)",
     "fr": "Liste des boss : SkeeveAN (licence MIT)"
   },
+  "FieldBosses.Order.Title": {
+    "en": "My order",
+    "de": "Meine Reihenfolge",
+    "fr": "Mon ordre"
+  },
+  "FieldBosses.Order.Hint": {
+    "en": "Drag a line up or down. The first boss is the one shown first in the overlay and the timers.",
+    "de": "Ziehe eine Zeile nach oben oder unten. Der erste Boss wird im Overlay und bei den Timern zuerst angezeigt.",
+    "fr": "Glisse une ligne vers le haut ou le bas. Le premier boss est celui affiché en premier dans l'overlay et les minuteurs."
+  },
   "FieldBosses.Watch": {
     "en": "Follow this boss in the overlay",
     "de": "Diesen Boss im Overlay verfolgen",
