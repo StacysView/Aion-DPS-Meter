@@ -1595,9 +1595,19 @@
     "fr": "Téléchargement de la version {0}…"
   },
   "Main.UpdateStaged": {
-    "en": "Version {0} ready: it installs by itself at the next start (click = now)",
-    "de": "Version {0} bereit: sie wird beim nächsten Start von selbst installiert (Klick = jetzt)",
-    "fr": "Version {0} prête : elle s'installera toute seule au prochain démarrage (clic = maintenant)"
+    "en": "Version {0} ready: it installs by itself when the meter closes (click = now)",
+    "de": "Version {0} bereit: sie wird beim Schließen des Meters von selbst installiert (Klick = jetzt)",
+    "fr": "Version {0} prête : elle s'installera toute seule à la fermeture du meter (clic = maintenant)"
+  },
+  "Main.UpdateInstalling": {
+    "en": "Updating to version {0}…",
+    "de": "Aktualisierung auf Version {0} …",
+    "fr": "Mise à jour vers la {0}…"
+  },
+  "Main.UpdateInstallingHint": {
+    "en": "The meter closes and opens again by itself in a few seconds.",
+    "de": "Der Meter schließt sich und öffnet sich in wenigen Sekunden von selbst wieder.",
+    "fr": "Le meter se ferme puis se rouvre tout seul dans quelques secondes."
   },
   "Settings.UpdateStaged": {
     "en": "Version {0} already downloaded: it installs by itself the next time the meter starts.",

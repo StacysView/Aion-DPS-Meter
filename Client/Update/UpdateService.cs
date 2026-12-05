@@ -54,6 +54,23 @@ public static class UpdateService
         Manager.DownloadUpdatesAsync(update, progress);
 
     /// <summary>
+    /// The meter is closing and a version is downloaded (Stacy, 2026-12-06: « s'il est fermé, ça installe la mise à jour la plus récente »): the swap
+    /// is handed to Velopack's updater, which waits for this process to end, installs quietly and does NOT relaunch, so the next start is the new version.
+    /// A failure here must never stop the meter from closing.
+    /// </summary>
+    public static void ApplyOnExit(UpdateInfo update)
+    {
+        try
+        {
+            Manager.WaitExitThenApplyUpdates(update, silent: true, restart: false);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // the update still applies at the next start (SetAutoApplyOnStartup)
+        }
+    }
+
+    /// <summary>
     /// Swaps in the downloaded version and relaunches, without Velopack's progress window. This exits the process, so callers must
     /// treat it as the last thing they do -- anything that still needs saving has to be saved
     /// before the call, not after it.

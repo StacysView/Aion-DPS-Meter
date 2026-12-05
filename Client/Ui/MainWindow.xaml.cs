@@ -1920,6 +1920,11 @@ public partial class MainWindow : Window
         _petPanels?.Close();
         _castBar?.CloseBar();
         _timerPanel?.ClosePanel();
+        if (_downloadedUpdate is { } waiting)
+        {
+            UpdateService.ApplyOnExit(waiting); // closed with a version downloaded: it installs now, the next start is the new one
+        }
+
         _source?.Dispose();
         _overlay?.Dispose();
         _trayIcon?.Dispose();
@@ -4438,14 +4443,17 @@ public partial class MainWindow : Window
     private void InstallUpdateAndRestart(VelopackUpdateInfo update)
     {
         PrepareForUpdateRestart();
-        try
+        UpdateNoticeWindow.ShowThen(update.TargetFullRelease.Version.ToString(), () =>
         {
-            UpdateService.ApplyAndRestart(update);
-        }
-        catch (Exception ex)
-        {
-            OverlayUpdateButton.ToolTip = ex.Message;
-        }
+            try
+            {
+                UpdateService.ApplyAndRestart(update);
+            }
+            catch (Exception ex)
+            {
+                OverlayUpdateButton.ToolTip = ex.Message;
+            }
+        });
     }
 
     /// <summary>

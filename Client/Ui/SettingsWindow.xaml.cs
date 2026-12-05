@@ -404,7 +404,17 @@ public partial class SettingsWindow : Window
             AionDPS.Update.UpdateService.StagedVersion = version;
             UpdateStatusLine.Text = string.Format(loc["Settings.Update.Installing"], version);
             BeforeUpdateRestart?.Invoke();
-            AionDPS.Update.UpdateService.ApplyAndRestart(update);
+            UpdateNoticeWindow.ShowThen(version, () =>
+            {
+                try
+                {
+                    AionDPS.Update.UpdateService.ApplyAndRestart(update);
+                }
+                catch (Exception ex)
+                {
+                    UpdateStatusLine.Text = string.Format(loc["Settings.Update.Failed"], ex.Message);
+                }
+            });
         }
         catch (Exception ex)
         {
