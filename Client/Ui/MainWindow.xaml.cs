@@ -733,8 +733,22 @@ public partial class MainWindow : Window
             MeterSettings onDisk = MeterSettings.Load();
             onDisk.PetPanelsLocked = onDisk.TargetPowerLocked = onDisk.BossCastBarLocked = locked;
             onDisk.Save();
-            ApplyPetPanels(onDisk);
-            ApplyCastBar(onDisk);
+            // While arranging, EVERY window is there, even the ones switched off (Stacy, 2026-12-05: « tout, même ce qui n'est pas
+            // activé »); only this copy turns them on, the file keeps the switches, and "Done" puts the real ones back.
+            MeterSettings shown = onDisk;
+            if (!locked)
+            {
+                shown = MeterSettings.Load();
+                shown.SetPanels(new OverlayPanels(true, shown.EffectivePanels().PetDots, true));
+                shown.BossCastBar = true;
+                shown.TargetPower = true;
+                shown.HealWindow = true;
+                shown.TakenWindow = true;
+            }
+
+            ApplyPetPanels(shown);
+            ApplyCastBar(shown);
+            SyncSideWindows(shown);
         }
 
         PetPanelWindow.SnapGrid = ArrangeWindow.Grid;
@@ -781,7 +795,8 @@ public partial class MainWindow : Window
     private void ApplyTimerPanel(MeterSettings settings)
     {
         _timerPlace = settings.TimerPlace;
-        if (Headless || settings.TimerPlace != "Window")
+        // While the screen is arranged the timer window is there to be placed, whatever the place chosen (Stacy, 2026-12-05).
+        if (Headless || (settings.TimerPlace != "Window" && _arrange is null))
         {
             _timerPanel?.ClosePanel();
             _timerPanel = null;
@@ -2349,9 +2364,14 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void SaveSideWindow(bool heal, ModeWindow window, bool keepOn)
+    private void SaveSideWindow(bool heal, ModeWindow window, bool keepOn)
     {
         MeterSettings settings = MeterSettings.Load();
+        if (_arrange is not null && keepOn)
+        {
+            keepOn = heal ? settings.HealWindow : settings.TakenWindow; // shown only to be placed: moving it does not switch it on
+        }
+
         if (heal)
         {
             settings.HealWindow = keepOn;

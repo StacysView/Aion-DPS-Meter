@@ -4510,5 +4510,35 @@
     "pl": "✓ Zapisano",
     "tr": "✓ Kaydedildi",
     "zh": "✓ 已保存"
+  },
+  "Recap.Max": {
+    "en": "Max",
+    "de": "Max",
+    "fr": "Max",
+    "es": "Máx",
+    "ru": "Макс",
+    "pl": "Maks",
+    "tr": "Maks",
+    "zh": "全部"
+  },
+  "Recap.Forget": {
+    "en": "Remove this character",
+    "de": "Diesen Charakter entfernen",
+    "fr": "Retirer ce personnage",
+    "es": "Quitar este personaje",
+    "ru": "Убрать персонажа",
+    "pl": "Usuń tę postać",
+    "tr": "Bu karakteri kaldır",
+    "zh": "移除此角色"
+  },
+  "Recap.ForgetAsk": {
+    "en": "Remove {0} from the recap?\n\nIt comes back if you log in with it again.",
+    "de": "{0} aus der Übersicht entfernen?\n\nEr kommt zurück, wenn du dich wieder mit ihm einloggst.",
+    "fr": "Retirer {0} du récap ?\n\nIl reviendra si tu te reconnectes avec.",
+    "es": "¿Quitar {0} del resumen?\n\nVolverá si vuelves a entrar con él.",
+    "ru": "Убрать {0} из сводки?\n\nПерсонаж вернётся, если снова зайти за него.",
+    "pl": "Usunąć {0} z podsumowania?\n\nWróci, jeśli znów się nim zalogujesz.",
+    "tr": "{0} özetten kaldırılsın mı?\n\nOnunla tekrar girersen geri gelir.",
+    "zh": "从汇总中移除 {0}？\n\n再次登录该角色时会重新出现。"
   }
 }

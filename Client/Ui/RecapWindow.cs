@@ -246,6 +246,30 @@ public sealed class RecapWindow : Window
             bool online = Aion2Tickets.CurrentName == name;
             var lines = new StackPanel();
             var top = new DockPanel();
+            // remove a deleted or old alt from the list (Stacy, 2026-12-05); shown on hover, asks first
+            TextBlock forget = Text("✕", "Brush.Dim", 11.5);
+            forget.Margin = new Thickness(6, 0, 0, 0);
+            forget.VerticalAlignment = VerticalAlignment.Center;
+            forget.Cursor = Cursors.Hand;
+            forget.Visibility = Visibility.Hidden;
+            forget.ToolTip = loc["Recap.Forget"];
+            forget.MouseEnter += (_, _) => forget.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Heading");
+            forget.MouseLeave += (_, _) => forget.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Dim");
+            forget.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                if (MessageBox.Show(this, string.Format(_culture, loc["Recap.ForgetAsk"], name), loc["Recap.Forget"], MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
+                    if (_selected == name)
+                    {
+                        _selected = null;
+                    }
+
+                    Aion2Tickets.Forget(name);
+                }
+            };
+            DockPanel.SetDock(forget, Dock.Right);
+            top.Children.Add(forget);
             if (online)
             {
                 var dot = new Ellipse { Width = 7, Height = 7, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = loc["Recap.Online"] };
@@ -309,6 +333,8 @@ public sealed class RecapWindow : Window
             }
 
             var holder = new Grid { Margin = new Thickness(10, 0, 10, 4) };
+            holder.MouseEnter += (_, _) => forget.Visibility = Visibility.Visible;
+            holder.MouseLeave += (_, _) => forget.Visibility = Visibility.Hidden;
             holder.Children.Add(card);
             if (chosen)
             {
@@ -499,7 +525,7 @@ public sealed class RecapWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(92) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(62) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
         return grid;
     }
 
@@ -574,6 +600,8 @@ public sealed class RecapWindow : Window
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         buttons.Children.Add(StepButton("−", () => step(-1), count > 0));
         buttons.Children.Add(StepButton("+", () => step(+1), count < cap));
+        // all at once (Stacy, 2026-12-05: « cliquer 12 fois sur le bouton plus, c'est lassant »)
+        buttons.Children.Add(StepButton(LocalizationManager.Instance["Recap.Max"], () => step(cap - count), count < cap, 46));
         Place(grid, buttons, row, 4);
     }
 
@@ -679,12 +707,12 @@ public sealed class RecapWindow : Window
         return holder;
     }
 
-    private static UIElement StepButton(string glyph, Action action, bool enabled)
+    private static UIElement StepButton(string glyph, Action action, bool enabled, double width = 24)
     {
-        var text = Text(glyph, enabled ? "Brush.Body" : "Brush.Faint", 13, bold: true);
+        var text = Text(glyph, enabled ? "Brush.Body" : "Brush.Faint", glyph.Length > 1 ? 11.5 : 13, bold: true);
         text.HorizontalAlignment = HorizontalAlignment.Center;
-        text.Margin = new Thickness(0, -2, 0, 0);
-        var button = new Border { Width = 24, Height = 22, CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), Margin = new Thickness(4, 0, 0, 0), Child = text };
+        text.Margin = new Thickness(0, glyph.Length > 1 ? 1 : -2, 0, 0);
+        var button = new Border { Width = width, Height = 22, CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), Margin = new Thickness(4, 0, 0, 0), Child = text };
         button.SetResourceReference(Border.BackgroundProperty, "Brush.Button");
         button.SetResourceReference(Border.BorderBrushProperty, "Brush.ButtonEdge");
         if (enabled)

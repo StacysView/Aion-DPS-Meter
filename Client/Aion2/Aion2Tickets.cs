@@ -164,6 +164,24 @@ public static class Aion2Tickets
         }
     }
 
+    /// <summary>Removes one character from the list (Stacy, 2026-12-05: « pouvoir supprimer des personnages »): a deleted or old alt.
+    /// Logging in with it again brings it back.</summary>
+    public static void Forget(string name)
+    {
+        lock (Gate)
+        {
+            if (!Characters.Remove(name))
+            {
+                return;
+            }
+
+            _dirty = true;
+        }
+
+        Flush(force: true);
+        Changed?.Invoke();
+    }
+
     /// <summary>Forget everything (a test, a replay).</summary>
     public static void Reset()
     {
