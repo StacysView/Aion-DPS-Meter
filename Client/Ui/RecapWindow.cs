@@ -41,6 +41,8 @@ public sealed class RecapWindow : Window
     private readonly Grid _root = new();
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(30) };
     private string? _selected;
+    private bool _overview;
+    private OverviewSort _sort = OverviewSort.Priority;
     private bool _premium = true;
     private CultureInfo _culture = CultureInfo.CurrentCulture;
 
@@ -149,6 +151,17 @@ public sealed class RecapWindow : Window
         }
     }
 
+    /// <summary>Opens on the global view (the preview harness).</summary>
+    public bool ShowOverview
+    {
+        get => _overview;
+        set
+        {
+            _overview = value;
+            Refresh();
+        }
+    }
+
     private void OnDataChanged() => Dispatcher.BeginInvoke(new Action(Refresh));
 
     private void Refresh()
@@ -186,6 +199,13 @@ public sealed class RecapWindow : Window
         RenderCharacters(all);
         double offset = _bodyScroll.VerticalOffset;
         _body.Children.Clear();
+        if (_overview && all.Count > 0)
+        {
+            RenderOverview(all, now);
+            _bodyScroll.ScrollToVerticalOffset(offset);
+            return;
+        }
+
         TicketCharacter? character = all.FirstOrDefault(c => c.Name == _selected);
         if (character is null)
         {
@@ -265,10 +285,15 @@ public sealed class RecapWindow : Window
     {
         LocalizationManager loc = LocalizationManager.Instance;
         _characters.Children.Clear();
+        if (all.Count > 0)
+        {
+            _characters.Children.Add(OverviewEntry(all.Count));
+        }
+
         foreach (TicketCharacter c in all)
         {
             string name = c.Name;
-            bool chosen = name == _selected;
+            bool chosen = !_overview && name == _selected;
             bool online = Aion2Tickets.CurrentName == name;
             var lines = new StackPanel();
             var top = new DockPanel();
@@ -372,10 +397,237 @@ public sealed class RecapWindow : Window
             holder.MouseLeftButtonUp += (_, _) =>
             {
                 _selected = name;
+                _overview = false;
                 Render();
             };
             _characters.Children.Add(holder);
         }
+    }
+
+    // ---- the global view ----
+
+    /// <summary>The "Global view" entry at the top of the character list.</summary>
+    private UIElement OverviewEntry(int characters)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+        var line = new DockPanel();
+        if (ForgeImage("anvil.png", 18) is { } anvil)
+        {
+            anvil.Margin = new Thickness(0, 0, 7, 0);
+            DockPanel.SetDock(anvil, Dock.Left);
+            line.Children.Add(anvil);
+        }
+
+        var texts = new StackPanel();
+        texts.Children.Add(Text(loc["Recap.Overview"], _overview ? "Brush.Heading" : "Brush.BodySoft", 13, bold: true));
+        TextBlock sub = Text(string.Format(_culture, loc["Recap.OverviewSub"], characters), "Brush.Muted", 11.5);
+        sub.Margin = new Thickness(0, 2, 0, 0);
+        texts.Children.Add(sub);
+        line.Children.Add(texts);
+        var card = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 9, 12, 9), Child = line, Cursor = Cursors.Hand, Background = Brushes.Transparent };
+        if (_overview)
+        {
+            card.SetResourceReference(Border.BackgroundProperty, "Brush.BrandNav");
+        }
+        else
+        {
+            card.MouseEnter += (_, _) => card.Background = new SolidColorBrush(Color.FromArgb(0x12, 0xFF, 0xFF, 0xFF));
+            card.MouseLeave += (_, _) => card.Background = Brushes.Transparent;
+        }
+
+        var holder = new Grid { Margin = new Thickness(10, 0, 10, 10) };
+        holder.Children.Add(card);
+        if (_overview)
+        {
+            var mark = new Border { Width = 3, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 10) };
+            mark.SetResourceReference(Border.BackgroundProperty, "Brush.Brand");
+            holder.Children.Add(mark);
+        }
+
+        holder.MouseLeftButtonUp += (_, _) =>
+        {
+            _overview = true;
+            // the table needs room: the window widens once, never past the screen
+            double wanted = Math.Min(1080, SystemParameters.WorkArea.Width - 40);
+            if (Width < wanted)
+            {
+                Width = wanted;
+            }
+
+            Render();
+        };
+        return holder;
+    }
+
+    /// <summary>Every character on one line, sorted to tell which one to play first (Stacy, 2026-12-05).</summary>
+    private void RenderOverview(IReadOnlyList<TicketCharacter> all, DateTime now)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+        IReadOnlyList<OverviewRow> rows = RecapOverview.Sort(all.Select(c => RecapOverview.For(c, now)), _sort);
+        IReadOnlyList<OverviewRow> priority = RecapOverview.Sort(rows, OverviewSort.Priority);
+        _name.Text = loc["Recap.Overview"];
+        _name.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Heading");
+        _sub.Text = string.Format(_culture, loc["Recap.OverviewSub"], rows.Count);
+        _headIcon.Source = ForgeImage("anvil.png", 46)?.Source;
+        _headIcon.Visibility = _headIcon.Source is null ? Visibility.Collapsed : Visibility.Visible;
+        _pill.Visibility = Visibility.Collapsed;
+
+        // who to play first
+        OverviewRow first = priority[0];
+        var top = new StackPanel();
+        var headline = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var star = new System.Windows.Documents.Run("★  ") { Foreground = new SolidColorBrush(Color.FromRgb(0xF0, 0xB8, 0x40)) };
+        var label = new System.Windows.Documents.Run(loc["Recap.OverviewFirst"] + " ");
+        label.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.Label");
+        var who = new System.Windows.Documents.Run(first.Name) { FontWeight = FontWeights.SemiBold };
+        string? firstClass = Aion2.Protocol.Aion2SkillNames.ClassFromCode(first.ClassCode);
+        if (firstClass is not null)
+        {
+            who.Foreground = ClassColors.For(firstClass);
+        }
+        else
+        {
+            who.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.Heading");
+        }
+
+        headline.Inlines.Add(star);
+        headline.Inlines.Add(label);
+        headline.Inlines.Add(who);
+        headline.SetResourceReference(TextBlock.FontSizeProperty, ThemeManager.FontKey(15));
+        top.Children.Add(headline);
+        string why = first.EnergyKnown
+            ? string.Format(_culture, loc["Recap.OverviewWhy"], first.Energy.ToString("N0", _culture), first.EnergyCap.ToString("N0", _culture), first.Todo)
+            : string.Format(_culture, loc["Recap.OverviewWhyTodo"], first.Todo);
+        TextBlock reason = Text(why, "Brush.Muted", 12);
+        reason.Margin = new Thickness(22, 3, 0, 0);
+        top.Children.Add(reason);
+        _body.Children.Add(Card(top, Color.FromRgb(0xF0, 0xB8, 0x40)));
+
+        // the sort buttons
+        var sorts = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2, 0, 0, 10) };
+        TextBlock sortLabel = Text(loc["Recap.SortBy"], "Brush.Dim", 12);
+        sortLabel.Margin = new Thickness(0, 0, 8, 0);
+        sorts.Children.Add(sortLabel);
+        foreach ((OverviewSort sort, string key) in new[] { (OverviewSort.Priority, "Recap.SortPriority"), (OverviewSort.Energy, "Recap.SortEnergy"), (OverviewSort.Todo, "Recap.SortTodo") })
+        {
+            bool on = _sort == sort;
+            TextBlock text = Text(loc[key], on ? "Brush.BrandText" : "Brush.Label", 12, bold: on);
+            var chip = new Border { CornerRadius = new CornerRadius(11), Padding = new Thickness(12, 3, 12, 4), Margin = new Thickness(0, 0, 6, 0), BorderThickness = new Thickness(1), Child = text, Cursor = Cursors.Hand };
+            chip.SetResourceReference(Border.BackgroundProperty, on ? "Brush.BrandSelect" : "Brush.Button");
+            chip.SetResourceReference(Border.BorderBrushProperty, on ? "Brush.BrandEdge" : "Brush.ButtonEdge");
+            chip.MouseLeftButtonUp += (_, _) =>
+            {
+                _sort = sort;
+                Render();
+            };
+            sorts.Children.Add(chip);
+        }
+
+        _body.Children.Add(sorts);
+
+        // the table
+        var grid = new Grid();
+        double[] widths = { 26, -1, 150, 64, 52, 56, 56, 50, 56, 52, 58 };
+        foreach (double w in widths)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = w < 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(w) });
+        }
+
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(26) });
+        string[] heads = { "", loc["Recap.ColCharacter"], loc["Recap.ColEnergy"], loc["Recap.ColCharged"], loc["Recap.ColShugo"], loc["Recap.ColNightmare"],
+            loc["Recap.ColInvasion"], loc["Recap.ColAscension"], loc["Recap.ColDungeon"], loc["Recap.ColTasks"], loc["Recap.ColTodo"] };
+        for (int col = 1; col < heads.Length; col++)
+        {
+            TextBlock head = Text(heads[col], "Brush.Dim", 11, bold: true);
+            head.HorizontalAlignment = col <= 2 ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            head.TextTrimming = TextTrimming.CharacterEllipsis;
+            Place(grid, head, 0, col);
+        }
+
+        foreach (OverviewRow row in rows)
+        {
+            int r = grid.RowDefinitions.Count;
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(40) });
+            string name = row.Name;
+            var hover = new Border { CornerRadius = new CornerRadius(6), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = loc["Recap.OverviewOpen"] };
+            Grid.SetColumnSpan(hover, widths.Length);
+            hover.MouseEnter += (_, _) => hover.Background = new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
+            hover.MouseLeave += (_, _) => hover.Background = Brushes.Transparent;
+            hover.MouseLeftButtonUp += (_, _) =>
+            {
+                _selected = name;
+                _overview = false;
+                Render();
+            };
+            Place(grid, hover, r, 0);
+
+            string? className = Aion2.Protocol.Aion2SkillNames.ClassFromCode(row.ClassCode);
+            if (className is not null && new ClassIconConverter().Convert(className, typeof(ImageSource), null, _culture) is ImageSource icon)
+            {
+                Place(grid, new Image { Source = icon, Width = 20, Height = 20, IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left }, r, 0);
+            }
+
+            var who2 = new StackPanel { IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center };
+            TextBlock title = Text(name, "Brush.Heading", 13, bold: true);
+            title.TextTrimming = TextTrimming.CharacterEllipsis;
+            if (className is not null)
+            {
+                title.Foreground = ClassColors.For(className);
+            }
+
+            who2.Children.Add(title);
+            if (row.Level > 0)
+            {
+                who2.Children.Add(Text(string.Format(_culture, loc["Recap.Level"], row.Level), "Brush.Dim", 11));
+            }
+
+            Place(grid, who2, r, 1);
+
+            // basic energy: bar + number
+            var energy = new StackPanel { IsHitTestVisible = false, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
+            TextBlock amount = Text(row.EnergyKnown ? $"{row.Energy.ToString("N0", _culture)} / {row.EnergyCap.ToString("N0", _culture)}" : "—",
+                row.EnergyShare >= 0.9 ? "Brush.Heading" : "Brush.Body", 12, bold: row.EnergyShare >= 0.9);
+            energy.Children.Add(amount);
+            energy.Children.Add(Bar(row.Energy, row.EnergyCap));
+            Place(grid, energy, r, 2);
+
+            Place(grid, Cell(row.EnergyKnown ? row.Charged : null, quiet: true), r, 3);
+            Place(grid, Cell(row.Shugo), r, 4);
+            Place(grid, Cell(row.Nightmare), r, 5);
+            Place(grid, Cell(row.Invasion), r, 6);
+            Place(grid, Cell(row.Ascension), r, 7);
+            Place(grid, Cell(row.Dungeon), r, 8);
+            TextBlock tasks = Text(row.MissionsDone is int done ? $"{done}/{Aion2Tickets.MissionsPerDay}" : "—",
+                row.MissionsDone is int d2 && d2 < Aion2Tickets.MissionsPerDay ? "Brush.Body" : "Brush.Faint", 12.5);
+            tasks.HorizontalAlignment = HorizontalAlignment.Right;
+            tasks.IsHitTestVisible = false;
+            Place(grid, tasks, r, 9);
+            TextBlock todo = Text((row.Estimated ? "~" : "") + row.Todo.ToString(_culture), row.Todo > 0 ? "Brush.Heading" : "Brush.Faint", 14, bold: true);
+            todo.HorizontalAlignment = HorizontalAlignment.Right;
+            todo.IsHitTestVisible = false;
+            if (row.Estimated)
+            {
+                todo.ToolTip = loc["Recap.Note"];
+            }
+
+            Place(grid, todo, r, 10);
+        }
+
+        var tableStack = new StackPanel();
+        tableStack.Children.Add(grid);
+        TextBlock hint = Text(loc["Recap.OverviewOpen"], "Brush.Faint", 11);
+        hint.Margin = new Thickness(26, 8, 0, 0);
+        tableStack.Children.Add(hint);
+        _body.Children.Add(Card(tableStack));
+    }
+
+    /// <summary>A number of the table: what is left (bold), 0 (faint), unknown or locked ("—").</summary>
+    private TextBlock Cell(int? value, bool quiet = false)
+    {
+        TextBlock cell = Text(value is int v ? v.ToString("N0", _culture) : "—", value is > 0 ? (quiet ? "Brush.Body" : "Brush.Heading") : "Brush.Faint", 13, bold: value is > 0 && !quiet);
+        cell.HorizontalAlignment = HorizontalAlignment.Right;
+        cell.IsHitTestVisible = false;
+        return cell;
     }
 
     // ---- the cards ----

@@ -4540,5 +4540,205 @@
     "pl": "Usunąć {0} z podsumowania?\n\nWróci, jeśli znów się nim zalogujesz.",
     "tr": "{0} özetten kaldırılsın mı?\n\nOnunla tekrar girersen geri gelir.",
     "zh": "从汇总中移除 {0}？\n\n再次登录该角色时会重新出现。"
+  },
+  "Recap.Overview": {
+    "en": "Global view",
+    "de": "Gesamtansicht",
+    "fr": "Vue globale",
+    "es": "Vista global",
+    "ru": "Общий вид",
+    "pl": "Widok ogólny",
+    "tr": "Genel görünüm",
+    "zh": "总览"
+  },
+  "Recap.OverviewSub": {
+    "en": "{0} characters",
+    "de": "{0} Charaktere",
+    "fr": "{0} personnages",
+    "es": "{0} personajes",
+    "ru": "Персонажей: {0}",
+    "pl": "Postacie: {0}",
+    "tr": "{0} karakter",
+    "zh": "{0} 个角色"
+  },
+  "Recap.OverviewFirst": {
+    "en": "Play first:",
+    "de": "Zuerst spielen:",
+    "fr": "À jouer d'abord :",
+    "es": "Juega primero:",
+    "ru": "Играть первым:",
+    "pl": "Zagraj najpierw:",
+    "tr": "Önce oyna:",
+    "zh": "优先游玩："
+  },
+  "Recap.OverviewWhy": {
+    "en": "Odyle energy {0} / {1} · {2} left to do",
+    "de": "Odyle-Energie {0} / {1} · noch {2} zu tun",
+    "fr": "Énergie Od {0} / {1} · {2} choses à faire",
+    "es": "Energía Od {0} / {1} · {2} por hacer",
+    "ru": "Энергия Од {0} / {1} · осталось {2}",
+    "pl": "Energia Od {0} / {1} · zostało {2}",
+    "tr": "Od enerjisi {0} / {1} · {2} yapılacak",
+    "zh": "奥德能量 {0} / {1} · 还剩 {2} 项"
+  },
+  "Recap.OverviewWhyTodo": {
+    "en": "{0} left to do",
+    "de": "noch {0} zu tun",
+    "fr": "{0} choses à faire",
+    "es": "{0} por hacer",
+    "ru": "осталось {0}",
+    "pl": "zostało {0}",
+    "tr": "{0} yapılacak",
+    "zh": "还剩 {0} 项"
+  },
+  "Recap.OverviewOpen": {
+    "en": "Click a character to open its page.",
+    "de": "Klicke auf einen Charakter, um seine Seite zu öffnen.",
+    "fr": "Clique sur un personnage pour ouvrir sa fiche.",
+    "es": "Haz clic en un personaje para abrir su ficha.",
+    "ru": "Нажми на персонажа, чтобы открыть его страницу.",
+    "pl": "Kliknij postać, aby otworzyć jej kartę.",
+    "tr": "Sayfasını açmak için bir karaktere tıkla.",
+    "zh": "点击角色打开其页面。"
+  },
+  "Recap.SortBy": {
+    "en": "Sort:",
+    "de": "Sortieren:",
+    "fr": "Trier :",
+    "es": "Ordenar:",
+    "ru": "Сортировка:",
+    "pl": "Sortuj:",
+    "tr": "Sırala:",
+    "zh": "排序："
+  },
+  "Recap.SortPriority": {
+    "en": "Priority",
+    "de": "Priorität",
+    "fr": "Priorité",
+    "es": "Prioridad",
+    "ru": "Приоритет",
+    "pl": "Priorytet",
+    "tr": "Öncelik",
+    "zh": "优先"
+  },
+  "Recap.SortEnergy": {
+    "en": "Energy",
+    "de": "Energie",
+    "fr": "Énergie",
+    "es": "Energía",
+    "ru": "Энергия",
+    "pl": "Energia",
+    "tr": "Enerji",
+    "zh": "能量"
+  },
+  "Recap.SortTodo": {
+    "en": "Left to do",
+    "de": "Zu tun",
+    "fr": "À faire",
+    "es": "Por hacer",
+    "ru": "Осталось",
+    "pl": "Do zrobienia",
+    "tr": "Yapılacak",
+    "zh": "待做"
+  },
+  "Recap.ColCharacter": {
+    "en": "Character",
+    "de": "Charakter",
+    "fr": "Personnage",
+    "es": "Personaje",
+    "ru": "Персонаж",
+    "pl": "Postać",
+    "tr": "Karakter",
+    "zh": "角色"
+  },
+  "Recap.ColEnergy": {
+    "en": "Odyle energy",
+    "de": "Odyle-Energie",
+    "fr": "Énergie Od",
+    "es": "Energía Od",
+    "ru": "Энергия Од",
+    "pl": "Energia Od",
+    "tr": "Od enerjisi",
+    "zh": "奥德能量"
+  },
+  "Recap.ColCharged": {
+    "en": "Charged",
+    "de": "Geladen",
+    "fr": "Rech.",
+    "es": "Carg.",
+    "ru": "Заряж.",
+    "pl": "Doład.",
+    "tr": "Şarj",
+    "zh": "充能"
+  },
+  "Recap.ColShugo": {
+    "en": "Shugo",
+    "de": "Shugo",
+    "fr": "Shugo",
+    "es": "Shugo",
+    "ru": "Шуго",
+    "pl": "Shugo",
+    "tr": "Shugo",
+    "zh": "修果"
+  },
+  "Recap.ColNightmare": {
+    "en": "Nightm.",
+    "de": "Albtr.",
+    "fr": "Cauch.",
+    "es": "Pesad.",
+    "ru": "Кошм.",
+    "pl": "Koszm.",
+    "tr": "Kâbus",
+    "zh": "噩梦"
+  },
+  "Recap.ColInvasion": {
+    "en": "Invas.",
+    "de": "Invas.",
+    "fr": "Invas.",
+    "es": "Invas.",
+    "ru": "Вторж.",
+    "pl": "Inwaz.",
+    "tr": "İstila",
+    "zh": "入侵"
+  },
+  "Recap.ColAscension": {
+    "en": "Ascen.",
+    "de": "Erwach.",
+    "fr": "Éveil",
+    "es": "Despert.",
+    "ru": "Пробуж.",
+    "pl": "Przebudz.",
+    "tr": "Uyanış",
+    "zh": "觉醒"
+  },
+  "Recap.ColDungeon": {
+    "en": "Dungeon",
+    "de": "Dungeon",
+    "fr": "Donjon",
+    "es": "Mazmorra",
+    "ru": "Подзем.",
+    "pl": "Loch",
+    "tr": "Zindan",
+    "zh": "副本"
+  },
+  "Recap.ColTasks": {
+    "en": "Tasks",
+    "de": "Aufg.",
+    "fr": "Tâches",
+    "es": "Tareas",
+    "ru": "Задания",
+    "pl": "Zadania",
+    "tr": "Görev",
+    "zh": "任务"
+  },
+  "Recap.ColTodo": {
+    "en": "Left",
+    "de": "Offen",
+    "fr": "À faire",
+    "es": "Faltan",
+    "ru": "Осталось",
+    "pl": "Zostało",
+    "tr": "Kalan",
+    "zh": "剩余"
   }
 }

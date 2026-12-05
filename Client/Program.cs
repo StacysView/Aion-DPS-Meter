@@ -287,15 +287,28 @@ internal static class Program
             Ui.ThemeManager.Apply(app, null, null);
             Aion2.Aion2Tickets.Reset();
             DateTime at = DateTime.UtcNow;
-            foreach ((string who, int level, int cls, int hoursAgo) in new[] { ("Kayzia", 40, 9, 48), ("Azaede", 52, 25, 5), ("Boulenbouche", 55, 30, 0) })
+            foreach ((string who, int level, int cls, int hoursAgo, int energy, int shugo, int nightmare, int invasion, int missions) in new[]
+            {
+                ("Kayzia", 40, 9, 48, 210, 0, 0, 0, 5), ("Mahérann", 55, 21, 3, 600, 4, 3, 2, 2), ("Azaede", 52, 25, 5, 810, 3, 2, 1, 1), ("Boulenbouche", 55, 30, 0, 420, 1, 0, 1, 3),
+            })
             {
                 DateTime when = at.AddHours(-hoursAgo);
-                Aion2.Aion2Tickets.ReceiveList([new Aion2.TicketReading(Aion2.Aion2Tickets.OdyleId, new Aion2.TicketValue(420, 1350, 0)), new Aion2.TicketReading(1, new Aion2.TicketValue(1, 0, 0))], when);
+                Aion2.Aion2Tickets.ReceiveList([
+                    new Aion2.TicketReading(Aion2.Aion2Tickets.OdyleId, new Aion2.TicketValue(energy, 1350, 0)),
+                    new Aion2.TicketReading(1, new Aion2.TicketValue(shugo, 0, 0)), new Aion2.TicketReading(4, new Aion2.TicketValue(nightmare, 0, 0)),
+                    new Aion2.TicketReading(8, new Aion2.TicketValue(invasion, 0, 0)), new Aion2.TicketReading(80000001, new Aion2.TicketValue(2, 0, 0)),
+                    new Aion2.TicketReading(101, new Aion2.TicketValue(6, 0, 0)),
+                ], when);
                 Aion2.Aion2Tickets.NoteCharacter(who, 2001, when.AddSeconds(2), level, cls);
             }
 
             var recap = new Ui.RecapWindow { Left = -20000, Top = 0, ShowActivated = false };
             recap.SelectedCharacter = "Boulenbouche";
+            if (args.Length > 2 && args[2] == "overview")
+            {
+                recap.Width = 1080;
+                recap.ShowOverview = true;
+            }
             recap.Show();
             var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
             timer.Tick += (_, _) =>
