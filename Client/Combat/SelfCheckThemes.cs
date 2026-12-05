@@ -68,7 +68,7 @@ public static class SelfCheckThemes
         Console.WriteLine($"  -> overlay background from the theme's colours at the set opacity, Dark unchanged: {overlay}");
 
         // Each variant really differs from Dark (a theme that changes nothing is the bug of 2026-10-16).
-        bool distinct = ThemeManager.Themes.Where(t => t is not ("Auto" or "Dark" or "Halloween")).All(t =>
+        bool distinct = ThemeManager.Themes.Where(t => t is not ("Auto" or "Dark" or "Halloween" or "Christmas")).All(t => // Halloween and Christmas: a decor over Dark's colours
             !Equals(ThemeManager.Load(t)["Color.Brand"], dark["Color.Brand"]) && !Equals(ThemeManager.Load(t)["Color.SurfaceTop"], dark["Color.SurfaceTop"]));
         Console.WriteLine($"  -> every other theme has its own surfaces and brand colour: {distinct}");
         // The Auto theme (Stacy, 2026-10-29) lets the dates choose - Winter from 2 November to 1 December, Halloween from 20 October to 1 November, else the dark one -
