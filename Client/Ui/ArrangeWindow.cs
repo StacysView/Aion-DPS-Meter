@@ -35,7 +35,6 @@ internal sealed class ArrangeWindow : Window
 
     public ArrangeWindow(Window meter, Action placeAlert, IReadOnlyList<(string Label, bool On, Action<bool> Set)> toggles)
     {
-        LocalizationManager loc = LocalizationManager.Instance;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         ResizeMode = ResizeMode.NoResize;
@@ -51,52 +50,7 @@ internal sealed class ArrangeWindow : Window
         Height = screen.Bounds.Height / dpi.DpiScaleY;
 
         Background = GridBrush();
-
-        var title = new TextBlock { Text = loc["Settings.Arrange.Title"], FontSize = 17, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
-        var hint = new TextBlock
-        {
-            Text = loc["Settings.Arrange.Drag"], FontSize = 12.5, Foreground = new SolidColorBrush(Color.FromRgb(0xC8, 0xD2, 0xDC)),
-            TextWrapping = TextWrapping.Wrap, MaxWidth = 460, Margin = new Thickness(0, 4, 0, 10), TextAlignment = TextAlignment.Center,
-        };
-        var alert = new Button { Content = loc["Settings.AlertPlace.Button"], Padding = new Thickness(14, 5, 14, 5), Margin = new Thickness(0, 0, 8, 0), Cursor = Cursors.Hand };
-        var done = new Button
-        {
-            Content = loc["Settings.Arrange.Done"], Padding = new Thickness(18, 5, 18, 5), Cursor = Cursors.Hand, FontWeight = FontWeights.SemiBold,
-            Background = new SolidColorBrush(Color.FromRgb(0x7B, 0x5C, 0xF0)), Foreground = Brushes.White, BorderThickness = new Thickness(0),
-        };
-        alert.Click += (_, _) => placeAlert();
-        done.Click += (_, _) => Close();
-        // the list of windows: tick = shown (and kept on), untick = hidden, to see the final look
-        var list = new UniformGrid { Columns = 2, Margin = new Thickness(0, 0, 0, 12), HorizontalAlignment = HorizontalAlignment.Center };
-        foreach ((string label, bool on, Action<bool> set) in toggles)
-        {
-            var box = new CheckBox { Content = label, IsChecked = on, Margin = new Thickness(10, 3, 18, 3), Foreground = Brushes.White, Cursor = Cursors.Hand, FontSize = 12.5 };
-            box.Checked += (_, _) => set(true);
-            box.Unchecked += (_, _) => set(false);
-            list.Children.Add(box);
-        }
-
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-        buttons.Children.Add(alert);
-        buttons.Children.Add(done);
-        var card = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-        title.HorizontalAlignment = HorizontalAlignment.Center;
-        card.Children.Add(title);
-        card.Children.Add(hint);
-        card.Children.Add(list);
-        card.Children.Add(buttons);
-        Content = new Border
-        {
-            Child = card,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 40, 0, 0),
-            Padding = new Thickness(22, 14, 22, 14),
-            CornerRadius = new CornerRadius(12),
-            Background = new SolidColorBrush(Color.FromArgb(0xEE, 0x14, 0x1C, 0x24)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x7B, 0x5C, 0xF0)),
-            BorderThickness = new Thickness(1),
-        };
+        Content = BuildCard(toggles, placeAlert, Close);
 
         KeyDown += (_, e) =>
         {
@@ -109,8 +63,88 @@ internal sealed class ArrangeWindow : Window
         Closed += (_, _) => IsOpen = false;
     }
 
+    /// <summary>
+    /// The card on top of the grid: title and hint, one switch line per window that can be shown or hidden (on = shown and kept on, off =
+    /// hidden, to see the final look; a change applies at once), then the alert placement and "Done". Colours are theme brushes.
+    /// Built apart from the window so the off-screen picture (arrange-shot) draws the very same card.
+    /// </summary>
+    internal static Border BuildCard(IReadOnlyList<(string Label, bool On, Action<bool> Set)> toggles, Action placeAlert, Action close)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+
+        var title = new TextBlock { Text = loc["Settings.Arrange.Title"], FontSize = 18, FontWeight = FontWeights.SemiBold };
+        title.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Heading");
+        var accent = new Border { Width = 30, Height = 3, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+        accent.SetResourceReference(Border.BackgroundProperty, "Brush.Brand");
+        var hint = new TextBlock { Text = loc["Settings.Arrange.Drag"], FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 14) };
+        hint.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Label");
+
+        var list = new UniformGrid { Columns = 2, Margin = new Thickness(-3, 0, -3, 0) };
+        foreach ((string label, bool on, Action<bool> set) in toggles)
+        {
+            var row = new SwitchRow(label, on) { Margin = new Thickness(3) };
+            row.Toggled += set;
+            list.Children.Add(row);
+        }
+
+        Border alert = PillButton(loc["Settings.AlertPlace.Button"], primary: false, placeAlert);
+        alert.Margin = new Thickness(0, 0, 8, 0);
+        Border done = PillButton(loc["Settings.Arrange.Done"], primary: true, close);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
+        buttons.Children.Add(alert);
+        buttons.Children.Add(done);
+
+        var stack = new StackPanel { Width = 540 };
+        stack.Children.Add(title);
+        stack.Children.Add(accent);
+        stack.Children.Add(hint);
+        stack.Children.Add(list);
+        stack.Children.Add(buttons);
+
+        var card = new Border
+        {
+            Child = stack,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 40, 0, 0),
+            Padding = new Thickness(24, 18, 24, 18),
+            CornerRadius = new CornerRadius(14),
+            BorderThickness = new Thickness(1),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Opacity = 0.55, Color = Colors.Black },
+        };
+        card.SetResourceReference(Border.BackgroundProperty, "Brush.SurfaceTop");
+        card.SetResourceReference(Border.BorderBrushProperty, "Brush.Brand");
+        return card;
+    }
+
+    /// <summary>A rounded button: filled with the brand colour when it is the main one, otherwise a quiet frame.</summary>
+    private static Border PillButton(string text, bool primary, Action click)
+    {
+        var label = new TextBlock { Text = text, FontSize = 12.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+        label.SetResourceReference(TextBlock.ForegroundProperty, primary ? "Brush.OnBrand" : "Brush.Body");
+        var button = new Border
+        {
+            Child = label,
+            Cursor = Cursors.Hand,
+            CornerRadius = new CornerRadius(8),
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(primary ? 22 : 16, 7, primary ? 22 : 16, 7),
+        };
+        void Paint(bool hover)
+        {
+            button.SetResourceReference(Border.BackgroundProperty, primary ? (hover ? "Brush.BrandEdge" : "Brush.Brand") : (hover ? "Brush.ControlRaised" : "Brush.Button"));
+            button.SetResourceReference(Border.BorderBrushProperty, primary ? "Brush.BrandEdge" : (hover ? "Brush.FrameHover" : "Brush.ButtonEdge"));
+        }
+
+        Paint(false);
+        button.MouseEnter += (_, _) => Paint(true);
+        button.MouseLeave += (_, _) => Paint(false);
+        button.MouseLeftButtonUp += (_, _) => click();
+        return button;
+    }
+
     /// <summary>A light veil with the grid's lines on it: a thin line every step, a stronger one every five.</summary>
-    private static Brush GridBrush()
+    internal static Brush GridBrush()
     {
         double big = Grid * 5;
         var group = new DrawingGroup();

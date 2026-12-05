@@ -279,6 +279,55 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "arrange-shot")
+        {
+            // The "arrange the screen" card over its grid, drawn into a picture (off screen): arrange-shot <file.png> [theme]
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, args.Length > 2 ? args[2] : null, null);
+            Ui.LocalizationManager loc = Ui.LocalizationManager.Instance;
+            var toggles = new List<(string Label, bool On, Action<bool> Set)>
+            {
+                (loc["Settings.Arrange.Timers"], true, _ => { }),
+                (loc["Settings.Arrange.Heal"], true, _ => { }),
+                (loc["Settings.Arrange.Taken"], false, _ => { }),
+                (loc["Settings.Arrange.TargetPower"], true, _ => { }),
+                (loc["Settings.Arrange.CastBar"], true, _ => { }),
+                (loc["Settings.Arrange.Map"], true, _ => { }),
+                (loc["Settings.Arrange.PetList"], false, _ => { }),
+            };
+            var host = new System.Windows.Controls.Grid { Background = Ui.ArrangeWindow.GridBrush() };
+            host.Children.Add(Ui.ArrangeWindow.BuildCard(toggles, () => { }, () => { }));
+            var window = new System.Windows.Window
+            {
+                WindowStyle = System.Windows.WindowStyle.None, ShowInTaskbar = false, Left = -20000, Top = 0, Width = 760, Height = 470,
+                WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x33, 0x2E)),
+                Content = host,
+            };
+            window.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                host.UpdateLayout();
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(window);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine($"arrange-shot: written {window.ActualWidth:0}x{window.ActualHeight:0}");
+                window.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "recap-shot")
         {
             // The day recap drawn into a picture (off screen, invented characters): recap-shot <file.png>
