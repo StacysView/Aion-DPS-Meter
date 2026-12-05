@@ -736,6 +736,11 @@ internal static class Program
         Console.WriteLine($"aion2-replay: local player id {(local >= 0 ? local.ToString() : "unknown")} = {(local >= 0 ? source.Entities.NameFor(local) : "-")}");
         long heal = events.Where(e => e.IsHeal).Sum(e => e.Amount);
         Console.WriteLine($"aion2-replay: self-heals {heal:N0} ({events.Count(e => e.IsHeal)} event(s))");
+        foreach (var healer in events.Where(e => e.IsHeal).GroupBy(e => e.SourceObjectId).OrderByDescending(g => g.Sum(e => e.Amount)).Take(8))
+        {
+            Console.WriteLine($"aion2-replay: useful heals {source.Entities.NameFor(healer.Key)}: {healer.Sum(e => e.Amount):N0} ({healer.Count()} event(s))");
+        }
+
         Console.WriteLine($"aion2-replay: recap tickets belong to {Aion2.Aion2Tickets.CurrentName ?? "nobody"}");
         foreach (Aion2.TicketCharacter ticketed in Aion2.Aion2Tickets.Snapshot())
         {

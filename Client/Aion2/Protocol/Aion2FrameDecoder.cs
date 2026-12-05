@@ -27,6 +27,11 @@ public sealed class Aion2FrameDecoder
     // that blow's hit frame (see DecodeVarintDot).
     private readonly Dictionary<(int Actor, int Target), (DateTime At, long Amount)> _shieldShares = new();
 
+    /// <summary>Cuts heals to the hit points they filled (no overheal), from the party's hit-point readings.</summary>
+    private Aion2EffectiveHeal? _usefulHeal;
+
+    private Aion2EffectiveHeal UsefulHeal => _usefulHeal ??= new Aion2EffectiveHeal(_entities.HitPoints, _entities.IsKnownPlayer);
+
     private readonly Aion2PetCollection? _pets;
     private readonly Aion2PlayerPosition? _position;
     private readonly Aion2HiddenCubes? _cubes;
@@ -58,8 +63,16 @@ public sealed class Aion2FrameDecoder
 
     public IEnumerable<DamageEvent> Decode(ReadOnlySpan<byte> frame, DateTime timestamp) => DecodeFrame(frame, timestamp, nested: false);
 
+    /// <summary>One frame's events, heals cut to their useful part; a bundle's frames are cut one by one (in DecodeBundle), in their order against the hit-point frames between them.</summary>
     private IEnumerable<DamageEvent> DecodeFrame(ReadOnlySpan<byte> frame, DateTime timestamp, bool nested)
     {
+        IEnumerable<DamageEvent> events = DecodeFrameRaw(frame, timestamp, nested, out bool bundle);
+        return bundle ? events : UsefulHeal.Apply(events);
+    }
+
+    private IEnumerable<DamageEvent> DecodeFrameRaw(ReadOnlySpan<byte> frame, DateTime timestamp, bool nested, out bool bundle)
+    {
+        bundle = false;
         FrameLayout layout = _protocol.FrameLayout;
         if (frame.Length < layout.OpcodeOffset + layout.OpcodeSize)
         {
@@ -70,6 +83,7 @@ public sealed class Aion2FrameDecoder
         int opcode = (int)ReadUnsigned(frame, new FieldSpec(layout.OpcodeOffset, layout.OpcodeSize), layout.LittleEndian && !layout.OpcodeBigEndian);
         if (_protocol.BundleOpcode is int bundleOpcode && opcode == bundleOpcode && !nested)
         {
+            bundle = true;
             return DecodeBundle(frame, timestamp);
         }
 
@@ -1007,6 +1021,7 @@ public sealed class Aion2FrameDecoder
         if (current is long hp && hp >= 0)
         {
             _entities.HitPoints.Note(unchecked((int)entityId), timestamp, hp);
+            UsefulHeal.NoteReading(unchecked((int)entityId), timestamp, hp);
         }
     }
 

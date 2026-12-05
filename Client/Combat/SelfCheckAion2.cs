@@ -51,6 +51,7 @@ public static class SelfCheckAion2
         ok &= RunHpCheckScenario();
         ok &= RunAion2BossSelfHealScenario();
         ok &= RunAion2DebuffHitsScenario();
+        ok &= RunAion2UsefulHealScenario();
         ok &= RunBossFightScenario();
         ok &= RunDeathsScenario();
         ok &= RunAion2SoloLocalNameScenario();
@@ -1581,6 +1582,30 @@ public static class SelfCheckAion2
     /// the expedition boss (2026-10-02 11:36, 3,010). Both used to be dropped as buffs; with them
     /// the HP check of each fight reads 100.0 %.
     /// </summary>
+    private static bool RunAion2UsefulHealScenario()
+    {
+        Console.WriteLine("[selftest] Aion 2 heals count only the hit points they filled (no overheal):");
+        var hp = new AionDPS.Aion2.Aion2HitPoints();
+        var useful = new AionDPS.Aion2.Aion2EffectiveHeal(hp, id => id == 7);
+        DateTime t = new(2026, 12, 5, 11, 52, 0);
+        void Read(long value, double s) { hp.Note(7, t.AddSeconds(s), value); useful.NoteReading(7, t.AddSeconds(s), value); }
+        long Heal(int target, long amount, double s) => useful.Apply(new[] { new DamageEvent(t.AddSeconds(s), 3, target, amount, IsHeal: true) }).Sum(e => e.Amount);
+        Read(30_000, 0);                    // full
+        Read(20_000, 1);
+        long a = Heal(7, 4_000, 1.1);       // 10,000 missing: all of it
+        long b = Heal(7, 8_000, 1.2);       // 6,000 left missing
+        long c = Heal(7, 5_000, 1.3);       // full: nothing
+        useful.Apply(new[] { new DamageEvent(t.AddSeconds(1.4), 99, 7, 3_000, IsHeal: false) });
+        long d = Heal(7, 5_000, 1.5);       // a blow of 3,000 since: 3,000
+        long e = Heal(7, 5_000, 9);         // no reading for 8 s: raw
+        long f = Heal(42, 5_000, 1.5);      // not a player (a boss healing itself): raw
+        Read(0, 10);
+        long g = Heal(7, 5_000, 10.1);      // dead: nothing
+        bool ok = a == 4_000 && b == 6_000 && c == 0 && d == 3_000 && e == 5_000 && f == 5_000 && g == 0;
+        Console.WriteLine($"  -> {a} {b} {c} {d} {e} {f} {g} (expected 4000 6000 0 3000 5000 5000 0): {ok}");
+        return ok;
+    }
+
     private static bool RunAion2DebuffHitsScenario()
     {
         Console.WriteLine("[selftest] Aion 2 hits of target-debuff skills are damage (real frames):");
