@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Runtime.InteropServices;
 using AionDPS.Combat;
 using AionDPS.Data;
@@ -375,6 +375,107 @@ internal static class Program
 
                 Console.WriteLine($"recap-shot: written {recap.ActualWidth:0}x{recap.ActualHeight:0}");
                 recap.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
+        if (args.Length > 1 && args[0] == "tour-shots")
+        {
+            // The pictures of the site's home tour: the real panels drawn off screen at double size, with invented characters: tour-shots <folder>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            Directory.CreateDirectory(args[1]);
+            void Save(System.Windows.FrameworkElement element, string name)
+            {
+                element.UpdateLayout();
+                int w = (int)Math.Ceiling(element.ActualWidth * 2), h = (int)Math.Ceiling(element.ActualHeight * 2);
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(element);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(Path.Combine(args[1], name)))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine($"tour-shots: {name} {w}x{h}");
+            }
+
+            // 1. the timers
+            var timers = new Ui.TimerPanel();
+            timers.Apply(new Ui.MeterSettings { TimerPanelLeft = -20000, TimerPanelTop = 0, PetPanelsLocked = true });
+            timers.ShowLines([
+                new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Faille", When: "1 h 12"),
+                new Ui.TimerLine("", Ui.TimerTone.Open, Label: "Festival Shugo", When: "ouvert · 2:41"),
+                new Ui.TimerLine("", Ui.TimerTone.Soon, Label: "Gartua (TP 33)", When: "7 min"),
+                new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Ragnar", When: "48 min"),
+            ]);
+
+            // 2. the boss cast bar (the rows, inside the panel's own dark frame)
+            var cast = new Ui.BossCastView { Width = 340 };
+            cast.Show([
+                new Ui.CastRowData("Onde de choc", "Ludra", "Azaede", false, 900, 2600, false),
+                new Ui.CastRowData("Souffle ardent", "Ludra", "Boulenbouche", true, 1500, 2400, false),
+            ]);
+            var castFrame = new System.Windows.Controls.Border
+            {
+                Child = cast, Padding = new System.Windows.Thickness(10, 8, 10, 9), CornerRadius = new System.Windows.CornerRadius(8), BorderThickness = new System.Windows.Thickness(1),
+                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0xE6, 0x10, 0x16, 0x1D)),
+                BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x38, 0x46)),
+            };
+            var castHost = new System.Windows.Window
+            {
+                WindowStyle = System.Windows.WindowStyle.None, ShowInTaskbar = false, Left = -20000, Top = 0, SizeToContent = System.Windows.SizeToContent.WidthAndHeight,
+                WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, AllowsTransparency = true, Background = System.Windows.Media.Brushes.Transparent, Content = castFrame,
+            };
+            castHost.Show();
+
+            // 3. the day recap (invented characters), 4. the recap's overview
+            Aion2.Aion2Tickets.Reset();
+            DateTime at = DateTime.UtcNow;
+            foreach ((string who, int level, int cls, int hoursAgo, int energy, int shugo, int nightmare, int invasion, int missions) in new[]
+            {
+                ("Kayzia", 40, 9, 48, 210, 0, 0, 0, 5), ("Mahérann", 55, 21, 3, 600, 4, 3, 2, 2), ("Azaede", 52, 25, 5, 810, 3, 2, 1, 1), ("Boulenbouche", 55, 30, 0, 420, 1, 0, 1, 3),
+            })
+            {
+                DateTime when = at.AddHours(-hoursAgo);
+                Aion2.Aion2Tickets.ReceiveList([
+                    new Aion2.TicketReading(Aion2.Aion2Tickets.OdyleId, new Aion2.TicketValue(energy, 1350, 0)),
+                    new Aion2.TicketReading(1, new Aion2.TicketValue(shugo, 0, 0)), new Aion2.TicketReading(4, new Aion2.TicketValue(nightmare, 0, 0)),
+                    new Aion2.TicketReading(8, new Aion2.TicketValue(invasion, 0, 0)), new Aion2.TicketReading(80000001, new Aion2.TicketValue(2, 0, 0)),
+                    new Aion2.TicketReading(101, new Aion2.TicketValue(6, 0, 0)),
+                ], when);
+                Aion2.Aion2Tickets.NoteCharacter(who, 2001, when.AddSeconds(2), level, cls);
+            }
+
+            var recap = new Ui.RecapWindow { Left = -20000, Top = 0, ShowActivated = false, Width = 1080 };
+            recap.SelectedCharacter = "Boulenbouche";
+            recap.ShowOverview = true;
+            recap.Show();
+
+            // 5. the target's power (a made-up target)
+            var directory = new Aion2.Aion2EntityDirectory();
+            directory.SetSeenProfile(4252, new Aion2.Aion2SeenProfile(5, 1, [], 195426));
+            directory.SetLocalTarget(4252);
+            var power = new Ui.TargetPowerPanel(directory);
+            power.Apply(new Ui.MeterSettings { TargetPowerLeft = -20000, TargetPowerTop = 300, TargetPowerLocked = true, OwnCombatPower = 180338 });
+
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                Save((System.Windows.FrameworkElement)timers.Content, "timers.png");
+                Save(castFrame, "castbar.png");
+                Save((System.Windows.FrameworkElement)recap.Content, "recap.png");
+                Save((System.Windows.FrameworkElement)power.Content, "power.png");
+                timers.ClosePanel();
+                castHost.Close();
+                recap.Close();
+                power.ClosePanel();
                 app.Shutdown();
             };
             timer.Start();
