@@ -26,6 +26,9 @@ public static class SelfCheckRecapOverview
         Console.WriteLine($"  -> Priority: fullest energy first, then most to do; unknown energy last: {priority} ({Order(OverviewSort.Priority)})");
         Console.WriteLine($"  -> To do: most left first: {byTodo} ({Order(OverviewSort.Todo)})");
         Console.WriteLine($"  -> Energy: most energy first: {byEnergy} ({Order(OverviewSort.Energy)})");
-        return todo && priority && byTodo && byEnergy;
+        bool byShugo = Order(OverviewSort.Shugo) == "BADC"; // Shugo left: B 4, A 3, D 1, C 0
+        bool byTasks = Order(OverviewSort.Tasks) == "ABCD"; // tasks left: A 3, B 3, C 0, D 0 -> ties in priority order: A (810) before B, C (840) before D (unknown)
+        Console.WriteLine($"  -> a column (Shugo, Tasks): the most first, ties in priority order: {byShugo} ({Order(OverviewSort.Shugo)}) {byTasks} ({Order(OverviewSort.Tasks)})");
+        return todo && priority && byTodo && byEnergy && byShugo && byTasks;
     }
 }

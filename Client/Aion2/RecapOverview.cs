@@ -7,6 +7,14 @@ public enum OverviewSort
     Priority,
     Energy,
     Todo,
+    Charged,
+    Shugo,
+    Nightmare,
+    Invasion,
+    Ascension,
+    Dungeon,
+    /// <summary>The mandatory tasks: the most left to hand in first.</summary>
+    Tasks,
 }
 
 /// <summary>One character in the global view: its Odyle energy and what is left of each content. A content locked by the level, or never read, is null.</summary>
@@ -70,10 +78,28 @@ public static class RecapOverview
             Left(ShugoId), Left(NightmareId), Left(InvasionId), Left(AscensionId), Left(DungeonId), missions, estimated, energyKnown);
     }
 
-    public static IReadOnlyList<OverviewRow> Sort(IEnumerable<OverviewRow> rows, OverviewSort sort) => sort switch
+    public static IReadOnlyList<OverviewRow> Sort(IEnumerable<OverviewRow> rows, OverviewSort sort)
     {
-        OverviewSort.Energy => rows.OrderByDescending(r => r.EnergyKnown).ThenByDescending(r => r.Energy).ThenByDescending(r => r.Todo).ThenBy(r => r.Name, StringComparer.CurrentCulture).ToList(),
-        OverviewSort.Todo => rows.OrderByDescending(r => r.Todo).ThenByDescending(r => r.EnergyShare).ThenBy(r => r.Name, StringComparer.CurrentCulture).ToList(),
-        _ => rows.OrderByDescending(r => r.EnergyShare).ThenByDescending(r => r.Todo).ThenBy(r => r.Name, StringComparer.CurrentCulture).ToList(),
-    };
+        static int Key(OverviewRow r, OverviewSort sort) => sort switch
+        {
+            OverviewSort.Energy => r.EnergyKnown ? r.Energy : -1,
+            OverviewSort.Todo => r.Todo,
+            OverviewSort.Charged => r.EnergyKnown ? r.Charged : -1,
+            OverviewSort.Shugo => r.Shugo ?? -1,
+            OverviewSort.Nightmare => r.Nightmare ?? -1,
+            OverviewSort.Invasion => r.Invasion ?? -1,
+            OverviewSort.Ascension => r.Ascension ?? -1,
+            OverviewSort.Dungeon => r.Dungeon ?? -1,
+            OverviewSort.Tasks => r.MissionsDone is int done ? Aion2Tickets.MissionsPerDay - done : -1,
+            _ => 0,
+        };
+
+        if (sort == OverviewSort.Priority)
+        {
+            return rows.OrderByDescending(r => r.EnergyShare).ThenByDescending(r => r.Todo).ThenBy(r => r.Name, StringComparer.CurrentCulture).ToList();
+        }
+
+        // a column: the most first; ties keep the priority order (so « who first » still reads well inside a column)
+        return rows.OrderByDescending(r => Key(r, sort)).ThenByDescending(r => r.EnergyShare).ThenByDescending(r => r.Todo).ThenBy(r => r.Name, StringComparer.CurrentCulture).ToList();
+    }
 }

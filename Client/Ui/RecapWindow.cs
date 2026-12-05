@@ -503,28 +503,6 @@ public sealed class RecapWindow : Window
         top.Children.Add(reason);
         _body.Children.Add(Card(top, Color.FromRgb(0xF0, 0xB8, 0x40)));
 
-        // the sort buttons
-        var sorts = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(2, 0, 0, 10) };
-        TextBlock sortLabel = Text(loc["Recap.SortBy"], "Brush.Dim", 12);
-        sortLabel.Margin = new Thickness(0, 0, 8, 0);
-        sorts.Children.Add(sortLabel);
-        foreach ((OverviewSort sort, string key) in new[] { (OverviewSort.Priority, "Recap.SortPriority"), (OverviewSort.Energy, "Recap.SortEnergy"), (OverviewSort.Todo, "Recap.SortTodo") })
-        {
-            bool on = _sort == sort;
-            TextBlock text = Text(loc[key], on ? "Brush.BrandText" : "Brush.Label", 12, bold: on);
-            var chip = new Border { CornerRadius = new CornerRadius(11), Padding = new Thickness(12, 3, 12, 4), Margin = new Thickness(0, 0, 6, 0), BorderThickness = new Thickness(1), Child = text, Cursor = Cursors.Hand };
-            chip.SetResourceReference(Border.BackgroundProperty, on ? "Brush.BrandSelect" : "Brush.Button");
-            chip.SetResourceReference(Border.BorderBrushProperty, on ? "Brush.BrandEdge" : "Brush.ButtonEdge");
-            chip.MouseLeftButtonUp += (_, _) =>
-            {
-                _sort = sort;
-                Render();
-            };
-            sorts.Children.Add(chip);
-        }
-
-        _body.Children.Add(sorts);
-
         // the table
         var grid = new Grid();
         double[] widths = { 26, -1, 150, 64, 52, 56, 56, 50, 56, 52, 58 };
@@ -536,11 +514,27 @@ public sealed class RecapWindow : Window
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(26) });
         string[] heads = { "", loc["Recap.ColCharacter"], loc["Recap.ColEnergy"], loc["Recap.ColCharged"], loc["Recap.ColShugo"], loc["Recap.ColNightmare"],
             loc["Recap.ColInvasion"], loc["Recap.ColAscension"], loc["Recap.ColDungeon"], loc["Recap.ColTasks"], loc["Recap.ColTodo"] };
+        // a click on a column's title ranks the characters by it (most first); a second click goes back to the priority order
+        OverviewSort?[] sortOf = { null, null, OverviewSort.Energy, OverviewSort.Charged, OverviewSort.Shugo, OverviewSort.Nightmare, OverviewSort.Invasion,
+            OverviewSort.Ascension, OverviewSort.Dungeon, OverviewSort.Tasks, OverviewSort.Todo };
         for (int col = 1; col < heads.Length; col++)
         {
-            TextBlock head = Text(heads[col], "Brush.Dim", 11, bold: true);
+            OverviewSort? by = sortOf[col];
+            bool active = by is not null && _sort == by;
+            TextBlock head = Text(heads[col] + (active ? " ▾" : ""), active ? "Brush.BrandText" : "Brush.Dim", 11, bold: true);
             head.HorizontalAlignment = col <= 2 ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             head.TextTrimming = TextTrimming.CharacterEllipsis;
+            if (by is { } target)
+            {
+                head.Cursor = Cursors.Hand;
+                head.ToolTip = loc["Recap.SortHint"];
+                head.MouseLeftButtonUp += (_, _) =>
+                {
+                    _sort = _sort == target ? OverviewSort.Priority : target;
+                    Render();
+                };
+            }
+
             Place(grid, head, 0, col);
         }
 

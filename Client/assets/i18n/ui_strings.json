@@ -4740,5 +4740,15 @@
     "pl": "Zostało",
     "tr": "Kalan",
     "zh": "剩余"
+  },
+  "Recap.SortHint": {
+    "en": "Click to rank the characters by this column; click again for the usual order.",
+    "de": "Klicken, um nach dieser Spalte zu ordnen; erneut klicken für die übliche Reihenfolge.",
+    "fr": "Clique pour classer les personnages selon cette colonne ; reclique pour revenir à l'ordre habituel.",
+    "es": "Haz clic para ordenar por esta columna; otro clic vuelve al orden habitual.",
+    "ru": "Нажми, чтобы упорядочить по этому столбцу; ещё раз — обычный порядок.",
+    "pl": "Kliknij, aby uporządkować wg tej kolumny; kliknij ponownie, aby wrócić do zwykłej kolejności.",
+    "tr": "Bu sütuna göre sıralamak için tıkla; tekrar tıkla, olağan sıraya döner.",
+    "zh": "点击按此列排序；再点一次恢复默认顺序。"
   }
 }
