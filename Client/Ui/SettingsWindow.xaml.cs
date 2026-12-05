@@ -23,6 +23,10 @@ public partial class SettingsWindow : Window
             Height = height;
         }
 
+        // One size for every page (Stacy, 2026-12-05): the width the Familiers page needs from the start, instead of the window
+        // growing on that page and shrinking back on the others.
+        Width = Math.Min(Math.Max(Width, PetsPageWidth), SystemParameters.WorkArea.Width);
+
         // Same GDI decode as MainWindow's own AppIconImage - see its remarks on why a plain
         // pack://siteoforigin Source doesn't render this specific .ico at all.
         try
@@ -90,6 +94,7 @@ public partial class SettingsWindow : Window
         BossCastBarBox.IsChecked = settings.BossCastBar;
         ForgeUploadBox.IsChecked = settings.ForgeUpload;
         TargetPowerBox.IsChecked = settings.TargetPower;
+        TimerPanelBox.IsChecked = settings.TimerPanel;
         ShortcutBarBox.IsChecked = settings.ShortcutBar;
         HideDuringMenusBox.IsChecked = settings.HideDuringMenus;
         HideWithoutGameBox.IsChecked = settings.HideWithoutGame;
@@ -217,6 +222,7 @@ public partial class SettingsWindow : Window
         _settings.BossCastBar = BossCastBarBox.IsChecked ?? false;
         _settings.ForgeUpload = ForgeUploadBox.IsChecked ?? false;
         _settings.TargetPower = TargetPowerBox.IsChecked ?? false;
+        _settings.TimerPanel = TimerPanelBox.IsChecked ?? false;
         _settings.ShortcutBar = ShortcutBarBox.IsChecked ?? false;
         _settings.HideDuringMenus = HideDuringMenusBox.IsChecked ?? true;
         _settings.HideWithoutGame = HideWithoutGameBox.IsChecked ?? true;
@@ -262,6 +268,16 @@ public partial class SettingsWindow : Window
     private void OnOpenRecapClicked(object sender, RoutedEventArgs e) => OpenRecap?.Invoke();
     private void OnOpenFieldBossesClicked(object sender, RoutedEventArgs e) => OpenFieldBosses?.Invoke();
     private void OnOpenRunDeathsClicked(object sender, RoutedEventArgs e) => OpenRunDeaths?.Invoke();
+
+    /// <summary>"Arrange the screen" (set by MainWindow): the settings are saved first (a panel just switched on must be there to be placed),
+    /// then every panel over the game unlocks over a grid until "Done".</summary>
+    public Action? ArrangeScreen { get; set; }
+
+    private void OnArrangeClicked(object sender, RoutedEventArgs e)
+    {
+        OnSaveClicked(sender, e);
+        ArrangeScreen?.Invoke();
+    }
 
     /// <summary>The file being recorded right now, if any.</summary>
     public Func<string?>? CurrentDiagnostic { get; set; }
@@ -385,8 +401,10 @@ public partial class SettingsWindow : Window
     private void UpdatePanelRows()
     {
         bool any = MapPanelBox.IsChecked == true || PetListPanelBox.IsChecked == true;
-        PetPanelsLockedBox.IsEnabled = any;
-        PetPanelsOpacityRow.IsEnabled = any;
+        // the lock and the see-through now serve every panel over the game (cast bar, target, timers...), not the pet ones alone
+        PetPanelsLockedBox.IsEnabled = true;
+        PetPanelsOpacityRow.IsEnabled = true;
+        _ = any;
     }
 
     /// <summary>A shortcut box: the combination pressed replaces its text (it needs a modifier, or is
@@ -458,18 +476,21 @@ public partial class SettingsWindow : Window
         }
     }
 
-    private void OnCopyDiscordClicked(object sender, RoutedEventArgs e)
+    /// <summary>Stacy's Discord server (2026-12-05): feedback, bugs and ideas go there; his own name is no longer shown.</summary>
+    public const string DiscordInvite = "https://discord.gg/U8YhfMZgC";
+
+    private void OnJoinDiscordClicked(object sender, RoutedEventArgs e)
     {
         try
         {
-            Clipboard.SetText("stacyop");
-            CopyDiscordButton.Content = LocalizationManager.Instance["Settings.About.Copied"];
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(DiscordInvite) { UseShellExecute = true });
         }
-        catch (System.Runtime.InteropServices.COMException)
+        catch (System.ComponentModel.Win32Exception)
         {
-            // the clipboard is busy (another program holds it): nothing copied, the button stays as it is
+            // no browser to open it with: nothing happens
         }
     }
+
     private void OnPlaceAlertClicked(object sender, RoutedEventArgs e) => PlaceAlert?.Invoke();
 
     private void PreviewLook()

@@ -107,9 +107,19 @@ public abstract class PetPanelWindow : Window
                 return; // the button was already up
             }
 
+            if (SnapGrid is double grid && grid > 0)
+            {
+                // "Arrange the screen": the panel lands on the grid's nearest line
+                Left = Math.Round(Left / grid) * grid;
+                Top = Math.Round(Top / grid) * grid;
+            }
+
             SavePlace(Left, Top);
         };
     }
+
+    /// <summary>Set while "Arrange the screen" shows its grid (ArrangeWindow): a dropped panel snaps to it (DIPs). Null = free.</summary>
+    public static double? SnapGrid { get; set; }
 
     /// <summary>A game menu opened or closed: the panel steps aside (and takes no click) while it is open.</summary>
     private void OnMenuHidden(bool hidden) => ApplyMenuState(hidden);
@@ -442,6 +452,25 @@ public sealed class PetPanelSet
 
     /// <summary>The panels switched on, as last applied.</summary>
     public OverlayPanels Panels => _panels;
+
+    /// <summary>Puts the shown panels at the front of the topmost band ("Arrange the screen" opens its grid under them).</summary>
+    public void BringToFront()
+    {
+        if (_closed)
+        {
+            return;
+        }
+
+        if (_map.IsVisible)
+        {
+            _map.KeepOnTop();
+        }
+
+        if (_list.IsVisible)
+        {
+            _list.KeepOnTop();
+        }
+    }
 
     /// <summary>The in-game pet shop is open: the map is hidden and the list shows the shop's pets.</summary>
     public bool InShop => _inShop;

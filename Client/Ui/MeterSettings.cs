@@ -213,6 +213,15 @@ public sealed class MeterSettings
 
     public bool TargetPowerLocked { get; set; } = true;
 
+    /// <summary>The timers (Rift, Shugo, field bosses) in a small window of their own over the game instead of the overlay's footer
+    /// (Ui/TimerPanel.cs; Stacy, 2026-12-05). Off by default: the footer stays as it was.</summary>
+    public bool TimerPanel { get; set; }
+
+    /// <summary>Where the timer panel was dragged to (screen DIPs); null = on the left of the screen.</summary>
+    public double? TimerPanelLeft { get; set; }
+
+    public double? TimerPanelTop { get; set; }
+
     public double? TargetPowerLeft { get; set; }
 
     public double? TargetPowerTop { get; set; }

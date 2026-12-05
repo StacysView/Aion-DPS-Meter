@@ -187,7 +187,7 @@ public sealed class TargetPowerPanel : PetPanelWindow
             // only the placement sample stays in the Abyss (or while the Settings window is open), so it does not come up elsewhere and stay
             bool zoneOk = _zone is null || ShownIn(_zone());
             TargetPowerData? data = _hidden ? null : TargetPowerView.Build(_entities, _ownPower, _duels);
-            bool placing = zoneOk || Application.Current?.Windows.OfType<SettingsWindow>().Any() == true;
+            bool placing = zoneOk || ArrangeWindow.IsOpen || Application.Current?.Windows.OfType<SettingsWindow>().Any() == true;
             if (data is null && !_hidden && !IsLocked && placing)
             {
                 data = new TargetPowerData(Loc("TargetPower.SampleName"), Aion2SkillNames.ClassFromCode(21), 195_426, _ownPower > 0 ? 195_426 / (double)_ownPower : null, Sample: true);

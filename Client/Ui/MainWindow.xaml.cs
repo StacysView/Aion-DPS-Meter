@@ -183,6 +183,7 @@ public partial class MainWindow : Window
     private bool _petPanelsHiddenByKey; // hidden with the map shortcut (F10) until it is pressed again; not kept after a restart
     private BossCastBarPanel? _castBar;
     private TargetPowerPanel? _targetPower;
+    private TimerPanel? _timerPanel;
     private MenuWatcher? _menuWatcher;
     private readonly Aion2Duels _duels = new(Path.Combine(AppDataFolder.Path, "duels.json"));
     private readonly PvpWatch _pvpWatch = new();
@@ -715,6 +716,83 @@ public partial class MainWindow : Window
         ApplyCastBar(loaded);
     }
 
+    private ArrangeWindow? _arrange;
+
+    /// <summary>"Arrange the screen" (Ui/ArrangeWindow): every panel over the game unlocked above a grid, locked again on "Done".</summary>
+    private void ArrangeScreen()
+    {
+        if (_arrange is not null)
+        {
+            _arrange.Activate();
+            return;
+        }
+
+        void SetLocks(bool locked)
+        {
+            MeterSettings onDisk = MeterSettings.Load();
+            onDisk.PetPanelsLocked = onDisk.TargetPowerLocked = onDisk.BossCastBarLocked = locked;
+            onDisk.Save();
+            ApplyPetPanels(onDisk);
+            ApplyCastBar(onDisk);
+        }
+
+        PetPanelWindow.SnapGrid = ArrangeWindow.Grid;
+        _arrange = new ArrangeWindow(this, () => new AlertPlacer(this, (x, y) =>
+        {
+            MeterSettings onDisk = MeterSettings.Load();
+            onDisk.AlertX = x;
+            onDisk.AlertY = y;
+            onDisk.Save();
+            ApplyFieldBossSettings(onDisk);
+        }).Show());
+        _arrange.Closed += (_, _) =>
+        {
+            _arrange = null;
+            PetPanelWindow.SnapGrid = null;
+            SetLocks(true);
+        };
+        _arrange.Show();
+        _arrange.Activate();
+        SetLocks(false); // after the grid: the panels come up above it
+        Dispatcher.BeginInvoke(() =>
+        {
+            _petPanels?.BringToFront();
+            _castBar?.KeepOnTop();
+            _targetPower?.KeepOnTop();
+            _timerPanel?.KeepOnTop();
+        }, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    /// <summary>Shows the timers in their own small window (<see cref="TimerPanel"/>) when it is on, closes it otherwise; the footer line
+    /// takes them back then. Called wherever the cast bar is applied.</summary>
+    private void ApplyTimerPanel(MeterSettings settings)
+    {
+        if (Headless || !settings.TimerPanel)
+        {
+            _timerPanel?.ClosePanel();
+            _timerPanel = null;
+            UpdateEventTimers();
+            return;
+        }
+
+        try
+        {
+            if (_timerPanel is null || _timerPanel.IsClosed)
+            {
+                _timerPanel = new TimerPanel();
+                _timerPanel.SetHidden(WindowState == WindowState.Minimized);
+            }
+
+            _timerPanel.Apply(settings);
+            UpdateEventTimers();
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.WriteLine("[timer panel] not shown after an error: " + e.GetType().Name + ": " + e.Message);
+            _timerPanel = null;
+        }
+    }
+
     /// <summary>Shows the target's combat power (<see cref="TargetPowerPanel"/>) when it is on and the source is the packet capture; closes it otherwise.
     /// Called wherever the cast bar is applied.</summary>
     private void ApplyTargetPower(MeterSettings settings)
@@ -758,6 +836,7 @@ public partial class MainWindow : Window
     internal void ApplyCastBar(MeterSettings settings)
     {
         ApplyTargetPower(settings);
+        ApplyTimerPanel(settings);
         if (Headless || !settings.BossCastBar || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
         {
             _castBar?.CloseBar();
@@ -1768,6 +1847,7 @@ public partial class MainWindow : Window
         _dummyTest?.Dispose();
         _petPanels?.Close();
         _castBar?.CloseBar();
+        _timerPanel?.ClosePanel();
         _source?.Dispose();
         _overlay?.Dispose();
         _trayIcon?.Dispose();
@@ -4344,31 +4424,18 @@ public partial class MainWindow : Window
         return data;
     }
 
-    /// <summary>The overlay's footer line: the Rift and the Shugo Festival, each when its setting is
-    /// on - green while open, in the accent colour in the last ten minutes before (GameEventTimers).</summary>
+    /// <summary>The timers: the Rift, the Shugo Festival and the watched field bosses, each when its setting is on - green while
+    /// open, in the accent colour in the last ten minutes before (GameEventTimers). They go to the timer panel when it is on
+    /// (Ui/TimerPanel, Stacy 2026-12-05), else to the overlay's footer line as before.</summary>
     private void UpdateEventTimers()
     {
         var loc = LocalizationManager.Instance;
         DateTime now = DateTime.Now;
-        OverlayEventsText.Inlines.Clear();
+        var lines = new List<TimerLine>();
         void Add(Schedule.EventTimer timer, string openKey, string nextKey)
         {
-            if (OverlayEventsText.Inlines.Count > 0)
-            {
-                OverlayEventsText.Inlines.Add(new System.Windows.Documents.Run("  ·  "));
-            }
-
-            var run = new System.Windows.Documents.Run(string.Format(loc[timer.IsOpen ? openKey : nextKey], Schedule.GameEventTimers.Countdown(timer.Remaining)));
-            if (timer.IsOpen)
-            {
-                run.Foreground = EventOpenBrush;
-            }
-            else if (timer.Remaining <= TimeSpan.FromMinutes(10))
-            {
-                run.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.Accent");
-            }
-
-            OverlayEventsText.Inlines.Add(run);
+            TimerTone tone = timer.IsOpen ? TimerTone.Open : timer.Remaining <= TimeSpan.FromMinutes(10) ? TimerTone.Soon : TimerTone.Plain;
+            lines.Add(new TimerLine(string.Format(loc[timer.IsOpen ? openKey : nextKey], Schedule.GameEventTimers.Countdown(timer.Remaining)), tone));
         }
 
         if (_showRiftTimer)
@@ -4386,27 +4453,39 @@ public partial class MainWindow : Window
             string language = loc.Language;
             foreach (var entry in Schedule.FieldBossTimers.Footer(_watchedFieldBosses, now, language))
             {
-                if (OverlayEventsText.Inlines.Count > 0)
-                {
-                    OverlayEventsText.Inlines.Add(new System.Windows.Documents.Run("  ·  "));
-                }
-
                 string text = entry.Phase switch
                 {
                     Aion2.BossPhase.Now => string.Format(loc[entry.Estimated ? "Main.Overlay.BossMaybe" : "Main.Overlay.BossHere"], entry.ShortName),
                     Aion2.BossPhase.Unknown => string.Format(loc["Main.Overlay.BossUnknown"], entry.ShortName),
                     _ => string.Format(loc["Main.Overlay.BossNext"], entry.ShortName, Schedule.GameEventTimers.Countdown(entry.Left ?? TimeSpan.Zero)),
                 };
-                var run = new System.Windows.Documents.Run(text + Schedule.FieldBossTimers.TeleportSuffix(entry.Teleport));
-                if (entry.Phase == Aion2.BossPhase.Now)
+                TimerTone tone = entry.Phase == Aion2.BossPhase.Now ? TimerTone.Open
+                    : entry.Phase != Aion2.BossPhase.Unknown && entry.Left is { } left && left <= TimeSpan.FromMinutes(10) ? TimerTone.Soon : TimerTone.Plain;
+                lines.Add(new TimerLine(text + Schedule.FieldBossTimers.TeleportSuffix(entry.Teleport), tone,
+                    entry.Phase == Aion2.BossPhase.Unknown ? loc["Main.Overlay.BossUnknownTip"] : null));
+            }
+        }
+
+        OverlayEventsText.Inlines.Clear();
+        if (_timerPanel is { IsClosed: false } panel)
+        {
+            panel.ShowLines(lines);
+        }
+        else
+        {
+            foreach (TimerLine line in lines)
+            {
+                if (OverlayEventsText.Inlines.Count > 0)
+                {
+                    OverlayEventsText.Inlines.Add(new System.Windows.Documents.Run("  ·  "));
+                }
+
+                var run = new System.Windows.Documents.Run(line.Text) { ToolTip = line.Tip };
+                if (line.Tone == TimerTone.Open)
                 {
                     run.Foreground = EventOpenBrush;
                 }
-                else if (entry.Phase == Aion2.BossPhase.Unknown)
-                {
-                    run.ToolTip = loc["Main.Overlay.BossUnknownTip"];
-                }
-                else if (entry.Left is { } left && left <= TimeSpan.FromMinutes(10))
+                else if (line.Tone == TimerTone.Soon)
                 {
                     run.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.Accent");
                 }
@@ -5292,6 +5371,7 @@ public partial class MainWindow : Window
         _settingsWindow.OpenRunDeaths = () => OnRunDeathsClicked(this, new RoutedEventArgs());
         _settingsWindow.CurrentDiagnostic = () => _diagnosticFile;
         _settingsWindow.BeforeUpdateRestart = PrepareForUpdateRestart;
+        _settingsWindow.ArrangeScreen = () => Dispatcher.BeginInvoke(ArrangeScreen, System.Windows.Threading.DispatcherPriority.Background);
         _settingsWindow.PlaceAlert = () => new AlertPlacer(this, (x, y) =>
         {
             MeterSettings onDisk = MeterSettings.Load();
@@ -5560,6 +5640,7 @@ public partial class MainWindow : Window
         _petPanels?.SetHidden(WindowState == WindowState.Minimized || _petPanelsHiddenByKey);
         _castBar?.SetHidden(WindowState == WindowState.Minimized);
         _targetPower?.SetHidden(WindowState == WindowState.Minimized);
+        _timerPanel?.SetHidden(WindowState == WindowState.Minimized);
     }
 
     private void ToggleShown()

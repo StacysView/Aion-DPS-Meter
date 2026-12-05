@@ -179,7 +179,7 @@ internal static class Program
             window.Left = -20000;
             window.Top = 0;
             window.Width = 1250;
-            window.Height = 900;
+            window.Height = args.Length > 3 && double.TryParse(args[3], out double shotHeight) ? shotHeight : 900;
             window.Show();
             var radio = (System.Windows.Controls.RadioButton)window.FindName("Nav" + args[1]);
             radio.IsChecked = true;

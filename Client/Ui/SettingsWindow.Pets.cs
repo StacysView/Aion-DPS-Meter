@@ -511,19 +511,6 @@ public partial class SettingsWindow
     {
         if (shown)
         {
-            if (Width < PetsPageWidth && WindowState == WindowState.Normal)
-            {
-                Rect work = SystemParameters.WorkArea;
-                double width = Math.Min(PetsPageWidth, work.Width);
-                if (width > Width)
-                {
-                    _widthBeforePets = Width;
-                    double grow = width - Width;
-                    Width = width;
-                    Left = Math.Max(work.Left, Math.Min(Left - grow / 2, work.Right - width));
-                }
-            }
-
             if (_petsDirty)
             {
                 RefreshPets();
@@ -532,12 +519,6 @@ public partial class SettingsWindow
             return;
         }
 
-        if (_widthBeforePets is double before && WindowState == WindowState.Normal)
-        {
-            double shrink = Width - before;
-            Width = before;
-            Left += Math.Max(0, shrink / 2);
-        }
 
         _widthBeforePets = null;
     }

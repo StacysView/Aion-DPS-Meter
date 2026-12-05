@@ -1810,9 +1810,9 @@
     "fr": "Panneaux et fenêtres"
   },
   "Settings.Nav.Fights": {
-    "en": "Fights",
-    "de": "Kämpfe",
-    "fr": "Combats"
+    "en": "Fights & raids",
+    "de": "Kämpfe & Raids",
+    "fr": "Combats & raids"
   },
   "Settings.Section.Look": {
     "en": "Look",
@@ -2335,9 +2335,9 @@
     "fr": "Liste des familiers au-dessus du jeu"
   },
   "Settings.PetPanelsLocked": {
-    "en": "Lock all the panels (clicks go to the game)",
-    "de": "Alle Anzeigen sperren (Klicks gehen ans Spiel)",
-    "fr": "Verrouiller tous les panneaux (les clics passent au jeu)"
+    "en": "Lock all the windows over the game (clicks go to the game)",
+    "de": "Alle Fenster über dem Spiel sperren (Klicks gehen ans Spiel)",
+    "fr": "Verrouiller toutes les fenêtres à l'écran (les clics passent au jeu)"
   },
   "Settings.PetPanelsLocked.Hint": {
     "en": "Untick to drag the panels, zoom the map and read the dot names.",
@@ -2345,9 +2345,9 @@
     "fr": "Décoche pour déplacer les panneaux, zoomer sur la carte et lire le nom des points."
   },
   "Settings.PetPanelsOpacity": {
-    "en": "Opacity of the panels",
-    "de": "Deckkraft der Anzeigen",
-    "fr": "Opacité des panneaux"
+    "en": "Opacity of the windows",
+    "de": "Deckkraft der Fenster",
+    "fr": "Opacité des fenêtres"
   },
   "Settings.PetMapSize": {
     "en": "Map size",
@@ -2450,9 +2450,9 @@
     "fr": "Fait par Stacy"
   },
   "Settings.About.Contact": {
-    "en": "Feedback, a bug, an idea? Write to me on Discord:",
-    "de": "Feedback, ein Fehler, eine Idee? Schreib mir auf Discord:",
-    "fr": "Un retour, un bug, une idée ? Écris-moi sur Discord :"
+    "en": "Feedback, a bug, an idea? Come and tell us on the Discord server.",
+    "de": "Feedback, ein Fehler, eine Idee? Sag es uns auf dem Discord-Server.",
+    "fr": "Un retour, un bug, une idée ? Viens en parler sur le serveur Discord."
   },
   "Main.BossReminder": {
     "en": "{0} in {1} min",
@@ -2955,9 +2955,9 @@
     "fr": "Barre d'incantation des boss"
   },
   "Settings.BossCastBar.Hint": {
-    "en": "A small panel over the game: the skill a boss or an elite monster is casting, its target (in red when it is you) and the time left. Off by default.",
-    "de": "Eine kleine Anzeige über dem Spiel: der Skill, den ein Boss oder ein Elitemonster wirkt, sein Ziel (rot, wenn du es bist) und die verbleibende Zeit. Standardmäßig aus.",
-    "fr": "Un petit panneau sur le jeu : la compétence qu'un boss ou un monstre élite incante, sa cible (en rouge quand c'est toi) et le temps restant. Désactivée par défaut."
+    "en": "A small panel over the game: the skill a boss or an elite monster is casting, its target (in red when it is you) and the time left.",
+    "de": "Eine kleine Anzeige über dem Spiel: der Skill, den ein Boss oder ein Elitemonster wirkt, sein Ziel (rot, wenn du es bist) und die verbleibende Zeit.",
+    "fr": "Un petit panneau sur le jeu : la compétence qu'un boss ou un monstre élite incante, sa cible (en rouge quand c'est toi) et le temps restant."
   },
   "Settings.BossCastBarLocked": {
     "en": "Lock it (clicks go to the game)",
@@ -4217,9 +4217,9 @@
     "fr": "Apparence"
   },
   "Settings.Nav.Display": {
-    "en": "Display",
-    "de": "Anzeige",
-    "fr": "Affichage"
+    "en": "Overlay",
+    "de": "Overlay",
+    "fr": "Overlay"
   },
   "Settings.Nav.Timers": {
     "en": "Timers",
@@ -4297,9 +4297,9 @@
     "de": "A boss health bar appears on the overlay during the fight."
   },
   "Settings.Side.Taken.Hint": {
-    "fr": "Ouvre une fenêtre à part qui détaille les dégâts que vous avez subis.",
-    "en": "Opens a separate window detailing the damage you have taken.",
-    "de": "Opens a separate window detailing the damage you have taken."
+    "fr": "Une petite fenêtre à part avec les dégâts reçus par chacun, gardée là où tu la poses.",
+    "en": "A small separate window with the damage each player took, kept where you put it.",
+    "de": "Ein kleines eigenes Fenster mit dem erlittenen Schaden jedes Spielers, bleibt, wo du es hinlegst."
   },
   "Settings.ShowRiftTimer.Hint": {
     "fr": "Compte à rebours de la prochaine Faille, visible en bas de l'overlay.",
@@ -4365,5 +4365,85 @@
     "fr": "Couleurs d'origine",
     "en": "Original colours",
     "de": "Original colours"
+  },
+  "Settings.Nav.General": {
+    "en": "General",
+    "de": "Allgemein",
+    "fr": "Général"
+  },
+  "Settings.Section.Tools": {
+    "en": "Tools",
+    "de": "Werkzeuge",
+    "fr": "Outils"
+  },
+  "Settings.Section.Arrange": {
+    "en": "Arrange the screen",
+    "de": "Bildschirm anordnen",
+    "fr": "Organiser l'écran"
+  },
+  "Settings.Section.Screens": {
+    "en": "Windows over the game",
+    "de": "Fenster über dem Spiel",
+    "fr": "Fenêtres à l'écran"
+  },
+  "Settings.Section.RaidDeaths": {
+    "en": "Raid deaths",
+    "de": "Tode im Raid",
+    "fr": "Morts du raid"
+  },
+  "Settings.Arrange": {
+    "en": "Place every window on a grid",
+    "de": "Alle Fenster an einem Raster platzieren",
+    "fr": "Placer toutes les fenêtres sur une grille"
+  },
+  "Settings.Arrange.Hint": {
+    "en": "A grid covers the screen and every window turned on below is unlocked: drag them where you want, they snap to the grid. Done locks them again.",
+    "de": "Ein Raster deckt den Bildschirm ab und jedes unten eingeschaltete Fenster wird entsperrt: zieh sie an ihren Platz, sie rasten am Raster ein. Fertig sperrt sie wieder.",
+    "fr": "Une grille couvre l'écran et chaque fenêtre activée plus bas se déverrouille : fais-les glisser où tu veux, elles s'aimantent à la grille. « Terminé » les verrouille de nouveau."
+  },
+  "Settings.Arrange.Button": {
+    "en": "Arrange",
+    "de": "Anordnen",
+    "fr": "Organiser"
+  },
+  "Settings.Arrange.Title": {
+    "en": "Arrange your screen",
+    "de": "Ordne deinen Bildschirm",
+    "fr": "Organise ton écran"
+  },
+  "Settings.Arrange.Drag": {
+    "en": "Drag each window where you want it (it snaps to the grid), resize it by its corner. The meter itself moves by its title.",
+    "de": "Zieh jedes Fenster an seinen Platz (es rastet am Raster ein), Größe über die Ecke. Der Meter selbst wird an seinem Titel verschoben.",
+    "fr": "Fais glisser chaque fenêtre où tu veux (elle s'aimante à la grille), agrandis-la par son coin. Le meter lui-même se déplace par son titre."
+  },
+  "Settings.Arrange.Done": {
+    "en": "Done",
+    "de": "Fertig",
+    "fr": "Terminé"
+  },
+  "Settings.TimerPanel": {
+    "en": "Timers in a small window",
+    "de": "Timer in einem kleinen Fenster",
+    "fr": "Minuteurs dans une petite fenêtre"
+  },
+  "Settings.TimerPanel.Hint": {
+    "en": "The Rift, the Shugo Festival and the watched field bosses (Timers page) in their own window, one per line, instead of the line under the meter.",
+    "de": "Riss, Shugo-Fest und beobachtete Feldbosse (Seite Timer) in einem eigenen Fenster, eine Zeile pro Timer, statt der Zeile unter dem Meter.",
+    "fr": "La Faille, le Festival Shugo et les boss de terrain suivis (onglet Minuteurs) dans leur propre fenêtre, un par ligne, au lieu de la ligne sous le meter."
+  },
+  "Settings.TimerPanel.Title": {
+    "en": "Timers",
+    "de": "Timer",
+    "fr": "Minuteurs"
+  },
+  "Settings.TimerPanel.Sample": {
+    "en": "Shugo Festival in 12 min",
+    "de": "Shugo-Fest in 12 Min.",
+    "fr": "Festival Shugo dans 12 min"
+  },
+  "Settings.About.JoinDiscord": {
+    "en": "Join the Discord",
+    "de": "Discord beitreten",
+    "fr": "Rejoindre le Discord"
   }
 }
