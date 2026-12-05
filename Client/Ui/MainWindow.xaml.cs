@@ -582,12 +582,11 @@ public partial class MainWindow : Window
 
     private DateTime _pvpLogAt;
 
-    /// <summary>Diagnostic (Stacy, 2026-12-05: no PvP sound in the Abyss although a recording sets off the alerts): pvp.log in the data folder, a line a
-    /// second while in the Abyss and one per alert, with the volumes. Kept under 1 MB.</summary>
+    /// <summary>Diagnostic (Stacy, 2026-12-05: no PvP sound in the Abyss although a recording sets off the alerts): pvp.log in the data folder, one line per alert, with the volumes. Kept under 1 MB.</summary>
     private void PvpLog(Aion2EntityDirectory entities, int zone, IReadOnlyList<PvpAlert> alerts)
     {
         DateTime now = DateTime.Now;
-        if (!PvpWatch.IsAbyss(zone) && alerts.Count == 0 || alerts.Count == 0 && now - _pvpLogAt < TimeSpan.FromSeconds(1))
+        if (alerts.Count == 0) // only the alerts since 1.1.108 (the cause was found: a volume at 0 %)
         {
             return;
         }

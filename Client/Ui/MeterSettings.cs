@@ -15,6 +15,9 @@ public sealed class MeterSettings
     /// <summary>Set once the "Dark" every settings file had before the "Auto" theme existed was turned into "Auto" (Stacy, 2026-10-29): a theme picked since stays.</summary>
     public bool ThemeAutoMigrated { get; set; }
 
+    /// <summary>The PvP volume of 0 % that every Save wrote before 1.1.108 (its slider was never filled in) has been given back its default once.</summary>
+    public bool PvpVolumeRepaired { get; set; }
+
     public string FontSize { get; set; } = "Medium";
 
     /// <summary>Share-of-group bar under each row's Damage/DPS line (see PlayerRow.SharePercent).</summary>
@@ -376,6 +379,18 @@ public sealed class MeterSettings
             // before "Auto" existed "Dark" was what nobody had picked: the dates (Halloween, Christmas) should work for them
             loaded.Theme = string.Equals(loaded.Theme, "Dark", StringComparison.OrdinalIgnoreCase) ? ThemeManager.DefaultTheme : loaded.Theme;
             loaded.ThemeAutoMigrated = true;
+        }
+
+        if (!loaded.PvpVolumeRepaired)
+        {
+            // 0 % here almost always came from the bug, not from a choice: back to the cube sound's volume, once.
+            if (loaded.PvpAlertVolume is 0)
+            {
+                loaded.PvpAlertVolume = null;
+            }
+
+            loaded.PvpVolumeRepaired = true;
+            dirty = true;
         }
 
         if (!string.IsNullOrEmpty(loaded.CaptureAdapterId))

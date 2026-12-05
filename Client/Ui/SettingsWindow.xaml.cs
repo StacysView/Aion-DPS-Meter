@@ -70,6 +70,8 @@ public partial class SettingsWindow : Window
         HealWindowBox.IsChecked = settings.HealWindow;
         TakenWindowBox.IsChecked = settings.TakenWindow;
         CubeVolumeSlider.Value = Math.Clamp(double.IsFinite(settings.CubeSoundVolume) ? settings.CubeSoundVolume : 0.7, 0, 1);
+        // Read back like the others (forgotten until 1.1.107: the slider stood at 0 and every Save wrote 0 %, silencing the Abyss alerts).
+        PvpVolumeSlider.Value = Math.Clamp(settings.PvpAlertVolume is double pv && double.IsFinite(pv) ? pv : CubeVolumeSlider.Value, 0, 1);
         foreach (string kind in CubeSound.Kinds)
         {
             CubeSoundKindBox.Items.Add(new ComboBoxItem { Content = LocalizationManager.Instance[$"Settings.Cube.Kind.{kind}"], Tag = kind });
