@@ -444,6 +444,18 @@ public partial class SettingsWindow : Window
     /// <summary>Opens the draggable sample of the middle-of-the-screen alert (set by MainWindow).</summary>
     public Action? PlaceAlert { get; set; }
 
+    private void OnSupportClicked(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://ko-fi.com/stacyop") { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // no browser to open it with: nothing happens
+        }
+    }
+
     private void OnCopyDiscordClicked(object sender, RoutedEventArgs e)
     {
         try

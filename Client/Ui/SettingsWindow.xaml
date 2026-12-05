@@ -1289,8 +1289,12 @@
                             <Border Style="{StaticResource Card}">
                                 <Border Style="{StaticResource Row}">
                                     <DockPanel>
-                                        <Button x:Name="CopyDiscordButton" DockPanel.Dock="Right" VerticalAlignment="Center" Padding="14,4" Margin="12,0,0,0"
-                                                Content="{local:Loc Settings.About.Copy}" Click="OnCopyDiscordClicked"/>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button x:Name="CopyDiscordButton" Padding="14,4" Margin="12,0,0,0"
+                                                    Content="{local:Loc Settings.About.Copy}" Click="OnCopyDiscordClicked"/>
+                                            <Button Padding="14,4" Margin="8,0,0,0" Style="{StaticResource Primary}"
+                                                    Content="{local:Loc Settings.About.Support}" Click="OnSupportClicked"/>
+                                        </StackPanel>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{local:Loc Settings.About.Made}" Style="{StaticResource RowTitle}"/>
                                             <TextBlock Style="{StaticResource RowHint}" Margin="0,4,0,0" TextWrapping="Wrap">

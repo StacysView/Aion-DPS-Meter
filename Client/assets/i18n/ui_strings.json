@@ -2429,6 +2429,11 @@
     "de": "Info",
     "fr": "À propos"
   },
+  "Settings.About.Support": {
+    "en": "☕ Support on Ko-fi",
+    "de": "☕ Auf Ko-fi unterstützen",
+    "fr": "☕ Soutenir sur Ko-fi"
+  },
   "Settings.About.Copy": {
     "en": "Copy the username",
     "de": "Namen kopieren",
