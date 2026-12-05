@@ -506,8 +506,6 @@
                                  Content="{local:Loc Settings.Nav.Fights}"/>
                     <RadioButton x:Name="NavTimers" Style="{StaticResource NavItem}" Tag="{StaticResource IconUpdates}" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Timers}"/>
-                    <RadioButton x:Name="NavRaids" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
-                                 Content="{local:Loc Settings.Nav.Raids}"/>
                     <RadioButton x:Name="NavPvp" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Pvp}"/>
                     <RadioButton x:Name="NavPets" Style="{StaticResource NavItem}" Tag="{StaticResource IconPets}" Checked="OnNavChecked"
@@ -817,10 +815,6 @@
                                 </StackPanel>
                             </Border>
 
-                        </StackPanel>
-
-                        <StackPanel Visibility="{Binding IsChecked, ElementName=NavRaids, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{local:Loc Settings.Nav.Raids}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
                             <!-- The boss cast bar (Ui/BossCastBar.cs, SkeeveTV's cast bar): a panel of its own over the game, off by default. -->
                             <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
@@ -830,6 +824,7 @@
                                             <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource RowTitle}"/>
                                             <TextBlock Text="{local:Loc Settings.BossCastBar.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
+
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
