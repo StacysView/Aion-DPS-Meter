@@ -241,6 +241,44 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "timer-shot")
+        {
+            // The timer panel drawn into a picture (off screen): timer-shot <file.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            var panel = new Ui.TimerPanel();
+            panel.Apply(new Ui.MeterSettings { TimerPanelLeft = -20000, TimerPanelTop = 0, PetPanelsLocked = true });
+            panel.ShowLines([
+                new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Faille", When: "1 h 12"),
+                new Ui.TimerLine("", Ui.TimerTone.Open, Label: "Festival Shugo", When: "ouvert · 2:41"),
+                new Ui.TimerLine("", Ui.TimerTone.Soon, Label: "Gartua (TP 33)", When: "7 min"),
+                new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Ragnar", When: "48 min"),
+                new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Hydre de feu", When: "?"),
+            ]);
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var content = (System.Windows.FrameworkElement)panel.Content;
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(panel.ActualWidth), (int)Math.Ceiling(panel.ActualHeight), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(content);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine($"timer-shot: written {panel.ActualWidth:0}x{panel.ActualHeight:0}");
+                panel.ClosePanel();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-replay")
         {
             if (args.Length < 2)

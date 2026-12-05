@@ -217,6 +217,12 @@ public sealed class MeterSettings
     /// (Ui/TimerPanel.cs; Stacy, 2026-12-05). Off by default: the footer stays as it was.</summary>
     public bool TimerPanel { get; set; }
 
+    /// <summary>Where the timers go (Stacy, 2026-12-05: « l'un ou l'autre, ou aucun »): "Overlay" = the line under the meter,
+    /// "Window" = the timer panel, "None" = nowhere. Taken from <see cref="TimerPanel"/> once (TimerPlaceMigrated).</summary>
+    public string TimerPlace { get; set; } = "Overlay";
+
+    public bool TimerPlaceMigrated { get; set; }
+
     /// <summary>Where the timer panel was dragged to (screen DIPs); null = on the left of the screen.</summary>
     public double? TimerPanelLeft { get; set; }
 
@@ -388,6 +394,26 @@ public sealed class MeterSettings
             // before "Auto" existed "Dark" was what nobody had picked: the dates (Halloween, Christmas) should work for them
             loaded.Theme = string.Equals(loaded.Theme, "Dark", StringComparison.OrdinalIgnoreCase) ? ThemeManager.DefaultTheme : loaded.Theme;
             loaded.ThemeAutoMigrated = true;
+        }
+
+        if (!loaded.TimerPlaceMigrated)
+        {
+            // 1.1.109's on/off switch becomes the place; the small window was asked for to see the Rift and the Shugo all the time.
+            if (loaded.TimerPanel)
+            {
+                loaded.TimerPlace = "Window";
+                loaded.ShowRiftTimer = true;
+                loaded.ShowShugoTimer = true;
+            }
+
+            loaded.TimerPlaceMigrated = true;
+            dirty = true;
+        }
+
+        if (loaded.TimerPlace is not ("Overlay" or "Window" or "None"))
+        {
+            loaded.TimerPlace = "Overlay";
+            dirty = true;
         }
 
         if (!loaded.PvpVolumeRepaired)

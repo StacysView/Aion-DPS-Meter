@@ -94,7 +94,7 @@ public partial class SettingsWindow : Window
         BossCastBarBox.IsChecked = settings.BossCastBar;
         ForgeUploadBox.IsChecked = settings.ForgeUpload;
         TargetPowerBox.IsChecked = settings.TargetPower;
-        TimerPanelBox.IsChecked = settings.TimerPanel;
+        TimerPlaceBox.SelectedItem = TimerPlaceBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == settings.TimerPlace) ?? TimerPlaceBox.Items[0];
         ShortcutBarBox.IsChecked = settings.ShortcutBar;
         HideDuringMenusBox.IsChecked = settings.HideDuringMenus;
         HideWithoutGameBox.IsChecked = settings.HideWithoutGame;
@@ -222,7 +222,8 @@ public partial class SettingsWindow : Window
         _settings.BossCastBar = BossCastBarBox.IsChecked ?? false;
         _settings.ForgeUpload = ForgeUploadBox.IsChecked ?? false;
         _settings.TargetPower = TargetPowerBox.IsChecked ?? false;
-        _settings.TimerPanel = TimerPanelBox.IsChecked ?? false;
+        _settings.TimerPlace = (TimerPlaceBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "Overlay";
+        _settings.TimerPanel = _settings.TimerPlace == "Window";
         _settings.ShortcutBar = ShortcutBarBox.IsChecked ?? false;
         _settings.HideDuringMenus = HideDuringMenusBox.IsChecked ?? true;
         _settings.HideWithoutGame = HideWithoutGameBox.IsChecked ?? true;

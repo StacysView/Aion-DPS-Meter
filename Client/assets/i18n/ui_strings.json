@@ -1730,14 +1730,14 @@
     "fr": "Shugo ouvert · {0}"
   },
   "Settings.ShowRiftTimer": {
-    "en": "Show the Rift on the overlay",
-    "de": "Riss im Overlay anzeigen",
-    "fr": "Afficher la Faille sur l'overlay"
+    "en": "Rift",
+    "de": "Riss",
+    "fr": "Faille"
   },
   "Settings.ShowShugoTimer": {
-    "en": "Show the Shugo Festival on the overlay",
-    "de": "Shugo-Fest im Overlay anzeigen",
-    "fr": "Afficher le Shugo sur l'overlay"
+    "en": "Shugo Festival",
+    "de": "Shugo-Fest",
+    "fr": "Festival Shugo"
   },
   "Settings.ShugoReminder": {
     "en": "Warn 5 min before the Shugo and when it opens",
@@ -2465,9 +2465,9 @@
     "fr": "{0} est de retour !"
   },
   "Settings.ShowFieldBossTimer": {
-    "en": "Watched field bosses in the overlay footer",
-    "de": "Beobachtete Feldbosse im Overlay-Fuß",
-    "fr": "Boss de terrain suivis dans le pied de l'overlay"
+    "en": "Watched field bosses",
+    "de": "Beobachtete Feldbosse",
+    "fr": "Boss de terrain suivis"
   },
   "Settings.FieldBossReminder": {
     "en": "Remind me mid-screen 5 min before a watched boss returns, then when it does",
@@ -4302,14 +4302,14 @@
     "de": "Ein kleines eigenes Fenster mit dem erlittenen Schaden jedes Spielers, bleibt, wo du es hinlegst."
   },
   "Settings.ShowRiftTimer.Hint": {
-    "fr": "Compte à rebours de la prochaine Faille, visible en bas de l'overlay.",
-    "en": "Countdown to the next Rift, shown at the bottom of the overlay.",
-    "de": "Countdown to the next Rift, shown at the bottom of the overlay."
+    "en": "Countdown to the next Rift (open 10 min every 3 h).",
+    "de": "Countdown bis zum nächsten Riss (alle 3 Std. 10 Min. offen).",
+    "fr": "Compte à rebours de la prochaine Faille (ouverte 10 min toutes les 3 h)."
   },
   "Settings.ShowShugoTimer.Hint": {
-    "fr": "Compte à rebours du Shugo, visible en bas de l'overlay.",
-    "en": "Countdown to the Shugo, shown at the bottom of the overlay.",
-    "de": "Countdown to the Shugo, shown at the bottom of the overlay."
+    "en": "Countdown to the Shugo Festival (open 3 min every hour).",
+    "de": "Countdown bis zum Shugo-Fest (jede Stunde 3 Min. offen).",
+    "fr": "Compte à rebours du Festival Shugo (ouvert 3 min chaque heure)."
   },
   "Settings.ShugoReminder.Hint": {
     "fr": "Un message s'affiche au milieu de l'écran 5 minutes avant, puis quand le Shugo ouvre.",
@@ -4317,9 +4317,9 @@
     "de": "A message appears in the middle of the screen 5 minutes before, then when the Shugo opens."
   },
   "Settings.ShowFieldBossTimer.Hint": {
-    "fr": "Les boss de terrain que vous suivez affichent leur retour dans le pied de l'overlay.",
-    "en": "The field bosses you follow show their respawn in the overlay footer.",
-    "de": "The field bosses you follow show their respawn in the overlay footer."
+    "en": "The return of the bosses with a star (General > Field bosses): the next one under the meter, the next three in the small window.",
+    "de": "Die Rückkehr der Bosse mit Stern (Allgemein > Feldbosse): der nächste unter dem Meter, die nächsten drei im kleinen Fenster.",
+    "fr": "Le retour des boss marqués d'une étoile (Général > Boss de terrain) : le prochain sous le meter, les trois prochains dans la petite fenêtre."
   },
   "Settings.FieldBossReminder.Hint": {
     "fr": "Un message au milieu de l'écran 5 minutes avant le retour du boss, puis à son retour.",
@@ -4397,9 +4397,9 @@
     "fr": "Placer toutes les fenêtres sur une grille"
   },
   "Settings.Arrange.Hint": {
-    "en": "A grid covers the screen and every window turned on below is unlocked: drag them where you want, they snap to the grid. Done locks them again.",
-    "de": "Ein Raster deckt den Bildschirm ab und jedes unten eingeschaltete Fenster wird entsperrt: zieh sie an ihren Platz, sie rasten am Raster ein. Fertig sperrt sie wieder.",
-    "fr": "Une grille couvre l'écran et chaque fenêtre activée plus bas se déverrouille : fais-les glisser où tu veux, elles s'aimantent à la grille. « Terminé » les verrouille de nouveau."
+    "en": "A grid covers the screen and every meter window is unlocked: the overlay, the small windows, the panels. Drag them where you want, they snap to the grid. Done locks them again.",
+    "de": "Ein Raster deckt den Bildschirm ab und jedes Meter-Fenster wird entsperrt: das Overlay, die kleinen Fenster, die Anzeigen. Zieh sie an ihren Platz, sie rasten am Raster ein. Fertig sperrt sie wieder.",
+    "fr": "Une grille couvre l'écran et toutes les fenêtres du meter se déverrouillent : l'overlay, les petites fenêtres, les panneaux. Fais-les glisser où tu veux, elles s'aimantent à la grille. « Terminé » les verrouille de nouveau."
   },
   "Settings.Arrange.Button": {
     "en": "Arrange",
@@ -4412,9 +4412,9 @@
     "fr": "Organise ton écran"
   },
   "Settings.Arrange.Drag": {
-    "en": "Drag each window where you want it (it snaps to the grid), resize it by its corner. The meter itself moves by its title.",
-    "de": "Zieh jedes Fenster an seinen Platz (es rastet am Raster ein), Größe über die Ecke. Der Meter selbst wird an seinem Titel verschoben.",
-    "fr": "Fais glisser chaque fenêtre où tu veux (elle s'aimante à la grille), agrandis-la par son coin. Le meter lui-même se déplace par son titre."
+    "en": "Drag each window where you want it, it snaps to the grid. The overlay and the Heal / Taken windows move by their title, the panels by their body; resize by the corner.",
+    "de": "Zieh jedes Fenster an seinen Platz, es rastet am Raster ein. Overlay und Heil-/Schadensfenster am Titel, Anzeigen am Inhalt; Größe über die Ecke.",
+    "fr": "Fais glisser chaque fenêtre où tu veux, elle s'aimante à la grille. L'overlay et les fenêtres Soins / Reçus se déplacent par leur titre, les panneaux par leur contenu ; agrandis par le coin."
   },
   "Settings.Arrange.Done": {
     "en": "Done",
@@ -4445,5 +4445,50 @@
     "en": "Join the Discord",
     "de": "Discord beitreten",
     "fr": "Rejoindre le Discord"
+  },
+  "Settings.TimerPlace": {
+    "en": "Where to show the timers",
+    "de": "Wo die Timer erscheinen",
+    "fr": "Où afficher les minuteurs"
+  },
+  "Settings.TimerPlace.Hint": {
+    "en": "Under the meter on one line, or in a small window of their own (one line each, placed with Overlay > Arrange), or nowhere.",
+    "de": "Unter dem Meter in einer Zeile, in einem eigenen kleinen Fenster (eine Zeile pro Timer, platziert über Overlay > Anordnen) oder nirgends.",
+    "fr": "Sous le meter sur une ligne, dans une petite fenêtre à part (une ligne par minuteur, à placer avec Overlay > Organiser), ou nulle part."
+  },
+  "Settings.TimerPlace.Overlay": {
+    "en": "Under the meter",
+    "de": "Unter dem Meter",
+    "fr": "Sous le meter"
+  },
+  "Settings.TimerPlace.Window": {
+    "en": "Small window",
+    "de": "Kleines Fenster",
+    "fr": "Petite fenêtre"
+  },
+  "Settings.TimerPlace.None": {
+    "en": "Nowhere",
+    "de": "Nirgends",
+    "fr": "Nulle part"
+  },
+  "Main.Timer.Rift": {
+    "en": "Rift",
+    "de": "Riss",
+    "fr": "Faille"
+  },
+  "Main.Timer.Shugo": {
+    "en": "Shugo Festival",
+    "de": "Shugo-Fest",
+    "fr": "Festival Shugo"
+  },
+  "Main.Timer.OpenFor": {
+    "en": "open · {0}",
+    "de": "offen · {0}",
+    "fr": "ouvert · {0}"
+  },
+  "Main.Timer.BossHere": {
+    "en": "here!",
+    "de": "da!",
+    "fr": "là !"
   }
 }

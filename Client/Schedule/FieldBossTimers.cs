@@ -16,7 +16,7 @@ public static class FieldBossTimers
     public static readonly TimeSpan ReminderLead = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan BackFor = TimeSpan.FromMinutes(2);
 
-    public static IReadOnlyList<BossFooterEntry> Footer(IEnumerable<int> watched, DateTime now, string language)
+    public static IReadOnlyList<BossFooterEntry> Footer(IEnumerable<int> watched, DateTime now, string language, int take = 1)
     {
         var list = new List<BossFooterEntry>();
         foreach (int npc in watched)
@@ -31,13 +31,13 @@ public static class FieldBossTimers
             list.Add(new BossFooterEntry(ShortName(boss, language), status.Phase, left, status.Estimated, TeleportOf(boss)));
         }
 
-        // Only the next one (Stacy, 2026-10-18): a boss that is there first, then the soonest back, then an unknown one;
+        // Only the next one on the footer (Stacy, 2026-10-18; the timer panel takes three): a boss that is there first, then the soonest back, then an unknown one;
         // a tie keeps the order watched.
         return list
             .Select((entry, index) => (entry, index))
             .OrderBy(e => e.entry.Phase == BossPhase.Now ? TimeSpan.Zero : e.entry.Left ?? TimeSpan.MaxValue)
             .ThenBy(e => e.index)
-            .Take(1)
+            .Take(take)
             .Select(e => e.entry)
             .ToList();
     }

@@ -184,6 +184,7 @@ public partial class MainWindow : Window
     private BossCastBarPanel? _castBar;
     private TargetPowerPanel? _targetPower;
     private TimerPanel? _timerPanel;
+    private string _timerPlace = "Overlay";
     private MenuWatcher? _menuWatcher;
     private readonly Aion2Duels _duels = new(Path.Combine(AppDataFolder.Path, "duels.json"));
     private readonly PvpWatch _pvpWatch = new();
@@ -749,13 +750,25 @@ public partial class MainWindow : Window
         {
             _arrange = null;
             PetPanelWindow.SnapGrid = null;
+            _dummyTestOverlay?.SetMoveMode(false);
             SetLocks(true);
+            MeterSettings placed = MeterSettings.Load();
+            SaveWindowGeometry(placed); // the overlay's own place, as when the meter closes
+            placed.Save();
         };
         _arrange.Show();
         _arrange.Activate();
         SetLocks(false); // after the grid: the panels come up above it
+        _dummyTestOverlay?.SetMoveMode(true);
         Dispatcher.BeginInvoke(() =>
         {
+            NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            foreach (Window side in new Window?[] { _healWindow, _takenWindow }.OfType<Window>())
+            {
+                NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(side).Handle);
+            }
+
+            _dummyTestOverlay?.KeepOnTop();
             _petPanels?.BringToFront();
             _castBar?.KeepOnTop();
             _targetPower?.KeepOnTop();
@@ -767,7 +780,8 @@ public partial class MainWindow : Window
     /// takes them back then. Called wherever the cast bar is applied.</summary>
     private void ApplyTimerPanel(MeterSettings settings)
     {
-        if (Headless || !settings.TimerPanel)
+        _timerPlace = settings.TimerPlace;
+        if (Headless || settings.TimerPlace != "Window")
         {
             _timerPanel?.ClosePanel();
             _timerPanel = null;
@@ -4432,26 +4446,28 @@ public partial class MainWindow : Window
         var loc = LocalizationManager.Instance;
         DateTime now = DateTime.Now;
         var lines = new List<TimerLine>();
-        void Add(Schedule.EventTimer timer, string openKey, string nextKey)
+        void Add(Schedule.EventTimer timer, string openKey, string nextKey, string labelKey)
         {
             TimerTone tone = timer.IsOpen ? TimerTone.Open : timer.Remaining <= TimeSpan.FromMinutes(10) ? TimerTone.Soon : TimerTone.Plain;
-            lines.Add(new TimerLine(string.Format(loc[timer.IsOpen ? openKey : nextKey], Schedule.GameEventTimers.Countdown(timer.Remaining)), tone));
+            string countdown = Schedule.GameEventTimers.Countdown(timer.Remaining);
+            lines.Add(new TimerLine(string.Format(loc[timer.IsOpen ? openKey : nextKey], countdown), tone,
+                Label: loc[labelKey], When: timer.IsOpen ? string.Format(loc["Main.Timer.OpenFor"], countdown) : countdown));
         }
 
         if (_showRiftTimer)
         {
-            Add(Schedule.GameEventTimers.Rift(now), "Main.Overlay.RiftOpen", "Main.Overlay.RiftNext");
+            Add(Schedule.GameEventTimers.Rift(now), "Main.Overlay.RiftOpen", "Main.Overlay.RiftNext", "Main.Timer.Rift");
         }
 
         if (_showShugoTimer)
         {
-            Add(Schedule.GameEventTimers.Shugo(now), "Main.Overlay.ShugoOpen", "Main.Overlay.ShugoNext");
+            Add(Schedule.GameEventTimers.Shugo(now), "Main.Overlay.ShugoOpen", "Main.Overlay.ShugoNext", "Main.Timer.Shugo");
         }
 
         if (_showFieldBossTimer)
         {
             string language = loc.Language;
-            foreach (var entry in Schedule.FieldBossTimers.Footer(_watchedFieldBosses, now, language))
+            foreach (var entry in Schedule.FieldBossTimers.Footer(_watchedFieldBosses, now, language, _timerPanel is { IsClosed: false } ? 3 : 1))
             {
                 string text = entry.Phase switch
                 {
@@ -4461,8 +4477,15 @@ public partial class MainWindow : Window
                 };
                 TimerTone tone = entry.Phase == Aion2.BossPhase.Now ? TimerTone.Open
                     : entry.Phase != Aion2.BossPhase.Unknown && entry.Left is { } left && left <= TimeSpan.FromMinutes(10) ? TimerTone.Soon : TimerTone.Plain;
+                string when = entry.Phase switch
+                {
+                    Aion2.BossPhase.Now => loc["Main.Timer.BossHere"],
+                    Aion2.BossPhase.Unknown => "?",
+                    _ => Schedule.GameEventTimers.Countdown(entry.Left ?? TimeSpan.Zero),
+                };
                 lines.Add(new TimerLine(text + Schedule.FieldBossTimers.TeleportSuffix(entry.Teleport), tone,
-                    entry.Phase == Aion2.BossPhase.Unknown ? loc["Main.Overlay.BossUnknownTip"] : null));
+                    entry.Phase == Aion2.BossPhase.Unknown ? loc["Main.Overlay.BossUnknownTip"] : null,
+                    Label: entry.ShortName + Schedule.FieldBossTimers.TeleportSuffix(entry.Teleport), When: when));
             }
         }
 
@@ -4471,7 +4494,7 @@ public partial class MainWindow : Window
         {
             panel.ShowLines(lines);
         }
-        else
+        else if (_timerPlace != "None")
         {
             foreach (TimerLine line in lines)
             {
@@ -5554,6 +5577,7 @@ public partial class MainWindow : Window
         if (e.LeftButton == MouseButtonState.Pressed)
         {
             DragMove();
+            ArrangeWindow.Snap(this);
         }
     }
 
@@ -5609,6 +5633,7 @@ public partial class MainWindow : Window
         if (e.ButtonState == MouseButtonState.Pressed)
         {
             DragMove();
+            ArrangeWindow.Snap(this);
         }
     }
 

@@ -72,6 +72,7 @@ public partial class ModeWindow : Window
         if (e.LeftButton == MouseButtonState.Pressed)
         {
             DragMove();
+            ArrangeWindow.Snap(this);
         }
     }
 

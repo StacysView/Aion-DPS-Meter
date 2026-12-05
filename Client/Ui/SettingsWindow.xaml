@@ -742,13 +742,6 @@
                             <TextBlock Text="{local:Loc Settings.Section.Screens}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <CheckBox x:Name="TimerPanelBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.TimerPanel}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.TimerPanel.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="BossCastBarBox">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource RowTitle}"/>
@@ -886,6 +879,22 @@
 
                         <StackPanel Visibility="{Binding IsChecked, ElementName=NavTimers, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{local:Loc Settings.Nav.Timers}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <!-- Where the timers go (Stacy, 2026-12-05): the line under the meter, a small window of their own, or nowhere. -->
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                <Border Style="{StaticResource Row}">
+                                    <DockPanel>
+                                        <ComboBox x:Name="TimerPlaceBox" DockPanel.Dock="Right" Width="210" VerticalAlignment="Center">
+                                            <ComboBoxItem Content="{local:Loc Settings.TimerPlace.Overlay}" Tag="Overlay"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.TimerPlace.Window}" Tag="Window"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.TimerPlace.None}" Tag="None"/>
+                                        </ComboBox>
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.TimerPlace}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.TimerPlace.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </Border>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
                                     <CheckBox x:Name="ShowRiftTimerBox">

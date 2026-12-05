@@ -10,7 +10,7 @@ namespace AionDPS.Ui;
 /// "Arrange the screen" (Stacy, 2026-12-05: « on met partout ce qu'on veut ... la grille »): a grid over the whole screen the meter is
 /// on, with every panel over the game unlocked above it (the timers, the boss cast bar, the target's power, the pet map and list);
 /// a dropped panel snaps to the grid (PetPanelWindow.SnapGrid). "Done" or Escape locks them all again where they are.
-/// The meter itself and its small heal / taken windows are moved as always, by their title.
+/// The meter itself and its small heal / taken windows move by their title, and snap too (Stacy, 2026-12-05: « toutes les fenêtres »).
 /// </summary>
 internal sealed class ArrangeWindow : Window
 {
@@ -19,6 +19,18 @@ internal sealed class ArrangeWindow : Window
 
     /// <summary>True while the grid is on the screen: the panels that show only a sample when placed (target power) show it.</summary>
     public static bool IsOpen { get; private set; }
+
+    /// <summary>A meter window moved by its title (the overlay, the heal / taken windows): while the grid is up it lands on the grid's nearest line.</summary>
+    public static void Snap(Window window)
+    {
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        window.Left = Math.Round(window.Left / Grid) * Grid;
+        window.Top = Math.Round(window.Top / Grid) * Grid;
+    }
 
     public ArrangeWindow(Window meter, Action placeAlert)
     {
