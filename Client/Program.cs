@@ -464,10 +464,63 @@ internal static class Program
             var power = new Ui.TargetPowerPanel(directory);
             power.Apply(new Ui.MeterSettings { TargetPowerLeft = -20000, TargetPowerTop = 300, TargetPowerLocked = true, OwnCombatPower = 180338 });
 
-            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            // 6. the hidden cube line of the overlay's footer (same text, same colours), 7. the pet map (a real map, invented dots)
+            Ui.LocalizationManager tl = Ui.LocalizationManager.Instance;
+            var cubeText = new System.Windows.Controls.TextBlock { FontSize = 13, FontWeight = System.Windows.FontWeights.SemiBold, Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x5B, 0xD7, 0x5B)), Text = string.Format(tl["Main.Overlay.CubeNear"], 42) + " ↗ ▲" };
+            var cubeFrame = new System.Windows.Controls.Border
+            {
+                Child = cubeText, Padding = new System.Windows.Thickness(14, 9, 14, 9), CornerRadius = new System.Windows.CornerRadius(8), BorderThickness = new System.Windows.Thickness(1),
+                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0xE6, 0x10, 0x16, 0x1D)),
+                BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x38, 0x46)),
+            };
+            var cubeHost = new System.Windows.Window
+            {
+                WindowStyle = System.Windows.WindowStyle.None, ShowInTaskbar = false, Left = -20000, Top = 0, SizeToContent = System.Windows.SizeToContent.WidthAndHeight,
+                WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, AllowsTransparency = true, Background = System.Windows.Media.Brushes.Transparent, Content = cubeFrame,
+            };
+            cubeHost.Show();
+
+            Aion2.Protocol.Aion2WorldMap? world = Aion2.Protocol.Aion2WorldMaps.All.FirstOrDefault();
+            Ui.PetMapPanel? mapPanel = null;
+            Ui.PetListPanel? listPanel = null;
+            if (world is not null)
+            {
+                double px = world.Grid * world.TilePixels;
+                mapPanel = new Ui.PetMapPanel();
+                mapPanel.Left = -20000;
+                mapPanel.Top = 400;
+                mapPanel.ShowModel(new Ui.TrackerModel(world, "", (px * 0.5, px * 0.5),
+                    [new Ui.TrackerDot(1, px * 0.5 - 90, px * 0.5 - 70), new Ui.TrackerDot(2, px * 0.5 + 80, px * 0.5 - 20), new Ui.TrackerDot(3, px * 0.5 - 30, px * 0.5 + 100), new Ui.TrackerDot(1, px * 0.5 + 110, px * 0.5 + 90)],
+                    [new Ui.TrackerPet(1, "", 1, 0, 1, 2), new Ui.TrackerPet(2, "", 1, 0, 1, 1), new Ui.TrackerPet(3, "", 1, 0, 1, 1)]), false);
+                mapPanel.Show();
+
+                listPanel = new Ui.PetListPanel();
+                listPanel.Left = -20000;
+                listPanel.Top = 1000;
+                listPanel.ShowModel(new Ui.TrackerModel(world, "Forêt", null,
+                    [new Ui.TrackerDot(1, 10, 10), new Ui.TrackerDot(2, 20, 20), new Ui.TrackerDot(3, 30, 30)],
+                    [new Ui.TrackerPet(1, "Renardeau des brumes", 12, 2, 5, 2), new Ui.TrackerPet(2, "Hibou lunaire", 8, 0, 3, 1), new Ui.TrackerPet(3, "Cerf d'ambre", 15, 4, 6, 1)]));
+                listPanel.Show();
+            }
+
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
             timer.Tick += (_, _) =>
             {
                 timer.Stop();
+                Save(cubeFrame, "cube.png");
+                if (mapPanel is not null)
+                {
+                    Save((System.Windows.FrameworkElement)mapPanel.Content, "pets.png");
+                    mapPanel.Close();
+                }
+
+                if (listPanel is not null)
+                {
+                    Save((System.Windows.FrameworkElement)listPanel.Content, "petlist.png");
+                    listPanel.Close();
+                }
+
+                cubeHost.Close();
                 Save((System.Windows.FrameworkElement)timers.Content, "timers.png");
                 Save(castFrame, "castbar.png");
                 Save((System.Windows.FrameworkElement)recap.Content, "recap.png");
