@@ -140,7 +140,9 @@ public static class ThemeManager
 
     /// <summary>The dictionary a theme is drawn with: the Halloween theme is the look the overlay already has from 20 October to 4 November (its decor over the usual dark windows),
     /// not new colours (Stacy, 2026-10-29), so it uses Dark's.</summary>
-    private static string FileOf(string theme) => theme is "Halloween" or "Auto" ? "Dark" : theme;
+    /// The Christmas theme too since 2026-12-05: its reds were hard to read (Stacy: « reviens à un thème plus sobre, comme le thème classique »);
+    /// its snow, garlands and sounds stay.
+    private static string FileOf(string theme) => theme is "Halloween" or "Auto" or "Christmas" ? "Dark" : theme;
 
     /// <summary>Tokens a theme leaves undefined - empty for a complete theme.</summary>
     public static IReadOnlyList<string> MissingTokens(string theme)
