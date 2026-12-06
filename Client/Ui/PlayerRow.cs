@@ -244,7 +244,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
         set { _damageTaken = value; OnPropertyChanged(); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
     }
 
-    public string TakenDisplay => (ShowDamageTaken || ShowDetail) && DamageTaken > 0 ? (ShowDetail ? $"🛡 {DamageTaken:N0}" : $"↓ {DamageTaken:N0}") : "";
+    public string TakenDisplay => (ShowDamageTaken || ShowDetail) && DamageTaken > 0 ? (ShowDetail ? $"🛡 {Compact(DamageTaken)}" : $"↓ {DamageTaken:N0}") : "";
 
     /// <summary>Healing done inside the shown window - the detailed rows' "✚" figure (0 in the Heal and Taken windows).</summary>
     public long HealDone
@@ -260,7 +260,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
         set { _showDetail = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealDisplay)); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
     }
 
-    public string HealDisplay => ShowDetail && HealDone > 0 ? $"✚ {HealDone:N0}" : "";
+    public string HealDisplay => ShowDetail && HealDone > 0 ? $"✚ {Compact(HealDone)}" : "";
 
     /// <summary>The compact overlay's detail line (Stacy, 2026-12-06: the detailed rows showed nothing there): healing and damage received.</summary>
     public bool HasDetailInfo => ShowDetail && (HealDisplay.Length > 0 || TakenDisplay.Length > 0);

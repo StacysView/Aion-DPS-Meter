@@ -10,7 +10,8 @@ public static class SelfCheckPlaceholderHeal
         Console.WriteLine("[selftest] Placeholder heal of the break-free skill:");
         const int Defiance = 11260240;
         bool ok = Aion2SkillNames.IsPlaceholderHeal(Defiance, 100_000) && !Aion2SkillNames.IsPlaceholderHeal(Defiance, 8_677)
-            && !Aion2SkillNames.IsPlaceholderHeal(17160027, 100_000); // a real heal skill of exactly 100,000 stays
+            && !Aion2SkillNames.IsPlaceholderHeal(17160027, 100_000) // a real heal skill of exactly 100,000 stays
+            && Aion2SkillNames.IsPlaceholderHeal(17160027, 20_000) && !Aion2SkillNames.IsPlaceholderHeal(17160046, 8_613); // Benevolence: the flat 20,000 goes, its real ticks stay
         Console.WriteLine($"  -> Defiance with 100,000 is dropped, with a real amount or another skill it is kept: {ok}");
         return ok;
     }

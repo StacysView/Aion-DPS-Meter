@@ -605,6 +605,51 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 2 && args[0] == "overlay-shot")
+        {
+            // The overlay's rows drawn into a picture from a recording, never shown: overlay-shot <recording.jsonl> <file.png> [server-port]
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            var settings = Ui.MeterSettings.Load();
+            Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
+            Ui.MainWindow.Headless = true;
+            var window = new Ui.MainWindow();
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var type = typeof(Ui.MainWindow);
+            var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
+            type.GetField("_source", flags)!.SetValue(window, source);
+            type.GetField("_detailedRows", flags)!.SetValue(window, true);
+            var tick = type.GetMethod("OnPollTimerTick", flags)!;
+            int port = args.Length > 3 ? int.Parse(args[3]) : 13328;
+            foreach (var segment in Aion2.Capture.SegmentRecording.Read(args[1])
+                .Where(s => s.Source.EndsWith(":" + port, StringComparison.Ordinal) || s.Destination.EndsWith(":" + port, StringComparison.Ordinal))
+                .Select(s => s with { FromServer = s.Source.EndsWith(":" + port, StringComparison.Ordinal) }))
+            {
+                source.Ingest(segment);
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                tick.Invoke(window, new object?[] { null, EventArgs.Empty });
+            }
+
+            var panel = (System.Windows.FrameworkElement)window.FindName("CompactOverlayPanel");
+            panel.Visibility = System.Windows.Visibility.Visible;
+            panel.Measure(new System.Windows.Size(panel.Width > 0 ? panel.Width : 320, double.PositiveInfinity));
+            panel.Arrange(new System.Windows.Rect(panel.DesiredSize));
+            panel.UpdateLayout();
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(panel.ActualWidth * 2), (int)Math.Ceiling(panel.ActualHeight * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(panel);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+            using (var file = File.Create(args[2]))
+            {
+                encoder.Save(file);
+            }
+
+            Console.WriteLine($"overlay-shot: written {panel.ActualWidth}x{panel.ActualHeight}");
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "banner-shot")
         {
             // The message shown before the meter closes to update, drawn into a picture (off screen): banner-shot <file.png>
@@ -1139,6 +1184,13 @@ internal static class Program
         foreach (var healer in events.Where(e => e.IsHeal).GroupBy(e => e.SourceObjectId).OrderByDescending(g => g.Sum(e => e.Amount)).Take(8))
         {
             Console.WriteLine($"aion2-replay: useful heals {source.Entities.NameFor(healer.Key)}: {healer.Sum(e => e.Amount):N0} ({healer.Count()} event(s))");
+        }
+
+        // détail des soins : par soigneur et par sort, avec les cibles (repérer un soin qui tombe sur tout le monde)
+        foreach (var bySkill in events.Where(e => e.IsHeal).GroupBy(e => (e.SourceObjectId, e.Skill, e.SkillId)).OrderByDescending(g => g.Sum(e => e.Amount)).Take(20))
+        {
+            string targets = string.Join(", ", bySkill.GroupBy(e => e.TargetObjectId).Select(t => $"{source.Entities.NameFor(t.Key) ?? t.Key.ToString()} {t.Sum(e => e.Amount):N0}x{t.Count()}"));
+            Console.WriteLine($"aion2-replay: heal {source.Entities.NameFor(bySkill.Key.SourceObjectId)} / {bySkill.Key.Skill ?? "?"} ({bySkill.Key.SkillId}): {bySkill.Sum(e => e.Amount):N0} in {bySkill.Count()} -> {targets}");
         }
 
         Console.WriteLine($"aion2-replay: recap tickets belong to {Aion2.Aion2Tickets.CurrentName ?? "nobody"}");

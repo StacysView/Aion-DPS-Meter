@@ -135,7 +135,10 @@ public static class Aion2SkillNames
     /// arrives with exactly 100,000 on the caster (two of ten in Stacy's last twenty fights, 2026-11-02), a placeholder far above the 3,000 - 9,000 it really gives, which swelled the
     /// healing bar and every statistic built on it. Such an amount is dropped.
     /// </summary>
-    public static bool IsPlaceholderHeal(int skillId, long amount) => amount == 100_000 && NameOf(skillId) == "Defiance";
+    /// <remarks>Same case for the Cleric's "Benevolence" (06/12/2026, capture of a friend's group): one of its effects lands exactly 20,000 on every member of the group at once,
+    /// never more, never less, no crit and no healing-power scaling, unlike its real heal ticks (2,000 - 10,000). Stacy: not a real heal, it swelled every healing bar.</remarks>
+    public static bool IsPlaceholderHeal(int skillId, long amount) =>
+        (amount == 100_000 && NameOf(skillId) == "Defiance") || (amount == 20_000 && NameOf(skillId) == "Benevolence");
 
     private static readonly string[] ClassByPrefix =
     {
