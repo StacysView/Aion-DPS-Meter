@@ -58,6 +58,7 @@ public sealed class Aion2PartyDebuffs
 
     private static readonly (string Kind, System.Text.RegularExpressions.Regex Words)[] Kinds =
     [
+        ("HealCut", Rx(@"heal(ing)? reduction|recovery reduction|heal block|anti-?heal|healing (decrease|down)")),
         ("Bleed", Rx(@"bleed|lacerat|hemorrh|haemorrh|rupture")),
         ("Poison", Rx(@"poison|venom|toxi|corro|plague")),
         ("Burn", Rx(@"burn|ignit|scorch|flame|fire|blaze|inferno")),

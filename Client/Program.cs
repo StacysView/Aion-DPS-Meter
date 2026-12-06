@@ -188,6 +188,7 @@ internal static class Program
             {
                 timer.Stop();
                 var content = (System.Windows.FrameworkElement)window.Content;
+                if (Environment.GetEnvironmentVariable("SHOT_SCROLL_END") == "1") { ((System.Windows.Controls.ScrollViewer)window.FindName("PageScroll")).ScrollToEnd(); }
                 content.UpdateLayout();
                 var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
                 bitmap.Render(content);

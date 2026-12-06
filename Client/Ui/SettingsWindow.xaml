@@ -543,26 +543,6 @@
                             <TextBlock Text="{local:Loc Settings.Section.Look}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <CheckBox x:Name="DetailedRowsBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Detailed}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Detailed.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <!-- what the detailed rows write in the bar (Stacy, 2026-12-06) -->
-                                    <WrapPanel Margin="28,6,0,0" IsEnabled="{Binding IsChecked, ElementName=DetailedRowsBox}">
-                                        <CheckBox x:Name="DetailHealBox" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Detailed.Heal}" Style="{StaticResource RowHint}"/></CheckBox>
-                                        <CheckBox x:Name="DetailTakenBox" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Detailed.Taken}" Style="{StaticResource RowHint}"/></CheckBox>
-                                        <CheckBox x:Name="DetailDeathsBox"><TextBlock Text="{local:Loc Settings.Detailed.Deaths}" Style="{StaticResource RowHint}"/></CheckBox>
-                                    </WrapPanel>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="CleanseMarksBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Cleanse}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Cleanse.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
                                     <!-- The "modern classic" look and three variants of it (Ui/Themes, ThemeManager);
                                          the overlay, this window, the spells and the history follow it on Save. -->
                                     <Border Style="{StaticResource Row}">
@@ -773,6 +753,18 @@
                                             <TextBlock Text="{local:Loc Settings.ShortcutBar.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
                                     </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <!-- detailed rows and what they write in the bar (Stacy, 2026-12-07: everything shown over the game on this page) -->
+                                    <DockPanel>
+                                        <CheckBox x:Name="DetailedRowsBox" VerticalAlignment="Center">
+                                            <TextBlock Text="{local:Loc Settings.Detailed}" Style="{StaticResource RowTitle}"/>
+                                        </CheckBox>
+                                        <WrapPanel Margin="18,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding IsChecked, ElementName=DetailedRowsBox}">
+                                            <CheckBox x:Name="DetailHealBox" Margin="0,0,16,0"><TextBlock Text="{local:Loc Settings.Detailed.Heal}" Style="{StaticResource RowHint}"/></CheckBox>
+                                            <CheckBox x:Name="DetailTakenBox" Margin="0,0,16,0"><TextBlock Text="{local:Loc Settings.Detailed.Taken}" Style="{StaticResource RowHint}"/></CheckBox>
+                                            <CheckBox x:Name="DetailDeathsBox"><TextBlock Text="{local:Loc Settings.Detailed.Deaths}" Style="{StaticResource RowHint}"/></CheckBox>
+                                        </WrapPanel>
+                                    </DockPanel>
                                 </StackPanel>
                             </Border>
                             <TextBlock Text="{local:Loc Settings.Section.Screens}" Style="{StaticResource SectionLabel}"/>
@@ -793,19 +785,22 @@
                                         </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="HealWindowBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Side.Heal}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Side.Hint}" Style="{StaticResource RowHint}"/>
-                                        </StackPanel>
-                                    </CheckBox>
+                                    <!-- one line per family (Stacy, 2026-12-07: « regrouper, moins de blabla ») -->
+                                    <DockPanel Margin="16,4,0,4">
+                                        <TextBlock Text="{local:Loc Settings.Side.Row}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" MinWidth="150"/>
+                                        <WrapPanel VerticalAlignment="Center">
+                                            <CheckBox x:Name="HealWindowBox" Padding="0,8" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Side.HealShort}" Style="{StaticResource RowHint}"/></CheckBox>
+                                            <CheckBox x:Name="TakenWindowBox" Padding="0,8"><TextBlock Text="{local:Loc Settings.Side.TakenShort}" Style="{StaticResource RowHint}"/></CheckBox>
+                                        </WrapPanel>
+                                    </DockPanel>
                                     <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="TakenWindowBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Side.Taken}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Side.Taken.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
+                                    <DockPanel Margin="16,4,0,4">
+                                        <TextBlock Text="{local:Loc Settings.Debuffs.Row}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" MinWidth="150"/>
+                                        <WrapPanel VerticalAlignment="Center">
+                                            <CheckBox x:Name="CleanseMarksBox" Padding="0,8" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Debuffs.Party}" Style="{StaticResource RowHint}"/></CheckBox>
+                                            <CheckBox x:Name="SelfDebuffBox" Padding="0,8"><TextBlock Text="{local:Loc Settings.Debuffs.Self}" Style="{StaticResource RowHint}"/></CheckBox>
+                                        </WrapPanel>
+                                    </DockPanel>
                                     <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="MapPanelBox" Click="OnPanelBoxClicked">
                                         <StackPanel>
@@ -842,27 +837,15 @@
                             </Border>
 
                             <!-- The overlays step aside while a game menu is open (SkeeveTV's idea, Stacy, 2026-11-14). -->
-                            <TextBlock Text="{local:Loc Settings.HideDuringMenus}" Style="{StaticResource SectionLabel}"/>
+                            <TextBlock Text="{local:Loc Settings.Hide.Row}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
-                                <StackPanel>
-                                    <CheckBox x:Name="HideDuringMenusBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.HideDuringMenus}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.HideDuringMenus.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox x:Name="HideWithoutGameBox" Margin="0,14,0,0">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.HideWithoutGame}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.HideWithoutGame.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox x:Name="HideWhenGameNotInFrontBox" Margin="0,14,0,0">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.HideWhenGameNotInFront}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.HideWhenGameNotInFront.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
+                                <StackPanel Margin="16,6,16,12">
+                                    <WrapPanel>
+                                        <CheckBox x:Name="HideDuringMenusBox" Padding="0,8" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Hide.Menus}" Style="{StaticResource RowHint}"/></CheckBox>
+                                        <CheckBox x:Name="HideWithoutGameBox" Padding="0,8" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Hide.NoGame}" Style="{StaticResource RowHint}"/></CheckBox>
+                                        <CheckBox x:Name="HideWhenGameNotInFrontBox" Padding="0,8"><TextBlock Text="{local:Loc Settings.Hide.NotFront}" Style="{StaticResource RowHint}"/></CheckBox>
+                                    </WrapPanel>
+                                    <TextBlock Text="{local:Loc Settings.Hide.Hint}" Style="{StaticResource RowHint}" Margin="0,8,0,0"/>
                                 </StackPanel>
                             </Border>
 
