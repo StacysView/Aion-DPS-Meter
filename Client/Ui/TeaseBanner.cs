@@ -39,19 +39,19 @@ internal sealed class TeaseBanner : Window
     /// <summary>Shows the lines on the screen of <paramref name="meter"/>, replacing a banner still up
     /// at the same place: the top centre, or the middle of the screen with <paramref name="middle"/>.
     /// A gold line is the MVP's (or the reminder).</summary>
-    public static void ShowLines(IReadOnlyList<(string Text, bool Gold)> lines, Window meter, bool middle = false)
+    public static void ShowLines(IReadOnlyList<(string Text, bool Gold)> lines, Window meter, bool middle = false, bool small = false)
     {
         if (Current.TryGetValue(middle, out TeaseBanner? up))
         {
             up.Close();
         }
 
-        var banner = new TeaseBanner(lines, new WindowInteropHelper(meter).Handle, middle);
+        var banner = new TeaseBanner(lines, new WindowInteropHelper(meter).Handle, middle, small);
         Current[middle] = banner;
         banner.Show();
     }
 
-    private TeaseBanner(IReadOnlyList<(string Text, bool Gold)> lines, IntPtr meter, bool middle)
+    private TeaseBanner(IReadOnlyList<(string Text, bool Gold)> lines, IntPtr meter, bool middle, bool small)
     {
         _meter = meter;
         _middle = middle;
@@ -65,7 +65,7 @@ internal sealed class TeaseBanner : Window
         IsHitTestVisible = false;
         ResizeMode = ResizeMode.NoResize;
         SizeToContent = SizeToContent.WidthAndHeight;
-        Content = BuildContent(lines);
+        Content = BuildContent(lines, small);
 
         SourceInitialized += (_, _) =>
         {
@@ -93,7 +93,7 @@ internal sealed class TeaseBanner : Window
     }
 
     /// <summary>The banner's look, also rendered on its own by the replay tools.</summary>
-    internal static FrameworkElement BuildContent(IReadOnlyList<(string Text, bool Gold)> lines)
+    internal static FrameworkElement BuildContent(IReadOnlyList<(string Text, bool Gold)> lines, bool small = false)
     {
         // the panels' look (Stacy, 2026-12-06: « comme le timer, sur fond un peu foncé »): the accent purple for the lines that matter
         var gold = new SolidColorBrush(Color.FromRgb(0xB8, 0xA6, 0xFF));
@@ -104,7 +104,7 @@ internal sealed class TeaseBanner : Window
             {
                 Text = line,
                 Foreground = isGold ? gold : Brushes.White,
-                FontSize = 20,
+                FontSize = small ? 13 : 20,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 2, 0, 2),
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -116,8 +116,8 @@ internal sealed class TeaseBanner : Window
             Background = new LinearGradientBrush(Color.FromArgb(0xE6, 0x14, 0x1C, 0x24), Color.FromArgb(0xE6, 0x0B, 0x10, 0x16), 90),
             BorderBrush = new SolidColorBrush(Color.FromRgb(0x7B, 0x5C, 0xF0)),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(22, 10, 22, 10),
+            CornerRadius = new CornerRadius(small ? 8 : 10),
+            Padding = small ? new Thickness(12, 4, 12, 5) : new Thickness(22, 10, 22, 10),
             Child = panel,
         };
     }

@@ -611,7 +611,7 @@ internal static class Program
             var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
             app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
             Ui.ThemeManager.Apply(app, null, null);
-            var card = Ui.TeaseBanner.BuildContent([("Cube détecté à proximité", true)]);
+            var card = Ui.TeaseBanner.BuildContent([("Cube détecté à proximité · 23 m · ▲ au-dessus de toi", true)], small: true);
             var window = new System.Windows.Window
             {
                 WindowStyle = System.Windows.WindowStyle.None, AllowsTransparency = true, Background = System.Windows.Media.Brushes.Transparent, ShowInTaskbar = false,

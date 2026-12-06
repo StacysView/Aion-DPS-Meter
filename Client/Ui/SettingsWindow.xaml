@@ -1105,18 +1105,25 @@
                                     <CheckBox x:Name="CubeSoundBox">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.Cube.Sound}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Cube.Sound.Hint}" Style="{StaticResource RowHint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="CubeRadarBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Cube.Radar}" Style="{StaticResource RowTitle}"/>
                                             <TextBlock Text="{local:Loc Settings.Cube.Hint}" Style="{StaticResource RowHint}"/>
                                         </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
-                                    <Border Style="{StaticResource Row}" IsEnabled="{Binding IsChecked, ElementName=CubeSoundBox}">
+                                    <Border Style="{StaticResource Row}" IsEnabled="{Binding IsChecked, ElementName=CubeRadarBox}">
                                         <DockPanel>
                                             <ComboBox x:Name="CubeSoundKindBox" DockPanel.Dock="Right" Width="166"/>
                                             <TextBlock Text="{local:Loc Settings.Cube.Choice}" Style="{StaticResource RowTitle}"/>
                                         </DockPanel>
                                     </Border>
                                     <Border Style="{StaticResource Divider}"/>
-                                    <Border Style="{StaticResource Row}" IsEnabled="{Binding IsChecked, ElementName=CubeSoundBox}">
+                                    <Border Style="{StaticResource Row}">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                                 <Slider x:Name="CubeVolumeSlider" Width="166" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"

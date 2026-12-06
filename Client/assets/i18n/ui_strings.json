@@ -2575,9 +2575,9 @@
     "fr": "Cubes cachés"
   },
   "Settings.Cube.Sound": {
-    "en": "Beep when a Hidden Cube is nearby",
-    "de": "Piepton, wenn ein versteckter Würfel in der Nähe ist",
-    "fr": "Bip quand un cube caché est à proximité"
+    "en": "A short sound when a Hidden Cube appears",
+    "de": "Ein kurzer Ton, wenn ein versteckter Würfel erscheint",
+    "fr": "Un petit son quand un cube caché apparaît"
   },
   "Settings.Cube.Hint": {
     "en": "Like a parking sensor: the closer you get, the faster it beeps. The game announces a cube within about 50 m.",
@@ -2585,9 +2585,9 @@
     "fr": "Comme un radar de recul : plus tu t'approches, plus ça bipe vite. Le jeu annonce un cube à environ 50 m."
   },
   "Settings.Cube.Choice": {
-    "en": "Sound",
-    "de": "Ton",
-    "fr": "Son"
+    "en": "Radar beep",
+    "de": "Radar-Piepton",
+    "fr": "Bip du radar"
   },
   "Settings.Cube.Distance": {
     "en": "Show the cube's distance on the overlay",
@@ -4945,6 +4945,16 @@
     "en": "The three small bars at the top of the meter open the day's recap, the field bosses, the pets, the fight history, the loot… without going through the settings. Also as small buttons under the list with the shortcut bar (Overlay page).",
     "de": "Die drei kleinen Striche oben am Meter öffnen die Tageszusammenfassung, die Feldbosse, die Begleiter, den Kampfverlauf, die Beute … ohne Umweg über die Einstellungen. Mit der Schnellleiste (Seite Overlay) auch als kleine Knöpfe unter der Liste.",
     "fr": "Les trois petites barres en haut du meter ouvrent le récap du jour, les boss de terrain, les familiers, l'historique des combats, le butin… sans passer par les paramètres. Aussi en petits boutons sous la liste avec la barre de raccourcis (page Overlay)."
+  },
+  "Settings.Cube.Sound.Hint": {
+    "en": "Once, as soon as the game announces a cube nearby (the season's sound with the Winter and Christmas themes).",
+    "de": "Einmal, sobald das Spiel einen Würfel in der Nähe meldet (mit den Themen Winter und Weihnachten der Ton der Saison).",
+    "fr": "Une seule fois, dès que le jeu annonce un cube à proximité (le son de la saison avec les thèmes Hiver et Noël)."
+  },
+  "Settings.Cube.Radar": {
+    "en": "Radar beeps while you get closer",
+    "de": "Radar-Pieptöne beim Näherkommen",
+    "fr": "Bips radar en s'approchant"
   },
   "Main.CubeNotify": {
     "en": "Cube detected nearby",

@@ -74,6 +74,7 @@ public partial class SettingsWindow : Window
         RunDeathsBox.IsChecked = settings.RunDeathsRecap;
         PetFlashBox.IsChecked = settings.PetFlash;
         CubeSoundBox.IsChecked = settings.CubeSound;
+        CubeRadarBox.IsChecked = settings.CubeRadar;
         CubeDistanceBox.IsChecked = settings.CubeDistance;
         ShowMapOnCubeBox.IsChecked = settings.ShowMapOnCube;
         CubeAlwaysOnBox.IsChecked = settings.CubeAlwaysOn;
@@ -220,10 +221,11 @@ public partial class SettingsWindow : Window
         _settings.RunDeathsRecap = RunDeathsBox.IsChecked ?? true;
         _settings.PetFlash = PetFlashBox.IsChecked ?? true;
         _settings.CubeSound = CubeSoundBox.IsChecked ?? true;
+        _settings.CubeRadar = CubeRadarBox.IsChecked ?? false;
         _settings.CubeDistance = CubeDistanceBox.IsChecked ?? true;
         _settings.ShowMapOnCube = ShowMapOnCubeBox.IsChecked ?? true;
         _settings.CubeAlwaysOn = CubeAlwaysOnBox.IsChecked ?? false;
-        _settings.CubeNotify = CubeNotifyBox.IsChecked ?? false;
+        _settings.CubeNotify = CubeNotifyBox.IsChecked ?? true;
         _settings.DetailedRows = DetailedRowsBox.IsChecked ?? false;
         _settings.HealWindow = HealWindowBox.IsChecked ?? false;
         _settings.TakenWindow = TakenWindowBox.IsChecked ?? false;

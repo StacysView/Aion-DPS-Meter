@@ -52,6 +52,10 @@ public sealed class MeterSettings
     /// (Stacy, 2026-10-17: "très important").</summary>
     public bool CubeSound { get; set; } = true;
 
+    /// <summary>The radar beeps, faster and faster as the player nears the cube (Stacy, 2026-12-06: « le son, mais sans les bip bip de radar ») - off by default;
+    /// <see cref="CubeSound"/> is then the one short sound when a cube appears.</summary>
+    public bool CubeRadar { get; set; }
+
     /// <summary>The cube detector (chime, beeps, distance, map) runs even with no Hidden Cube key in the bag; off, it runs only while the bag holds
     /// one (Stacy, 2026-10-27). Without a count of the bag (a recording started after the login) it runs either way.</summary>
     public bool CubeAlwaysOn { get; set; }
@@ -88,7 +92,7 @@ public sealed class MeterSettings
     public bool DetailedRows { get; set; }
 
     /// <summary>A short message in the middle of the screen when a Hidden Cube appears nearby (Stacy, 2026-12-05) - off by default.</summary>
-    public bool CubeNotify { get; set; }
+    public bool CubeNotify { get; set; } = true; // on for a new user (Stacy, 2026-12-06): map, distance and height, a short sound and the alert
 
     /// <summary>The shortcut bar under the meter's list (Stacy, 2026-11-14): pets, field bosses, the day's recap, the dungeon's deaths, the dummy test. Off by default.</summary>
     public bool ShortcutBar { get; set; }

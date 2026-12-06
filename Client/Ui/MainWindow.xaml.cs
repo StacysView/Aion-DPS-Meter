@@ -398,6 +398,7 @@ public partial class MainWindow : Window
         ApplyFieldBossSettings(settings);
         _runDeathsRecap = settings.RunDeathsRecap;
         _cubeSound = settings.CubeSound;
+        _cubeRadar = settings.CubeRadar;
         _cubeSoundKind = settings.CubeSoundKind;
         SoundMix.Master = _soundsMuted ? 0 : Math.Clamp(double.IsFinite(settings.MasterVolume) ? settings.MasterVolume : SoundMix.DefaultMaster, 0, 1);
         _pvpAuto = settings.PvpAuto;
@@ -494,6 +495,7 @@ public partial class MainWindow : Window
 
     private readonly DispatcherTimer _cubeTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private bool _cubeSound = true;
+    private bool _cubeRadar;
     private bool _cubeNotify;
     private bool _detailedRows;
     private string _cubeSoundKind = "ping";
@@ -696,7 +698,7 @@ public partial class MainWindow : Window
                 text += " · " + height + " " + loc[height == "▲" ? "Main.CubeAbove" : "Main.CubeBelow"];
             }
 
-            TeaseBanner.ShowLines([(text, true)], this, middle: true);
+            TeaseBanner.ShowLines([(text, true)], this, middle: true, small: true); // a small, discreet alert (Stacy, 2026-12-06)
         }
 
         bool shownChanged = (_cubeMeters is null) != (meters is null) || (meters is double m && _cubeMeters is double old && Math.Round(m) != Math.Round(old))
@@ -709,7 +711,7 @@ public partial class MainWindow : Window
             UpdateEventTimers();
         }
 
-        if (meters is double near && _cubeSound && (DateTime.UtcNow - _lastCubeBeep).TotalSeconds >= Aion2HiddenCubes.BeepInterval(near))
+        if (meters is double near && _cubeRadar && (DateTime.UtcNow - _lastCubeBeep).TotalSeconds >= Aion2HiddenCubes.BeepInterval(near))
         {
             _lastCubeBeep = DateTime.UtcNow;
             CubeSound.Play(_cubeSoundKind, _cubeVolume);
