@@ -4936,6 +4936,16 @@
     "de": "unter dir",
     "fr": "en dessous de toi"
   },
+  "Settings.MenuTip.Title": {
+    "en": "Everything is also in the meter's ☰ menu",
+    "de": "Alles ist auch im ☰-Menü des Meters",
+    "fr": "Tout est aussi dans le menu ☰ du meter"
+  },
+  "Settings.MenuTip.Hint": {
+    "en": "The three small bars at the top of the meter open the day's recap, the field bosses, the pets, the fight history, the loot… without going through the settings. Also as small buttons under the list with the shortcut bar (Overlay page).",
+    "de": "Die drei kleinen Striche oben am Meter öffnen die Tageszusammenfassung, die Feldbosse, die Begleiter, den Kampfverlauf, die Beute … ohne Umweg über die Einstellungen. Mit der Schnellleiste (Seite Overlay) auch als kleine Knöpfe unter der Liste.",
+    "fr": "Les trois petites barres en haut du meter ouvrent le récap du jour, les boss de terrain, les familiers, l'historique des combats, le butin… sans passer par les paramètres. Aussi en petits boutons sous la liste avec la barre de raccourcis (page Overlay)."
+  },
   "Main.CubeNotify": {
     "en": "Cube detected nearby",
     "de": "Würfel in der Nähe erkannt",

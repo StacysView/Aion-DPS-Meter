@@ -623,6 +623,22 @@
 
                         <StackPanel Visibility="{Binding IsChecked, ElementName=NavGeneral, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{local:Loc Settings.Nav.General}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <!-- Where the tools are in the meter itself (Stacy, 2026-12-06): the ☰ menu of the overlay's title. -->
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                <Border Style="{StaticResource Row}">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="8" Margin="0,0,14,0" VerticalAlignment="Center"
+                                            Background="{DynamicResource Brush.Brand}">
+                                        <TextBlock Text="☰" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Brush.OnBrand}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{local:Loc Settings.MenuTip.Title}" Style="{StaticResource RowTitle}"/>
+                                        <TextBlock Text="{local:Loc Settings.MenuTip.Hint}" Style="{StaticResource RowHint}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                </Border>
+                            </Border>
                             <!-- The tools (Stacy, 2026-12-05: « général »): the dummy test, the day's recap, the field bosses. -->
                             <TextBlock Text="{local:Loc Settings.Section.Tools}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
