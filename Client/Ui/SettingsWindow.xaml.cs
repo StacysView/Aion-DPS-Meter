@@ -231,7 +231,7 @@ public partial class SettingsWindow : Window
         _settings.CubeAlwaysOn = CubeAlwaysOnBox.IsChecked ?? false;
         _settings.CubeNotify = CubeNotifyBox.IsChecked ?? true;
         _settings.DetailedRows = DetailedRowsBox.IsChecked ?? false;
-        _settings.CleanseMarks = CleanseMarksBox.IsChecked ?? true;
+        _settings.CleanseMarks = CleanseMarksBox.IsChecked == true;
         _settings.DetailHeal = DetailHealBox.IsChecked ?? true;
         _settings.DetailTaken = DetailTakenBox.IsChecked ?? false;
         _settings.DetailDeaths = DetailDeathsBox.IsChecked ?? true;

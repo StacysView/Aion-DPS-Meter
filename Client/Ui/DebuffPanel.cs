@@ -9,8 +9,8 @@ namespace AionDPS.Ui;
 
 /// <summary>
 /// Healers' debuff card (Stacy, 2026-12-06, from a screenshot: « Bleed on 3 members », the class icons of who has it and the seconds left): a small dark card
-/// over the game, one line per debuff that a monster put on players (the most widespread first, two at most). Shown only while the local player plays a
-/// Cleric or a Chanter and a debuff runs; a sample stands in while the screen is arranged. Data: <see cref="Aion2PartyDebuffs"/>. Topmost, never takes the
+/// over the game, one line per debuff that a monster put on players (the most widespread first, two at most). An option for every class, off by
+/// default (Stacy, 2026-12-06); shown while a debuff runs; a sample stands in while the screen is arranged. Data: <see cref="Aion2PartyDebuffs"/>. Topmost, never takes the
 /// keyboard, click-through when locked, dragged when unlocked. Like the other panels nothing here may end the meter.
 /// </summary>
 public sealed class DebuffPanel : PetPanelWindow
@@ -48,10 +48,6 @@ public sealed class DebuffPanel : PetPanelWindow
     public bool IsClosed => _closed;
 
     public bool Failed { get; private set; }
-
-    /// <summary>True when the local player heals (Cleric or Chanter): the card is theirs only.</summary>
-    public static bool IsHealer(Aion2EntityDirectory entities) =>
-        entities.LocalPlayerId >= 0 && entities.ClassOf(entities.LocalPlayerId) is "Cleric" or "Chanter";
 
     public void Apply(MeterSettings settings)
     {
@@ -162,7 +158,7 @@ public sealed class DebuffPanel : PetPanelWindow
         try
         {
             DateTime now = DateTime.Now;
-            var rows = _hidden || !IsHealer(_entities)
+            var rows = _hidden
                 ? new List<(string, IReadOnlyList<string?>, double)>()
                 : _entities.Debuffs.Active(now)
                     .Select(d => (d.Name, (IReadOnlyList<string?>)d.Targets.Select(t => _entities.ClassOf(t)).ToList(), (d.Until - now).TotalSeconds))

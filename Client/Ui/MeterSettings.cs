@@ -91,7 +91,7 @@ public sealed class MeterSettings
     /// <summary>Detailed rows (Stacy, 2026-12-05): under each name, the healing done and the damage received (Ui/PlayerRow.DetailDisplay).</summary>
     public bool DetailedRows { get; set; }
     /// <summary>Healers only (Cleric, Chanter): a small mark on the overlay row of a player who took a debuff from a monster, to cleanse it (Stacy, 2026-12-06). On by default.</summary>
-    public bool CleanseMarks { get; set; } = true;
+    public bool CleanseMarks { get; set; }
     /// <summary>What the detailed rows write in the bar (Stacy, 2026-12-06): healing and deaths by default, damage received on demand.</summary>
     public bool DetailHeal { get; set; } = true;
     public bool DetailTaken { get; set; }

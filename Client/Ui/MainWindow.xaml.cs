@@ -410,7 +410,6 @@ public partial class MainWindow : Window
         _cubeDistance = settings.CubeDistance;
         _showMapOnCube = settings.ShowMapOnCube;
         _cubeNotify = settings.CubeNotify;
-        _cleanseMarks = settings.CleanseMarks;
         _detailParts = (settings.DetailHeal ? PlayerRow.DetailHeal : 0) | (settings.DetailTaken ? PlayerRow.DetailTaken : 0) | (settings.DetailDeaths ? PlayerRow.DetailDeaths : 0);
         _detailedRows = settings.DetailedRows;
         ShortcutBar.Visibility = settings.ShortcutBar ? Visibility.Visible : Visibility.Collapsed;
@@ -500,7 +499,6 @@ public partial class MainWindow : Window
     private bool _cubeSound = true;
     private bool _cubeRadar;
     private bool _cubeNotify;
-    private bool _cleanseMarks;
     private int _detailParts = PlayerRow.DetailHeal | PlayerRow.DetailDeaths;
     private bool _detailedRows;
     private string _cubeSoundKind = "ping";
@@ -2090,10 +2088,6 @@ public partial class MainWindow : Window
             .GroupBy(ev => ev.TargetObjectId)
             .ToDictionary(g => g.Key, g => g.Sum(ev => ev.Amount));
 
-        // Healers' cleanse marks (Stacy, 2026-12-06): only when the local player is a Cleric or a Chanter and the option is on.
-        var cleanseDir = _source?.Entities as Aion2.Aion2EntityDirectory;
-        var cleanseFor = _cleanseMarks && cleanseDir is not null && cleanseDir.LocalPlayerId >= 0
-            && cleanseDir.ClassOf(cleanseDir.LocalPlayerId) is "Cleric" or "Chanter" ? cleanseDir : null;
 
         // Healing done by each player inside the shown window (the detailed rows' "✚" figure), the same events as the Heal window's.
         var healDoneById = filteredSpan is (DateTime healStart, DateTime healEnd) && _detailedRows
@@ -2162,7 +2156,6 @@ public partial class MainWindow : Window
             row.DetailDeathCount = _detailedRows && (_detailParts & PlayerRow.DetailDeaths) != 0 && filteredSpan is (DateTime deathStart, DateTime deathEnd)
                 ? DeathsOf(sourceId, filteredSpan, damageOnly.Where(ev => ev.TargetObjectId == sourceId && ev.Timestamp >= deathStart && ev.Timestamp <= deathEnd).ToList()).Count
                 : 0;
-            row.DebuffCount = cleanseFor is not null ? cleanseFor.Debuffs.CountOn(sourceId, DateTime.Now) : 0;
             row.Deaths = 0;
             row.ShowShareBar = _showShareBars;
             row.ShowDamageTaken = _showDamageTaken;
