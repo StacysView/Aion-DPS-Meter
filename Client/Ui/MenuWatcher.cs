@@ -45,6 +45,55 @@ public sealed class MenuWatcher : IDisposable
     /// <summary>The local player just dealt damage (the control mode is learnt while fighting).</summary>
     public void NoteOwnHit() => _lastOwnHit = DateTime.UtcNow;
 
+    private static long s_deadTicks;
+    private (float X, float Y)? _deathPlace;
+
+    /// <summary>The local player's place (world centimetres), to see him come back after a death; null while unknown.</summary>
+    public Func<(float X, float Y)?>? Position { get; set; }
+
+    /// <summary>The local player died (any thread). The death screen shows the cursor like a menu, but the player often still watches the boss: the overlays stay
+    /// until he is seen alive again (Stacy, 2026-12-06).</summary>
+    public static void NoteLocalDeath() => Interlocked.Exchange(ref s_deadTicks, DateTime.UtcNow.Ticks);
+
+    /// <summary>The local player came back (a new own id after a respawn, or a zone change): the menus hide the overlays again.</summary>
+    public static void NoteAlive() => Interlocked.Exchange(ref s_deadTicks, 0);
+
+    /// <summary>True from a death until the player hits again, moves more than 3 m (respawn, teleport, a walk after a revive) or 5 minutes went by.</summary>
+    private bool Dead()
+    {
+        long ticks = Interlocked.Read(ref s_deadTicks);
+        if (ticks == 0)
+        {
+            _deathPlace = null;
+            return false;
+        }
+
+        var deadAt = new DateTime(ticks, DateTimeKind.Utc);
+        (float X, float Y)? place = Position?.Invoke();
+        bool moved = false;
+        if (place is { } p)
+        {
+            if (_deathPlace is not { } d)
+            {
+                _deathPlace = p;
+            }
+            else
+            {
+                float dx = p.X - d.X, dy = p.Y - d.Y;
+                moved = dx * dx + dy * dy > 300f * 300f;
+            }
+        }
+
+        if (moved || _lastOwnHit > deadAt || DateTime.UtcNow - deadAt > TimeSpan.FromMinutes(5))
+        {
+            Interlocked.CompareExchange(ref s_deadTicks, 0, ticks);
+            _deathPlace = null;
+            return false;
+        }
+
+        return true;
+    }
+
     public void Dispose()
     {
         _timer.Stop();
@@ -139,7 +188,7 @@ public sealed class MenuWatcher : IDisposable
             return;
         }
 
-        if (!_settings.HideDuringMenus || Mode == ControlMode.Classic)
+        if (!_settings.HideDuringMenus || Mode == ControlMode.Classic || Dead())
         {
             _detector.Reset();
             Set(false);

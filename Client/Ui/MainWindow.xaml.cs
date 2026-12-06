@@ -525,6 +525,7 @@ public partial class MainWindow : Window
             if (directory.IsLocalPlayer(kill.VictimObjectId))
             {
                 directory.NoteLocalDeath(); // dead: nobody is targeted any more, and the killer the game points him at is ignored (the power panel goes)
+                MenuWatcher.NoteLocalDeath(); // the death screen shows the cursor like a menu: the meter stays to watch the end of the fight
             }
 
             if (kill.KillerObjectId is not int killer || !kill.VictimIsPlayer)
@@ -553,6 +554,7 @@ public partial class MainWindow : Window
         if ((_targetZone != 0 && zone != _targetZone) || (_targetLocalId >= 0 && local >= 0 && local != _targetLocalId))
         {
             entities.SetLocalTarget(0);
+            MenuWatcher.NoteAlive(); // back after a death: the death screen no longer keeps the meter shown
             // The players in view are forgotten by the decoder itself, in the order of the frames (a clear from here came late and wiped the players just announced).
         }
 
@@ -1907,6 +1909,7 @@ public partial class MainWindow : Window
         if (!Headless)
         {
             _menuWatcher ??= new MenuWatcher();
+            _menuWatcher.Position = () => (_source as Aion2PacketCombatSource)?.Position.Last is { } at ? (at.X, at.Y) : null;
             MenuWatcher.HiddenChanged += hidden =>
             {
                 if (!hidden)
