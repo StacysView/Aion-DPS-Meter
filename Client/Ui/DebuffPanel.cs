@@ -161,7 +161,13 @@ public sealed class DebuffPanel : PetPanelWindow
             var rows = _hidden
                 ? new List<(string, IReadOnlyList<string?>, double)>()
                 : _entities.Debuffs.Active(now)
-                    .Select(d => (d.Name, (IReadOnlyList<string?>)d.Targets.Select(t => _entities.ClassOf(t)).ToList(), (d.Until - now).TotalSeconds))
+                    .GroupBy(d => d.Kind is { } kind ? Loc("Debuff.Kind." + kind) : Loc("Debuff.Generic")) // one line per kind (two bleeds = one line)
+                    .Select(g =>
+                    {
+                        var targets = g.SelectMany(d => d.Targets).Distinct().ToList();
+                        return (g.Key, (IReadOnlyList<string?>)targets.Select(t => _entities.ClassOf(t)).ToList(), g.Max(d => (d.Until - now).TotalSeconds));
+                    })
+                    .OrderByDescending(r => r.Item2.Count)
                     .ToList();
             bool placing = ArrangeWindow.IsOpen || Application.Current?.Windows.OfType<SettingsWindow>().Any() == true;
             if (rows.Count == 0 && !_hidden && !IsLocked && placing)

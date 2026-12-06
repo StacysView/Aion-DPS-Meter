@@ -577,8 +577,9 @@ internal static class Program
             Ui.ThemeManager.Apply(app, null, null);
             var panel = new Ui.DebuffPanel(new Aion2.Aion2EntityDirectory()) { Left = -20000, Top = 0, ShowActivated = false };
             panel.Fill([
-                ("Bleed", new List<string?> { "Templar", "Ranger", "Cleric" }, 7.6),
-                ("Despairing Aura", new List<string?> { "Gladiator", "Sorcerer" }, 12.2),
+                ("Saignement", new List<string?> { "Templar", "Ranger", "Cleric" }, 7.6),
+                ("Poison", new List<string?> { "Gladiator", "Sorcerer" }, 12.2),
+                ("Debuff", new List<string?> { "Chanter" }, 4.1),
             ]);
             panel.Show();
             var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -1242,7 +1243,7 @@ internal static class Program
         if (source.Entities is Aion2.Aion2EntityDirectory debuffDirectory)
         {
             Console.WriteLine("aion2-replay: debuffs taken (cleanse marks): " + string.Join(", ", debuffDirectory.Debuffs.Noted.Select(d => $"{source.Entities.NameFor(d.Key) ?? d.Key.ToString()} {d.Value}")));
-            Console.WriteLine("aion2-replay: debuffs by effect: " + string.Join(", ", debuffDirectory.Debuffs.NotedEffects.OrderByDescending(d => d.Value).Take(15).Select(d => $"{d.Key} {Aion2.Aion2PartyDebuffs.NameOf(d.Key)} x{d.Value}")));
+            Console.WriteLine("aion2-replay: debuffs by effect: " + string.Join(", ", debuffDirectory.Debuffs.NotedEffects.OrderByDescending(d => d.Value).Take(15).Select(d => $"{d.Key} {Aion2.Aion2PartyDebuffs.NameOf(d.Key)} [{Aion2.Aion2PartyDebuffs.KindOf(d.Key) ?? "Debuff"}] x{d.Value}")));
         }
 
         // détail des soins : par soigneur et par sort, avec les cibles (repérer un soin qui tombe sur tout le monde)

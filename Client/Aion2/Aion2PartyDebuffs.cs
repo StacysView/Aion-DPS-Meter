@@ -27,7 +27,11 @@ public sealed class Aion2PartyDebuffs
     public Dictionary<long, int> NotedEffects { get; } = new();
 
     /// <summary>One debuff running now: on whom, and until when the longest of them lasts.</summary>
-    public sealed record Running(long Effect, string Name, IReadOnlyList<int> Targets, DateTime Until);
+    public sealed record Running(long Effect, string Name, IReadOnlyList<int> Targets, DateTime Until)
+    {
+        /// <summary>See <see cref="KindOf"/>.</summary>
+        public string? Kind { get; init; }
+    }
 
     /// <summary>The debuffs running at <paramref name="now"/>, one line per debuff (same effect on several players = one line), the most widespread first.</summary>
     public IReadOnlyList<Running> Active(DateTime now)
@@ -47,9 +51,54 @@ public sealed class Aion2PartyDebuffs
         }
 
         return lines.GroupBy(l => l.Item1)
-            .Select(g => new Running(g.Key, NameOf(g.Key * 10), g.Select(l => l.Target).Distinct().ToList(), g.Max(l => l.Until)))
+            .Select(g => new Running(g.Key, NameOf(g.Key * 10), g.Select(l => l.Target).Distinct().ToList(), g.Max(l => l.Until)) { Kind = KindOf(g.Key * 10) })
             .OrderByDescending(r => r.Targets.Count).ThenByDescending(r => r.Until)
             .ToList();
+    }
+
+    private static readonly (string Kind, System.Text.RegularExpressions.Regex Words)[] Kinds =
+    [
+        ("Bleed", Rx(@"bleed|lacerat|hemorrh|haemorrh|rupture")),
+        ("Poison", Rx(@"poison|venom|toxi|corro|plague")),
+        ("Burn", Rx(@"burn|ignit|scorch|flame|fire|blaze|inferno")),
+        ("Freeze", Rx(@"freez|frost|chill|\bice\b|glacia")),
+        ("Stun", Rx(@"stun|knock|airborne|stagger")),
+        ("Root", Rx(@"\broot|\bbind|snare|immobil|grapple|pulled")),
+        ("Slow", Rx(@"\bslow|speed reduction")),
+        ("Silence", Rx(@"silenc")),
+        ("Sleep", Rx(@"sleep|hibernat")),
+        ("Fear", Rx(@"fear|terror")),
+        ("Curse", Rx(@"curse|\bhex")),
+        ("Weaken", Rx(@"debilit|weaken|letharg|depletion|enfeeb")),
+    ];
+
+    private static System.Text.RegularExpressions.Regex Rx(string pattern) =>
+        new(pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>The kind of the debuff (Stacy, 2026-12-06: "saignement, poison, brûlure… et si t'as pas l'info, au moins écrire debuff"): guessed from the English
+    /// effect name, then the English skill name (the game sends no kind of its own); null when neither says ("Debuff" on the card).</summary>
+    public static string? KindOf(long effectId)
+    {
+        int skill = (int)(effectId / 10);
+        string? effectName = AbnormalName(effectId);
+        Protocol.Aion2SkillNames.Load().TryGetValue(skill, out string? skillName);
+        foreach (string? text in new[] { effectName, skillName })
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                continue;
+            }
+
+            foreach (var (kind, words) in Kinds)
+            {
+                if (words.IsMatch(text))
+                {
+                    return kind;
+                }
+            }
+        }
+
+        return null;
     }
 
     private static Dictionary<long, string>? _abnormalNames;
@@ -64,6 +113,13 @@ public sealed class Aion2PartyDebuffs
             return shown;
         }
 
+        return AbnormalName(effectId) ?? "Debuff";
+    }
+
+    /// <summary>The English effect name (abnormal_names_en.json, Skeeve, MIT): this level, another level of the skill, the skill; null when unknown.</summary>
+    private static string? AbnormalName(long effectId)
+    {
+        int skill = (int)(effectId / 10);
         if (_abnormalNames is null)
         {
             var map = new Dictionary<long, string>();
@@ -89,20 +145,20 @@ public sealed class Aion2PartyDebuffs
             _abnormalNames = map;
         }
 
-        if (_abnormalNames.TryGetValue(effectId, out string? exact))
+        if (_abnormalNames.TryGetValue(effectId, out string? exact) && exact != "???")
         {
             return exact;
         }
 
         for (int level = 0; level <= 9; level++)
         {
-            if (_abnormalNames.TryGetValue(skill * 10L + level, out string? byLevel))
+            if (_abnormalNames.TryGetValue(skill * 10L + level, out string? byLevel) && byLevel != "???")
             {
                 return byLevel;
             }
         }
 
-        return _abnormalNames.TryGetValue(skill, out string? bySkill) ? bySkill : "Debuff";
+        return _abnormalNames.TryGetValue(skill, out string? bySkill) && bySkill != "???" ? bySkill : null;
     }
 
     private static Dictionary<long, string>? _types;
