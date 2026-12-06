@@ -577,10 +577,10 @@ internal static class Program
             app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
             Ui.ThemeManager.Apply(app, null, null);
             var panel = new Ui.SelfDebuffPanel(new Aion2.Aion2EntityDirectory()) { Left = -20000, Top = 0, ShowActivated = false };
-            panel.Fill([
-                new Ui.SelfDebuffPanel.Row(Ui.SelfDebuffPanel.StateOf("Stun"), Ui.SelfDebuffPanel.IconOf(140500002), 3.2, 4),
-                new Ui.SelfDebuffPanel.Row(Ui.SelfDebuffPanel.StateOf("Silence"), null, 7.6, 10),
-            ]);
+            Ui.LocalizationManager.Instance.Language = "fr";
+            // real effects seen in Stacy's captures, their kind read like in a fight (debuff_kinds.json)
+            Ui.SelfDebuffPanel.Row Real(long effect, double left, double total) => new(Ui.SelfDebuffPanel.StateOf(Aion2.Aion2PartyDebuffs.KindOf(effect)), Ui.SelfDebuffPanel.IconOf(effect), left, total);
+            panel.Fill([Real(16009201, 2.4, 3), Real(140500002, 4.6, 6), Real(12000540, 1.3, 2)]);
             panel.Show();
             var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             timer.Tick += (_, _) =>
@@ -613,10 +613,12 @@ internal static class Program
             app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
             Ui.ThemeManager.Apply(app, null, null);
             var panel = new Ui.DebuffPanel(new Aion2.Aion2EntityDirectory()) { Left = -20000, Top = 0, ShowActivated = false };
+            Ui.LocalizationManager.Instance.Language = "fr";
+            string Kind(long effect) => Aion2.Aion2PartyDebuffs.KindOf(effect) is { } k ? Ui.LocalizationManager.Instance["Debuff.Kind." + k] : Ui.LocalizationManager.Instance["Debuff.Generic"];
             panel.Fill([
-                ("Saignement", new List<string?> { "Templar", "Ranger", "Cleric" }, 7.6),
-                ("Poison", new List<string?> { "Gladiator", "Sorcerer" }, 12.2),
-                ("Debuff", new List<string?> { "Chanter" }, 4.1),
+                (Kind(18036604), new List<string?> { "Templar", "Ranger", "Cleric" }, 7.6),
+                (Kind(12000540), new List<string?> { "Gladiator", "Sorcerer" }, 1.8),
+                (Kind(18037204), new List<string?> { "Chanter" }, 12.1),
             ]);
             panel.Show();
             var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
