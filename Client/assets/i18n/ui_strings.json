@@ -4916,6 +4916,16 @@
     "tr": "Evcil hayvan listesi",
     "zh": "宠物列表"
   },
+  "Settings.Cleanse": {
+    "en": "Healers: mark a player who took a debuff",
+    "de": "Heiler: Spieler mit Schwächung markieren",
+    "fr": "Soigneurs : repérer un joueur qui a pris un debuff"
+  },
+  "Settings.Cleanse.Hint": {
+    "en": "A small purple diamond next to the name while a monster's debuff is on them, to cleanse it. Only when you play a Cleric or a Chanter.",
+    "de": "Eine kleine violette Raute neben dem Namen, solange eine Schwächung eines Monsters auf dem Spieler liegt, zum Reinigen. Nur als Kleriker oder Kantor.",
+    "fr": "Un petit losange violet à côté du nom tant qu'un debuff de monstre est sur lui, pour le purifier. Seulement quand tu joues Clerc ou Aède."
+  },
   "Settings.Cube.Notify": {
     "en": "Notify me when a cube is nearby",
     "de": "Benachrichtigen, wenn ein Würfel in der Nähe ist",
@@ -4967,8 +4977,23 @@
     "fr": "Barres détaillées"
   },
   "Settings.Detailed.Hint": {
-    "en": "Under each name: healing done (✚) and damage received (🛡) - the Heal and Taken windows, written right in the bar.",
-    "de": "Unter jedem Namen: geleistete Heilung (✚) und erlittener Schaden (🛡).",
-    "fr": "Sous chaque nom : les soins faits (✚) et les dégâts reçus (🛡) — les fenêtres Soins et Reçus, écrites directement dans la barre."
+    "en": "In each player's bar, next to the name: what you tick below.",
+    "de": "In der Leiste jedes Spielers, neben dem Namen: was du unten ankreuzt.",
+    "fr": "Dans la barre de chaque joueur, à côté du nom : ce que tu coches ci-dessous."
+  },
+  "Settings.Detailed.Heal": {
+    "en": "✚ Healing",
+    "de": "✚ Heilung",
+    "fr": "✚ Soins"
+  },
+  "Settings.Detailed.Taken": {
+    "en": "🛡 Damage received",
+    "de": "🛡 Erlittener Schaden",
+    "fr": "🛡 Dégâts reçus"
+  },
+  "Settings.Detailed.Deaths": {
+    "en": "☠ Deaths",
+    "de": "☠ Tode",
+    "fr": "☠ Morts"
   }
 }

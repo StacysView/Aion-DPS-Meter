@@ -1902,9 +1902,20 @@
                                     <DockPanel Grid.Column="1" LastChildFill="True" VerticalAlignment="Center">
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,4,0"
                                                     Visibility="{Binding HasDetailInfo, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Text="{Binding HealDisplay}" Foreground="#7BE0A8" FontSize="{DynamicResource Fs.9}" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding TakenDisplay}" Foreground="#F0A08C" FontSize="{DynamicResource Fs.9}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            <TextBlock Text="{Binding BarHeal}" Foreground="#7BE0A8" FontSize="{DynamicResource Fs.9}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding BarTaken}" Foreground="#F0A08C" FontSize="{DynamicResource Fs.9}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                            <TextBlock Text="{Binding BarDeaths}" Foreground="#FF7A7A" FontSize="{DynamicResource Fs.9}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="5,0,0,0"/>
                                         </StackPanel>
+                                        <!-- cleanse mark for healers (Stacy, 2026-12-06): a small purple diamond just before the name while a monster's debuff runs on the player -->
+                                        <Border DockPanel.Dock="Left" Width="7" Height="7" Margin="1,0,6,0" VerticalAlignment="Center" Background="#B57CFF" CornerRadius="1"
+                                                ToolTip="{Binding DebuffTip}" Visibility="{Binding HasDebuff, Converter={StaticResource BoolToVis}}">
+                                            <Border.RenderTransform>
+                                                <RotateTransform Angle="45" CenterX="3.5" CenterY="3.5"/>
+                                            </Border.RenderTransform>
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#B57CFF" BlurRadius="6" ShadowDepth="0" Opacity="0.9"/>
+                                            </Border.Effect>
+                                        </Border>
                                         <TextBlock Text="{Binding NameDisplay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="Bold"
                                                    FontSize="{DynamicResource Fs.11}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                     </DockPanel>

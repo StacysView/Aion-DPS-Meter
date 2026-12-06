@@ -549,6 +549,19 @@
                                             <TextBlock Text="{local:Loc Settings.Detailed.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
                                     </CheckBox>
+                                    <!-- what the detailed rows write in the bar (Stacy, 2026-12-06) -->
+                                    <WrapPanel Margin="28,6,0,0" IsEnabled="{Binding IsChecked, ElementName=DetailedRowsBox}">
+                                        <CheckBox x:Name="DetailHealBox" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Detailed.Heal}" Style="{StaticResource RowHint}"/></CheckBox>
+                                        <CheckBox x:Name="DetailTakenBox" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Detailed.Taken}" Style="{StaticResource RowHint}"/></CheckBox>
+                                        <CheckBox x:Name="DetailDeathsBox"><TextBlock Text="{local:Loc Settings.Detailed.Deaths}" Style="{StaticResource RowHint}"/></CheckBox>
+                                    </WrapPanel>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="CleanseMarksBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Cleanse}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Cleanse.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
                                     <!-- The "modern classic" look and three variants of it (Ui/Themes, ThemeManager);
                                          the overlay, this window, the spells and the history follow it on Save. -->

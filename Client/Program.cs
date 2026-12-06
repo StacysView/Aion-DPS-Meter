@@ -632,6 +632,23 @@ internal static class Program
                 tick.Invoke(window, new object?[] { null, EventArgs.Empty });
             }
 
+            // preview of the healers' cleanse mark on the second row
+            if (args.Length > 4 && args[4] == "debuff" && ((System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!) is { Count: > 1 } shown)
+            {
+                ((Ui.PlayerRow)shown[1]!).DebuffCount = 1;
+            }
+
+            // preview of the three detail figures (healing, damage received, deaths) with a death on the first row
+            if (args.Length > 4 && args[4] == "debuff" && ((System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!) is { Count: > 0 } all)
+            {
+                foreach (Ui.PlayerRow r in all)
+                {
+                    r.DetailParts = Ui.PlayerRow.DetailHeal | Ui.PlayerRow.DetailTaken | Ui.PlayerRow.DetailDeaths;
+                }
+
+                ((Ui.PlayerRow)all[0]!).DetailDeathCount = 2;
+            }
+
             var panel = (System.Windows.FrameworkElement)window.FindName("CompactOverlayPanel");
             panel.Visibility = System.Windows.Visibility.Visible;
             panel.Measure(new System.Windows.Size(panel.Width > 0 ? panel.Width : 320, double.PositiveInfinity));
@@ -1184,6 +1201,11 @@ internal static class Program
         foreach (var healer in events.Where(e => e.IsHeal).GroupBy(e => e.SourceObjectId).OrderByDescending(g => g.Sum(e => e.Amount)).Take(8))
         {
             Console.WriteLine($"aion2-replay: useful heals {source.Entities.NameFor(healer.Key)}: {healer.Sum(e => e.Amount):N0} ({healer.Count()} event(s))");
+        }
+
+        if (source.Entities is Aion2.Aion2EntityDirectory debuffDirectory)
+        {
+            Console.WriteLine("aion2-replay: debuffs taken (cleanse marks): " + string.Join(", ", debuffDirectory.Debuffs.Noted.Select(d => $"{source.Entities.NameFor(d.Key) ?? d.Key.ToString()} {d.Value}")));
         }
 
         // détail des soins : par soigneur et par sort, avec les cibles (repérer un soin qui tombe sur tout le monde)

@@ -239,6 +239,7 @@ public sealed class Aion2FrameDecoder
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.EffectOff:
                 DecodeOwnEffectEnd(frame, timestamp);
+                DecodePartyEffectEnd(frame);
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.Character:
                 DecodeCharacter(frame, timestamp);
@@ -357,6 +358,7 @@ public sealed class Aion2FrameDecoder
             case OpcodeFamily.EffectRenewed:
                 DecodeEffectPlace(frame, timestamp, renewed: family == OpcodeFamily.EffectRenewed);
                 DecodeOwnEffect(frame, timestamp, renewed: family == OpcodeFamily.EffectRenewed);
+                DecodePartyDebuff(frame, timestamp, renewed: family == OpcodeFamily.EffectRenewed);
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.Windup:
                 DecodeWindup(frame, timestamp);
@@ -1704,6 +1706,88 @@ public sealed class Aion2FrameDecoder
         else
         {
             _entities.NotePendingStats((int)entity, timestamp, changes);
+        }
+    }
+
+    /// <summary>
+    /// A debuff put on (0x2A38) or renewed (0x2B38) on a player by a non-player (monster, boss): kept for the healers' cleanse mark (<see cref="Aion2PartyDebuffs"/>).
+    /// Same layout as <see cref="DecodeOwnEffect"/>: target varint | for "on": 01 | type | instance varint | effect id u32 | duration u32 | stays-on u32 | 8 bytes | caster varint.
+    /// </summary>
+    private void DecodePartyDebuff(ReadOnlySpan<byte> frame, DateTime timestamp, bool renewed)
+    {
+        int p = 2;
+        if (!TryReadVarint(frame, ref p, out long target) || target is < 1 or > 10_000_000 || p + 2 > frame.Length || !_entities.IsKnownPlayer((int)target))
+        {
+            return;
+        }
+
+        if (!renewed && frame[p++] != 1)
+        {
+            return;
+        }
+
+        p++; // type
+        if (!TryReadVarint(frame, ref p, out long instance) || p + 20 > frame.Length)
+        {
+            return;
+        }
+
+        uint effect = BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]);
+        uint duration = BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 4)..]);
+        uint stays = BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 8)..]);
+        p += 20;
+        if (!TryReadVarint(frame, ref p, out long caster) || caster is < 1 or > 10_000_000 || effect is < 10 or > 2_999_999_999u || _entities.IsKnownPlayer((int)caster))
+        {
+            return;
+        }
+
+        _entities.Debuffs.NoteOn(timestamp, (int)target, (int)instance, effect, stays != 0 ? -1 : (int)Math.Min(duration, 86_400_000u));
+    }
+
+    /// <summary>Effects that ended on an entity (0x2C38, layout in <see cref="DecodeOwnEffectEnd"/>): the cleanse mark goes as soon as the debuff does.</summary>
+    private void DecodePartyEffectEnd(ReadOnlySpan<byte> frame)
+    {
+        int p = 2;
+        if (!TryReadVarint(frame, ref p, out long target) || target is < 1 or > 10_000_000 || p >= frame.Length)
+        {
+            return;
+        }
+
+        int count = frame[p++];
+        if (count is < 1 or > 64)
+        {
+            return;
+        }
+
+        var ended = new List<int>(count);
+        for (int i = 0; i < count && p < frame.Length; i++)
+        {
+            int type = frame[p++];
+            if (!TryReadVarint(frame, ref p, out long instance) || p >= frame.Length)
+            {
+                break;
+            }
+
+            ended.Add((int)instance);
+            p += 1; // reason
+            if (type == 7)
+            {
+                if (!TryReadVarint(frame, ref p, out _) || p + 8 > frame.Length)
+                {
+                    break;
+                }
+
+                p += 8;
+            }
+            else if (type != 0)
+            {
+                break;
+            }
+        }
+
+        if (ended.Count > 0)
+        {
+            _entities.Debuffs.NoteEnd((int)target, ended);
         }
     }
 

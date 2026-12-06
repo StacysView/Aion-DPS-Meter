@@ -80,6 +80,10 @@ public partial class SettingsWindow : Window
         CubeAlwaysOnBox.IsChecked = settings.CubeAlwaysOn;
         CubeNotifyBox.IsChecked = settings.CubeNotify;
         DetailedRowsBox.IsChecked = settings.DetailedRows;
+        CleanseMarksBox.IsChecked = settings.CleanseMarks;
+        DetailHealBox.IsChecked = settings.DetailHeal;
+        DetailTakenBox.IsChecked = settings.DetailTaken;
+        DetailDeathsBox.IsChecked = settings.DetailDeaths;
         HealWindowBox.IsChecked = settings.HealWindow;
         TakenWindowBox.IsChecked = settings.TakenWindow;
         CubeVolumeSlider.Value = Math.Clamp(double.IsFinite(settings.CubeSoundVolume) ? settings.CubeSoundVolume : 0.7, 0, 1);
@@ -227,6 +231,10 @@ public partial class SettingsWindow : Window
         _settings.CubeAlwaysOn = CubeAlwaysOnBox.IsChecked ?? false;
         _settings.CubeNotify = CubeNotifyBox.IsChecked ?? true;
         _settings.DetailedRows = DetailedRowsBox.IsChecked ?? false;
+        _settings.CleanseMarks = CleanseMarksBox.IsChecked ?? true;
+        _settings.DetailHeal = DetailHealBox.IsChecked ?? true;
+        _settings.DetailTaken = DetailTakenBox.IsChecked ?? false;
+        _settings.DetailDeaths = DetailDeathsBox.IsChecked ?? true;
         _settings.HealWindow = HealWindowBox.IsChecked ?? false;
         _settings.TakenWindow = TakenWindowBox.IsChecked ?? false;
         _settings.CubeSoundVolume = CubeVolumeSlider.Value;

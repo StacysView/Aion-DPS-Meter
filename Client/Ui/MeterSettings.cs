@@ -90,6 +90,12 @@ public sealed class MeterSettings
 
     /// <summary>Detailed rows (Stacy, 2026-12-05): under each name, the healing done and the damage received (Ui/PlayerRow.DetailDisplay).</summary>
     public bool DetailedRows { get; set; }
+    /// <summary>Healers only (Cleric, Chanter): a small mark on the overlay row of a player who took a debuff from a monster, to cleanse it (Stacy, 2026-12-06). On by default.</summary>
+    public bool CleanseMarks { get; set; } = true;
+    /// <summary>What the detailed rows write in the bar (Stacy, 2026-12-06): healing and deaths by default, damage received on demand.</summary>
+    public bool DetailHeal { get; set; } = true;
+    public bool DetailTaken { get; set; }
+    public bool DetailDeaths { get; set; } = true;
 
     /// <summary>A short message in the middle of the screen when a Hidden Cube appears nearby (Stacy, 2026-12-05) - off by default.</summary>
     public bool CubeNotify { get; set; } = true; // on for a new user (Stacy, 2026-12-06): map, distance and height, a short sound and the alert

@@ -189,14 +189,14 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public long? RelicAp
     {
         get => _relicAp;
-        set { _relicAp = value; OnPropertyChanged(); OnPropertyChanged(nameof(ApDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
+        set { _relicAp = value; OnPropertyChanged(); OnPropertyChanged(nameof(ApDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); NotifyBar(); }
     }
 
     /// <summary>Mirror MeterSettings.ShowRelicAp - see ShowDamageTaken's own remarks.</summary>
     public bool ShowRelicAp
     {
         get => _showRelicAp;
-        set { _showRelicAp = value; OnPropertyChanged(); OnPropertyChanged(nameof(ApDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
+        set { _showRelicAp = value; OnPropertyChanged(); OnPropertyChanged(nameof(ApDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); NotifyBar(); }
     }
 
     /// <summary>Per the user: only the relic share, not the combined total -- this line's whole
@@ -241,7 +241,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public long DamageTaken
     {
         get => _damageTaken;
-        set { _damageTaken = value; OnPropertyChanged(); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
+        set { _damageTaken = value; OnPropertyChanged(); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); NotifyBar(); }
     }
 
     public string TakenDisplay => (ShowDamageTaken || ShowDetail) && DamageTaken > 0 ? (ShowDetail ? $"🛡 {Compact(DamageTaken)}" : $"↓ {DamageTaken:N0}") : "";
@@ -250,20 +250,93 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public long HealDone
     {
         get => _healDone;
-        set { _healDone = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
+        set { _healDone = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); NotifyBar(); }
     }
 
     /// <summary>Detailed rows: under the name, "✚ healing" and "🛡 damage received" (the Heal and Taken windows are the same data, written in the bar).</summary>
     public bool ShowDetail
     {
         get => _showDetail;
-        set { _showDetail = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealDisplay)); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
+        set { _showDetail = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealDisplay)); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); NotifyBar(); }
     }
+
+    private int _debuffCount;
+
+    /// <summary>Debuffs from monsters running on this player (healers' cleanse mark, 0 = no mark): see Aion2PartyDebuffs.</summary>
+    public int DebuffCount
+    {
+        get => _debuffCount;
+        set
+        {
+            if (_debuffCount == value)
+            {
+                return;
+            }
+
+            _debuffCount = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasDebuff));
+            OnPropertyChanged(nameof(DebuffTip));
+        }
+    }
+
+    public bool HasDebuff => _debuffCount > 0;
+
+    public string DebuffTip => _debuffCount > 1 ? $"{_debuffCount} debuffs" : "Debuff";
 
     public string HealDisplay => ShowDetail && HealDone > 0 ? $"✚ {Compact(HealDone)}" : "";
 
-    /// <summary>The compact overlay's detail line (Stacy, 2026-12-06: the detailed rows showed nothing there): healing and damage received.</summary>
-    public bool HasDetailInfo => ShowDetail && (HealDisplay.Length > 0 || TakenDisplay.Length > 0);
+    /// <summary>The compact overlay's detail figures, written IN the bar (Stacy, 2026-12-06): what is ticked among healing, damage received and deaths.</summary>
+    public bool HasDetailInfo => BarHeal.Length > 0 || BarTaken.Length > 0 || BarDeaths.Length > 0;
+
+    /// <summary>What the detailed rows show, ticked in the settings: 1 healing, 2 damage received, 4 deaths.</summary>
+    public int DetailParts
+    {
+        get => _detailParts;
+        set
+        {
+            if (_detailParts == value)
+            {
+                return;
+            }
+
+            _detailParts = value;
+            NotifyBar();
+        }
+    }
+
+    private int _detailParts = DetailHeal | DetailDeaths;
+    private int _detailDeaths;
+
+    public const int DetailHeal = 1, DetailTaken = 2, DetailDeaths = 4;
+
+    /// <summary>Deaths of the player in the fight shown, for the detailed rows (every mode; <see cref="Deaths"/> is the damage-taken mode's own).</summary>
+    public int DetailDeathCount
+    {
+        get => _detailDeaths;
+        set
+        {
+            if (_detailDeaths == value)
+            {
+                return;
+            }
+
+            _detailDeaths = value;
+            NotifyBar();
+        }
+    }
+
+    public string BarHeal => ShowDetail && (_detailParts & DetailHeal) != 0 && HealDone > 0 ? $"✚ {Compact(HealDone)}" : "";
+    public string BarTaken => ShowDetail && (_detailParts & DetailTaken) != 0 && DamageTaken > 0 ? $"🛡 {Compact(DamageTaken)}" : "";
+    public string BarDeaths => ShowDetail && (_detailParts & DetailDeaths) != 0 && _detailDeaths > 0 ? $"☠ {_detailDeaths}" : "";
+
+    private void NotifyBar()
+    {
+        OnPropertyChanged(nameof(BarHeal));
+        OnPropertyChanged(nameof(BarTaken));
+        OnPropertyChanged(nameof(BarDeaths));
+        OnPropertyChanged(nameof(HasDetailInfo));
+    }
 
     /// <summary>Whether the second info line (AP/Taken/Defense/Pvp) has anything to show at all -
     /// per the user, that line should default to invisible (and its Auto row collapse to zero
@@ -283,7 +356,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public bool ShowDamageTaken
     {
         get => _showDamageTaken;
-        set { _showDamageTaken = value; OnPropertyChanged(); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
+        set { _showDamageTaken = value; OnPropertyChanged(); OnPropertyChanged(nameof(TakenDisplay)); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); NotifyBar(); }
     }
 
     /// <summary>Avoided-attack tally ("D 3 · P 12 · B 8 (41%)", see Combat/DefenseStats) - blank
@@ -291,7 +364,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public string DefenseDisplay
     {
         get => _defenseDisplay;
-        set { _defenseDisplay = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
+        set { _defenseDisplay = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); NotifyBar(); }
     }
 
     /// <summary>Kills/deaths/biggest hit against players (see Combat/PvpStats) - only filled in
@@ -299,7 +372,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public string PvpDisplay
     {
         get => _pvpDisplay;
-        set { _pvpDisplay = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); }
+        set { _pvpDisplay = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSecondaryInfo)); OnPropertyChanged(nameof(HasDetailInfo)); NotifyBar(); }
     }
 
     public PlayerRow(int objectId)

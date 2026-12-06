@@ -599,6 +599,9 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>What the local player did - skill uses, effects, opcodes seen (see <see cref="Aion2OwnActivity"/>).</summary>
     public Aion2OwnActivity Own { get; } = new();
 
+    /// <summary>Debuffs running on the players around (marks for healers, see <see cref="Aion2PartyDebuffs"/>).</summary>
+    public Aion2PartyDebuffs Debuffs { get; } = new();
+
     private void NotifyCharacterChanged()
     {
         Aion2CharacterInfo? current = LocalCharacter;
