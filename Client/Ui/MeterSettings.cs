@@ -252,6 +252,13 @@ public sealed class MeterSettings
 
     public double? DebuffTop { get; set; }
 
+    /// <summary>The crowd-control alert (Stacy, 2026-12-06): stunned, silenced, sealed… on the own character, large like the game's own. Off by default.</summary>
+    public bool SelfDebuffAlert { get; set; }
+
+    public double? SelfDebuffLeft { get; set; }
+
+    public double? SelfDebuffTop { get; set; }
+
     /// <summary>The local player's own combat power, for the colour of the target's: typed in Settings, and taken from the party roster whenever it tells it. 0 = unknown.</summary>
     public int OwnCombatPower { get; set; }
 

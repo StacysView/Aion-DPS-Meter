@@ -569,6 +569,42 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "selfdebuff-shot")
+        {
+            // The crowd-control alert with invented debuffs, drawn into a picture (off screen): selfdebuff-shot <file.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            var panel = new Ui.SelfDebuffPanel(new Aion2.Aion2EntityDirectory()) { Left = -20000, Top = 0, ShowActivated = false };
+            panel.Fill([
+                new Ui.SelfDebuffPanel.Row(Ui.SelfDebuffPanel.StateOf("Stun"), Ui.SelfDebuffPanel.IconOf(140500002), 3.2, 4),
+                new Ui.SelfDebuffPanel.Row(Ui.SelfDebuffPanel.StateOf("Silence"), null, 7.6, 10),
+            ]);
+            panel.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var content = (System.Windows.FrameworkElement)panel.Content;
+                content.UpdateLayout();
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth * 2), (int)Math.Ceiling(content.ActualHeight * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(content);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine("selfdebuff-shot: written");
+                panel.ClosePanel();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "debuff-shot")
         {
             // The healers' debuff card with invented debuffs, drawn into a picture (off screen): debuff-shot <file.png>
@@ -710,7 +746,7 @@ internal static class Program
             var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
             app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
             Ui.ThemeManager.Apply(app, null, null);
-            var card = Ui.TeaseBanner.BuildContent([("Cube détecté à proximité · 23 m · ▲ au-dessus de toi", true)], small: true);
+            var card = Ui.TeaseBanner.BuildContent([("Cube à proximité · 23 m · ▲", true)], small: true);
             var window = new System.Windows.Window
             {
                 WindowStyle = System.Windows.WindowStyle.None, AllowsTransparency = true, Background = System.Windows.Media.Brushes.Transparent, ShowInTaskbar = false,

@@ -602,6 +602,9 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>Debuffs running on the players around (marks for healers, see <see cref="Aion2PartyDebuffs"/>).</summary>
     public Aion2PartyDebuffs Debuffs { get; } = new();
 
+    /// <summary>Debuffs running on the local player (the crowd-control alert, see <see cref="Aion2SelfDebuffs"/>).</summary>
+    public Aion2SelfDebuffs SelfDebuffs { get; } = new();
+
     private void NotifyCharacterChanged()
     {
         Aion2CharacterInfo? current = LocalCharacter;

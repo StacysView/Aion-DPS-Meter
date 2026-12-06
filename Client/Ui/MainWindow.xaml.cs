@@ -184,6 +184,7 @@ public partial class MainWindow : Window
     private BossCastBarPanel? _castBar;
     private TargetPowerPanel? _targetPower;
     private DebuffPanel? _debuffPanel;
+    private SelfDebuffPanel? _selfDebuffPanel;
     private TimerPanel? _timerPanel;
     private string _timerPlace = "Overlay";
     private MenuWatcher? _menuWatcher;
@@ -526,6 +527,7 @@ public partial class MainWindow : Window
             {
                 directory.NoteLocalDeath(); // dead: nobody is targeted any more, and the killer the game points him at is ignored (the power panel goes)
                 MenuWatcher.NoteLocalDeath(); // the death screen shows the cursor like a menu: the meter stays to watch the end of the fight
+                directory.SelfDebuffs.Clear(); // dead: the crowd-control alert goes
             }
 
             if (kill.KillerObjectId is not int killer || !kill.VictimIsPlayer)
@@ -700,7 +702,7 @@ public partial class MainWindow : Window
 
             if (height == "▲" || height == "▼")
             {
-                text += " · " + height + " " + loc[height == "▲" ? "Main.CubeAbove" : "Main.CubeBelow"];
+                text += " · " + height; // the arrow alone (Stacy, 2026-12-07: « cube à proximité, distance et flèche, beaucoup plus court »)
             }
 
             TeaseBanner.ShowLines([(text, true)], this, middle: true, small: true); // a small, discreet alert (Stacy, 2026-12-06)
@@ -736,6 +738,8 @@ public partial class MainWindow : Window
         _targetPower = null;
         _debuffPanel?.ClosePanel();
         _debuffPanel = null;
+        _selfDebuffPanel?.ClosePanel();
+        _selfDebuffPanel = null;
         _source?.Dispose();
         _source = source;
         if (source is null)
@@ -792,6 +796,7 @@ public partial class MainWindow : Window
             (loc["Settings.Arrange.TargetPower"], now.TargetPower, on => Toggle((m, v) => m.TargetPower = v, on)),
             (loc["Settings.Arrange.CastBar"], now.BossCastBar, on => Toggle((m, v) => m.BossCastBar = v, on)),
             (loc["Settings.Arrange.Debuffs"], now.CleanseMarks, on => Toggle((m, v) => m.CleanseMarks = v, on)),
+            (loc["Settings.Arrange.SelfDebuffs"], now.SelfDebuffAlert, on => Toggle((m, v) => m.SelfDebuffAlert = v, on)),
             (loc["Settings.Arrange.Map"], panels.Map, on => Toggle((m, v) => { OverlayPanels p = m.EffectivePanels(); m.SetPanels(new OverlayPanels(v, p.PetDots, p.List)); }, on)),
             (loc["Settings.Arrange.PetList"], panels.List, on => Toggle((m, v) => { OverlayPanels p = m.EffectivePanels(); m.SetPanels(new OverlayPanels(p.Map, p.PetDots, v)); }, on)),
         };
@@ -850,6 +855,7 @@ public partial class MainWindow : Window
         _castBar?.KeepOnTop();
         _targetPower?.KeepOnTop();
         _debuffPanel?.KeepOnTop();
+        _selfDebuffPanel?.KeepOnTop();
         _timerPanel?.KeepOnTop();
         if (_alertSample is { } sample)
         {
@@ -963,6 +969,39 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>The crowd-control alert (<see cref="SelfDebuffPanel"/>): on with its option and the packet capture; it shows itself only while a debuff runs on the player.</summary>
+    private void ApplySelfDebuffPanel(MeterSettings settings)
+    {
+        if (_selfDebuffPanel?.Failed == true)
+        {
+            return;
+        }
+
+        if (Headless || !settings.SelfDebuffAlert || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
+        {
+            _selfDebuffPanel?.ClosePanel();
+            _selfDebuffPanel = null;
+            return;
+        }
+
+        try
+        {
+            if (_selfDebuffPanel is null || _selfDebuffPanel.IsClosed || !ReferenceEquals(_selfDebuffPanel.Entities, entities))
+            {
+                _selfDebuffPanel?.ClosePanel();
+                _selfDebuffPanel = new SelfDebuffPanel(entities);
+                _selfDebuffPanel.SetHidden(WindowState == WindowState.Minimized);
+            }
+
+            _selfDebuffPanel.Apply(settings);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.WriteLine("[crowd control] not shown after an error: " + e.GetType().Name + ": " + e.Message);
+            _selfDebuffPanel = null;
+        }
+    }
+
     /// <summary>Shows the boss cast bar (<see cref="BossCastBarPanel"/>) when it is on and the source is the packet capture
     /// (it reads the windup frames through the source's directory), and closes it otherwise. Called with each new source and
     /// after Settings is saved.</summary>
@@ -970,6 +1009,7 @@ public partial class MainWindow : Window
     {
         ApplyTargetPower(settings);
         ApplyDebuffPanel(settings);
+        ApplySelfDebuffPanel(settings);
         ApplyTimerPanel(settings);
         if (Headless || !settings.BossCastBar || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
         {
@@ -5931,6 +5971,7 @@ public partial class MainWindow : Window
         _castBar?.SetHidden(WindowState == WindowState.Minimized);
         _targetPower?.SetHidden(WindowState == WindowState.Minimized);
         _debuffPanel?.SetHidden(WindowState == WindowState.Minimized);
+        _selfDebuffPanel?.SetHidden(WindowState == WindowState.Minimized);
         _timerPanel?.SetHidden(WindowState == WindowState.Minimized);
     }
 

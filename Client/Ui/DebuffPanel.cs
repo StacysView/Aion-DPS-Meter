@@ -232,6 +232,6 @@ public sealed class DebuffPanel : PetPanelWindow
     {
     }
 
-    /// <summary>Middle of the screen, a little above the centre: in the healer's line of sight without covering the boss.</summary>
-    protected override Point DefaultPlace(Rect workArea) => new(workArea.Left + workArea.Width / 2 - 130, workArea.Top + workArea.Height * 0.30);
+    /// <summary>Top left (Stacy, 2026-12-06: "pas au milieu de l'écran de base, sur la gauche en haut"; it is moved from there).</summary>
+    protected override Point DefaultPlace(Rect workArea) => new(workArea.Left + 24, workArea.Top + workArea.Height * 0.16);
 }

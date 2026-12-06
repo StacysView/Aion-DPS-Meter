@@ -1820,6 +1820,16 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
+        if (!renewed)
+        {
+            // duration u32 | stays-on u32 | 8 bytes | caster varint: the crowd-control alert (any caster but the player himself)
+            uint duration = BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 4)..]);
+            uint stays = BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 8)..]);
+            int q = p + 20;
+            bool fromSelf = TryReadVarint(frame, ref q, out long caster) && caster > 0 && _entities.IsLocalPlayer((int)caster);
+            _entities.SelfDebuffs.NoteOn(timestamp, (int)instance, effect, duration, stays != 0, fromSelf);
+        }
+
         _entities.Own.NoteEffectOn(timestamp, (int)instance, (int)Math.Min(effect, int.MaxValue), renewed);
     }
 
@@ -1883,6 +1893,8 @@ public sealed class Aion2FrameDecoder
         {
             _entities.Own.NoteEffectEnd(timestamp, instance);
         }
+
+        _entities.SelfDebuffs.NoteEnd(ended);
     }
 
     /// <summary>
