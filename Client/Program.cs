@@ -493,6 +493,7 @@ internal static class Program
                     [new Ui.TrackerDot(1, px * 0.5 - 90, px * 0.5 - 70), new Ui.TrackerDot(2, px * 0.5 + 80, px * 0.5 - 20), new Ui.TrackerDot(3, px * 0.5 - 30, px * 0.5 + 100), new Ui.TrackerDot(1, px * 0.5 + 110, px * 0.5 + 90)],
                     [new Ui.TrackerPet(1, "", 1, 0, 1, 2), new Ui.TrackerPet(2, "", 1, 0, 1, 1), new Ui.TrackerPet(3, "", 1, 0, 1, 1)]), false);
                 mapPanel.Show();
+                mapPanel.View.SetCubes([new Ui.MapCube(px * 0.5 + 60, px * 0.5 + 40, 23, "▲"), new Ui.MapCube(px * 0.5 - 70, px * 0.5 + 30, 41, "▼")]);
 
                 listPanel = new Ui.PetListPanel();
                 listPanel.Left = -20000;

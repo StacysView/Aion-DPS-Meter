@@ -923,11 +923,13 @@ public sealed class PetPanelSet
         var guards = new List<MapCube>();
         if (Model?.Map is { } map && _position.Map?.Key == map.Key && _position.Last is { } me)
         {
-            foreach ((float x, float y) in _cubes.Live(me.At, CubesWanted?.Invoke(false) != false, CubesWanted?.Invoke(true) != false))
+            float myZ = _position.LastZ;
+            foreach ((float x, float y, float z) in _cubes.LiveWithHeight(me.At, CubesWanted?.Invoke(false) != false, CubesWanted?.Invoke(true) != false))
             {
                 (double px, double py) = map.ToPixel(x, y);
                 double metres = Math.Sqrt((x - me.X) * (double)(x - me.X) + (y - me.Y) * (double)(y - me.Y)) / 100.0;
-                shown.Add(new MapCube(px, py, metres));
+                double? up = float.IsFinite(z) && float.IsFinite(myZ) ? (z - (double)myZ) / 100.0 : null;
+                shown.Add(new MapCube(px, py, metres, Aion2HiddenCubes.HeightArrow(up)));
             }
 
             foreach ((float x, float y) in Aion2Guards.IsEnemyMap(map.Key) ? _guards?.Live(me.At) ?? [] : [])

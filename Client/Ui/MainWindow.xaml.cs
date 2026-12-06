@@ -688,7 +688,7 @@ public partial class MainWindow : Window
             string text = loc["Main.CubeNotify"];
             if (meters is double away)
             {
-                text += $" · {Math.Round(away)} m" + (arrow is { } way ? " " + way : "");
+                text += $" · {Math.Round(away)} m"; // the distance and the height only (Stacy, 2026-12-06), not the way
             }
 
             if (height == "▲" || height == "▼")

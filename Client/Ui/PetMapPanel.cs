@@ -80,8 +80,9 @@ public sealed class PetMapPanel : PetPanelWindow
     protected override void SaveSize() => SaveSettings(s => s.PetMapSize = MapSize);
 }
 
-/// <summary>A live Hidden Cube on the shown map: its pixel on the whole map and its distance to the player.</summary>
-public sealed record MapCube(double PixelX, double PixelY, double Metres);
+/// <summary>A live Hidden Cube on the shown map: its pixel on the whole map and its distance to the player.
+/// <see cref="Height"/>: "▲" above the player, "▼" below, "" about level or unknown, drawn over the cube.</summary>
+public sealed record MapCube(double PixelX, double PixelY, double Metres, string Height = "");
 
 /// <summary>The drawing of the pet map: tiles, dots, the player's arrow and the states without a place or a map. The
 /// panel over the game zooms from 50 to 200 %; the big map of the settings page (<see cref="Pannable"/>) from 25 to
@@ -102,8 +103,8 @@ public sealed class PetMapView : FrameworkElement
     private static readonly Pen FramePen = FrozenPen(PetLook.Frozen(Color.FromRgb(0x2A, 0x38, 0x46)), 1);
     private static readonly Brush PillFill = PetLook.Frozen(Color.FromArgb(0xD8, 0x14, 0x1C, 0x24));
     private static readonly Brush MutedText = PetLook.Frozen(Color.FromRgb(0x8F, 0xA3, 0xB3));
-    // The Hidden Cubes: gold, the meter's cube colour (Stacy, 2026-10-17), on a dark halo like the arrow's.
-    private static readonly Brush CubeFill = PetLook.Frozen(Color.FromRgb(0xF2, 0xC1, 0x4E));
+    // The Hidden Cubes: red, like the cubes in the game (Stacy, 2026-12-06: « les cubes sont rouges »), on a dark halo like the arrow's.
+    private static readonly Brush CubeFill = PetLook.Frozen(Color.FromRgb(0xF0, 0x46, 0x3C));
     private static readonly Brush CubeHalo = PetLook.Frozen(Color.FromArgb(0x80, 0x0B, 0x10, 0x16));
     private static readonly Pen CubePen = FrozenPen(PetLook.Frozen(Color.FromArgb(0xE0, 0x05, 0x08, 0x0C)), 1.4);
     // The enemy guards, meant to be seen at a glance (Stacy, 2026-10-17): a see-through red danger zone, a big red badge
@@ -679,6 +680,14 @@ public sealed class PetMapView : FrameworkElement
                 diamond.Freeze();
                 dc.DrawEllipse(CubeHalo, null, new Point(x, y), 10, 10);
                 dc.DrawGeometry(CubeFill, CubePen, diamond);
+                if (cube.Height.Length > 0)
+                {
+                    // above or below the player: the arrow just over the cube
+                    FormattedText up = Text(cube.Height, 11, Brushes.White);
+                    dc.DrawRoundedRectangle(PillFill, null, new Rect(x - up.Width / 2 - 3, y - 12 - up.Height, up.Width + 6, up.Height), 3, 3);
+                    dc.DrawText(up, new Point(x - up.Width / 2, y - 12 - up.Height));
+                }
+
                 CubesDrawn++;
                 continue;
             }

@@ -91,6 +91,15 @@ public sealed class Aion2HiddenCubes
         }
     }
 
+    /// <summary>The same with each cube's height (world centimetres, NaN when unknown), for the map's ▲ / ▼ (Stacy, 2026-12-06).</summary>
+    public IReadOnlyList<(float X, float Y, float Z)> LiveWithHeight(DateTime now, bool normal = true, bool giant = true)
+    {
+        lock (_gate)
+        {
+            return _live.Values.Where(c => now - c.At < MaxAge && (c.Giant ? giant : normal)).Select(c => (c.X, c.Y, c.Z)).ToList();
+        }
+    }
+
     /// <summary>The game announces a cube within some 100-120 m and removes it beyond: one further than this from the player's own
     /// fresh place is one the game forgot to remove, dropped (<see cref="DropFar"/>). It was 70 m in 0.9.92-93, which dropped real
     /// cubes the game would not announce again while the player stayed in range: one under a player was missing (2026-10-17).</summary>
