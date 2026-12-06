@@ -1970,6 +1970,11 @@
                                     </TextBlock>
                                 </Grid>
                             </Grid>
+                            <!-- detailed rows: healing done and damage received under the bar -->
+                            <StackPanel Orientation="Horizontal" Margin="22,0,0,2" Visibility="{Binding HasDetailInfo, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding HealDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="{DynamicResource Fs.9}"/>
+                                <TextBlock Text="{Binding TakenDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="{DynamicResource Fs.9}" Margin="8,0,0,0"/>
+                            </StackPanel>
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

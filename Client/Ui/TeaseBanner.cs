@@ -95,7 +95,8 @@ internal sealed class TeaseBanner : Window
     /// <summary>The banner's look, also rendered on its own by the replay tools.</summary>
     internal static FrameworkElement BuildContent(IReadOnlyList<(string Text, bool Gold)> lines)
     {
-        var gold = new SolidColorBrush(Color.FromRgb(0xFF, 0xD5, 0x4A));
+        // the panels' look (Stacy, 2026-12-06: « comme le timer, sur fond un peu foncé »): the accent purple for the lines that matter
+        var gold = new SolidColorBrush(Color.FromRgb(0xB8, 0xA6, 0xFF));
         var panel = new StackPanel();
         foreach ((string line, bool isGold) in lines)
         {
@@ -103,20 +104,19 @@ internal sealed class TeaseBanner : Window
             {
                 Text = line,
                 Foreground = isGold ? gold : Brushes.White,
-                FontSize = 22,
-                FontWeight = FontWeights.Bold,
+                FontSize = 20,
+                FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 2, 0, 2),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 6, ShadowDepth = 1.5, Opacity = 0.9 },
             });
         }
 
         return new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(0xCC, 0x12, 0x10, 0x18)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0xAA, 0xE0, 0x5A, 0x5A)),
-            BorderThickness = new Thickness(1.5),
-            CornerRadius = new CornerRadius(12),
+            Background = new LinearGradientBrush(Color.FromArgb(0xE6, 0x14, 0x1C, 0x24), Color.FromArgb(0xE6, 0x0B, 0x10, 0x16), 90),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x7B, 0x5C, 0xF0)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(10),
             Padding = new Thickness(22, 10, 22, 10),
             Child = panel,
         };

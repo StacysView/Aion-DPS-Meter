@@ -4926,6 +4926,16 @@
     "de": "Eine kurze Meldung in der Bildschirmmitte, sobald ein Versteckter Würfel erscheint.",
     "fr": "Un court message au milieu de l'écran quand un cube caché apparaît."
   },
+  "Main.CubeAbove": {
+    "en": "above you",
+    "de": "über dir",
+    "fr": "au-dessus de toi"
+  },
+  "Main.CubeBelow": {
+    "en": "below you",
+    "de": "unter dir",
+    "fr": "en dessous de toi"
+  },
   "Main.CubeNotify": {
     "en": "Cube detected nearby",
     "de": "Würfel in der Nähe erkannt",

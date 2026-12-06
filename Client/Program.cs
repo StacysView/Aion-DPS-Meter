@@ -604,6 +604,42 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "banner-shot")
+        {
+            // The message shown before the meter closes to update, drawn into a picture (off screen): banner-shot <file.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            var card = Ui.TeaseBanner.BuildContent([("Cube détecté à proximité", true)]);
+            var window = new System.Windows.Window
+            {
+                WindowStyle = System.Windows.WindowStyle.None, AllowsTransparency = true, Background = System.Windows.Media.Brushes.Transparent, ShowInTaskbar = false,
+                Left = -20000, Top = 0, SizeToContent = System.Windows.SizeToContent.WidthAndHeight, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Content = card,
+            };
+            window.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                card.UpdateLayout();
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(window.ActualWidth * 2), (int)Math.Ceiling(window.ActualHeight * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(card);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine("banner-shot: written");
+                window.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-replay")
         {
             if (args.Length < 2)

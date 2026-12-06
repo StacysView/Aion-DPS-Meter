@@ -645,6 +645,7 @@ public partial class MainWindow : Window
             _petMapKey = mapKey ?? _petMapKey;
         }
 
+        bool cubeAlert = false;
         if (_source is Aion2PacketCombatSource source)
         {
             int arrivals = source.Cubes.Arrivals - source.Cubes.GiantArrivals;
@@ -661,10 +662,7 @@ public partial class MainWindow : Window
                 ShowMapForCube();
             }
 
-            if (arrived && _cubeNotify)
-            {
-                TeaseBanner.ShowLines([(LocalizationManager.Instance["Main.CubeNotify"], true)], this, middle: true);
-            }
+            cubeAlert = arrived && _cubeNotify;
 
             _cubeArrivals = arrivals;
             _giantCubeArrivals = giantArrivals;
@@ -681,6 +679,24 @@ public partial class MainWindow : Window
             }
 
             height = Aion2HiddenCubes.HeightArrow(aion2.Cubes.NearestHeightDelta(me.X, me.Y, aion2.Position.LastZ, me.At, normalOn, giantOn));
+        }
+
+        if (cubeAlert)
+        {
+            // The alert says where the cube is (Stacy, 2026-12-06: « en haut ou en bas ») once the player's place is known.
+            LocalizationManager loc = LocalizationManager.Instance;
+            string text = loc["Main.CubeNotify"];
+            if (meters is double away)
+            {
+                text += $" · {Math.Round(away)} m" + (arrow is { } way ? " " + way : "");
+            }
+
+            if (height == "▲" || height == "▼")
+            {
+                text += " · " + height + " " + loc[height == "▲" ? "Main.CubeAbove" : "Main.CubeBelow"];
+            }
+
+            TeaseBanner.ShowLines([(text, true)], this, middle: true);
         }
 
         bool shownChanged = (_cubeMeters is null) != (meters is null) || (meters is double m && _cubeMeters is double old && Math.Round(m) != Math.Round(old))
