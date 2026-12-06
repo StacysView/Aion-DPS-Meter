@@ -263,7 +263,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public string HealDisplay => ShowDetail && HealDone > 0 ? $"✚ {HealDone:N0}" : "";
 
     /// <summary>The compact overlay's detail line (Stacy, 2026-12-06: the detailed rows showed nothing there): healing and damage received.</summary>
-    public bool HasDetailInfo => HealDisplay.Length > 0 || TakenDisplay.Length > 0;
+    public bool HasDetailInfo => ShowDetail && (HealDisplay.Length > 0 || TakenDisplay.Length > 0);
 
     /// <summary>Whether the second info line (AP/Taken/Defense/Pvp) has anything to show at all -
     /// per the user, that line should default to invisible (and its Auto row collapse to zero
