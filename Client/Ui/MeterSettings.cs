@@ -248,6 +248,10 @@ public sealed class MeterSettings
 
     public double? TargetPowerTop { get; set; }
 
+    public double? DebuffLeft { get; set; }
+
+    public double? DebuffTop { get; set; }
+
     /// <summary>The local player's own combat power, for the colour of the target's: typed in Settings, and taken from the party roster whenever it tells it. 0 = unknown.</summary>
     public int OwnCombatPower { get; set; }
 

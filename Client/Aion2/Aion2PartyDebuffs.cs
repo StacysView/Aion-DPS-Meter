@@ -18,10 +18,92 @@ public sealed class Aion2PartyDebuffs
     public static readonly TimeSpan OpenEnded = TimeSpan.FromSeconds(60);
 
     private readonly object _gate = new();
-    private readonly Dictionary<int, Dictionary<int, DateTime>> _byTarget = new();
+    private readonly Dictionary<int, Dictionary<int, (long Effect, DateTime Until)>> _byTarget = new();
 
     /// <summary>How many debuffs each player took since the start (replay diagnostics).</summary>
     public Dictionary<int, int> Noted { get; } = new();
+
+    /// <summary>How many times each debuff was put on a player (replay diagnostics).</summary>
+    public Dictionary<long, int> NotedEffects { get; } = new();
+
+    /// <summary>One debuff running now: on whom, and until when the longest of them lasts.</summary>
+    public sealed record Running(long Effect, string Name, IReadOnlyList<int> Targets, DateTime Until);
+
+    /// <summary>The debuffs running at <paramref name="now"/>, one line per debuff (same effect on several players = one line), the most widespread first.</summary>
+    public IReadOnlyList<Running> Active(DateTime now)
+    {
+        var lines = new List<(long Effect, int Target, DateTime Until)>();
+        lock (_gate)
+        {
+            foreach (var (target, running) in _byTarget)
+            {
+                foreach (int gone in running.Where(r => r.Value.Until <= now).Select(r => r.Key).ToList())
+                {
+                    running.Remove(gone);
+                }
+
+                lines.AddRange(running.Values.Select(r => (r.Effect / 10, target, r.Until)));
+            }
+        }
+
+        return lines.GroupBy(l => l.Item1)
+            .Select(g => new Running(g.Key, NameOf(g.Key * 10), g.Select(l => l.Target).Distinct().ToList(), g.Max(l => l.Until)))
+            .OrderByDescending(r => r.Targets.Count).ThenByDescending(r => r.Until)
+            .ToList();
+    }
+
+    private static Dictionary<long, string>? _abnormalNames;
+
+    /// <summary>The debuff's name: the client's own text of its skill in the UI language, else the English effect name (abnormal_names_en.json, Skeeve, MIT), else "Debuff".</summary>
+    public static string NameOf(long effectId)
+    {
+        int skill = (int)(effectId / 10);
+        string shown = Protocol.Aion2SkillNames.DisplayOf(skill);
+        if (!string.IsNullOrWhiteSpace(shown) && !long.TryParse(shown, out _) && shown != "Attack")
+        {
+            return shown;
+        }
+
+        if (_abnormalNames is null)
+        {
+            var map = new Dictionary<long, string>();
+            try
+            {
+                string path = Path.Combine(AppContext.BaseDirectory, "assets", "aion2", "skills", "abnormal_names_en.json");
+                if (File.Exists(path))
+                {
+                    foreach (var (key, name) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path)) ?? new())
+                    {
+                        if (long.TryParse(key, out long id))
+                        {
+                            map[id] = name;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // no table: generic name
+            }
+
+            _abnormalNames = map;
+        }
+
+        if (_abnormalNames.TryGetValue(effectId, out string? exact))
+        {
+            return exact;
+        }
+
+        for (int level = 0; level <= 9; level++)
+        {
+            if (_abnormalNames.TryGetValue(skill * 10L + level, out string? byLevel))
+            {
+                return byLevel;
+            }
+        }
+
+        return _abnormalNames.TryGetValue(skill, out string? bySkill) ? bySkill : "Debuff";
+    }
 
     private static Dictionary<long, string>? _types;
 
@@ -90,12 +172,13 @@ public sealed class Aion2PartyDebuffs
         {
             if (!_byTarget.TryGetValue(target, out var running))
             {
-                running = new Dictionary<int, DateTime>();
+                running = new Dictionary<int, (long, DateTime)>();
                 _byTarget[target] = running;
             }
 
-            running[instance] = now + (length > OpenEnded ? OpenEnded : length);
+            running[instance] = (effectId, now + (length > OpenEnded ? OpenEnded : length));
             Noted[target] = Noted.GetValueOrDefault(target) + 1;
+            NotedEffects[effectId] = NotedEffects.GetValueOrDefault(effectId) + 1;
         }
     }
 
@@ -124,7 +207,7 @@ public sealed class Aion2PartyDebuffs
                 return 0;
             }
 
-            foreach (int gone in running.Where(r => r.Value <= now).Select(r => r.Key).ToList())
+            foreach (int gone in running.Where(r => r.Value.Until <= now).Select(r => r.Key).ToList())
             {
                 running.Remove(gone);
             }

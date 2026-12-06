@@ -569,6 +569,42 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "debuff-shot")
+        {
+            // The healers' debuff card with invented debuffs, drawn into a picture (off screen): debuff-shot <file.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            var panel = new Ui.DebuffPanel(new Aion2.Aion2EntityDirectory()) { Left = -20000, Top = 0, ShowActivated = false };
+            panel.Fill([
+                ("Bleed", new List<string?> { "Templar", "Ranger", "Cleric" }, 7.6),
+                ("Despairing Aura", new List<string?> { "Gladiator", "Sorcerer" }, 12.2),
+            ]);
+            panel.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var content = (System.Windows.FrameworkElement)panel.Content;
+                content.UpdateLayout();
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth * 2), (int)Math.Ceiling(content.ActualHeight * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(content);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine("debuff-shot: written");
+                panel.ClosePanel();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "update-shot")
         {
             // The message shown before the meter closes to update, drawn into a picture (off screen): update-shot <file.png>
@@ -1206,6 +1242,7 @@ internal static class Program
         if (source.Entities is Aion2.Aion2EntityDirectory debuffDirectory)
         {
             Console.WriteLine("aion2-replay: debuffs taken (cleanse marks): " + string.Join(", ", debuffDirectory.Debuffs.Noted.Select(d => $"{source.Entities.NameFor(d.Key) ?? d.Key.ToString()} {d.Value}")));
+            Console.WriteLine("aion2-replay: debuffs by effect: " + string.Join(", ", debuffDirectory.Debuffs.NotedEffects.OrderByDescending(d => d.Value).Take(15).Select(d => $"{d.Key} {Aion2.Aion2PartyDebuffs.NameOf(d.Key)} x{d.Value}")));
         }
 
         // détail des soins : par soigneur et par sort, avec les cibles (repérer un soin qui tombe sur tout le monde)

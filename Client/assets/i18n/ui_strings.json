@@ -1,4 +1,8 @@
 {
+  "Debuff.OnMembers": {"en": "{0} on {1} members", "fr": "{0} sur {1} membres", "de": "{0} bei {1} Mitgliedern"},
+  "Debuff.OnMember": {"en": "{0} on {1} member", "fr": "{0} sur {1} membre", "de": "{0} bei {1} Mitglied"},
+  "Debuff.SampleName": {"en": "Bleed", "fr": "Saignement", "de": "Blutung"},
+  "Settings.Arrange.Debuffs": {"en": "Debuffs to cleanse", "fr": "Debuffs à purifier", "de": "Zu reinigende Debuffs"},
   "Main.MenuApp": {
     "en": "App",
     "de": "App",

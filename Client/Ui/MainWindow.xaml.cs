@@ -183,6 +183,7 @@ public partial class MainWindow : Window
     private bool _petPanelsHiddenByKey; // hidden with the map shortcut (F10) until it is pressed again; not kept after a restart
     private BossCastBarPanel? _castBar;
     private TargetPowerPanel? _targetPower;
+    private DebuffPanel? _debuffPanel;
     private TimerPanel? _timerPanel;
     private string _timerPlace = "Overlay";
     private MenuWatcher? _menuWatcher;
@@ -733,6 +734,8 @@ public partial class MainWindow : Window
         _castBar = null;
         _targetPower?.ClosePanel();
         _targetPower = null;
+        _debuffPanel?.ClosePanel();
+        _debuffPanel = null;
         _source?.Dispose();
         _source = source;
         if (source is null)
@@ -788,6 +791,7 @@ public partial class MainWindow : Window
             (loc["Settings.Arrange.Taken"], now.TakenWindow, on => Toggle((m, v) => m.TakenWindow = v, on)),
             (loc["Settings.Arrange.TargetPower"], now.TargetPower, on => Toggle((m, v) => m.TargetPower = v, on)),
             (loc["Settings.Arrange.CastBar"], now.BossCastBar, on => Toggle((m, v) => m.BossCastBar = v, on)),
+            (loc["Settings.Arrange.Debuffs"], now.CleanseMarks, on => Toggle((m, v) => m.CleanseMarks = v, on)),
             (loc["Settings.Arrange.Map"], panels.Map, on => Toggle((m, v) => { OverlayPanels p = m.EffectivePanels(); m.SetPanels(new OverlayPanels(v, p.PetDots, p.List)); }, on)),
             (loc["Settings.Arrange.PetList"], panels.List, on => Toggle((m, v) => { OverlayPanels p = m.EffectivePanels(); m.SetPanels(new OverlayPanels(p.Map, p.PetDots, v)); }, on)),
         };
@@ -845,6 +849,7 @@ public partial class MainWindow : Window
         _petPanels?.BringToFront();
         _castBar?.KeepOnTop();
         _targetPower?.KeepOnTop();
+        _debuffPanel?.KeepOnTop();
         _timerPanel?.KeepOnTop();
         if (_alertSample is { } sample)
         {
@@ -924,12 +929,47 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>The healers' debuff card (<see cref="DebuffPanel"/>): on with the cleanse option and the packet capture; it shows itself only
+    /// for a Cleric or a Chanter while a monster's debuff runs on players.</summary>
+    private void ApplyDebuffPanel(MeterSettings settings)
+    {
+        if (_debuffPanel?.Failed == true)
+        {
+            return;
+        }
+
+        if (Headless || !settings.CleanseMarks || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
+        {
+            _debuffPanel?.ClosePanel();
+            _debuffPanel = null;
+            return;
+        }
+
+        try
+        {
+            if (_debuffPanel is null || _debuffPanel.IsClosed || !ReferenceEquals(_debuffPanel.Entities, entities))
+            {
+                _debuffPanel?.ClosePanel();
+                _debuffPanel = new DebuffPanel(entities);
+                _debuffPanel.SetHidden(WindowState == WindowState.Minimized);
+            }
+
+            _debuffPanel.Apply(settings);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.WriteLine("[debuffs] not shown after an error: " + e.GetType().Name + ": " + e.Message);
+            _debuffPanel = null;
+        }
+    }
+
     /// <summary>Shows the boss cast bar (<see cref="BossCastBarPanel"/>) when it is on and the source is the packet capture
     /// (it reads the windup frames through the source's directory), and closes it otherwise. Called with each new source and
     /// after Settings is saved.</summary>
     internal void ApplyCastBar(MeterSettings settings)
     {
         ApplyTargetPower(settings);
+        ApplyDebuffPanel(settings);
         ApplyTimerPanel(settings);
         if (Headless || !settings.BossCastBar || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
         {
@@ -5894,6 +5934,7 @@ public partial class MainWindow : Window
         _petPanels?.SetHidden(WindowState == WindowState.Minimized || _petPanelsHiddenByKey);
         _castBar?.SetHidden(WindowState == WindowState.Minimized);
         _targetPower?.SetHidden(WindowState == WindowState.Minimized);
+        _debuffPanel?.SetHidden(WindowState == WindowState.Minimized);
         _timerPanel?.SetHidden(WindowState == WindowState.Minimized);
     }
 
