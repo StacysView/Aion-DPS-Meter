@@ -106,6 +106,33 @@ public sealed class PetMapView : FrameworkElement
     // The Hidden Cubes: red, like the cubes in the game (Stacy, 2026-12-06: « les cubes sont rouges »), on a dark halo like the arrow's.
     private static readonly Brush CubeFill = PetLook.Frozen(Color.FromRgb(0xF0, 0x46, 0x3C));
     private static readonly Brush CubeHalo = PetLook.Frozen(Color.FromArgb(0x80, 0x0B, 0x10, 0x16));
+    /// <summary>The red Hidden Cube picture (Stacy, 2026-12-06: « reprendre un vrai »), made with ChatGPT; null when the file is missing (the diamond then).</summary>
+    private static readonly ImageSource? CubeIcon = LoadCubeIcon();
+
+    private static ImageSource? LoadCubeIcon()
+    {
+        string path = System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "app", "cube.png");
+        if (!System.IO.File.Exists(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(path, UriKind.Absolute);
+            bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            return bitmap;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or NotSupportedException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     private static readonly Pen CubePen = FrozenPen(PetLook.Frozen(Color.FromArgb(0xE0, 0x05, 0x08, 0x0C)), 1.4);
     // The enemy guards, meant to be seen at a glance (Stacy, 2026-10-17): a see-through red danger zone, a big red badge
     // with a white skull and a white edge, and out of view a red arrow on the edge with the distance.
@@ -678,14 +705,21 @@ public sealed class PetMapView : FrameworkElement
                 }
 
                 diamond.Freeze();
-                dc.DrawEllipse(CubeHalo, null, new Point(x, y), 10, 10);
-                dc.DrawGeometry(CubeFill, CubePen, diamond);
+                dc.DrawEllipse(CubeHalo, null, new Point(x, y), 11, 11);
+                if (CubeIcon is { } icon)
+                {
+                    dc.DrawImage(icon, new Rect(x - 10, y - 10, 20, 20)); // the cube's own picture (assets/app/cube.png)
+                }
+                else
+                {
+                    dc.DrawGeometry(CubeFill, CubePen, diamond);
+                }
                 if (cube.Height.Length > 0)
                 {
                     // above or below the player: the arrow just over the cube
                     FormattedText up = Text(cube.Height, 11, Brushes.White);
-                    dc.DrawRoundedRectangle(PillFill, null, new Rect(x - up.Width / 2 - 3, y - 12 - up.Height, up.Width + 6, up.Height), 3, 3);
-                    dc.DrawText(up, new Point(x - up.Width / 2, y - 12 - up.Height));
+                    dc.DrawRoundedRectangle(PillFill, null, new Rect(x - up.Width / 2 - 3, y - 13 - up.Height, up.Width + 6, up.Height), 3, 3);
+                    dc.DrawText(up, new Point(x - up.Width / 2, y - 13 - up.Height));
                 }
 
                 CubesDrawn++;
