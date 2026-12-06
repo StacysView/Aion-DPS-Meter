@@ -46,12 +46,14 @@ public sealed class Aion2PartyDebuffs
                     running.Remove(gone);
                 }
 
-                lines.AddRange(running.Values.Select(r => (r.Effect / 10, target, r.Until)));
+                lines.AddRange(running.Values.Select(r => (r.Effect, target, r.Until)));
             }
         }
 
-        return lines.GroupBy(l => l.Item1)
-            .Select(g => new Running(g.Key, NameOf(g.Key * 10), g.Select(l => l.Target).Distinct().ToList(), g.Max(l => l.Until)) { Kind = KindOf(g.Key * 10) })
+        // one line per skill; the kind is read with the full id (its level digit) of the latest effect (debuff_kinds.json is keyed that way)
+        return lines.GroupBy(l => l.Effect / 10)
+            .Select(g => (g, Latest: g.MaxBy(l => l.Until).Effect))
+            .Select(x => new Running(x.g.Key, NameOf(x.Latest), x.g.Select(l => l.Target).Distinct().ToList(), x.g.Max(l => l.Until)) { Kind = KindOf(x.Latest) })
             .OrderByDescending(r => r.Targets.Count).ThenByDescending(r => r.Until)
             .ToList();
     }
@@ -88,6 +90,23 @@ public sealed class Aion2PartyDebuffs
     public static string? KindOf(long effectId)
     {
         int skill = (int)(effectId / 10);
+        // the real kind from the game's own texts first (debuff_kinds.json, 2026-12-07), the name guess only when the table has nothing
+        LoadKinds();
+        if (_kindByEffect!.TryGetValue(effectId, out string? known))
+        {
+            return known;
+        }
+
+        if (_kindBySkill!.TryGetValue(skill, out string? bySkill))
+        {
+            return bySkill;
+        }
+
+        if (_knownWithoutKind!.Contains(effectId))
+        {
+            return null;
+        }
+
         string? effectName = AbnormalName(effectId);
         Protocol.Aion2SkillNames.Load().TryGetValue(skill, out string? skillName);
         foreach (string? text in new[] { effectName, skillName })
@@ -107,6 +126,73 @@ public sealed class Aion2PartyDebuffs
         }
 
         return null;
+    }
+
+    private static Dictionary<long, string?>? _kindByEffect;
+    private static Dictionary<int, string>? _kindBySkill;
+    private static HashSet<long>? _knownWithoutKind;
+
+    /// <summary>Kinds shown on the cards (the 20 of <see cref="Kinds"/> and those of the table's "other" with a text of their own); damage over time and delayed damage stay "Debuff".</summary>
+    private static readonly HashSet<string> OtherShown = ["Knockback", "Taunt", "Polymorph", "Restrain", "NoFlight"];
+
+    /// <summary>debuff_kinds.json: "effects" (full effect id = skill * 10 + level) and "other" first, "skills" (effect / 10) for siblings the client gives no text for.</summary>
+    private static void LoadKinds()
+    {
+        if (_kindByEffect is not null)
+        {
+            return;
+        }
+
+        var byEffect = new Dictionary<long, string?>();
+        var bySkill = new Dictionary<int, string>();
+        var without = new HashSet<long>();
+        try
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "assets", "aion2", "skills", "debuff_kinds.json");
+            if (File.Exists(path))
+            {
+                using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
+                foreach (string section in new[] { "effects", "other" })
+                {
+                    if (doc.RootElement.TryGetProperty(section, out JsonElement map))
+                    {
+                        foreach (JsonProperty entry in map.EnumerateObject())
+                        {
+                            if (long.TryParse(entry.Name, out long id) && entry.Value.GetString() is { } kind)
+                            {
+                                if (section == "effects" || OtherShown.Contains(kind))
+                                {
+                                    byEffect[id] = kind;
+                                }
+                                else
+                                {
+                                    without.Add(id);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (doc.RootElement.TryGetProperty("skills", out JsonElement skills))
+                {
+                    foreach (JsonProperty entry in skills.EnumerateObject())
+                    {
+                        if (int.TryParse(entry.Name, out int id) && entry.Value.GetString() is { } kind)
+                        {
+                            bySkill[id] = kind;
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // no table: the name guess alone
+        }
+
+        _knownWithoutKind = without;
+        _kindBySkill = bySkill;
+        _kindByEffect = byEffect;
     }
 
     private static Dictionary<long, string>? _abnormalNames;
