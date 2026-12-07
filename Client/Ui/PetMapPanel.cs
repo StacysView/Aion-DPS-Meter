@@ -333,7 +333,96 @@ public sealed class PetMapView : FrameworkElement
         }
 
         _cubes = cubes;
+        Shine(cubes.Count > 0);
         InvalidateVisual();
+    }
+
+    // The glow around a cube breathes and sparkles (Stacy, 2026-12-07: « un petit halo de lumière, un effet brillant »): the map is
+    // redrawn about 15 times a second, only while a cube is known and the map is on screen.
+    private System.Windows.Threading.DispatcherTimer? _shine;
+
+    private static readonly Brush CubeGlow = Glow(Color.FromRgb(0xFF, 0xE0, 0x20));
+
+    private static Brush Glow(Color c)
+    {
+        var brush = new RadialGradientBrush();
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xFF, 0xFF, 0xE0), 0));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xF5, c.R, c.G, c.B), 0.6));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, c.R, c.G, c.B), 1));
+        brush.Freeze();
+        return brush;
+    }
+
+    private void Shine(bool on)
+    {
+        if (!on)
+        {
+            _shine?.Stop();
+            return;
+        }
+
+        if (_shine is null)
+        {
+            _shine = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background)
+            {
+                Interval = TimeSpan.FromMilliseconds(66),
+            };
+            _shine.Tick += (_, _) =>
+            {
+                if (IsVisible)
+                {
+                    InvalidateVisual();
+                }
+            };
+        }
+
+        _shine.Start();
+    }
+
+    private static void DrawShine(DrawingContext dc, double x, double y)
+    {
+        double time = Environment.TickCount64 / 1000.0;
+        double breath = 0.5 + 0.5 * Math.Sin(time * 3.6);
+        double radius = 22 + 8 * breath;
+        dc.DrawEllipse(CubeGlow, null, new Point(x, y), radius, radius);
+        // a ring that leaves the cube and fades, once every 1.4 s
+        double wave = time % 1.4 / 1.4;
+        dc.PushOpacity(1 - wave);
+        var ring = new Pen(Brushes.Yellow, 2.6);
+        dc.DrawEllipse(null, ring, new Point(x, y), 12 + 22 * wave, 12 + 22 * wave);
+        dc.Pop();
+    }
+
+    private static void DrawSparkles(DrawingContext dc, double x, double y)
+    {
+        double time = Environment.TickCount64 / 1000.0;
+        for (int i = 0; i < 3; i++)
+        {
+            double twinkle = Math.Max(0, Math.Sin(time * 4.2 + i * 2.1));
+            if (twinkle < 0.15)
+            {
+                continue;
+            }
+
+            double angle = i * 2.09 + time * 0.7;
+            var at = new Point(x + 13 * Math.Cos(angle), y + 13 * Math.Sin(angle));
+            double arm = 3 + 5 * twinkle;
+            var star = new StreamGeometry();
+            using (StreamGeometryContext g = star.Open())
+            {
+                g.BeginFigure(new Point(at.X, at.Y - arm), true, true);
+                g.LineTo(new Point(at.X + 1, at.Y - 1), false, false);
+                g.LineTo(new Point(at.X + arm, at.Y), false, false);
+                g.LineTo(new Point(at.X + 1, at.Y + 1), false, false);
+                g.LineTo(new Point(at.X, at.Y + arm), false, false);
+                g.LineTo(new Point(at.X - 1, at.Y + 1), false, false);
+                g.LineTo(new Point(at.X - arm, at.Y), false, false);
+                g.LineTo(new Point(at.X - 1, at.Y - 1), false, false);
+            }
+
+            star.Freeze();
+            dc.DrawGeometry(Brushes.White, null, star);
+        }
     }
 
     /// <summary>How many cubes the last drawing put in view, and how many it pointed to from the edge (for the smoke harness).</summary>
@@ -705,6 +794,7 @@ public sealed class PetMapView : FrameworkElement
                 }
 
                 diamond.Freeze();
+                DrawShine(dc, x, y);
                 dc.DrawEllipse(CubeHalo, null, new Point(x, y), 11, 11);
                 if (CubeIcon is { } icon)
                 {
@@ -714,6 +804,7 @@ public sealed class PetMapView : FrameworkElement
                 {
                     dc.DrawGeometry(CubeFill, CubePen, diamond);
                 }
+                DrawSparkles(dc, x, y);
                 if (cube.Height.Length > 0)
                 {
                     // above or below the player: the arrow just over the cube
@@ -740,6 +831,7 @@ public sealed class PetMapView : FrameworkElement
             }
 
             arrow.Freeze();
+            DrawShine(dc, tip.X - 8 * Math.Cos(angle), tip.Y - 8 * Math.Sin(angle));
             dc.DrawGeometry(CubeFill, CubePen, arrow);
             FormattedText label = Text(string.Format(CultureInfo.CurrentCulture, "{0:0} m", cube.Metres), 11, CubeFill);
             double lx = tip.X - 24 * Math.Cos(angle) - label.Width / 2, ly = tip.Y - 24 * Math.Sin(angle) - label.Height / 2;
