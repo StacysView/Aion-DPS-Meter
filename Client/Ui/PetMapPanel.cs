@@ -337,21 +337,9 @@ public sealed class PetMapView : FrameworkElement
         InvalidateVisual();
     }
 
-    // The glow around a cube breathes and sparkles (Stacy, 2026-12-07: « un petit halo de lumière, un effet brillant »): the map is
+    // The rim around a cube breathes (Stacy, 2026-12-07): the map is
     // redrawn about 15 times a second, only while a cube is known and the map is on screen.
     private System.Windows.Threading.DispatcherTimer? _shine;
-
-    private static readonly Brush CubeGlow = Glow(Color.FromRgb(0xFF, 0xE0, 0x20));
-
-    private static Brush Glow(Color c)
-    {
-        var brush = new RadialGradientBrush();
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xFF, 0xFF, 0xE0), 0));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0xF5, c.R, c.G, c.B), 0.6));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, c.R, c.G, c.B), 1));
-        brush.Freeze();
-        return brush;
-    }
 
     private void Shine(bool on)
     {
@@ -379,50 +367,35 @@ public sealed class PetMapView : FrameworkElement
         _shine.Start();
     }
 
-    private static void DrawShine(DrawingContext dc, double x, double y)
+    private static readonly Brush RimBrush = PetLook.Frozen(Color.FromRgb(0xFF, 0xE2, 0x5A));
+    private static ImageSource? _rimSource;
+
+    /// <summary>A gold rim that follows the cube's own shape (its picture cut out in gold, shifted all around, then the cube on
+    /// top), with a faint softer edge that breathes. Discreet on purpose (Stacy, 2026-12-07: « juste les contours, détouré »).</summary>
+    private static void DrawRim(DrawingContext dc, ImageSource icon, Rect at)
     {
-        double time = Environment.TickCount64 / 1000.0;
-        double breath = 0.5 + 0.5 * Math.Sin(time * 3.6);
-        double radius = 22 + 8 * breath;
-        dc.DrawEllipse(CubeGlow, null, new Point(x, y), radius, radius);
-        // a ring that leaves the cube and fades, once every 1.4 s
-        double wave = time % 1.4 / 1.4;
-        dc.PushOpacity(1 - wave);
-        var ring = new Pen(Brushes.Yellow, 2.6);
-        dc.DrawEllipse(null, ring, new Point(x, y), 12 + 22 * wave, 12 + 22 * wave);
-        dc.Pop();
+        _rimSource = icon;
+
+        double breath = 0.5 + 0.5 * Math.Sin(Environment.TickCount64 / 1000.0 * 3.0);
+        Stamp(dc, at, 3.2, 0.06 + 0.16 * breath);
+        Stamp(dc, at, 1.6, 1);
     }
 
-    private static void DrawSparkles(DrawingContext dc, double x, double y)
+    private static void Stamp(DrawingContext dc, Rect at, double reach, double opacity)
     {
-        double time = Environment.TickCount64 / 1000.0;
-        for (int i = 0; i < 3; i++)
+        dc.PushOpacity(opacity);
+        for (int i = 0; i < 12; i++)
         {
-            double twinkle = Math.Max(0, Math.Sin(time * 4.2 + i * 2.1));
-            if (twinkle < 0.15)
-            {
-                continue;
-            }
-
-            double angle = i * 2.09 + time * 0.7;
-            var at = new Point(x + 13 * Math.Cos(angle), y + 13 * Math.Sin(angle));
-            double arm = 3 + 5 * twinkle;
-            var star = new StreamGeometry();
-            using (StreamGeometryContext g = star.Open())
-            {
-                g.BeginFigure(new Point(at.X, at.Y - arm), true, true);
-                g.LineTo(new Point(at.X + 1, at.Y - 1), false, false);
-                g.LineTo(new Point(at.X + arm, at.Y), false, false);
-                g.LineTo(new Point(at.X + 1, at.Y + 1), false, false);
-                g.LineTo(new Point(at.X, at.Y + arm), false, false);
-                g.LineTo(new Point(at.X - 1, at.Y + 1), false, false);
-                g.LineTo(new Point(at.X - arm, at.Y), false, false);
-                g.LineTo(new Point(at.X - 1, at.Y - 1), false, false);
-            }
-
-            star.Freeze();
-            dc.DrawGeometry(Brushes.White, null, star);
+            double angle = i * Math.PI / 6;
+            Rect moved = Rect.Offset(at, reach * Math.Cos(angle), reach * Math.Sin(angle));
+            var mask = new ImageBrush(_rimSource) { ViewportUnits = BrushMappingMode.Absolute, Viewport = moved };
+            mask.Freeze();
+            dc.PushOpacityMask(mask);
+            dc.DrawRectangle(RimBrush, null, moved);
+            dc.Pop();
         }
+
+        dc.Pop();
     }
 
     /// <summary>How many cubes the last drawing put in view, and how many it pointed to from the edge (for the smoke harness).</summary>
@@ -794,17 +767,15 @@ public sealed class PetMapView : FrameworkElement
                 }
 
                 diamond.Freeze();
-                DrawShine(dc, x, y);
-                dc.DrawEllipse(CubeHalo, null, new Point(x, y), 11, 11);
                 if (CubeIcon is { } icon)
                 {
+                    DrawRim(dc, icon, new Rect(x - 10, y - 10, 20, 20));
                     dc.DrawImage(icon, new Rect(x - 10, y - 10, 20, 20)); // the cube's own picture (assets/app/cube.png)
                 }
                 else
                 {
                     dc.DrawGeometry(CubeFill, CubePen, diamond);
                 }
-                DrawSparkles(dc, x, y);
                 if (cube.Height.Length > 0)
                 {
                     // above or below the player: the arrow just over the cube
@@ -831,7 +802,6 @@ public sealed class PetMapView : FrameworkElement
             }
 
             arrow.Freeze();
-            DrawShine(dc, tip.X - 8 * Math.Cos(angle), tip.Y - 8 * Math.Sin(angle));
             dc.DrawGeometry(CubeFill, CubePen, arrow);
             FormattedText label = Text(string.Format(CultureInfo.CurrentCulture, "{0:0} m", cube.Metres), 11, CubeFill);
             double lx = tip.X - 24 * Math.Cos(angle) - label.Width / 2, ly = tip.Y - 24 * Math.Sin(angle) - label.Height / 2;
