@@ -143,6 +143,11 @@ public static class SelfCheckBossLoot
         ok &= Report("the list order is the priority: the first watched boss is shown, even an unknown one", ordered.Count == 1 && ordered[0].Phase == BossPhase.Unknown);
         var reordered = AionDPS.Schedule.FieldBossTimers.Footer([2101074, 2101217], t, "fr");
         ok &= Report("moved up the list, a known boss comes first", reordered.Count == 1 && reordered[0].ShortName == "Gartua");
+        // Stacy, 2026-12-07: a boss killed with its time known gives way to the next one, even when it is first in the list
+        var killed = AionDPS.Schedule.FieldBossTimers.Footer([2101074, 2101217], t.AddMinutes(-72), "fr");
+        ok &= Report("first in the list but dead with a known time: the unknown boss comes first", killed.Count == 1 && killed[0].Phase == BossPhase.Unknown);
+        var killedThree = AionDPS.Schedule.FieldBossTimers.Footer([2101074, 2101217], t.AddMinutes(-72), "fr", 3);
+        ok &= Report("the dead boss still shows after it", killedThree.Count == 2 && killedThree[1].ShortName == "Gartua" && killedThree[1].Phase == BossPhase.Respawn);
         var three = AionDPS.Schedule.FieldBossTimers.Footer([2101217, 2101074], t, "fr", 3);
         ok &= Report("three entries follow the list order", three.Count == 2 && three[0].Phase == BossPhase.Unknown && three[1].ShortName == "Gartua");
 

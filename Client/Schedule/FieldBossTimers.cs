@@ -31,10 +31,12 @@ public static class FieldBossTimers
             list.Add(new BossFooterEntry(ShortName(boss, language), status.Phase, left, status.Estimated, TeleportOf(boss)));
         }
 
-        // The list order is the priority (Stacy, 2026-12-06: « une liste qui organise l'ordre », a boss nobody kills stays up and would hide the others
-        // when the soonest came first): the first of the list is shown first, whatever the state of the others. The reminders in the middle of the screen
-        // still come for every watched boss.
-        return list.Take(take).ToList();
+        // The list order is the priority only while a boss is up or nothing is known of it (Stacy, 2026-12-07: « la priorité doit servir que quand on n'a
+        // pas l'info »; Gartua just killed still showed « dans 10h59 » before the other bosses). A boss known dead with its time back gives way: those come
+        // after, the soonest first. The reminders in the middle of the screen still come for every watched boss.
+        var noInfo = list.Where(e => e.Phase is BossPhase.Now or BossPhase.Unknown);
+        var timed = list.Where(e => e.Phase is not (BossPhase.Now or BossPhase.Unknown)).OrderBy(e => e.Left ?? TimeSpan.MaxValue);
+        return noInfo.Concat(timed).Take(take).ToList();
     }
 
     /// <summary>Every reminder that is due now, in the order watched (two bosses can come back close together).</summary>
