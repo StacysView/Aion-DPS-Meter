@@ -280,6 +280,84 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "rank-shot")
+        {
+            // The ranking panel and the ranking stats window drawn into pictures (off screen, invented history): rank-shot <panel.png> <window.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            DateTime now = DateTime.Now;
+            var rng = new Random(7);
+            string[] names = ["Moewen", "Nekomaru", "Kaelis", "Thorvald", "Lyssa", "Brakk", "Ilwen", "Sorath"];
+            string[] classes = ["Chanter", "Gladiator", "Sorcerer", "Ranger", "Cleric", "Templar", "Assassin", "Spiritmaster"];
+            var gains = new List<Aion2.Aion2RankPoints.Gain>();
+            long total = 2_100_000;
+            for (DateTime at = now.AddDays(-6).Date.AddHours(20); at < now; at = at.AddMinutes(rng.Next(4, 30)))
+            {
+                if (at.Hour is < 19 and > 1)
+                {
+                    at = at.Date.AddHours(19);
+                    continue;
+                }
+
+                int roll = rng.Next(10);
+                long delta = roll < 4 ? rng.Next(300, 4200) : roll < 8 ? rng.Next(40, 400) : -rng.Next(100, 900);
+                total += delta;
+                bool kill = roll < 4;
+                int who = rng.Next(names.Length);
+                gains.Add(new(at, delta, total, "Boulenbouche", kill, kill ? names[who] : null, kill ? classes[who] : null));
+            }
+
+            gains.RemoveAll(g => g.At > now.AddMinutes(-20));
+            gains.Add(new(now.AddMinutes(-18), 3_934, total + 3_934, "Boulenbouche", true, "Moewen", "Chanter"));
+            gains.Add(new(now.AddMinutes(-15), 406, total + 4_340, "Boulenbouche", true, "Nekomaru", "Chanter"));
+            DateTime hourStart = now.Date.AddHours(now.Hour);
+            var panel = new Ui.RankPanel();
+            panel.Apply(new Ui.MeterSettings { RankPanelLeft = -20000, RankPanelTop = 0, PetPanelsLocked = true });
+            var stats = new Ui.RankStatsWindow(() => gains, () => "Boulenbouche") { Left = -20000, Top = 0, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual };
+            stats.Show();
+            void Save(System.Windows.Media.Visual visual, double w, double h, string path)
+            {
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(w), (int)Math.Ceiling(h), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(visual);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using var file = File.Create(path);
+                encoder.Save(file);
+            }
+
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            int step = 0;
+            timer.Tick += (_, _) =>
+            {
+                if (step++ == 0)
+                {
+                    panel.Fill(gains, new Aion2.Aion2RankPoints.State(Aion2.Aion2RankPoints.Since(gains, hourStart).Points, TimeSpan.FromMinutes(42), 0), now);
+                    if (!panel.IsVisible)
+                    {
+                        panel.Show();
+                    }
+
+                    return;
+                }
+
+                timer.Stop();
+                Save((System.Windows.FrameworkElement)panel.Content, panel.ActualWidth, panel.ActualHeight, args[1]);
+                if (args.Length > 2)
+                {
+                    Save(stats, stats.ActualWidth, stats.ActualHeight, args[2]);
+                }
+
+                Console.WriteLine($"rank-shot: panel {panel.ActualWidth:0}x{panel.ActualHeight:0}, window {stats.ActualWidth:0}x{stats.ActualHeight:0}");
+                panel.ClosePanel();
+                stats.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "arrange-shot")
         {
             // The "arrange the screen" card over its grid, drawn into a picture (off screen): arrange-shot <file.png> [theme]
@@ -708,6 +786,8 @@ internal static class Program
                 tick.Invoke(window, new object?[] { null, EventArgs.Empty });
             }
 
+            type.GetMethod("UpdateEventTimers", flags)!.Invoke(window, null); // the footer (timers, ranking points) as it stands at the end
+
             // preview of the healers' cleanse mark on the second row
             if (args.Length > 4 && args[4] == "debuff" && ((System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!) is { Count: > 1 } shown)
             {
@@ -723,6 +803,21 @@ internal static class Program
                 }
 
                 ((Ui.PlayerRow)all[0]!).DetailDeathCount = 2;
+            }
+
+            if (Environment.GetEnvironmentVariable("SHOT_FOOTER") == "1") // the footer line alone (it falls under the cut of an empty overlay)
+            {
+                var footer = (System.Windows.FrameworkElement)window.FindName("OverlayEventsText");
+                footer.Measure(new System.Windows.Size(320, double.PositiveInfinity));
+                footer.Arrange(new System.Windows.Rect(footer.DesiredSize));
+                var fb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(footer.ActualWidth * 2) + 2, (int)Math.Ceiling(footer.ActualHeight * 2) + 2, 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                fb.Render(footer);
+                var fe = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                fe.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(fb));
+                using var ff = File.Create(args[2]);
+                fe.Save(ff);
+                Console.WriteLine("overlay-shot: footer written");
+                return;
             }
 
             var panel = (System.Windows.FrameworkElement)window.FindName("CompactOverlayPanel");
@@ -1192,6 +1287,8 @@ internal static class Program
             Console.WriteLine($"aion2-replay: own id {seenIn.LocalPlayerId} faction {seenIn.OwnFaction}; appeared {appeared.Count}: faction1 {appeared.Count(a => a.Value.Faction == 1)}, faction2 {appeared.Count(a => a.Value.Faction == 2)}, untold {appeared.Count(a => a.Value.Faction == 0)}");
             Console.WriteLine($"aion2-replay: own server {seenIn.OwnServer}; servers of those seen: " + string.Join(", ", seenIn.SeenProfileIds().GroupBy(i => seenIn.ServerOfId(i)).Select(g => $"{g.Key}x{g.Count()}")));
             Console.WriteLine($"aion2-replay: kills {kills.Count} (of players {kills.Count(k => k.VictimIsPlayer)}); of the local player {kills.Count(k => k.VictimObjectId == seenIn.LocalPlayerId)}, by the local player {kills.Count(k => k.KillerObjectId == seenIn.LocalPlayerId)}");
+            if (Environment.GetEnvironmentVariable("REPLAY_KILLS") == "1") foreach (var k in kills) Console.WriteLine($"aion2-replay: kill {k.Timestamp:HH:mm:ss} killer {k.KillerObjectId} {(k.KillerObjectId is int ki ? seenIn.NameFor(ki) ?? "?" : "-")} owner {(k.KillerObjectId is int ko ? seenIn.SummonOwnerOf(ko)?.ToString() ?? "-" : "-")} victim {k.VictimObjectId} {seenIn.NameFor(k.VictimObjectId) ?? "?"} player {k.VictimIsPlayer}");
+            Console.WriteLine($"aion2-replay: rank points {(Aion2.Aion2RankPoints.Now(DateTime.MinValue.AddYears(2026)) is { } rp ? $"session {rp.Session:+#;-#;0}" : "none")}; " + string.Join(", ", Aion2.Aion2RankPoints.History().Select(g => $"{g.At:HH:mm:ss} {g.Delta:+#;-#;0}{(g.Kill ? $" kill {g.Victim} ({g.VictimClass})" : "")}")));
             Console.WriteLine($"aion2-replay: own side {seenIn.OwnSide}; enemies {seenIn.HostilePlayerIds().Count} of the {seenIn.AppearedPlayers().Count} players seen, {seenIn.HostilePlayersInView().Count} still in view at the end");
             Console.WriteLine("aion2-replay: pvp alerts: " + string.Join(" | ", alerts));
             var log = seenIn.TargetLog();

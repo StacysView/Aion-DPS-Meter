@@ -96,6 +96,12 @@ public sealed class Aion2FrameDecoder
             Aion2Stock.NoteChange(frame, timestamp);
         }
 
+        // The Abyss ranking points: the new total at every change, and the standing one with the own character at each zone load.
+        if (opcode == Aion2RankPoints.ChangeOpcode || opcode == Aion2RankPoints.OwnCharacterOpcode)
+        {
+            Aion2RankPoints.Note(opcode, frame, timestamp, _entities.LocalPlayerId > 0 ? _entities.NameFor(_entities.LocalPlayerId) : null);
+        }
+
         // Which opcodes arrive and when, for the dummy test's question of whether the skills tab resends the skill list (two array writes).
         _entities.Own.ObserveOpcode(opcode, timestamp);
 
@@ -1349,6 +1355,7 @@ public sealed class Aion2FrameDecoder
             if (TryReadVarint(frame, ref killerAt, out long killerId) && killerId is > 0 and <= 10_000_000)
             {
                 _kills.Add(new KillEvent(timestamp, (int)killerId, (int)victim, _entities.IsKnownPlayer((int)victim)));
+                NoteRankKill(timestamp, (int)killerId, (int)victim, _entities.IsKnownPlayer((int)victim));
             }
         }
 
@@ -2152,6 +2159,21 @@ public sealed class Aion2FrameDecoder
         int? killer = TryReadInt(frame, fields, "killerId", littleEndian, out long killerId) ? (int)killerId : null;
         bool victimIsPlayer = TryReadInt(frame, fields, "victimIsPlayer", littleEndian, out long flag) ? flag != 0 : victimId > 0;
         _kills.Add(new KillEvent(timestamp, killer, (int)victimId, victimIsPlayer));
+        NoteRankKill(timestamp, killer, (int)victimId, victimIsPlayer);
+    }
+
+    /// <summary>A player killed by the local player or one of their summons: the ranking points that follow are that kill's (Aion2RankPoints).
+    /// The own id is the one of this moment (it changes with the zone: the 2026-12-08 recording had 14224 at the kills, 12421 at the end).</summary>
+    private void NoteRankKill(DateTime timestamp, int? killer, int victim, bool victimIsPlayer)
+    {
+        int own = _entities.LocalPlayerId;
+        if (!victimIsPlayer || killer is not int k || own <= 0 || (k != own && _entities.SummonOwnerOf(k) != own))
+        {
+            return;
+        }
+
+        string? className = _entities.SeenProfileOf(victim) is { ClassId: int classId } ? Aion2SkillNames.ClassFromCode(classId * 4 + 1) : null;
+        Aion2RankPoints.NoteOwnKill(timestamp, _entities.NameFor(victim), className);
     }
 
     private void DecodeAvoid(ReadOnlySpan<byte> frame, DateTime timestamp, IReadOnlyDictionary<string, FieldSpec> fields, bool littleEndian)

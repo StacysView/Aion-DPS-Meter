@@ -32,6 +32,7 @@ public static class SelfCheck
         ok &= SelfCheckDummyEngine.Run();
         ok &= SelfCheckDummyUi.Run();
         ok &= SelfCheckBossLoot.Run();
+        ok &= SelfCheckRankPoints.Run();
         ok &= SelfCheckBossCast.Run();
         ok &= SelfCheckOwnActivity.Run();
         ok &= SelfCheckRecap.Run();

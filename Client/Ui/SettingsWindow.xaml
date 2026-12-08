@@ -958,6 +958,25 @@
 
                         <StackPanel Visibility="{Binding IsChecked, ElementName=NavPvp, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{local:Loc Settings.Nav.Pvp}" Style="{StaticResource PageTitle}" Margin="2,0,0,14"/>
+                            <!-- The Abyss ranking points (Stacy, 2026-12-08): the footer line, the small panel; the whole history is in the App menu. -->
+                            <TextBlock Text="{local:Loc Settings.Rank}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,18">
+                                <StackPanel>
+                                    <CheckBox x:Name="RankPointsBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.RankPoints}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.RankPoints.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="RankPanelBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.RankPanel}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.RankPanel.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
                             <!-- PvP in the Abyss (Stacy, 2026-11-14). -->
                             <TextBlock Text="{local:Loc Settings.Pvp}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">

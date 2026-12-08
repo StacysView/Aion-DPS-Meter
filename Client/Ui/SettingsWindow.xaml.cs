@@ -82,6 +82,8 @@ public partial class SettingsWindow : Window
         DetailedRowsBox.IsChecked = settings.DetailedRows;
         CleanseMarksBox.IsChecked = settings.CleanseMarks;
         SelfDebuffBox.IsChecked = settings.SelfDebuffAlert;
+        RankPointsBox.IsChecked = settings.RankPoints;
+        RankPanelBox.IsChecked = settings.RankPanel;
         DetailHealBox.IsChecked = settings.DetailHeal;
         DetailTakenBox.IsChecked = settings.DetailTaken;
         DetailDeathsBox.IsChecked = settings.DetailDeaths;
@@ -234,6 +236,8 @@ public partial class SettingsWindow : Window
         _settings.DetailedRows = DetailedRowsBox.IsChecked ?? false;
         _settings.CleanseMarks = CleanseMarksBox.IsChecked == true;
         _settings.SelfDebuffAlert = SelfDebuffBox.IsChecked == true;
+        _settings.RankPoints = RankPointsBox.IsChecked == true;
+        _settings.RankPanel = RankPanelBox.IsChecked == true;
         _settings.DetailHeal = DetailHealBox.IsChecked ?? true;
         _settings.DetailTaken = DetailTakenBox.IsChecked ?? false;
         _settings.DetailDeaths = DetailDeathsBox.IsChecked ?? true;

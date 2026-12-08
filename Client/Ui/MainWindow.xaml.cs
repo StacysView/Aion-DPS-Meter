@@ -186,6 +186,8 @@ public partial class MainWindow : Window
     private DebuffPanel? _debuffPanel;
     private SelfDebuffPanel? _selfDebuffPanel;
     private TimerPanel? _timerPanel;
+    private RankPanel? _rankPanel;
+    private RankStatsWindow? _rankStatsWindow;
     private string _timerPlace = "Overlay";
     private MenuWatcher? _menuWatcher;
     private readonly Aion2Duels _duels = new(Path.Combine(AppDataFolder.Path, "duels.json"));
@@ -303,6 +305,7 @@ public partial class MainWindow : Window
         // Not in the headless test modes (aion2-ui-test, aion2-ui-live, aion2-upload-dryrun): they build
         // this window without showing it, and the announced check would put a message box on the
         // user's screen - from a build folder, where there is never an Update.exe.
+        Aion2.Aion2RankPoints.Persist = !Headless; // only the live meter keeps the ranking history on disk
         if (!Headless)
         {
             _updateTimer.Tick += (_, _) => _ = RunUpdateCheck(announceResult: false);
@@ -409,6 +412,7 @@ public partial class MainWindow : Window
         _cubeVolume = Math.Clamp(double.IsFinite(settings.CubeSoundVolume) ? settings.CubeSoundVolume : 0.7, 0, 1);
         _pvpVolume = Math.Clamp(settings.PvpAlertVolume is double pv && double.IsFinite(pv) ? pv : _cubeVolume, 0, 1);
         _cubeDistance = settings.CubeDistance;
+        _rankPoints = settings.RankPoints;
         _showMapOnCube = settings.ShowMapOnCube;
         _cubeNotify = settings.CubeNotify;
         _detailParts = (settings.DetailHeal ? PlayerRow.DetailHeal : 0) | (settings.DetailTaken ? PlayerRow.DetailTaken : 0) | (settings.DetailDeaths ? PlayerRow.DetailDeaths : 0);
@@ -505,6 +509,7 @@ public partial class MainWindow : Window
     private string _cubeSoundKind = "ping";
     private double _cubeVolume = 0.7, _pvpVolume = 0.7;
     private bool _cubeDistance = true;
+    private bool _rankPoints = true;
     private double? _cubeMeters;
     private string? _cubeArrow;
     private string _cubeHeight = "";
@@ -794,6 +799,7 @@ public partial class MainWindow : Window
             (loc["Settings.Arrange.Heal"], now.HealWindow, on => Toggle((m, v) => m.HealWindow = v, on)),
             (loc["Settings.Arrange.Taken"], now.TakenWindow, on => Toggle((m, v) => m.TakenWindow = v, on)),
             (loc["Settings.Arrange.TargetPower"], now.TargetPower, on => Toggle((m, v) => m.TargetPower = v, on)),
+            (loc["Settings.RankPanel"], now.RankPanel, on => Toggle((m, v) => m.RankPanel = v, on)),
             (loc["Settings.Arrange.CastBar"], now.BossCastBar, on => Toggle((m, v) => m.BossCastBar = v, on)),
             (loc["Settings.Arrange.Debuffs"], now.CleanseMarks, on => Toggle((m, v) => m.CleanseMarks = v, on)),
             (loc["Settings.Arrange.SelfDebuffs"], now.SelfDebuffAlert, on => Toggle((m, v) => m.SelfDebuffAlert = v, on)),
@@ -857,6 +863,7 @@ public partial class MainWindow : Window
         _debuffPanel?.KeepOnTop();
         _selfDebuffPanel?.KeepOnTop();
         _timerPanel?.KeepOnTop();
+        _rankPanel?.KeepOnTop();
         if (_alertSample is { } sample)
         {
             NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(sample).Handle);
@@ -896,6 +903,53 @@ public partial class MainWindow : Window
             System.Diagnostics.Trace.WriteLine("[timer panel] not shown after an error: " + e.GetType().Name + ": " + e.Message);
             _timerPanel = null;
         }
+    }
+
+    /// <summary>Shows the small ranking panel (<see cref="RankPanel"/>) when it is on, closes it otherwise.</summary>
+    private void ApplyRankPanel(MeterSettings settings)
+    {
+        if (Headless || !settings.RankPanel)
+        {
+            _rankPanel?.ClosePanel();
+            _rankPanel = null;
+            return;
+        }
+
+        try
+        {
+            if (_rankPanel is null || _rankPanel.IsClosed)
+            {
+                _rankPanel = new RankPanel();
+                _rankPanel.SetHidden(WindowState == WindowState.Minimized);
+            }
+
+            _rankPanel.Apply(settings);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.WriteLine("[rank panel] not shown after an error: " + e.GetType().Name + ": " + e.Message);
+            _rankPanel = null;
+        }
+    }
+
+    /// <summary>App menu: the Abyss ranking statistics (per hour, per day, per kill).</summary>
+    private void OnRankStatsClicked(object sender, RoutedEventArgs e)
+    {
+        AppMenu.IsSubmenuOpen = false;
+        if (_rankStatsWindow is not null)
+        {
+            if (_rankStatsWindow.WindowState == WindowState.Minimized)
+            {
+                _rankStatsWindow.WindowState = WindowState.Normal;
+            }
+
+            _rankStatsWindow.Activate();
+            return;
+        }
+
+        _rankStatsWindow = new RankStatsWindow { Owner = this, Topmost = Topmost };
+        _rankStatsWindow.Closed += (_, _) => _rankStatsWindow = null;
+        _rankStatsWindow.Show();
     }
 
     /// <summary>Shows the target's combat power (<see cref="TargetPowerPanel"/>) when it is on and the source is the packet capture; closes it otherwise.
@@ -1011,6 +1065,7 @@ public partial class MainWindow : Window
         ApplyDebuffPanel(settings);
         ApplySelfDebuffPanel(settings);
         ApplyTimerPanel(settings);
+        ApplyRankPanel(settings);
         if (Headless || !settings.BossCastBar || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
         {
             _castBar?.CloseBar();
@@ -2023,6 +2078,7 @@ public partial class MainWindow : Window
         _petPanels?.Close();
         _castBar?.CloseBar();
         _timerPanel?.ClosePanel();
+        _rankPanel?.ClosePanel();
         if (_downloadedUpdate is { } waiting)
         {
             UpdateService.ApplyOnExit(waiting); // closed with a version downloaded: it installs now, the next start is the new one
@@ -4822,6 +4878,32 @@ public partial class MainWindow : Window
             }
         }
 
+        // The Abyss ranking points won this hour, once there is a change to show (Stacy, 2026-12-08).
+        if (_rankPoints && Aion2.Aion2RankPoints.Now(now) is { } rank)
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(loc.Language);
+            string Signed(long value) => (value < 0 ? "−" : "+") + Math.Abs(value).ToString("N0", culture);
+            string rankText = rank.Left > TimeSpan.Zero
+                ? string.Format(loc["Main.Overlay.RankHour"], Signed(rank.Hour), (int)Math.Ceiling(rank.Left.TotalMinutes))
+                : string.Format(loc["Main.Overlay.RankHourDone"], Signed(rank.Hour));
+            if (rank.Session != rank.Hour)
+            {
+                rankText += "  " + string.Format(loc["Main.Overlay.RankSession"], Signed(rank.Session));
+            }
+
+            var rankRun = new System.Windows.Documents.Run(rankText);
+            rankRun.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.Accent");
+            if (OverlayEventsText.Inlines.FirstInline is { } firstTimer)
+            {
+                OverlayEventsText.Inlines.InsertBefore(firstTimer, rankRun);
+                OverlayEventsText.Inlines.InsertAfter(rankRun, new System.Windows.Documents.Run("  ·  "));
+            }
+            else
+            {
+                OverlayEventsText.Inlines.Add(rankRun);
+            }
+        }
+
         // A Hidden Cube nearby comes first: the footer is cut at the overlay's width, and the cube is what matters now.
         if (_cubeDistance && _cubeMeters is double cubeMeters)
         {
@@ -5973,6 +6055,7 @@ public partial class MainWindow : Window
         _debuffPanel?.SetHidden(WindowState == WindowState.Minimized);
         _selfDebuffPanel?.SetHidden(WindowState == WindowState.Minimized);
         _timerPanel?.SetHidden(WindowState == WindowState.Minimized);
+        _rankPanel?.SetHidden(WindowState == WindowState.Minimized);
     }
 
     private void ToggleShown()

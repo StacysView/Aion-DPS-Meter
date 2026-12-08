@@ -255,6 +255,16 @@ public sealed class MeterSettings
     /// <summary>The crowd-control alert (Stacy, 2026-12-06): stunned, silenced, sealed… on the own character, large like the game's own. Off by default.</summary>
     public bool SelfDebuffAlert { get; set; }
 
+    /// <summary>The Abyss ranking points of the running hour in the overlay's footer; it only appears once the points move.</summary>
+    public bool RankPoints { get; set; } = true;
+
+    /// <summary>The small ranking panel over the game (Ui/RankPanel.cs): points of the hour, of the day, the last five kills. Off by default.</summary>
+    public bool RankPanel { get; set; }
+
+    public double? RankPanelLeft { get; set; }
+
+    public double? RankPanelTop { get; set; }
+
     public double? SelfDebuffLeft { get; set; }
 
     public double? SelfDebuffTop { get; set; }
