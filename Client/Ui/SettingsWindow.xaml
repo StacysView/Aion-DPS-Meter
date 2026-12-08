@@ -962,13 +962,6 @@
                             <TextBlock Text="{local:Loc Settings.Rank}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}" Margin="0,0,0,18">
                                 <StackPanel>
-                                    <CheckBox x:Name="RankPointsBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.RankPoints}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.RankPoints.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="RankPanelBox">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.RankPanel}" Style="{StaticResource RowTitle}"/>

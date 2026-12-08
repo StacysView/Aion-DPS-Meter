@@ -412,7 +412,6 @@ public partial class MainWindow : Window
         _cubeVolume = Math.Clamp(double.IsFinite(settings.CubeSoundVolume) ? settings.CubeSoundVolume : 0.7, 0, 1);
         _pvpVolume = Math.Clamp(settings.PvpAlertVolume is double pv && double.IsFinite(pv) ? pv : _cubeVolume, 0, 1);
         _cubeDistance = settings.CubeDistance;
-        _rankPoints = settings.RankPoints;
         _showMapOnCube = settings.ShowMapOnCube;
         _cubeNotify = settings.CubeNotify;
         _detailParts = (settings.DetailHeal ? PlayerRow.DetailHeal : 0) | (settings.DetailTaken ? PlayerRow.DetailTaken : 0) | (settings.DetailDeaths ? PlayerRow.DetailDeaths : 0);
@@ -509,7 +508,6 @@ public partial class MainWindow : Window
     private string _cubeSoundKind = "ping";
     private double _cubeVolume = 0.7, _pvpVolume = 0.7;
     private bool _cubeDistance = true;
-    private bool _rankPoints = true;
     private double? _cubeMeters;
     private string? _cubeArrow;
     private string _cubeHeight = "";
@@ -3165,6 +3163,8 @@ public partial class MainWindow : Window
 
     private void OnOverlayMenuRecap(object sender, RoutedEventArgs e) => FromOverlayMenu(() => OnRecapClicked(sender, e));
 
+    private void OnOverlayMenuRankStats(object sender, RoutedEventArgs e) => FromOverlayMenu(() => OnRankStatsClicked(sender, e));
+
     private void OnOverlayMenuDummyTest(object sender, RoutedEventArgs e) => FromOverlayMenu(() => OnDummyTestClicked(sender, e));
 
     /// <summary>Closes the overlay's menu, then opens the chosen window as the App menu does.</summary>
@@ -4875,32 +4875,6 @@ public partial class MainWindow : Window
                 }
 
                 OverlayEventsText.Inlines.Add(run);
-            }
-        }
-
-        // The Abyss ranking points won this hour, once there is a change to show (Stacy, 2026-12-08).
-        if (_rankPoints && Aion2.Aion2RankPoints.Now(now) is { } rank)
-        {
-            var culture = System.Globalization.CultureInfo.GetCultureInfo(loc.Language);
-            string Signed(long value) => (value < 0 ? "−" : "+") + Math.Abs(value).ToString("N0", culture);
-            string rankText = rank.Left > TimeSpan.Zero
-                ? string.Format(loc["Main.Overlay.RankHour"], Signed(rank.Hour), (int)Math.Ceiling(rank.Left.TotalMinutes))
-                : string.Format(loc["Main.Overlay.RankHourDone"], Signed(rank.Hour));
-            if (rank.Session != rank.Hour)
-            {
-                rankText += "  " + string.Format(loc["Main.Overlay.RankSession"], Signed(rank.Session));
-            }
-
-            var rankRun = new System.Windows.Documents.Run(rankText);
-            rankRun.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.Accent");
-            if (OverlayEventsText.Inlines.FirstInline is { } firstTimer)
-            {
-                OverlayEventsText.Inlines.InsertBefore(firstTimer, rankRun);
-                OverlayEventsText.Inlines.InsertAfter(rankRun, new System.Windows.Documents.Run("  ·  "));
-            }
-            else
-            {
-                OverlayEventsText.Inlines.Add(rankRun);
             }
         }
 
