@@ -84,7 +84,9 @@ public sealed class MenuWatcher : IDisposable
             }
         }
 
-        if (moved || _lastOwnHit > deadAt || DateTime.UtcNow - deadAt > TimeSpan.FromMinutes(5))
+        // a hit of his own only counts well after the death (Stacy's capture of 2026-12-09, 16:52:14: two delayed blows of his landed 1.5 s after his
+        // death and hid the meter on the death screen); his damage over time and his spirits are left out by the caller
+        if (moved || _lastOwnHit > deadAt + TimeSpan.FromSeconds(5) || DateTime.UtcNow - deadAt > TimeSpan.FromMinutes(5))
         {
             Interlocked.CompareExchange(ref s_deadTicks, 0, ticks);
             _deathPlace = null;

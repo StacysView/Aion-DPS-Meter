@@ -1249,7 +1249,7 @@ public partial class MainWindow : Window
         }
         IReadOnlyList<DamageEvent> events = batch.Damage;
         _dummyTest?.Poll(events);
-        if (_menuWatcher is not null && _source?.Entities is { } menuEntities && events.Any(ev => !ev.IsHeal && menuEntities.IsLocalPlayer(ev.SourceObjectId)))
+        if (_menuWatcher is not null && _source?.Entities is { } menuEntities && events.Any(ev => !ev.IsHeal && !ev.IsTick && !ev.FromSummon && menuEntities.IsLocalPlayer(ev.SourceObjectId)))
         {
             _menuWatcher.NoteOwnHit(); // the control mode is learnt while the player fights
         }
