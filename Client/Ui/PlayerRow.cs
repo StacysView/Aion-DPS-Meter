@@ -165,7 +165,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public double? Dps
     {
         get => _dps;
-        set { _dps = value; OnPropertyChanged(); OnPropertyChanged(nameof(DpsDisplay)); OnPropertyChanged(nameof(DpsCompact)); }
+        set { _dps = value; OnPropertyChanged(); OnPropertyChanged(nameof(DpsDisplay)); OnPropertyChanged(nameof(DpsCompact)); OnPropertyChanged(nameof(BarHeal)); }
     }
 
     public string DpsCompact => Dps is double d ? Compact((long)Math.Round(d)) : "-";
@@ -326,7 +326,10 @@ public sealed class PlayerRow : INotifyPropertyChanged
         }
     }
 
-    public string BarHeal => ShowDetail && (_detailParts & DetailHeal) != 0 && HealDone > 0 ? $"✚ {Compact(HealDone)}" : "";
+    // Healing per second over the same span as the DPS (Stacy, 2026-12-09: "le heal par seconde et pas le heal total"); the total when no rate is known.
+    public string BarHeal => ShowDetail && (_detailParts & DetailHeal) != 0 && HealDone > 0
+        ? (Dps is double d && d > 0 && Damage > 0 ? $"✚ {Compact((long)Math.Round(HealDone * d / Damage))}/s" : $"✚ {Compact(HealDone)}")
+        : "";
     public string BarTaken => ShowDetail && (_detailParts & DetailTaken) != 0 && DamageTaken > 0 ? $"🛡 {Compact(DamageTaken)}" : "";
     public string BarDeaths => ShowDetail && (_detailParts & DetailDeaths) != 0 && _detailDeaths > 0 ? $"☠ {_detailDeaths}" : "";
 

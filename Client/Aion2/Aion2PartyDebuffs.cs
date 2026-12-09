@@ -258,8 +258,17 @@ public sealed class Aion2PartyDebuffs
     private static Dictionary<long, string>? _types;
 
     /// <summary>True when the game lists the effect id (a skill id and a level digit) as a debuff; the other levels of the same skill are asked too.</summary>
+    /// <summary>The game's nameless « Debuff » every player gets for one second when a boss's stagger gauge breaks (Stacy, 2026-12-09: "à la fin de sa jauge de
+    /// stagger ça montre des debuffs d'une seconde sur nous"; captures of 2026-12-06: Raur, Urahum, Auldor) - nothing to react to.</summary>
+    public const long StaggerBreakEffect = 10000099;
+
     public static bool IsDebuff(long effectId)
     {
+        if (effectId == StaggerBreakEffect)
+        {
+            return false;
+        }
+
         var types = Types();
         if (types.TryGetValue(effectId, out string? kind))
         {

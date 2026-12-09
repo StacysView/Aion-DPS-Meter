@@ -1802,6 +1802,9 @@ public sealed class Aion2FrameDecoder
     /// An effect put on (0x2A38) or renewed (0x2B38) on the local player, for the dummy test (layout by SkeeveTV, see <see cref="DecodeEffectPlace"/>): target varint |
     /// for "on": 01 | type | instance varint | effect id u32 | duration u32 | stays-on u32 | 8 bytes. Effects on anybody else are not kept.
     /// </summary>
+    /// <summary>Replay only (REPLAY_SELFDEBUFF=1): prints each debuff the crowd-control alert sees.</summary>
+    internal static bool TraceSelfDebuffs = Environment.GetEnvironmentVariable("REPLAY_SELFDEBUFF") == "1";
+
     private void DecodeOwnEffect(ReadOnlySpan<byte> frame, DateTime timestamp, bool renewed)
     {
         int p = 2;
@@ -1835,6 +1838,10 @@ public sealed class Aion2FrameDecoder
             int q = p + 20;
             bool fromSelf = TryReadVarint(frame, ref q, out long caster) && caster > 0 && _entities.IsLocalPlayer((int)caster);
             _entities.SelfDebuffs.NoteOn(timestamp, (int)instance, effect, duration, stays != 0, fromSelf);
+            if (TraceSelfDebuffs && stays == 0 && !fromSelf && Aion2PartyDebuffs.IsDebuff(effect))
+            {
+                Console.WriteLine($"selfdebuff {timestamp:HH:mm:ss.fff} effect {effect} {Aion2PartyDebuffs.NameOf(effect)} {duration} ms caster {caster} {(_entities.NameFor((int)caster) ?? "?")}");
+            }
         }
 
         _entities.Own.NoteEffectOn(timestamp, (int)instance, (int)Math.Min(effect, int.MaxValue), renewed);
