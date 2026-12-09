@@ -1056,6 +1056,31 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
+    /// <summary>The players to show on Aion 2 Forge's "my current group" page (overlay ☰ "See my group"), each with
+    /// his server (0 when not known: the site then looks the name up). The party roster when there is one (the local
+    /// player included); else the named players among <paramref name="fightIds"/> (the rows on the meter).</summary>
+    public IReadOnlyList<(string Name, int Server)> GroupForForge(IEnumerable<int> fightIds)
+    {
+        lock (_gate)
+        {
+            string? localName = _character?.Name ?? _configuredLocalName;
+            var names = _party.Count >= 2
+                ? _party.ToList()
+                : fightIds.Where(id => _classVotes.ContainsKey(id) && !_spawned.Contains(id)).Select(id => _names.GetValueOrDefault(id))
+                    .OfType<string>().ToList();
+            if (localName is not null && !names.Contains(localName))
+            {
+                names.Insert(0, localName);
+            }
+
+            return names.Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(name => (name, name == localName && _character is { ServerId: > 0 } me ? me.ServerId
+                    : _rosterServers.TryGetValue(name, out int fromRoster) ? fromRoster
+                    : _ids.TryGetValue(name, out int id) ? _serverById.GetValueOrDefault(id) : 0))
+                .ToList();
+        }
+    }
+
     /// <summary>The local player's own server (his character record); 0 while unknown.</summary>
     public int OwnServer
     {
@@ -1162,6 +1187,21 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _roster[name] = _roster.GetValueOrDefault(name) + 1;
+        }
+    }
+
+    // Party member name -> his server, as the roster gives it (the u16 in front of the name).
+    private readonly Dictionary<string, int> _rosterServers = new(StringComparer.Ordinal);
+
+    /// <summary>Notes a party member's server read from the roster (kept only when it looks like a server id, 1000-9999).</summary>
+    public void NoteRosterServer(string name, int server)
+    {
+        if (server is >= 1000 and <= 9999)
+        {
+            lock (_gate)
+            {
+                _rosterServers[name] = server;
+            }
         }
     }
 

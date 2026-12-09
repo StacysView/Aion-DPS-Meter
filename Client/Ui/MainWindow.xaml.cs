@@ -3228,6 +3228,27 @@ public partial class MainWindow : Window
 
     private void OnOverlayMenuRankStats(object sender, RoutedEventArgs e) => FromOverlayMenu(() => OnRankStatsClicked(sender, e));
 
+    private void OnOverlayMenuGroup(object sender, RoutedEventArgs e) => FromOverlayMenu(OpenGroupOnForge);
+
+    /// <summary>Opens Aion 2 Forge's "my current group" page in the browser: the party (or the players on the meter) with
+    /// power, item level and resonance score, each a link to his profile (Stacy, 2026-12-09).</summary>
+    private void OpenGroupOnForge()
+    {
+        var group = (_source?.Entities as Aion2EntityDirectory)?.GroupForForge(_rows.Where(r => !r.IsOpponent).Select(r => r.ObjectId).ToList())
+            ?? Array.Empty<(string Name, int Server)>();
+        // nobody known yet (character not read): the page then explains how to fill it
+        string players = string.Join(",", group.Select(p => $"{p.Name}@{p.Server}"));
+        string site = new Uri(Upload.ForgeUpload.Endpoint).GetLeftPart(UriPartial.Authority);
+        try
+        {
+            Process.Start(new ProcessStartInfo(group.Count == 0 ? $"{site}/raid" : $"{site}/raid?p={Uri.EscapeDataString(players)}") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+        }
+    }
+
     private void OnOverlayMenuDummyTest(object sender, RoutedEventArgs e) => FromOverlayMenu(() => OnDummyTestClicked(sender, e));
 
     /// <summary>Closes the overlay's menu, then opens the chosen window as the App menu does.</summary>

@@ -2100,6 +2100,12 @@ public sealed class Aion2FrameDecoder
 
             members.Add(name);
             _entities.NoteRosterName(name);
+            // the member's server, the u16 just before his name (1303 Vaizel...): Aion 2 Forge's group page reads the right character with it
+            if (frame[0] == 0x02 && frame[1] == 0x97 && i >= 4)
+            {
+                _entities.NoteRosterServer(name, BinaryPrimitives.ReadUInt16LittleEndian(frame[(i - 2)..]));
+            }
+
             if (frame[0] == 0x02 && frame[1] == 0x97 && Aion2SkillNames.ClassFromRosterCode(frame[after]) is string className)
             {
                 _entities.NotePartyClass(name, className);

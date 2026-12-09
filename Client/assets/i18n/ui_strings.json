@@ -18,6 +18,7 @@
   "Settings.Rank": {"en": "Abyss ranking", "fr": "Classement d'Abysse", "de": "Abyss-Rangliste"},
   "Settings.RankPanel": {"en": "Ranking panel", "fr": "Panneau Classement", "de": "Ranglisten-Fenster"},
   "Settings.RankPanel.Hint": {"en": "A small window over the game: points of the hour, of the day and your last 5 kills. Everything else: the ☰ button at the top of the overlay → Ranking stats.", "fr": "Petite fenêtre sur le jeu : points de l'heure, du jour et tes 5 derniers kills. Tout le détail : bouton ☰ en haut de l'overlay → Stats de classement.", "de": "Kleines Fenster über dem Spiel: Punkte der Stunde, des Tages und deine letzten 5 Kills. Alles Weitere: die ☰-Taste oben im Overlay → Ranglisten-Statistik."},
+  "Main.MenuApp.Group": {"en": "See my group (site)", "fr": "Voir mon groupe (site)", "de": "Meine Gruppe ansehen (Website)"},
   "Main.MenuApp.RankStats": {"en": "Ranking stats", "fr": "Stats de classement", "de": "Ranglisten-Statistik"},
   "Rank.Panel.Title": {"en": "Abyss ranking", "fr": "Classement d'Abysse", "de": "Abyss-Rangliste"},
   "Rank.ThisHour": {"en": "This hour", "fr": "Cette heure", "de": "Diese Stunde"},
