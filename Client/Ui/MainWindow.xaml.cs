@@ -310,6 +310,8 @@ public partial class MainWindow : Window
         {
             _updateTimer.Tick += (_, _) => _ = RunUpdateCheck(announceResult: false);
             _updateTimer.Start();
+            _forgeSyncTimer.Tick += (_, _) => AutoSyncForge();
+            _forgeSyncTimer.Start();
             _ = RunUpdateCheck(announceResult: false);
         }
 
@@ -412,6 +414,7 @@ public partial class MainWindow : Window
         _cubeVolume = Math.Clamp(double.IsFinite(settings.CubeSoundVolume) ? settings.CubeSoundVolume : 0.7, 0, 1);
         _pvpVolume = Math.Clamp(settings.PvpAlertVolume is double pv && double.IsFinite(pv) ? pv : _cubeVolume, 0, 1);
         _cubeDistance = settings.CubeDistance;
+        _forgeAuto = settings.ForgeUpload;
         _showMapOnCube = settings.ShowMapOnCube;
         _cubeNotify = settings.CubeNotify;
         _detailParts = (settings.DetailHeal ? PlayerRow.DetailHeal : 0) | (settings.DetailTaken ? PlayerRow.DetailTaken : 0) | (settings.DetailDeaths ? PlayerRow.DetailDeaths : 0);
@@ -1553,6 +1556,66 @@ public partial class MainWindow : Window
         {
             var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
             Dispatcher.BeginInvoke(() => ShowUploadStatus(ok ? "Aion 2 Forge : stats et Genus envoyés" : $"Aion 2 Forge : {message}"));
+        });
+    }
+
+    private readonly DispatcherTimer _forgeSyncTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private bool _forgeAuto = true;
+    private DateTime _forgeSentSheetAt;
+    private DateTime _forgeSyncedAt;
+    private string? _forgeSentKey;
+
+    /// <summary>The stat sheet sent to Aion 2 Forge as soon as the game sends a new one (Stacy, 2026-12-09: "forcer le meter à actualiser les stats pour
+    /// les envoyer sur le site ... ou il faut d'office faire un boss ?" - "auto"): the game sends the whole table at the login, each zone change and each
+    /// gear or attribute change. Sent once the table has stood for 5 s (one change sends several tables), at most once a minute, only when its numbers
+    /// differ from the last sent; the automatic-upload setting rules it like the boss fights; the status line says only a failure.</summary>
+    private void AutoSyncForge()
+    {
+        if (Headless || !_forgeAuto || _source?.Entities is not Aion2.Aion2EntityDirectory directory || directory.LocalCharacter is not { } me
+            || directory.StatSheet is not { } sheet || sheet.At == _forgeSentSheetAt)
+        {
+            return;
+        }
+
+        DateTime now = DateTime.Now;
+        if (now - sheet.At < TimeSpan.FromSeconds(5) || now - _forgeSyncedAt < TimeSpan.FromMinutes(1))
+        {
+            return;
+        }
+
+        _forgeSentSheetAt = sheet.At;
+        string key = me.Name + "|" + string.Join(",", sheet.Values.OrderBy(v => v.Key).Select(v => v.Key + "=" + v.Value));
+        if (key == _forgeSentKey)
+        {
+            return;
+        }
+
+        var settings = MeterSettings.Load();
+        if (string.IsNullOrEmpty(settings.ForgeInstallKey))
+        {
+            settings.ForgeInstallKey = Upload.ForgeUpload.NewInstallKey();
+            settings.Save();
+        }
+
+        var payload = Upload.ForgeUpload.BuildSync(me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text, directory.LocalStats, sheet, directory.LocalGenus);
+        if (payload is null)
+        {
+            return;
+        }
+
+        _forgeSyncedAt = now;
+        _forgeSentKey = key;
+        _ = Task.Run(async () =>
+        {
+            var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
+            if (!ok)
+            {
+                Dispatcher.BeginInvoke(() =>
+                {
+                    _forgeSentKey = null; // tried again with the next table
+                    ShowUploadStatus($"Aion 2 Forge : {message}");
+                });
+            }
         });
     }
 

@@ -823,6 +823,13 @@ public sealed class Aion2FrameDecoder
             return Array.Empty<DamageEvent>();
         }
 
+        // Skill 9971 brings 9,999,999 on its own caster (Stacy's raid with Bargott, 2026-12-09: Boulenbouche at 12:22:31 and Skyline at 12:42:59, ~10 M more in
+        // each one's damage): a scripted mechanic, never DPS. Only that skill - other skills (Smashing Blow, Absorb Essence...) also arrive with the actor as target.
+        if (!isHeal && actor == target && skillId == SelfStrikeSkill)
+        {
+            return Array.Empty<DamageEvent>();
+        }
+
         // Crit has its own bit in the kind as well as IsCritical; a heal has no kind.
         if (isHeal)
         {
@@ -1803,6 +1810,9 @@ public sealed class Aion2FrameDecoder
     /// for "on": 01 | type | instance varint | effect id u32 | duration u32 | stays-on u32 | 8 bytes. Effects on anybody else are not kept.
     /// </summary>
     /// <summary>Replay only (REPLAY_SELFDEBUFF=1): prints each debuff the crowd-control alert sees.</summary>
+    /// <summary>The scripted 9,999,999 a player gets from himself (see DecodeDamage).</summary>
+    internal const int SelfStrikeSkill = 9971;
+
     internal static bool TraceSelfDebuffs = Environment.GetEnvironmentVariable("REPLAY_SELFDEBUFF") == "1";
 
     private void DecodeOwnEffect(ReadOnlySpan<byte> frame, DateTime timestamp, bool renewed)
