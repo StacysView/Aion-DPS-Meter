@@ -1,4 +1,8 @@
 {
+  "Settings.OpenRankStats.Hint": {"en": "Your Abyss ranking points: this hour, today, this week.", "de": "Deine Abyss-Ranglistenpunkte: diese Stunde, heute, diese Woche.", "fr": "Tes points de classement d'Abysse : cette heure, aujourd'hui, cette semaine."},
+  "Settings.OpenGroup.Hint": {"en": "Your group or raid on Aion 2 Forge: power, item level and resonance of each player.", "de": "Deine Gruppe oder dein Raid auf Aion 2 Forge: Kampfkraft, Gegenstandsstufe und Resonanz jedes Spielers.", "fr": "Ton groupe ou ton raid sur Aion 2 Forge : puissance, niveau d'objets et résonance de chaque joueur."},
+  "Settings.OpenPets.Hint": {"en": "The pets still to level, with their map and their list.", "de": "Die Begleiter, die noch aufzuleveln sind, mit Karte und Liste.", "fr": "Les familiers qu'il reste à monter, avec leur carte et leur liste."},
+  "Settings.Section.PetsOnGame": {"en": "Over the game", "de": "Über dem Spiel", "fr": "Sur le jeu"},
   "Debuff.Kind.Knockback": {"en": "Knockback", "fr": "Repoussé", "de": "Rückstoß"},
   "Debuff.Kind.Taunt": {"en": "Taunt", "fr": "Provocation", "de": "Spott"},
   "Debuff.Kind.Polymorph": {"en": "Polymorph", "fr": "Métamorphose", "de": "Verwandlung"},
@@ -317,7 +321,7 @@
   "Main.UpdateReady.Message": {
     "en": "Version {0} has been downloaded (you have {1}).\n\nRestart the meter now to use it? If you'd rather not, it will be applied the next time you start the meter anyway.",
     "de": "Version {0} wurde heruntergeladen (du hast {1}).\n\nJetzt neu starten, um sie zu verwenden? Falls nicht, wird sie beim nächsten Start ohnehin angewendet.",
-    "fr": "La version {0} a été téléchargée (vous avez {1}).\n\nRedémarrer le compteur maintenant pour l'utiliser ? Sinon, elle sera appliquée au prochain démarrage.",
+    "fr": "La version {0} est téléchargée (tu as la {1}).\n\nRelancer le meter maintenant pour l'utiliser ? Sinon, elle sera appliquée au prochain démarrage.",
     "es": "Se ha descargado la versión {0} (tienes {1}).\n\n¿Reiniciar el medidor ahora para usarla? Si prefieres no hacerlo, se aplicará la próxima vez que inicies el medidor.",
     "ru": "Версия {0} загружена (у вас {1}).\n\nПерезапустить счётчик сейчас, чтобы использовать её? Если нет, она будет применена при следующем запуске.",
     "pl": "Wersja {0} została pobrana (masz {1}).\n\nZrestartować licznik teraz, aby jej użyć? Jeśli nie, zostanie zastosowana przy następnym uruchomieniu.",
@@ -4359,7 +4363,7 @@
   "PatchNotes.ConfirmClose": {
     "en": "Are you sure you want to close the patch notes? They present the new Pokémon theme, and they will not come back on their own (Settings → Updates shows them again).",
     "de": "Möchtest du die Patchnotes wirklich schließen? Sie stellen das neue Pokémon-Thema vor und erscheinen nicht von selbst wieder (Einstellungen → Updates zeigt sie erneut).",
-    "fr": "Voulez-vous vraiment fermer les notes de version ? Elles présentent le nouveau thème Pokémon et ne reviendront pas toutes seules (Paramètres → Mises à jour les réaffiche)."
+    "fr": "Tu veux vraiment fermer les notes de version ? Elles ne reviendront pas toutes seules (Paramètres → Mises à jour les réaffiche)."
   },
   "Settings.Forge": {
     "en": "Aion 2 Forge (website)",
@@ -4416,11 +4420,7 @@
     "de": "Darstellung",
     "fr": "Apparence"
   },
-  "Settings.Nav.Display": {
-    "en": "Overlay",
-    "de": "Overlay",
-    "fr": "Overlay"
-  },
+  "Settings.Nav.Display": {"en": "Display", "de": "Anzeige", "fr": "Affichage"},
   "Settings.Nav.Timers": {
     "en": "Timers",
     "de": "Timer",
@@ -4527,7 +4527,7 @@
     "de": "A message in the middle of the screen 5 minutes before the boss returns, then when it does."
   },
   "Settings.Panels.List.Hint": {
-    "fr": "Affiche la liste de vos familiers dans une fenêtre posée au-dessus du jeu.",
+    "fr": "La liste de tes familiers dans une petite fenêtre posée au-dessus du jeu.",
     "en": "Shows your pet list in a window placed over the game.",
     "de": "Shows your pet list in a window placed over the game."
   },
@@ -4652,9 +4652,9 @@
     "fr": "Où afficher les minuteurs"
   },
   "Settings.TimerPlace.Hint": {
-    "en": "Under the meter on one line, or in a small window of their own (one line each, placed with Overlay > Arrange), or nowhere.",
-    "de": "Unter dem Meter in einer Zeile, in einem eigenen kleinen Fenster (eine Zeile pro Timer, platziert über Overlay > Anordnen) oder nirgends.",
-    "fr": "Sous le meter sur une ligne, dans une petite fenêtre à part (une ligne par minuteur, à placer avec Overlay > Organiser), ou nulle part."
+    "en": "Under the meter on one line, or in a small window of their own (one line each, placed with Display > Arrange), or nowhere.",
+    "de": "Unter dem Meter in einer Zeile, in einem eigenen kleinen Fenster (eine Zeile pro Timer, platziert über Anzeige > Anordnen) oder nirgends.",
+    "fr": "Sous le meter sur une ligne, dans une petite fenêtre à part (une ligne par minuteur, à placer avec Affichage > Organiser), ou nulle part."
   },
   "Settings.TimerPlace.Overlay": {
     "en": "Under the meter",
@@ -5051,16 +5051,8 @@
     "de": "unter dir",
     "fr": "en dessous de toi"
   },
-  "Settings.MenuTip.Title": {
-    "en": "Everything is also in the meter's ☰ menu",
-    "de": "Alles ist auch im ☰-Menü des Meters",
-    "fr": "Tout est aussi dans le menu ☰ du meter"
-  },
-  "Settings.MenuTip.Hint": {
-    "en": "The three small bars at the top of the meter open the day's recap, the field bosses, the pets, the fight history, the loot… without going through the settings. Also as small buttons under the list with the shortcut bar (Overlay page).",
-    "de": "Die drei kleinen Striche oben am Meter öffnen die Tageszusammenfassung, die Feldbosse, die Begleiter, den Kampfverlauf, die Beute … ohne Umweg über die Einstellungen. Mit der Schnellleiste (Seite Overlay) auch als kleine Knöpfe unter der Liste.",
-    "fr": "Les trois petites barres en haut du meter ouvrent le récap du jour, les boss de terrain, les familiers, l'historique des combats, le butin… sans passer par les paramètres. Aussi en petits boutons sous la liste avec la barre de raccourcis (page Overlay)."
-  },
+  "Settings.MenuTip.Title": {"en": "Also in the ☰ menu of the overlay", "de": "Auch im Menü ☰ des Overlays", "fr": "Aussi dans le menu ☰ de l'overlay"},
+  "Settings.MenuTip.Hint": {"en": "The ☰ button at the top of the overlay opens the pets, the field bosses, the weekly recap, your group on the site, the ranking stats and the dummy test. The same buttons are just below.", "de": "Der Knopf ☰ oben im Overlay öffnet die Begleiter, die Feldbosse, die Wochenübersicht, deine Gruppe auf der Website, die Ranglisten-Statistik und den Puppentest. Dieselben Knöpfe findest du gleich darunter.", "fr": "Le bouton ☰ en haut de l'overlay ouvre les familiers, les boss de terrain, le récap de la semaine, ton groupe sur le site, les stats de classement et le test sur mannequin. Les mêmes boutons sont juste en dessous."},
   "Settings.Cube.Sound.Hint": {
     "en": "Once, as soon as the game announces a cube nearby (the season's sound with the Winter and Christmas themes).",
     "de": "Einmal, sobald das Spiel einen Würfel in der Nähe meldet (mit den Themen Winter und Weihnachten der Ton der Saison).",

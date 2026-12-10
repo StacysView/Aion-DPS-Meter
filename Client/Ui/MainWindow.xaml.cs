@@ -5883,7 +5883,8 @@ public partial class MainWindow : Window
         _settingsWindow.OpenDummyTest = () => OnDummyTestClicked(this, new RoutedEventArgs());
         _settingsWindow.OpenRecap = () => OnRecapClicked(this, new RoutedEventArgs());
         _settingsWindow.OpenFieldBosses = () => OnFieldBossesClicked(this, new RoutedEventArgs());
-        _settingsWindow.OpenRunDeaths = () => OnRunDeathsClicked(this, new RoutedEventArgs());
+        _settingsWindow.OpenGroup = OpenGroupOnForge;
+        _settingsWindow.OpenRankStats = () => OnRankStatsClicked(this, new RoutedEventArgs());
         _settingsWindow.CurrentDiagnostic = () => _diagnosticFile;
         _settingsWindow.BeforeUpdateRestart = PrepareForUpdateRestart;
         _settingsWindow.ArrangeScreen = () => Dispatcher.BeginInvoke(ArrangeScreen, System.Windows.Threading.DispatcherPriority.Background);

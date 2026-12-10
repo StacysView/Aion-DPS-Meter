@@ -35,9 +35,13 @@
                         <Grid>
                             <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="12,9">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path x:Name="Icon" Data="{TemplateBinding Tag}" Stroke="{DynamicResource Brush.Dim}" StrokeThickness="1.4" Width="16" Height="16"
-                                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                          VerticalAlignment="Center" Margin="0,0,11,0"/>
+                                    <Grid Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,11,0">
+                                        <Path x:Name="Icon" Data="{TemplateBinding Tag}" Stroke="{DynamicResource Brush.Dim}" StrokeThickness="1.4" Width="16" Height="16"
+                                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <!-- a Segoe Fluent glyph (Uid), one per page (Stacy, 2026-12-10: the same clock on three pages) -->
+                                        <TextBlock x:Name="Glyph" Text="{TemplateBinding Uid}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"
+                                                   Foreground="{DynamicResource Brush.Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
                                     <ContentPresenter VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
@@ -52,6 +56,7 @@
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.BrandNav}"/>
                                 <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource Brush.BrandLight}"/>
+                                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Brush.BrandLight}"/>
                                 <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Brush.Heading}"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
@@ -494,35 +499,35 @@
                 </StackPanel>
             </Grid>
 
-            <!-- The thirteen pages, one subject each. -->
+            <!-- The pages, one subject each; one icon each (Segoe Fluent glyphs, the pets keep their paw). -->
             <DockPanel Grid.Row="1" Margin="10,8,10,12">
                 <TextBlock x:Name="SidebarVersionText" DockPanel.Dock="Bottom" Foreground="{DynamicResource Brush.Faint}" FontSize="{DynamicResource Fs.11}" Margin="12,0,0,0"/>
                 <StackPanel>
-                    <RadioButton x:Name="NavAppearance" Style="{StaticResource NavItem}" Tag="{StaticResource IconOverlay}" IsChecked="True" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavAppearance" Style="{StaticResource NavItem}" Uid="&#xE790;" IsChecked="True" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Appearance}"/>
-                    <RadioButton x:Name="NavGeneral" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavGeneral" Style="{StaticResource NavItem}" Uid="&#xE713;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.General}"/>
-                    <RadioButton x:Name="NavDisplay" Style="{StaticResource NavItem}" Tag="{StaticResource IconOverlay}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavDisplay" Style="{StaticResource NavItem}" Uid="&#xE7F4;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Display}"/>
-                    <RadioButton x:Name="NavFights" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavFights" Style="{StaticResource NavItem}" Uid="&#xE945;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Fights}"/>
-                    <RadioButton x:Name="NavTimers" Style="{StaticResource NavItem}" Tag="{StaticResource IconUpdates}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavTimers" Style="{StaticResource NavItem}" Uid="&#xE916;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Timers}"/>
-                    <RadioButton x:Name="NavPvp" Style="{StaticResource NavItem}" Tag="{StaticResource IconFights}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavPvp" Style="{StaticResource NavItem}" Uid="&#xEA18;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Pvp}"/>
                     <RadioButton x:Name="NavPets" Style="{StaticResource NavItem}" Tag="{StaticResource IconPets}" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Pets}"/>
-                    <RadioButton x:Name="NavCubes" Style="{StaticResource NavItem}" Tag="{StaticResource IconSound}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavCubes" Style="{StaticResource NavItem}" Uid="&#xE7B8;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Cubes}"/>
-                    <RadioButton x:Name="NavSounds" Style="{StaticResource NavItem}" Tag="{StaticResource IconSound}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavSounds" Style="{StaticResource NavItem}" Uid="&#xE767;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Sounds}"/>
-                    <RadioButton x:Name="NavForge" Style="{StaticResource NavItem}" Tag="{StaticResource IconUpdates}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavForge" Style="{StaticResource NavItem}" Uid="&#xE774;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Forge}"/>
-                    <RadioButton x:Name="NavHotkeys" Style="{StaticResource NavItem}" Tag="{StaticResource IconKeys}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavHotkeys" Style="{StaticResource NavItem}" Uid="&#xE765;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Hotkeys}"/>
-                    <RadioButton x:Name="NavUpdates" Style="{StaticResource NavItem}" Tag="{StaticResource IconUpdates}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavUpdates" Style="{StaticResource NavItem}" Uid="&#xE896;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Updates}"/>
-                    <RadioButton x:Name="NavAdvanced" Style="{StaticResource NavItem}" Tag="{StaticResource IconCapture}" Checked="OnNavChecked"
+                    <RadioButton x:Name="NavAdvanced" Style="{StaticResource NavItem}" Uid="&#xEC7A;" Checked="OnNavChecked"
                                  Content="{local:Loc Settings.Nav.Advanced}"/>
                 </StackPanel>
             </DockPanel>
@@ -668,6 +673,39 @@
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
+                                                    VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenPetsClicked"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{local:Loc Main.MenuApp.Pets}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.OpenPets.Hint}" Style="{StaticResource RowHint}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
+                                                    VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenGroupClicked"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{local:Loc Main.MenuApp.Group}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.OpenGroup.Hint}" Style="{StaticResource RowHint}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
+                                                    VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenRankStatsClicked"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{local:Loc Main.MenuApp.RankStats}" Style="{StaticResource RowTitle}"/>
+                                                <TextBlock Text="{local:Loc Settings.OpenRankStats.Hint}" Style="{StaticResource RowHint}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
                                 </StackPanel>
                             </Border>
                             <TextBlock Text="{local:Loc Settings.Section.Window}" Style="{StaticResource SectionLabel}"/>
@@ -801,38 +839,6 @@
                                             <CheckBox x:Name="SelfDebuffBox" Padding="0,8"><TextBlock Text="{local:Loc Settings.Debuffs.Self}" Style="{StaticResource RowHint}"/></CheckBox>
                                         </WrapPanel>
                                     </DockPanel>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="MapPanelBox" Click="OnPanelBoxClicked">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Panels.Map}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Panels.Map.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="MapPetDotsBox" IsEnabled="{Binding IsChecked, ElementName=MapPanelBox}">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Panels.MapPets}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Panels.MapPets.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="PetListPanelBox" Click="OnPanelBoxClicked">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.Panels.List}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.Panels.List.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <Border Style="{StaticResource Row}" IsEnabled="{Binding IsChecked, ElementName=MapPanelBox}">
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Width="210">
-                                                <Slider x:Name="PetMapSizeSlider" Width="166" Minimum="160" Maximum="600" SmallChange="10" LargeChange="20"
-                                                        TickFrequency="10" IsSnapToTickEnabled="True"/>
-                                                <TextBlock Text="{Binding Value, ElementName=PetMapSizeSlider, StringFormat={}{0:0} px}" Style="{StaticResource Percent}"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.PetMapSize}" Style="{StaticResource RowTitle}"/>
-                                        </DockPanel>
-                                    </Border>
                                 </StackPanel>
                             </Border>
 
@@ -874,17 +880,6 @@
                             <TextBlock Text="{local:Loc Settings.Section.RaidDeaths}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <Border Style="{StaticResource Row}">
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="{local:Loc Settings.DummyTest.Open}" Style="{StaticResource Primary}"
-                                                    VerticalAlignment="Center" Margin="16,0,0,0" Click="OnOpenRunDeathsClicked"/>
-                                            <StackPanel>
-                                                <TextBlock Text="{local:Loc Main.MenuApp.RunDeaths}" Style="{StaticResource RowTitle}"/>
-                                                <TextBlock Text="{local:Loc Settings.OpenRunDeaths.Hint}" Style="{StaticResource RowHint}"/>
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Border>
-                                    <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="RunDeathsBox">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.Tease.RunDeaths}" Style="{StaticResource RowTitle}"/>
@@ -1091,8 +1086,42 @@
                                 </StackPanel>
                             </Grid>
 
+                            <!-- Everything about the pets in one place (Stacy, 2026-12-10): the map and the list over the game came from the Overlay page. -->
+                            <TextBlock Text="{local:Loc Settings.Section.PetsOnGame}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
+                                    <CheckBox x:Name="MapPanelBox" Click="OnPanelBoxClicked">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Panels.Map}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Panels.Map.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="MapPetDotsBox" IsEnabled="{Binding IsChecked, ElementName=MapPanelBox}">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Panels.MapPets}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Panels.MapPets.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="PetListPanelBox" Click="OnPanelBoxClicked">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Panels.List}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Panels.List.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Border Style="{StaticResource Row}" IsEnabled="{Binding IsChecked, ElementName=MapPanelBox}">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Width="210">
+                                                <Slider x:Name="PetMapSizeSlider" Width="166" Minimum="160" Maximum="600" SmallChange="10" LargeChange="20"
+                                                        TickFrequency="10" IsSnapToTickEnabled="True"/>
+                                                <TextBlock Text="{Binding Value, ElementName=PetMapSizeSlider, StringFormat={}{0:0} px}" Style="{StaticResource Percent}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.PetMapSize}" Style="{StaticResource RowTitle}"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="PetFlashBox">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.PetFlash}" Style="{StaticResource RowTitle}"/>

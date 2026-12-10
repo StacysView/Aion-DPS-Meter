@@ -314,7 +314,11 @@ public partial class SettingsWindow : Window
     public Action? OpenRunDeaths { get; set; }
     private void OnOpenRecapClicked(object sender, RoutedEventArgs e) => OpenRecap?.Invoke();
     private void OnOpenFieldBossesClicked(object sender, RoutedEventArgs e) => OpenFieldBosses?.Invoke();
-    private void OnOpenRunDeathsClicked(object sender, RoutedEventArgs e) => OpenRunDeaths?.Invoke();
+    public Action? OpenGroup { get; set; }
+    public Action? OpenRankStats { get; set; }
+    private void OnOpenPetsClicked(object sender, RoutedEventArgs e) => NavPets.IsChecked = true; // the pets are a page of this window
+    private void OnOpenGroupClicked(object sender, RoutedEventArgs e) => OpenGroup?.Invoke();
+    private void OnOpenRankStatsClicked(object sender, RoutedEventArgs e) => OpenRankStats?.Invoke();
 
     /// <summary>"Arrange the screen" (set by MainWindow): the settings are saved first (a panel just switched on must be there to be placed),
     /// then every panel over the game unlocks over a grid until "Done".</summary>
