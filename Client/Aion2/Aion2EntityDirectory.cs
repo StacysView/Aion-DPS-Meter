@@ -1220,7 +1220,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     {
         lock (_gate)
         {
-            _party = new HashSet<string>(names, StringComparer.Ordinal);
+            _party = new HashSet<string>(names, StringComparer.Ordinal); if (Environment.GetEnvironmentVariable("REPLAY_CHAR") == "1") Console.WriteLine($"aion2-replay: party {at:HH:mm:ss} {names.Count}");
             MatchPartyMembersByClass();
         }
     }

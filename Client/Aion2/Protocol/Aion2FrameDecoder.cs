@@ -2038,7 +2038,7 @@ public sealed class Aion2FrameDecoder
 
     /// </summary>
     /// <summary>
-    /// The party list <c>0x0092</c>: per member a record with a 36-character id string, then <c>17 05 | name length u8 | name | class code u32</c>, then the legion
+    /// The party list <c>0x0092</c>: per member a record with a 36-character id string, then <c>server u16 (17 05 = 1303) | name length u8 | name | class code u32</c>, then the legion
     /// name and the rest. Only the names are read: they make the party, so the Group tab and the PvP tab know who belongs to it (the meter showed the player alone,
     /// 2026-10-29: "je ne vois que moi dans l'onglet"). A frame whose records give no name leaves the party as it was.
     /// </summary>
@@ -2047,7 +2047,10 @@ public sealed class Aion2FrameDecoder
         var members = new List<string>();
         for (int i = 2; i + 3 < frame.Length; i++)
         {
-            if (frame[i] != 0x17 || frame[i + 1] != 0x05 || !TryReadName(frame, i + 2, out string name, minLength: 2))
+            // the member's server (u16) in front of his name: 17 05 is Vaizel (1303), 27 05 Ariel's 1319... Only 17 05 was read, so
+            // in a group of several servers everyone else was missed (Stacy, 2026-12-10: "on peut pas analyser les gens" before a fight)
+            int server = BinaryPrimitives.ReadUInt16LittleEndian(frame[i..]);
+            if (server is < 1000 or > 9999 || !TryReadName(frame, i + 2, out string name, minLength: 2))
             {
                 continue;
             }
@@ -2062,6 +2065,7 @@ public sealed class Aion2FrameDecoder
             {
                 members.Add(name);
                 _entities.NoteRosterName(name);
+                _entities.NoteRosterServer(name, server);
             }
 
             i = after + 3;

@@ -1270,9 +1270,9 @@
     "fr": "Couper / remettre tous les sons"
   },
   "Settings.Hotkey.Recap": {
-    "en": "Open the day recap",
-    "de": "Tagesübersicht öffnen",
-    "fr": "Ouvrir le Récap du jour"
+    "en": "Open the weekly recap",
+    "de": "Wochenübersicht öffnen",
+    "fr": "Ouvrir le Récap de la semaine"
   },
   "Settings.Hotkey.Arrange": {
     "en": "Arrange the screen (open / close)",
@@ -2425,9 +2425,9 @@
     "fr": "Barre de raccourcis"
   },
   "Settings.ShortcutBar.Hint": {
-    "en": "Small buttons under the meter's list: Pets, Field bosses, Recap of the day, Raid death recap, Dummy test.",
-    "de": "Kleine Schaltflächen unter der Liste: Haustiere, Feldbosse, Tagesübersicht, Tode im Dungeon, Puppentest.",
-    "fr": "Des petits boutons sous la liste du meter : Familiers, Boss de terrain, Récap du jour, Récap des morts de raid, Test sur mannequin."
+    "en": "Small buttons under the meter's list: Pets, Field bosses, Weekly recap, Dummy test.",
+    "de": "Kleine Schaltflächen unter der Liste: Haustiere, Feldbosse, Wochenübersicht, Puppentest.",
+    "fr": "Des petits boutons sous la liste du meter : Familiers, Boss de terrain, Récap de la semaine, Test sur mannequin."
   },
   "Settings.TargetPower": {
     "en": "Target's combat power",
@@ -2880,14 +2880,14 @@
     "fr": "Orbes"
   },
   "Main.MenuApp.Recap": {
-    "en": "Daily recap",
-    "de": "Tagesübersicht",
-    "fr": "Récap du jour"
+    "en": "Weekly recap",
+    "de": "Wochenübersicht",
+    "fr": "Récap de la semaine"
   },
   "Recap.Title": {
-    "en": "Daily recap",
-    "de": "Tagesübersicht",
-    "fr": "Récap du jour"
+    "en": "Weekly recap",
+    "de": "Wochenübersicht",
+    "fr": "Récap de la semaine"
   },
   "Recap.Characters": {
     "en": "Characters",
