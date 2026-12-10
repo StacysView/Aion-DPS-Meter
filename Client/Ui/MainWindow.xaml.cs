@@ -1248,6 +1248,7 @@ public partial class MainWindow : Window
             NoteDuels(batch.Kills, killDirectory);
         }
         IReadOnlyList<DamageEvent> events = batch.Damage;
+        NoteRunHits(events);
         _dummyTest?.Poll(events);
         if (_menuWatcher is not null && _source?.Entities is { } menuEntities && events.Any(ev => !ev.IsHeal && !ev.IsTick && !ev.FromSummon && menuEntities.IsLocalPlayer(ev.SourceObjectId)))
         {
@@ -1854,6 +1855,44 @@ public partial class MainWindow : Window
     private readonly HashSet<(int Entity, DateTime DiedAt)> _runBossDeaths = new();
     private RunDeathsWindow? _runDeathsWindow;
     private DateTime _runZone = DateTime.MinValue;
+    // Hits on Ludra's bosses kept for the run (one per player and boss every 30 s, the first one exact): the meter's own hits are cleared at
+    // each new pull (auto reset), so the run's boss starts and "who fought" only saw the last try (Stacy, 2026-12-10).
+    private readonly List<(int Npc, int Player, DateTime At)> _runHits = new();
+    private readonly Dictionary<(int Npc, int Player), DateTime> _runHitKept = new();
+
+    private void NoteRunHits(IReadOnlyList<DamageEvent> events)
+    {
+        if (_historyMode || events.Count == 0 || _source?.Entities is not Aion2.Aion2EntityDirectory directory)
+        {
+            return;
+        }
+
+        foreach (DamageEvent ev in events)
+        {
+            if (ev.IsHeal || ev.SourceObjectId == ev.TargetObjectId || directory.BossNpcIdOf(ev.TargetObjectId) is not int npc || !RunDeaths.IsLudraBoss(npc))
+            {
+                continue;
+            }
+
+            var key = (npc, ev.SourceObjectId);
+            if (_runHitKept.TryGetValue(key, out DateTime kept) && ev.Timestamp >= kept && ev.Timestamp - kept < TimeSpan.FromSeconds(30))
+            {
+                continue;
+            }
+
+            _runHitKept[key] = ev.Timestamp;
+            _runHits.Add((npc, ev.SourceObjectId, ev.Timestamp));
+        }
+
+        if (_runHits.Count > 50_000)
+        {
+            _runHits.RemoveRange(0, 10_000);
+        }
+    }
+
+    // When the player entered the zone he is in (the character record that came with its zone frame), and that zone's id.
+    private DateTime _zoneEnteredAt = DateTime.MinValue;
+    private int _zoneEnteredId;
 
     /// <summary>Once a second: a boss of Ludra whose hit points read 0 joins the run, and the table opens (setting RunDeathsRecap) - only once Eternal Ludra falls,
     /// with the whole dungeon's deaths (Stacy, 2026-11-17; it opened after each boss before). The boss counts from the first hit anyone struck it, so the failed tries, the resets and the pauses
@@ -1863,6 +1902,18 @@ public partial class MainWindow : Window
         if (_historyMode || _source?.Entities is not Aion2.Aion2EntityDirectory directory)
         {
             return;
+        }
+
+        // The game sends the character record at every zone change, but also after each wipe, when the group comes back at the
+        // entrance of the same dungeon (Ludra, 2026-11-20: records at 21:44, 21:52, 22:01, 22:09, all in zone 600082). Taking each
+        // record for a new instance restarted the run at every wipe, so the table showed Eternal Ludra's deaths only (Stacy,
+        // 2026-12-10). The run's instance is now the zone id; its start is the record that came with the zone frame.
+        int zoneId = (_source as Aion2PacketCombatSource)?.Position.ZoneId ?? 0;
+        DateTime record = directory.LocalCharacter?.ReceivedAt ?? DateTime.MinValue;
+        if (zoneId != _zoneEnteredId && record > _zoneEnteredAt)
+        {
+            _zoneEnteredId = zoneId;
+            _zoneEnteredAt = record;
         }
 
         foreach ((int entityId, int npcId) in directory.KnownBosses())
@@ -1892,15 +1943,16 @@ public partial class MainWindow : Window
                 continue;
             }
 
-            // The first hit on any monster of that boss (a boss that reset comes back as a new entity), in this zone only: the game sends the
-            // character record at every zone change, so a hit before it belongs to another instance (the one the group left to start over).
-            DateTime zone = directory.LocalCharacter?.ReceivedAt ?? DateTime.MinValue;
+            // The first hit on any monster of that boss (a boss that reset comes back as a new entity, the wipes are in), since the group entered
+            // the zone and after the run's last kill: a hit before belongs to an earlier try of that boss, already won (a run started over).
+            DateTime zone = _zoneEnteredAt;
+            DateTime since = _runBosses.Count > 0 && _runZone == zone ? _runBosses.Max(b => b.End) : zone;
             DateTime? first = null;
-            foreach (DamageEvent ev in _aggregator.Events)
+            foreach ((int hitNpc, _, DateTime at) in _runHits)
             {
-                if (!ev.IsHeal && ev.Timestamp >= zone && (first is null || ev.Timestamp < first) && directory.BossNpcIdOf(ev.TargetObjectId) == npcId)
+                if (hitNpc == npcId && at >= since && at <= death.At && (first is null || at < first))
                 {
-                    first = ev.Timestamp;
+                    first = at;
                 }
             }
 
@@ -1940,16 +1992,11 @@ public partial class MainWindow : Window
         DateTime start = bosses.Min(b => b.Start), end = bosses.Max(b => b.End);
         // Who struck which boss of the run, and when: the players of the table, and the bosses each of them fought.
         var fought = new HashSet<(int Player, int Npc)>();
-        foreach (DamageEvent ev in _aggregator.Events)
+        foreach ((int npc, int player, DateTime at) in _runHits)
         {
-            if (ev.IsHeal || ev.SourceObjectId == ev.TargetObjectId || ev.Timestamp < start || ev.Timestamp > end || !IsPlayerName(ev.SourceObjectId))
+            if (at >= start && at <= end && IsPlayerName(player) && bosses.Any(b => b.NpcId == npc && at >= b.Start && at <= b.End))
             {
-                continue;
-            }
-
-            if (directory.BossNpcIdOf(ev.TargetObjectId) is int npc && bosses.Any(b => b.NpcId == npc && ev.Timestamp >= b.Start && ev.Timestamp <= b.End))
-            {
-                fought.Add((ev.SourceObjectId, npc));
+                fought.Add((player, npc));
             }
         }
 

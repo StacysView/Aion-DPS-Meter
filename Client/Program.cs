@@ -759,6 +759,44 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "run-deaths")
+        {
+            // The "Morts du donjon" table from a recording, as the meter would build it live (a check once a second of the recording's time): run-deaths <recording.jsonl>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            Ui.MainWindow.Headless = true;
+            var window = new Ui.MainWindow();
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var type = typeof(Ui.MainWindow);
+            var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
+            type.GetField("_source", flags)!.SetValue(window, source);
+            var tick = type.GetMethod("OnPollTimerTick", flags)!;
+            var check = type.GetMethod("CheckLudraRun", flags)!;
+            DateTime last = DateTime.MinValue;
+            foreach (var segment in Aion2.Capture.SegmentRecording.Read(args[1])
+                .Where(s => s.Source.EndsWith(":13328", StringComparison.Ordinal) || s.Destination.EndsWith(":13328", StringComparison.Ordinal))
+                .Select(s => s with { FromServer = s.Source.EndsWith(":13328", StringComparison.Ordinal) }))
+            {
+                source.Ingest(segment);
+                if (segment.Timestamp - last >= TimeSpan.FromSeconds(1))
+                {
+                    last = segment.Timestamp;
+                    tick.Invoke(window, new object?[] { null, EventArgs.Empty });
+                    check.Invoke(window, null);
+                }
+            }
+
+            tick.Invoke(window, new object?[] { null, EventArgs.Empty });
+            check.Invoke(window, null);
+            var data = (Ui.RunDeathsData)type.GetMethod("BuildRunDeaths", flags)!.Invoke(window, null)!;
+            Console.WriteLine("run-deaths: " + string.Join(" | ", data.Bosses.Select(b => $"{b.Name} {b.Start:HH:mm:ss}-{b.End:HH:mm:ss}")));
+            foreach (var row in data.Rows)
+            {
+                Console.WriteLine($"run-deaths: {data.NameOf(row.PlayerId),-16} {string.Join(" ", row.PerBoss.Select(d => d?.ToString() ?? "-")),-14} total {row.Total?.ToString() ?? "-"}");
+            }
+
+            return;
+        }
+
         if (args.Length > 2 && args[0] == "overlay-shot")
         {
             // The overlay's rows drawn into a picture from a recording, never shown: overlay-shot <recording.jsonl> <file.png> [server-port]

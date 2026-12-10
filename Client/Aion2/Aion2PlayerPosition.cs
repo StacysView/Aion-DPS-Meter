@@ -82,7 +82,7 @@ public sealed class Aion2PlayerPosition
         lock (_gate)
         {
             bool otherZone = zoneId != _zoneId;
-            _zoneId = zoneId;
+            _zoneId = zoneId; if (Environment.GetEnvironmentVariable("REPLAY_CHAR") == "1") Console.WriteLine($"aion2-replay: zone frame {zoneId}");
             _zoneFromFrame = true;
             if (x is float px && y is float py && IsPlausible(px, py))
             {

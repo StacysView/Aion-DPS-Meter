@@ -130,6 +130,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     {
         lock (_gate)
         {
+            if (Environment.GetEnvironmentVariable("REPLAY_CHAR") == "1") Console.WriteLine($"aion2-replay: character record {info.ReceivedAt:HH:mm:ss} id {info.CombatId}");
             int previous = _explicitLocalId;
             if (previous >= 0 && previous != info.CombatId && _names.GetValueOrDefault(previous) == info.Name)
             {
