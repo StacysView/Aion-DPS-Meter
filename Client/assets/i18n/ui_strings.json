@@ -1,4 +1,5 @@
 {
+  "Craft.Combo": {"en": "Combo {0} % → {1}", "de": "Kombo {0} % → {1}", "fr": "Combo {0} % → {1}"},
   "Craft.Level": {"en": "lvl {0}", "de": "St. {0}", "fr": "niv. {0}"},
   "Craft.ForCraft": {"en": "↳ to make {0} × {1}:", "de": "↳ für {0} × {1}:", "fr": "↳ pour fabriquer {0} × {1} :"},
   "Craft.Transfer": {"en": "+ the item you upgrade (transfer material): the meter cannot count it.", "de": "+ der Gegenstand, den du verbesserst (Übertragungsmaterial): der Meter kann ihn nicht zählen.", "fr": "+ l'objet que tu améliores (matériau de transfert) : le meter ne peut pas le compter."},

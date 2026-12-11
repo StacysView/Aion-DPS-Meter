@@ -243,6 +243,14 @@ public sealed class CraftWindow : Window
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         title.Children.Add(name);
         title.Children.Add(Text(Kind(recipe), "Brush.Muted", 11.5));
+        if (Combo(recipe) is { } combo)
+        {
+            TextBlock comboText = Text(combo, "Brush.Muted", 11.5);
+            comboText.Foreground = BarFill;
+            comboText.TextTrimming = TextTrimming.CharacterEllipsis;
+            title.Children.Add(comboText);
+        }
+
         Grid.SetColumn(title, 1);
         head.Children.Add(title);
 
@@ -377,13 +385,15 @@ public sealed class CraftWindow : Window
         : recipe.Tab.Length > 0 ? Loc("Craft.Tab." + recipe.Tab, recipe.Tab)
         : Loc("Craft.Tab.Other", "Other");
 
-    /// <summary>"Artisanat · Boucles d'oreilles · niv. 86".</summary>
-    private static string Kind(CraftRecipe recipe)
-    {
-        int level = LevelOf(recipe);
-        string kind = Trade(recipe.Category) + " · " + Tab(recipe);
-        return level > 0 ? kind + " · " + string.Format(LocalizationManager.Instance["Craft.Level"], level) : kind;
-    }
+    /// <summary>"Artisanat · Boucles d'oreilles". No level: the item levels of the data set are older than the game's (Stacy, 2026-12-11: « l'anneau 92
+    /// n'existe pas, c'est 94, combo 102 »), and no public source gives the current ones; the list keeps their order, which still holds.</summary>
+    private static string Kind(CraftRecipe recipe) => Trade(recipe.Category) + " · " + Tab(recipe);
+
+    /// <summary>"Combo 25 % → Anneau éclatant du Roi dragon sage", like the game's window, or null.</summary>
+    private static string? Combo(CraftRecipe recipe) =>
+        recipe.ComboChance > 0 && Aion2CraftData.Find(recipe.ComboRecipe) is { } combo
+            ? string.Format(LocalizationManager.Instance["Craft.Combo"], (recipe.ComboChance / 100.0).ToString("0.#", CultureInfo.CurrentCulture), ItemName(combo.Product))
+            : null;
 
     private static void Step(CraftEntry entry, int delta)
     {
@@ -492,8 +502,7 @@ public sealed class CraftWindow : Window
         label.TextTrimming = TextTrimming.CharacterEllipsis;
         Grid.SetColumn(label, 1);
         row.Children.Add(label);
-        int level = LevelOf(recipe);
-        string right = withKind ? Kind(recipe) : level > 0 ? string.Format(loc["Craft.Level"], level) : "";
+        string right = withKind ? Kind(recipe) : Combo(recipe) is { } combo ? combo : "";
         TextBlock sub = Text(right, "Brush.Muted", 11);
         Grid.SetColumn(sub, 2);
         row.Children.Add(sub);

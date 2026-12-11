@@ -414,7 +414,7 @@ internal static class Program
             app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
             Ui.ThemeManager.Apply(app, null, null);
             // Stacy's earrings of 2026-12-11 (« Boucles d'oreilles du Roi dragon sage »), with what the game showed: bound copies in the bag, the rest in storage
-            var picks = new List<Aion2.CraftEntry> { new() { Recipe = 213023014, Count = 1 } };
+            var picks = new List<Aion2.CraftEntry> { new() { Recipe = 213033014, Count = 1 } };
             var stock = Aion2.CraftStock.Fold(new Dictionary<int, long>
             {
                 [610530010] = 2, [630530004] = 3, [610511013] = 1, [610511014] = 2, [630511014] = 1, [610511015] = 1, [630511015] = 3,
