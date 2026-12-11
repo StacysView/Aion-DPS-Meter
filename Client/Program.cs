@@ -413,29 +413,19 @@ internal static class Program
             var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
             app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
             Ui.ThemeManager.Apply(app, null, null);
-            var picks = new List<Aion2.CraftEntry>();
-            var wanted = new[] { "Alchemy", "Blacksmithing", "Cooking" };
-            foreach (string trade in wanted)
+            // Stacy's earrings of 2026-12-11 (« Boucles d'oreilles du Roi dragon sage »), with what the game showed: bound copies in the bag, the rest in storage
+            var picks = new List<Aion2.CraftEntry> { new() { Recipe = 213023014, Count = 1 } };
+            var stock = Aion2.CraftStock.Fold(new Dictionary<int, long>
             {
-                if (Aion2.Aion2CraftData.Visible(true).Where(r => r.Category == trade && r.Components.Count >= 3).OrderByDescending(r => r.Level).FirstOrDefault() is { } r)
-                {
-                    picks.Add(new Aion2.CraftEntry { Recipe = r.Id, Count = trade == "Cooking" ? 5 : 1 });
-                }
-            }
-
-            var raw = Aion2.CraftCalc.Compute(picks, new Dictionary<int, long>(), true, true).SelectMany(x => x.Materials).Select(m => m.Item).Distinct().ToList();
-            var stock = new Dictionary<int, long>();
-            for (int i = 0; i < raw.Count; i++)
-            {
-                stock[raw[i]] = (i % 3) switch { 0 => 9999, 1 => 3 + i, _ => 0 };
-            }
-
-            List<Aion2.CraftResult> Results() => Aion2.CraftCalc.Compute(picks, stock, true, true);
-            var window = new Ui.CraftWindow(() => null) { Left = -20000, Top = 0, ShowActivated = false, Height = 900, ResultsOverride = Results };
+                [610530010] = 2, [630530004] = 3, [610511013] = 1, [610511014] = 2, [630511014] = 1, [610511015] = 1, [630511015] = 3,
+                [610610016] = 4, [630610004] = 3, [600590001] = 6, [630520009] = 11,
+            });
+            var window = new Ui.CraftWindow(() => null) { Left = -20000, Top = 0, ShowActivated = false, Height = 1300, PreviewSource = () => (picks, stock) };
             window.Render();
+            window.OpenTrade("Jewelcrafting");
             window.Show();
             var panelCard = new Ui.CraftPanel(() => null);
-            panelCard.Fill(Aion2.CraftCalc.Total(Results()).Where(l => l.Missing > 0).ToList());
+            panelCard.Fill(Aion2.CraftCalc.Total(Aion2.CraftCalc.Compute(picks, stock, true, true)).Where(l => l.Missing > 0).ToList());
             panelCard.Left = -20000;
             panelCard.Top = 1000;
             panelCard.ShowActivated = false;

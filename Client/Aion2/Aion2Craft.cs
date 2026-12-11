@@ -115,7 +115,9 @@ public static class Aion2CraftData
         _producers = new();
         // Several recipes can make the same item (Saphirstaub: 1 gem -> 3, or 10 gems -> 30). The one that needs the least material per piece wins, then the lower level
         // (the smaller batch), so a small need is not rounded up to a big batch.
-        foreach (IGrouping<(int, bool), CraftRecipe> group in list.GroupBy(r => (r.Product, r.Elyos)))
+        // A combo recipe (what a craft gives by luck) and a recipe without materials make nothing to plan: the item stays a material to have (Stacy, 2026-12-11:
+        // the diamond earrings an upgrade needs vanished, their only recipe being an empty combo one).
+        foreach (IGrouping<(int, bool), CraftRecipe> group in list.Where(r => !r.Hidden && r.Components.Count > 0).GroupBy(r => (r.Product, r.Elyos)))
         {
             _producers[group.Key] = group.OrderBy(r => (double)r.Components.Sum(c => c.Count) / Math.Max(1, r.Count)).ThenBy(r => r.Level).ThenBy(r => r.Id).First();
         }
@@ -349,4 +351,57 @@ public static class CraftCalc
         results.SelectMany(r => r.Materials).GroupBy(l => l.Item)
             .Select(g => new CraftLine(g.Key, g.Sum(l => l.Needed), g.Sum(l => l.Have)))
             .OrderByDescending(l => l.Missing).ThenBy(l => l.Item).ToList();
+}
+
+/// <summary>
+/// The stock as the crafting window counts it (Stacy, 2026-12-11: « Égo de rage 4/11 dans le jeu, 1/11 dans le meter »): the game takes the bound copy of a material
+/// ("Wrathful Ego (Bound)", another item id: 630511015 or 660511003 for 610511015) in the same slot, so a bound item is added to the material of its name.
+/// </summary>
+public static class CraftStock
+{
+    private static Dictionary<int, int>? _boundToPlain;
+
+    /// <summary>The bound item id -> the plain material a recipe asks for (same English name without " (Bound)"), for the materials of the recipe table.</summary>
+    public static IReadOnlyDictionary<int, int> BoundToPlain => _boundToPlain ??= Build();
+
+    public static Dictionary<int, long> Fold(IReadOnlyDictionary<int, long> stock)
+    {
+        var folded = new Dictionary<int, long>();
+        foreach ((int item, long count) in stock)
+        {
+            int key = BoundToPlain.TryGetValue(item, out int plain) ? plain : item;
+            folded[key] = folded.GetValueOrDefault(key) + count;
+        }
+
+        return folded;
+    }
+
+    private static Dictionary<int, int> Build()
+    {
+        var map = new Dictionary<int, int>();
+        var materials = Aion2CraftData.All.SelectMany(r => r.Components.Select(c => c.Item)).ToHashSet();
+        var plainByName = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+        var bound = new List<(int Id, string Base)>();
+        foreach ((int id, string name) in Protocol.Aion2ItemTable.EnglishNames())
+        {
+            if (name.EndsWith(" (Bound)", StringComparison.OrdinalIgnoreCase))
+            {
+                bound.Add((id, name[..^8]));
+            }
+            else if (materials.Contains(id))
+            {
+                (plainByName.TryGetValue(name, out List<int>? ids) ? ids : plainByName[name] = new()).Add(id);
+            }
+        }
+
+        foreach ((int id, string baseName) in bound)
+        {
+            if (plainByName.TryGetValue(baseName, out List<int>? ids) && ids.Count == 1)
+            {
+                map[id] = ids[0];
+            }
+        }
+
+        return map;
+    }
 }

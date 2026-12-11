@@ -26,6 +26,9 @@ public static class Aion2ItemTable
         return index >= 0 && row[1 + index].Length > 0 ? row[1 + index] : row[1];
     }
 
+    /// <summary>Every item with its English name (the crafting tool pairs a bound copy with its plain material by name).</summary>
+    public static IEnumerable<(int Id, string Name)> EnglishNames() => (_table ??= Load()).Select(e => (e.Key, e.Value[1]));
+
     /// <summary>True when the client's item table has the item.</summary>
     public static bool Knows(int itemId) => (_table ??= Load()).ContainsKey(itemId);
 

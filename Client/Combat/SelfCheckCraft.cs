@@ -34,8 +34,14 @@ internal static class SelfCheckCraft
         bool pictures = withIcon > items.Count / 2 && withName == items.Count;
         bool effect = Aion2ItemIcons.EffectPathFor(2010101) is not null;
 
-        bool ok = loaded && broken && filled && flat && pictures && effect;
-        Console.WriteLine($"[craft] recipes {all.Count}, break-down {broken}, full stock {filled}, plain {flat}, icons {withIcon}/{items.Count}, names {withName}/{items.Count}, effect icon {effect}: {ok}");
+        // Stacy's earrings (2026-12-11): the bound copies count (Wrathful Ego 1 + 3 bound = 4), the diamond earrings stay a material (their only recipe is an empty combo)
+        var held = CraftStock.Fold(new Dictionary<int, long> { [610511015] = 1, [630511015] = 3, [610610016] = 4, [630610004] = 3 });
+        List<Ui.CraftWindow.CardData> cards = Ui.CraftWindow.Cards(new[] { new CraftEntry { Recipe = 213023014, Count = 1 } }, held, elyos: true);
+        bool bound = cards.Count == 1 && cards[0].Lines.Any(l => l.Item == 610511015 && l.Have == 4) && cards[0].Lines.Any(l => l.Item == 610610016 && l.Have == 5);
+        bool earrings = cards.Count == 1 && cards[0].Lines.Any(l => l.Item == 310230013 && l.Missing == 1) && cards[0].Sub.ContainsKey(610730024) && !cards[0].Sub.ContainsKey(310230013);
+
+        bool ok = loaded && broken && filled && flat && pictures && effect && bound && earrings;
+        Console.WriteLine($"[craft] recipes {all.Count}, break-down {broken}, full stock {filled}, plain {flat}, icons {withIcon}/{items.Count}, names {withName}/{items.Count}, effect icon {effect}, bound copies {bound}, earrings kept {earrings}: {ok}");
         return ok;
     }
 }
