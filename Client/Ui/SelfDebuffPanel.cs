@@ -181,7 +181,9 @@ public sealed class SelfDebuffPanel : PetPanelWindow
     }
 
     /// <summary>The picture of the skill behind an effect (the effect id is the skill id and a level digit); null when the client has none (most boss effects).</summary>
-    public static string? IconOf(long effectId) => Aion2.Protocol.Aion2SkillIcons.PathFor((int)Math.Min(effectId / 10, int.MaxValue));
+    /// <summary>The skill's icon, else the icon of the effect (potions, scrolls, food: SkeeveTV's effect table), else none.</summary>
+    public static string? IconOf(long effectId) =>
+        Aion2.Protocol.Aion2SkillIcons.PathFor((int)Math.Min(effectId / 10, int.MaxValue)) ?? Aion2ItemIcons.EffectPathFor((int)Math.Min(effectId, int.MaxValue));
 
     private void Refresh()
     {

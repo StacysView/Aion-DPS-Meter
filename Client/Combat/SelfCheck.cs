@@ -36,6 +36,7 @@ public static class SelfCheck
         ok &= SelfCheckBossCast.Run();
         ok &= SelfCheckOwnActivity.Run();
         ok &= SelfCheckRecap.Run();
+        ok &= SelfCheckCraft.Run();
         ok &= SelfCheckRecapOverview.Run();
         ok &= SelfCheckRunDeaths.Run();
         ok &= SelfCheckStagger.Run();

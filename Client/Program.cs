@@ -407,6 +407,65 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "craft-shot")
+        {
+            // The crafting calculator and its card over the game drawn into one picture (off screen, invented stock, the file left alone): craft-shot <file.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            var picks = new List<Aion2.CraftEntry>();
+            var wanted = new[] { "Alchemy", "Blacksmithing", "Cooking" };
+            foreach (string trade in wanted)
+            {
+                if (Aion2.Aion2CraftData.Visible(true).Where(r => r.Category == trade && r.Components.Count >= 3).OrderByDescending(r => r.Level).FirstOrDefault() is { } r)
+                {
+                    picks.Add(new Aion2.CraftEntry { Recipe = r.Id, Count = trade == "Cooking" ? 5 : 1 });
+                }
+            }
+
+            var raw = Aion2.CraftCalc.Compute(picks, new Dictionary<int, long>(), true, true).SelectMany(x => x.Materials).Select(m => m.Item).Distinct().ToList();
+            var stock = new Dictionary<int, long>();
+            for (int i = 0; i < raw.Count; i++)
+            {
+                stock[raw[i]] = (i % 3) switch { 0 => 9999, 1 => 3 + i, _ => 0 };
+            }
+
+            List<Aion2.CraftResult> Results() => Aion2.CraftCalc.Compute(picks, stock, true, true);
+            var window = new Ui.CraftWindow(() => null) { Left = -20000, Top = 0, ShowActivated = false, Height = 900, ResultsOverride = Results };
+            window.Render();
+            window.Show();
+            var panelCard = new Ui.CraftPanel(() => null);
+            panelCard.Fill(Aion2.CraftCalc.Total(Results()).Where(l => l.Missing > 0).ToList());
+            panelCard.Left = -20000;
+            panelCard.Top = 1000;
+            panelCard.ShowActivated = false;
+            panelCard.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                void Save(System.Windows.FrameworkElement what, double w, double h, string path)
+                {
+                    var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(w), (int)Math.Ceiling(h), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                    bitmap.Render(what);
+                    var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                    encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                    using var file = File.Create(path);
+                    encoder.Save(file);
+                }
+
+                Save((System.Windows.FrameworkElement)window.Content, window.ActualWidth, window.ActualHeight, args[1]);
+                Save((System.Windows.FrameworkElement)panelCard.Content, panelCard.ActualWidth, panelCard.ActualHeight, Path.ChangeExtension(args[1], null) + "_jeu.png");
+                Console.WriteLine($"craft-shot: written {window.ActualWidth:0}x{window.ActualHeight:0} + {panelCard.ActualWidth:0}x{panelCard.ActualHeight:0}");
+                window.Close();
+                panelCard.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "recap-shot")
         {
             // The day recap drawn into a picture (off screen, invented characters): recap-shot <file.png>
@@ -426,6 +485,8 @@ internal static class Program
                     new Aion2.TicketReading(1, new Aion2.TicketValue(shugo, 0, 0)), new Aion2.TicketReading(4, new Aion2.TicketValue(nightmare, 0, 0)),
                     new Aion2.TicketReading(8, new Aion2.TicketValue(invasion, 0, 0)), new Aion2.TicketReading(80000001, new Aion2.TicketValue(2, 0, 0)),
                     new Aion2.TicketReading(101, new Aion2.TicketValue(6, 0, 0)),
+                    new Aion2.TicketReading(Aion2.Aion2Tickets.ConvertServerId, new Aion2.TicketValue(12, 0, new DateTimeOffset(Aion2.ChecklistManual.LastWeeklyReset(DateTime.Now).AddDays(7)).ToUnixTimeMilliseconds())),
+                    new Aion2.TicketReading(Aion2.Aion2Tickets.ConvertCharacterId, new Aion2.TicketValue(4, 0, new DateTimeOffset(Aion2.ChecklistManual.LastWeeklyReset(DateTime.Now).AddDays(7)).ToUnixTimeMilliseconds())),
                 ], when);
                 Aion2.Aion2Tickets.NoteCharacter(who, 2001, when.AddSeconds(2), level, cls);
             }

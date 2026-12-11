@@ -188,6 +188,8 @@ public partial class MainWindow : Window
     private TimerPanel? _timerPanel;
     private RankPanel? _rankPanel;
     private RankStatsWindow? _rankStatsWindow;
+    private CraftWindow? _craftWindow;
+    private CraftPanel? _craftPanel;
     private string _timerPlace = "Overlay";
     private MenuWatcher? _menuWatcher;
     private readonly Aion2Duels _duels = new(Path.Combine(AppDataFolder.Path, "duels.json"));
@@ -863,6 +865,7 @@ public partial class MainWindow : Window
         _targetPower?.KeepOnTop();
         _debuffPanel?.KeepOnTop();
         _selfDebuffPanel?.KeepOnTop();
+        _craftPanel?.KeepOnTop();
         _timerPanel?.KeepOnTop();
         _rankPanel?.KeepOnTop();
         if (_alertSample is { } sample)
@@ -930,6 +933,61 @@ public partial class MainWindow : Window
         {
             System.Diagnostics.Trace.WriteLine("[rank panel] not shown after an error: " + e.GetType().Name + ": " + e.Message);
             _rankPanel = null;
+        }
+    }
+
+    private Aion2EntityDirectory? CraftEntities() => (_source as Aion2PacketCombatSource)?.Entities as Aion2EntityDirectory;
+
+    /// <summary>☰ menu: the crafting calculator (CraftWindow, after SkeeveTV's crafting tool).</summary>
+    private void OnCraftClicked(object sender, RoutedEventArgs e)
+    {
+        AppMenu.IsSubmenuOpen = false;
+        if (_craftWindow is not null)
+        {
+            if (_craftWindow.WindowState == WindowState.Minimized)
+            {
+                _craftWindow.WindowState = WindowState.Normal;
+            }
+
+            _craftWindow.Activate();
+            return;
+        }
+
+        _craftWindow = new CraftWindow(CraftEntities) { Owner = this, Topmost = Topmost };
+        _craftWindow.OverGameChanged = _ => ApplyCraftPanel(MeterSettings.Load());
+        _craftWindow.Closed += (_, _) => _craftWindow = null;
+        _craftWindow.Show();
+    }
+
+    /// <summary>The crafting card over the game (<see cref="CraftPanel"/>): on with its box in the crafting window; it shows itself only while a material is missing.</summary>
+    private void ApplyCraftPanel(MeterSettings settings)
+    {
+        if (_craftPanel?.Failed == true)
+        {
+            _craftPanel = null;
+        }
+
+        if (Headless || !settings.CraftPanel)
+        {
+            _craftPanel?.ClosePanel();
+            _craftPanel = null;
+            return;
+        }
+
+        try
+        {
+            if (_craftPanel is null || _craftPanel.IsClosed)
+            {
+                _craftPanel = new CraftPanel(CraftEntities);
+                _craftPanel.SetHidden(WindowState == WindowState.Minimized);
+            }
+
+            _craftPanel.Apply(settings);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine("[craft panel] not shown after an error: " + ex.GetType().Name + ": " + ex.Message);
+            _craftPanel = null;
         }
     }
 
@@ -1065,6 +1123,7 @@ public partial class MainWindow : Window
         ApplyTargetPower(settings);
         ApplyDebuffPanel(settings);
         ApplySelfDebuffPanel(settings);
+        ApplyCraftPanel(settings);
         ApplyTimerPanel(settings);
         ApplyRankPanel(settings);
         if (Headless || !settings.BossCastBar || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
@@ -3274,6 +3333,8 @@ public partial class MainWindow : Window
     private void OnOverlayMenuRecap(object sender, RoutedEventArgs e) => FromOverlayMenu(() => OnRecapClicked(sender, e));
 
     private void OnOverlayMenuRankStats(object sender, RoutedEventArgs e) => FromOverlayMenu(() => OnRankStatsClicked(sender, e));
+
+    private void OnOverlayMenuCraft(object sender, RoutedEventArgs e) => FromOverlayMenu(() => OnCraftClicked(sender, e));
 
     private void OnOverlayMenuGroup(object sender, RoutedEventArgs e) => FromOverlayMenu(OpenGroupOnForge);
 
@@ -6160,6 +6221,7 @@ public partial class MainWindow : Window
         _targetPower?.SetHidden(WindowState == WindowState.Minimized);
         _debuffPanel?.SetHidden(WindowState == WindowState.Minimized);
         _selfDebuffPanel?.SetHidden(WindowState == WindowState.Minimized);
+        _craftPanel?.SetHidden(WindowState == WindowState.Minimized);
         _timerPanel?.SetHidden(WindowState == WindowState.Minimized);
         _rankPanel?.SetHidden(WindowState == WindowState.Minimized);
     }

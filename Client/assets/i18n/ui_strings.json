@@ -1,4 +1,29 @@
 {
+  "Main.MenuApp.Craft": {"en": "Crafting calculator", "de": "Handwerksrechner", "fr": "Calculateur d'artisanat"},
+  "Craft.Title": {"en": "Crafting calculator", "de": "Handwerksrechner", "fr": "Calculateur d'artisanat"},
+  "Craft.OverGame": {"en": "Show what is missing over the game", "de": "Fehlendes über dem Spiel anzeigen", "fr": "Afficher ce qui manque sur le jeu"},
+  "Craft.Add": {"en": "Add a recipe", "de": "Rezept hinzufügen", "fr": "Ajouter une recette"},
+  "Craft.AddHint": {"en": "Type part of the name, then click the recipe. − / + set how many (Shift: by 10).", "de": "Tippe einen Teil des Namens und klicke das Rezept an. − / + legt die Anzahl fest (Umschalt: je 10).", "fr": "Tape une partie du nom puis clique sur la recette. − / + règlent combien tu veux en faire (Maj : de 10 en 10)."},
+  "Craft.Empty": {"en": "No recipe yet: add one below. The meter counts your bag, your storage and the account storage, and tells you what is missing.", "de": "Noch kein Rezept: füge unten eines hinzu. Der Meter zählt Tasche, Lager und Accountlager und sagt dir, was fehlt.", "fr": "Pas encore de recette : ajoute-en une en bas. Le meter compte ton sac, ton entrepôt et l'entrepôt du compte, et te dit ce qu'il te manque."},
+  "Craft.Sub": {"en": "{0} · level {1}", "de": "{0} · Stufe {1}", "fr": "{0} · niv. {1}"},
+  "Craft.Remove": {"en": "Remove this recipe", "de": "Rezept entfernen", "fr": "Retirer cette recette"},
+  "Craft.MakeFirst": {"en": "To make first: {0}", "de": "Zuerst herstellen: {0}", "fr": "À fabriquer d'abord : {0}"},
+  "Craft.InBag": {"en": "bag {0}", "de": "Tasche {0}", "fr": "sac {0}"},
+  "Craft.InStorage": {"en": "storage {0}", "de": "Lager {0}", "fr": "entrepôt {0}"},
+  "Craft.InAccount": {"en": "account {0}", "de": "Account {0}", "fr": "compte {0}"},
+  "Craft.NoStock": {"en": "Stock not read yet: log in with the meter open (or change zone) so it reads your bag and storages.", "de": "Bestand noch nicht gelesen: logge dich bei offenem Meter ein (oder wechsle die Zone).", "fr": "Stock pas encore lu : connecte-toi avec le meter ouvert (ou change de zone) pour qu'il lise ton sac et tes entrepôts."},
+  "Craft.StockAt": {"en": "stock read at {0}", "de": "Bestand gelesen um {0}", "fr": "stock lu à {0}"},
+  "Craft.NoHit": {"en": "No recipe with that name.", "de": "Kein Rezept mit diesem Namen.", "fr": "Aucune recette avec ce nom."},
+  "Craft.Missing": {"en": "You are missing", "de": "Dir fehlt", "fr": "Il te manque"},
+  "Craft.More": {"en": "and {0} more", "de": "und {0} weitere", "fr": "et {0} autres"},
+  "Craft.Trade.Alchemy": {"en": "Alchemy", "de": "Alchemie", "fr": "Alchimie"},
+  "Craft.Trade.Cooking": {"en": "Cooking", "de": "Kochen", "fr": "Cuisine"},
+  "Craft.Trade.Tailoring": {"en": "Tailoring", "de": "Schneiderei", "fr": "Couture"},
+  "Craft.Trade.Weaponsmithing": {"en": "Weaponsmithing", "de": "Waffenschmiede", "fr": "Forge d'armes"},
+  "Craft.Trade.Armorsmithing": {"en": "Armorsmithing", "de": "Rüstungsschmiede", "fr": "Forge d'armures"},
+  "Craft.Trade.Blacksmithing": {"en": "Blacksmithing", "de": "Schmiedekunst", "fr": "Forge"},
+  "Craft.Trade.Jewelcrafting": {"en": "Jewelcrafting", "de": "Juwelierskunst", "fr": "Joaillerie"},
+  "Craft.Trade.Handicrafting": {"en": "Handicrafting", "de": "Handwerk", "fr": "Artisanat"},
   "Settings.OpenRankStats.Hint": {"en": "Your Abyss ranking points: this hour, today, this week.", "de": "Deine Abyss-Ranglistenpunkte: diese Stunde, heute, diese Woche.", "fr": "Tes points de classement d'Abysse : cette heure, aujourd'hui, cette semaine."},
   "Settings.OpenGroup.Hint": {"en": "Your group or raid on Aion 2 Forge: power, item level and resonance of each player.", "de": "Deine Gruppe oder dein Raid auf Aion 2 Forge: Kampfkraft, Gegenstandsstufe und Resonanz jedes Spielers.", "fr": "Ton groupe ou ton raid sur Aion 2 Forge : puissance, niveau d'objets et résonance de chaque joueur."},
   "Settings.OpenPets.Hint": {"en": "The pets still to level, with their map and their list.", "de": "Die Begleiter, die noch aufzuleveln sind, mit Karte und Liste.", "fr": "Les familiers qu'il reste à monter, avec leur carte et leur liste."},
@@ -3009,14 +3034,14 @@
     "fr": "Les morts ne sont pas conservées avec un combat enregistré."
   },
   "Recap.ByHand": {
-    "en": "TICKED BY HAND",
-    "de": "VON HAND",
-    "fr": "À COCHER À LA MAIN"
+    "en": "SCROLLS (READ IN THE SHOP)",
+    "de": "SCHRIFTROLLEN (IM LADEN GELESEN)",
+    "fr": "PARCHEMINS (LUS EN BOUTIQUE)"
   },
   "Recap.HandShared": {
-    "en": "The meter cannot see this purchase: count it here with + / -. The shop limit is per server, so all your characters share this counter.",
-    "de": "Diesen Kauf sieht das Meter nicht: hier mit + / - zählen. Das Limit gilt pro Server, alle Charaktere teilen sich den Zähler.",
-    "fr": "Le meter ne voit pas cet achat : compte-le ici avec + / -. La limite est par serveur, tous tes personnages partagent ce compteur."
+    "en": "Read from the game when you buy or open the shop. If the meter missed it, fix it with + / -. The limit is per server: all your characters share this counter.",
+    "de": "Aus dem Spiel gelesen, wenn du kaufst oder den Laden öffnest. Hat das Meter es verpasst, mit + / - korrigieren. Das Limit gilt pro Server, alle Charaktere teilen sich den Zähler.",
+    "fr": "Lu dans le jeu quand tu achètes ou ouvres la boutique. Si le meter l'a raté, corrige avec + / -. La limite est par serveur : tous tes personnages partagent ce compteur."
   },
   "Recap.HandOwn": {
     "en": "The meter has not found this frame yet: count it here with + / - (per character).",

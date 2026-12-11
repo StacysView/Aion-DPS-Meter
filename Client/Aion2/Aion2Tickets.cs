@@ -89,6 +89,148 @@ public static class Aion2Tickets
     public const int ShopOdyleServerMax = 16;
     public const int MaxCharacters = 40;
 
+    /// <summary>The two weekly conversions of Odyle energy in the Transmutation (recipe 31070001 / 32070001 = 16 a week per server, 31070002 / 32070002 = 4 a week
+    /// per character; Elyos / Asmodians), after SkeeveTV's Aion2Tickets (MIT, origin/main of 2026-12-10). Ids of our own (Skeeve's 99000005/6 are taken here);
+    /// the time is the next weekly reset in ms, as for the shop lines. Checked on Stacy's recordings: 2026-12-09 12:31 (login list, 60 + 90 entries, x4 at 4)
+    /// and 2026-12-11 14:49 (2 converted: per server 10 -> 12, as the game's window said).</summary>
+    public const int ConvertServerId = 99000105;
+    public const int ConvertCharacterId = 99000106;
+    public const int ConvertServerMax = 16;
+    public const int ConvertCharacterMax = 4;
+
+    /// <summary>The purchase counters of shop goods (after SkeeveTV, MIT): <c>0x038c</c> after a purchase (<c>00 06 | u32 | n (u8) | n x (goods id u32, amount of this purchase u32)</c>, added up)
+    /// and <c>0x018c</c> when the shop opens (<c>00 00 | u24 | n (u8) | n x (goods id, bought) | server time u64</c>). The 12 Verteron scrolls bought in one go gave 133019901 = 12.</summary>
+    public static bool TryParseGoodsCounters(ReadOnlySpan<byte> frame, out List<(uint Goods, int Bought)> list)
+    {
+        list = new List<(uint, int)>();
+        int countAt;
+        int first;
+        int tail;
+        if (frame.Length >= 2 && frame[0] == 0x03 && frame[1] == 0x8c)
+        {
+            countAt = 8;
+            first = 9;
+            tail = 0;
+        }
+        else if (frame.Length >= 2 && frame[0] == 0x01 && frame[1] == 0x8c)
+        {
+            countAt = 7;
+            first = 8;
+            tail = 8;
+        }
+        else
+        {
+            return false;
+        }
+
+        if (frame.Length <= countAt)
+        {
+            return false;
+        }
+
+        int n = frame[countAt];
+        if (n == 0 || n > 60 || frame.Length != first + 8 * n + tail)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < n; i++)
+        {
+            ReadOnlySpan<byte> entry = frame.Slice(first + 8 * i, 8);
+            uint bought = BinaryPrimitives.ReadUInt32LittleEndian(entry[4..]);
+            if (bought > 100_000)
+            {
+                list.Clear();
+                return false;
+            }
+
+            list.Add((BinaryPrimitives.ReadUInt32LittleEndian(entry), (int)bought));
+        }
+
+        return true;
+    }
+
+    /// <summary>The conversion counters: <c>0x8f8d</c> (all at the login: <c>00 00 | 2 bytes | n varint | n x (recipe u32, count per server u32) | m varint | m x (recipe u32,
+    /// count per character u32)</c>) and <c>0x8b8d</c> (after a conversion: <c>00 00 | n varint | n x (recipe u32 | 26 bytes | per server u32 | per character u32)</c>).
+    /// Each frame must read to its last byte; Elyos and Asmodians each have their own recipe, the larger count wins.</summary>
+    public static bool TryParseConversionCounters(ReadOnlySpan<byte> frame, DateTime now, out List<TicketReading> readings)
+    {
+        readings = new List<TicketReading>();
+        if (frame.Length < 5 || (frame[0] != 0x8f && frame[0] != 0x8b) || frame[1] != 0x8d || frame[2] != 0 || frame[3] != 0)
+        {
+            return false;
+        }
+
+        bool full = frame[0] == 0x8f;
+        int at = full ? 6 : 4;
+        int server = -1;
+        int character = -1;
+        void Note(uint recipe, uint count, bool perServer)
+        {
+            if (count > 1000)
+            {
+                return;
+            }
+
+            if (perServer && recipe is 31070001 or 32070001)
+            {
+                server = Math.Max(server, (int)count);
+            }
+            else if (!perServer && recipe is 31070002 or 32070002)
+            {
+                character = Math.Max(character, (int)count);
+            }
+        }
+
+        if (full)
+        {
+            for (int list = 0; list < 2; list++)
+            {
+                if (!TryReadVarint(frame, ref at, out long n) || n > 4096 || at + 8 * n > frame.Length)
+                {
+                    return false;
+                }
+
+                for (int i = 0; i < n; i++, at += 8)
+                {
+                    Note(BinaryPrimitives.ReadUInt32LittleEndian(frame[at..]), BinaryPrimitives.ReadUInt32LittleEndian(frame[(at + 4)..]), list == 0);
+                }
+            }
+
+            if (at != frame.Length)
+            {
+                return false;
+            }
+        }
+        else
+        {
+            if (!TryReadVarint(frame, ref at, out long n) || n > 4096 || at + 38 * n != frame.Length)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < n; i++, at += 38)
+            {
+                uint recipe = BinaryPrimitives.ReadUInt32LittleEndian(frame[at..]);
+                Note(recipe, BinaryPrimitives.ReadUInt32LittleEndian(frame[(at + 30)..]), true);
+                Note(recipe, BinaryPrimitives.ReadUInt32LittleEndian(frame[(at + 34)..]), false);
+            }
+        }
+
+        long reset = new DateTimeOffset(ChecklistManual.LastWeeklyReset(now).AddDays(7)).ToUnixTimeMilliseconds();
+        if (server >= 0)
+        {
+            readings.Add(new TicketReading(ConvertServerId, new TicketValue(server, 0, reset)));
+        }
+
+        if (character >= 0)
+        {
+            readings.Add(new TicketReading(ConvertCharacterId, new TicketValue(character, 0, reset)));
+        }
+
+        return readings.Count > 0;
+    }
+
     private sealed class Saved
     {
         public List<SavedCharacter> Characters { get; set; } = new();

@@ -252,6 +252,13 @@ public sealed class MeterSettings
 
     public double? DebuffTop { get; set; }
 
+    /// <summary>The crafting tool's card over the game (CraftPanel, « Il te manque »): off until ticked in its window (Stacy, 2026-12-11).</summary>
+    public bool CraftPanel { get; set; }
+
+    public double? CraftLeft { get; set; }
+
+    public double? CraftTop { get; set; }
+
     /// <summary>The crowd-control alert (Stacy, 2026-12-06): stunned, silenced, sealed… on the own character, large like the game's own. Off by default.</summary>
     public bool SelfDebuffAlert { get; set; }
 

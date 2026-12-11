@@ -121,7 +121,7 @@ public static class SelfCheckRecap
             string tmp = Path.Combine(Path.GetTempPath(), $"recap-{Guid.NewGuid():N}.json");
             ChecklistManual.PathOverride = tmp;
             ChecklistManual.Reset();
-            bool ticks, keptUntilReset, dailyKept, weeklyCleared, resetTimes;
+            bool ticks, keptUntilReset, dailyKept, weeklyCleared, resetTimes, scrollGoods;
             try
             {
                 var wed = new DateTime(2026, 10, 14, 17, 0, 0); // a Wednesday after the reset
@@ -139,6 +139,20 @@ public static class SelfCheckRecap
                 resetTimes = ChecklistManual.LastDailyReset(new DateTime(2026, 10, 14, 15, 59, 0)) == new DateTime(2026, 10, 13, 16, 0, 0)
                     && ChecklistManual.LastWeeklyReset(new DateTime(2026, 10, 14, 15, 59, 0)) == new DateTime(2026, 10, 7, 16, 0, 0)
                     && ChecklistManual.LastWeeklyReset(new DateTime(2026, 10, 14, 16, 0, 0)) == new DateTime(2026, 10, 14, 16, 0, 0);
+
+                // the scroll purchases read from the shop (SkeeveTV's frames of 18 November): 12 Verteron at a purchase, the week's total when the shop opens
+                var thu = new DateTime(2026, 10, 22, 17, 0, 0);
+                bool bought = Aion2Tickets.TryParseGoodsCounters(Convert.FromHexString("038c00065983000001fdb8ed070c000000"), out var purchase) && purchase.Count == 1 && purchase[0] == (133019901u, 12);
+                bool opened = Aion2Tickets.TryParseGoodsCounters(Convert.FromHexString("018c0000aab40201fdb8ed070c000000122631efa1010000"), out var shopOpen) && shopOpen.Count == 1 && shopOpen[0] == (133019901u, 12)
+                    && !Aion2Tickets.TryParseGoodsCounters(Convert.FromHexString("018c0000bee4010023127ceaa1010000"), out _);
+                ChecklistManual.NoteGoods(purchase, thu, added: true);
+                ChecklistManual.NoteGoods(new List<(uint, int)> { (134019901u, 4), (140019901u, 3), (134019902u, 2) }, thu, added: true); // tier 1 stops at 5
+                ChecklistManual.State scrolls = ChecklistManual.Get(ChecklistManual.SharedKey, thu);
+                ChecklistManual.NoteGoods(shopOpen, thu, added: false); // the shop's total replaces, it does not add
+                scrollGoods = bought && opened && ChecklistManual.VerteronCount(scrolls) == 12 && ChecklistManual.AbyssCount(scrolls) == 7
+                    && ChecklistManual.VerteronCount(ChecklistManual.Get(ChecklistManual.SharedKey, thu)) == 12
+                    && ChecklistManual.VerteronCount(ChecklistManual.Get(ChecklistManual.SharedKey, new DateTime(2026, 10, 28, 16, 1, 0))) == 0;
+                Console.WriteLine($"  -> scroll purchases 0x038C / 0x018C: {scrollGoods}");
             }
             finally
             {
@@ -164,6 +178,18 @@ public static class SelfCheckRecap
                 && shopServer.Count == 1 && shopServer[0].Id == Aion2Tickets.ShopOdyleServerId && shopServer[0].Value.Count == 1;
             Console.WriteLine($"  -> mission counter from the quest list 0x1C8D: {missionsRead}; Odyle purchase counter 0x8E56: {shopRead}");
 
+            // the two Odyle energy conversions: Stacy's 2026-12-11 14:49 conversion (x2, per server 10 -> 12) and a login list (per server 3, per character 4)
+            DateTime convAt = new(2026, 12, 11, 14, 49, 50);
+            long convReset = new DateTimeOffset(ChecklistManual.LastWeeklyReset(convAt).AddDays(7)).ToUnixTimeMilliseconds();
+            bool convRead = Aion2Tickets.TryParseConversionCounters(Convert.FromHexString("8B8D0000013117DA0150053117DA0102000000020000000000000000000000000000000C00000000000000"), convAt, out List<TicketReading> conv)
+                && conv.Count == 1 && conv[0].Id == Aion2Tickets.ConvertServerId && conv[0].Value.Count == 12 && conv[0].Value.TimeMs == convReset
+                && convReset == 1797433200000 // Wednesday 2026-12-16, 16:00 in Korea = 08:00 in Belgium
+                && Aion2Tickets.TryParseConversionCounters(Convert.FromHexString("8F8D0000" + "0000" + "02" + "3117DA0103000000" + "7159E90101000000" + "01" + "3217DA0104000000"), convAt, out List<TicketReading> login)
+                && login.Count == 2 && login[0].Value.Count == 3 && login[1].Id == Aion2Tickets.ConvertCharacterId && login[1].Value.Count == 4
+                && !Aion2Tickets.TryParseConversionCounters(Convert.FromHexString("8F8D000001000000"), convAt, out _)
+                && !Aion2Tickets.TryParseConversionCounters(Convert.FromHexString("878D0000013117DA0151053117DA0102000000000000000000000000000000000000000A00000000000000"), convAt, out _);
+            Console.WriteLine($"  -> Odyle conversions 0x8B8D / 0x8F8D: {convRead}");
+
             var low = new TicketCharacter("Low", 1304, DateTime.UtcNow, new Dictionary<int, TicketValue>(), 28);
             var high = low with { Level = 45 };
             var unknown = low with { Level = 0 };
@@ -172,8 +198,8 @@ public static class SelfCheckRecap
                 && Aion2Tickets.UnlockLevel(101) == 30 && Aion2Tickets.UnlockLevel(Aion2Tickets.OdyleId) == 22;
             Console.WriteLine($"  -> counters locked by level (daily dungeon 30, Nightmare/Ascension/Invasion 45, Odyle 22, Shugo 13)={locks}");
 
-            bool ok = listOk && truncated && gain && used && refill && notYet && bound && changed && refills && dungeonRefill && rules && membership && premiumKnown
-                && plainCaps && korean && ticks && keptUntilReset && dailyKept && weeklyCleared && resetTimes && missionsRead && shopRead && locks && Aion2Tickets.Catalog.Count == 70;
+            bool ok = convRead && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && dungeonRefill && rules && membership && premiumKnown
+                && plainCaps && korean && ticks && keptUntilReset && dailyKept && weeklyCleared && resetTimes && scrollGoods && missionsRead && shopRead && locks && Aion2Tickets.Catalog.Count == 70;
             Console.WriteLine(ok ? "  -> OK" : "  -> FAILED");
             return ok;
         }

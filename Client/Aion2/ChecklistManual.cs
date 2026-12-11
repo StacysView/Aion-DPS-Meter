@@ -30,6 +30,91 @@ public static class ChecklistManual
         public int ConvertBig { get; set; }
         public int ConvertSmall { get; set; }
         public long WeeklyAtMs { get; set; }
+
+        /// <summary>What the game said about the shop goods of the scrolls (goods id, bought this week), see <see cref="NoteGoods"/>.</summary>
+        public Dictionary<string, int> Goods { get; set; } = new();
+    }
+
+    /// <summary>The shop goods of the weekly Verteron scroll (Elyos 133019901, Asmodians 233019901; limit 12 per server and week), after SkeeveTV (MIT, 2026-12-10).</summary>
+    private static readonly uint[] VerteronGoods = { 133019901, 233019901 };
+
+    /// <summary>The Abyss scroll goods by tier (Common, Rare, Legend, Unique): per tier the goods of both lists (134… and 140…, Elyos; 234… and 240…, Asmodians)
+    /// share one limit of 5 a week, as SkeeveTV and the Wingbeat fork count them.</summary>
+    private static readonly uint[][] AbyssTiers =
+    {
+        new uint[] { 134019901, 140019901, 234019901, 240019901 },
+        new uint[] { 134019902, 140019902, 234019902, 240019902 },
+        new uint[] { 134019903, 140019903, 234019903, 240019903 },
+        new uint[] { 134019904, 140019904, 234019904, 240019904 },
+    };
+
+    private const int AbyssPerTier = 5;
+
+    private static int GameSum(State state, uint[] goods)
+    {
+        int sum = 0;
+        foreach (uint id in goods)
+        {
+            if (state.Goods.TryGetValue(id.ToString(System.Globalization.CultureInfo.InvariantCulture), out int bought))
+            {
+                sum += bought;
+            }
+        }
+
+        return sum;
+    }
+
+    /// <summary>The Verteron scrolls bought this week: what the game said (the shop's purchase counter), or the hand-ticked count where that is higher.</summary>
+    public static int VerteronCount(State state) => Math.Clamp(Math.Max(state.Verteron, GameSum(state, VerteronGoods)), 0, VerteronMax);
+
+    /// <summary>The Abyss scrolls bought this week (same rule as <see cref="VerteronCount"/>).</summary>
+    public static int AbyssCount(State state)
+    {
+        int game = 0;
+        foreach (uint[] tier in AbyssTiers)
+        {
+            game += Math.Min(GameSum(state, tier), AbyssPerTier);
+        }
+
+        return Math.Clamp(Math.Max(state.Abyss, game), 0, AbyssMax);
+    }
+
+    /// <summary>The shop sends the weekly purchase counter of a goods (0x038c at a purchase = the amount bought, added up; 0x018c when the shop opens = the week's total,
+    /// replaces it); the scroll goods are kept, per server (after SkeeveTV).</summary>
+    public static void NoteGoods(IReadOnlyList<(uint Goods, int Bought)> list, DateTime now, bool added)
+    {
+        bool changed = false;
+        lock (Gate)
+        {
+            State state = Get(SharedKey, now);
+            foreach ((uint goods, int bought) in list)
+            {
+                if (Array.IndexOf(VerteronGoods, goods) < 0 && !AbyssTiers.Any(t => Array.IndexOf(t, goods) >= 0))
+                {
+                    continue;
+                }
+
+                string key = goods.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                state.Goods.TryGetValue(key, out int old);
+                int total = added ? old + bought : bought;
+                if (total != old || !state.Goods.ContainsKey(key))
+                {
+                    state.Goods[key] = total;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                state.WeeklyAtMs = Ms(now);
+                Save();
+            }
+        }
+
+        if (changed)
+        {
+            Changed?.Invoke();
+        }
     }
 
     private sealed class Saved
@@ -98,6 +183,7 @@ public static class ChecklistManual
             state.Abyss = 0;
             state.ConvertBig = 0;
             state.ConvertSmall = 0;
+            state.Goods.Clear();
             state.WeeklyAtMs = Ms(now);
         }
     }
@@ -114,10 +200,10 @@ public static class ChecklistManual
             switch (counter)
             {
                 case Counter.Verteron:
-                    state.Verteron = Math.Clamp(state.Verteron + delta, 0, VerteronMax);
+                    state.Verteron = Math.Clamp(VerteronCount(state) + delta, 0, VerteronMax);
                     break;
                 case Counter.Abyss:
-                    state.Abyss = Math.Clamp(state.Abyss + delta, 0, AbyssMax);
+                    state.Abyss = Math.Clamp(AbyssCount(state) + delta, 0, AbyssMax);
                     break;
                 case Counter.ConvertBig:
                     state.ConvertBig = Math.Clamp(state.ConvertBig + delta, 0, ConvertBigMax);

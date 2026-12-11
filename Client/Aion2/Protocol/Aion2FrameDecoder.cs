@@ -102,6 +102,21 @@ public sealed class Aion2FrameDecoder
             Aion2RankPoints.Note(opcode, frame, timestamp, _entities.LocalPlayerId > 0 ? _entities.NameFor(_entities.LocalPlayerId) : null);
         }
 
+        // The two weekly Odyle energy conversions of the Transmutation (Aion2Tickets.TryParseConversionCounters, after SkeeveTV): the login list and each conversion.
+        if (opcode is 0x8F8D or 0x8B8D && Aion2Tickets.TryParseConversionCounters(frame, DateTime.Now, out List<TicketReading> conversions))
+        {
+            foreach (TicketReading conversion in conversions)
+            {
+                Aion2Tickets.ReceiveUpdate(conversion, timestamp);
+            }
+        }
+
+        // The shop's purchase counters of the weekly scrolls (Verteron, Abyss): ChecklistManual.NoteGoods, after SkeeveTV.
+        if (opcode is 0x038C or 0x018C && Aion2Tickets.TryParseGoodsCounters(frame, out List<(uint Goods, int Bought)> goods))
+        {
+            ChecklistManual.NoteGoods(goods, DateTime.Now, opcode == 0x038C);
+        }
+
         // Which opcodes arrive and when, for the dummy test's question of whether the skills tab resends the skill list (two array writes).
         _entities.Own.ObserveOpcode(opcode, timestamp);
 

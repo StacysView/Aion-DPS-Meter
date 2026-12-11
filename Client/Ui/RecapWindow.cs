@@ -731,6 +731,9 @@ public sealed class RecapWindow : Window
         {
             (Aion2Tickets.ShopOdyleCharId, Aion2Tickets.ShopOdyleCharMax, loc["Recap.ShopOdyleChar"]),
             (Aion2Tickets.ShopOdyleServerId, Aion2Tickets.ShopOdyleServerMax, loc["Recap.ShopOdyleServer"]),
+            // the two conversions of the Transmutation, read from the game since 2026-12-11 (they were ticked by hand before)
+            (Aion2Tickets.ConvertServerId, Aion2Tickets.ConvertServerMax, loc["Recap.ConvertBig"]),
+            (Aion2Tickets.ConvertCharacterId, Aion2Tickets.ConvertCharacterMax, loc["Recap.ConvertSmall"]),
         })
         {
             bool shopKnown = character.Tickets.TryGetValue(shopId, out TicketValue shop);
@@ -739,18 +742,13 @@ public sealed class RecapWindow : Window
             AddRow(grid, shopLabel, bought, shopMax, estimated: false, countsUp: true, note: shopKnown ? null : loc["Recap.NotSeen"]);
         }
 
-        // hand-ticked: the scroll purchases (the shop limit is per server: shared by the characters) and the two Odyle conversions (per character)
+        // hand-ticked: the scroll purchases (the shop limit is per server: shared by the characters)
         ChecklistManual.State shared = ChecklistManual.Get(ChecklistManual.SharedKey, now);
-        ChecklistManual.State own = ChecklistManual.Get(character.Name, now);
         AddSeparator(grid, loc["Recap.ByHand"]);
-        AddManualRow(grid, loc["Recap.ScrollVerteron"] /* "(hebdomadaire)" rather than the scroll's own name (Stacy, 2026-10-17) */, shared.Verteron, ChecklistManual.VerteronMax, loc["Recap.HandShared"],
+        AddManualRow(grid, loc["Recap.ScrollVerteron"] /* "(hebdomadaire)" rather than the scroll's own name (Stacy, 2026-10-17) */, ChecklistManual.VerteronCount(shared), ChecklistManual.VerteronMax, loc["Recap.HandShared"],
             d => ChecklistManual.Step(ChecklistManual.SharedKey, ChecklistManual.Counter.Verteron, d, DateTime.Now), ref open);
-        AddManualRow(grid, loc["Recap.ScrollAbyss"], shared.Abyss, ChecklistManual.AbyssMax, loc["Recap.HandShared"],
+        AddManualRow(grid, loc["Recap.ScrollAbyss"], ChecklistManual.AbyssCount(shared), ChecklistManual.AbyssMax, loc["Recap.HandShared"],
             d => ChecklistManual.Step(ChecklistManual.SharedKey, ChecklistManual.Counter.Abyss, d, DateTime.Now), ref open);
-        AddManualRow(grid, loc["Recap.ConvertBig"], own.ConvertBig, ChecklistManual.ConvertBigMax, loc["Recap.HandOwn"],
-            d => ChecklistManual.Step(character.Name, ChecklistManual.Counter.ConvertBig, d, DateTime.Now), ref open);
-        AddManualRow(grid, loc["Recap.ConvertSmall"], own.ConvertSmall, ChecklistManual.ConvertSmallMax, loc["Recap.HandOwn"],
-            d => ChecklistManual.Step(character.Name, ChecklistManual.Counter.ConvertSmall, d, DateTime.Now), ref open);
         stack.Children.Add(grid);
         return Card(stack, Color.FromRgb(0x5E, 0xE6, 0xC5));
     }
