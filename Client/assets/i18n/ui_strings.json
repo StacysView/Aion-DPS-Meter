@@ -4501,6 +4501,16 @@
     "de": "Zikel",
     "fr": "Zikel"
   },
+  "Combat.Mechanic.LudraMeteors": {
+    "en": "Meteors",
+    "de": "Meteore",
+    "fr": "Météores"
+  },
+  "Combat.Mechanic.LudraWave": {
+    "en": "Wave",
+    "de": "Welle",
+    "fr": "Vague"
+  },
   "Combat.Mechanic.RaidFirst": {
     "en": "Wave",
     "de": "Welle",

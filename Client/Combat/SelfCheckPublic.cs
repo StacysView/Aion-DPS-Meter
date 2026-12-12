@@ -59,7 +59,7 @@ public static class SelfCheckPublic
         Console.WriteLine($"  -> the cast bar names the seven mechanics of the new raid (the middle-of-the-screen alerts are gone): {castNames}");
         ok &= castNames;
 
-        bool ludraNames = new[] { 1803250, 1803120, 1803010, 1803011, 1803390 }.All(id => BossCastBarData.MechanicKey(id) is not null)
+        bool ludraNames = new[] { 1803250, 1803120, 1803010, 1803011, 1803390, 1803225, 1803140 }.All(id => BossCastBarData.MechanicKey(id) is not null)
             && BossCastBarData.MechanicKey(1803012) is null && BossCastBarData.MechanicKey(1803396) is null;
         Console.WriteLine($"  -> the cast bar names Ludra's mechanics (dodge, get out, Bingo, Zikel), not the small repeated casts: {ludraNames}");
         ok &= ludraNames;

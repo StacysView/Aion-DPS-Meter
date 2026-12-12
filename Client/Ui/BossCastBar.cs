@@ -136,6 +136,8 @@ public static class BossCastBarData
         1803120 => "Combat.Mechanic.LudraGetOut",
         1803010 or LudraBingo => "Combat.Mechanic.LudraBingo",
         1803390 => "Combat.Mechanic.LudraZikel",
+        1803225 => "Combat.Mechanic.LudraMeteors", // said three times (2026-12-13, 00:41-00:43)
+        1803140 => "Combat.Mechanic.LudraWave",
         _ => (skillId / 10) switch
         {
             180183 => "Combat.Mechanic.KetuScythes",
