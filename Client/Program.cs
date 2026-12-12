@@ -725,6 +725,10 @@ internal static class Program
                 ("4", [new(loc["Combat.Mechanic.LudraSafe"], boss, all, false, 13500, 16000, false)]),
                 ("5", [new(loc["Combat.Mechanic.LudraNorth"], boss, all, false, 12000, 40000, false)]),
                 ("6", [new(Ui.BossCastBarData.SkillText(1803390, out _), boss, all, false, 1500, 3000, false)]),
+                ("7", [new(Ui.BossCastBarData.SkillText(1803290, out _), boss, all, false, 1500, 3000, false)]),
+                ("8", [new(Ui.BossCastBarData.SkillText(1803370, out _), boss, all, false, 900, 2000, false)]),
+                ("9", [new(Ui.BossCastBarData.SkillText(1803360, out _), boss, all, false, 1200, 2500, false)]),
+                ("10", [new(Ui.BossCastBarData.SkillText(1803160, out _), boss, all, false, 700, 1500, false)]),
             };
             var stack = new System.Windows.Controls.StackPanel { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x2F, 0x36)) };
             foreach (var (_, rows) in moments)

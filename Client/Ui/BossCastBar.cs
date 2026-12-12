@@ -138,6 +138,12 @@ public static class BossCastBarData
         1803390 => "Combat.Mechanic.LudraZikel",
         1803225 => "Combat.Mechanic.LudraMeteors", // said three times (2026-12-13, 00:41-00:43)
         1803140 => "Combat.Mechanic.LudraWave",
+        1803160 => "Combat.Mechanic.LudraCross", // "croix", three times
+        // phase 2 (2026-12-13, 00:49-00:51): the laser twice right to left under 1803290; 1803280 comes in its place in other tries, taken for the other way
+        1803290 => "Combat.Mechanic.LudraLaserRightLeft",
+        1803280 => "Combat.Mechanic.LudraLaserLeftRight",
+        1803370 => "Combat.Mechanic.LudraPizza",
+        1803360 => "Combat.Mechanic.LudraOrbs",
         _ => (skillId / 10) switch
         {
             180183 => "Combat.Mechanic.KetuScythes",

@@ -4511,6 +4511,31 @@
     "de": "Welle",
     "fr": "Vague"
   },
+  "Combat.Mechanic.LudraCross": {
+    "en": "Cross",
+    "de": "Kreuz",
+    "fr": "Croix"
+  },
+  "Combat.Mechanic.LudraLaserRightLeft": {
+    "en": "Laser right → left",
+    "de": "Laser rechts → links",
+    "fr": "Laser droite → gauche"
+  },
+  "Combat.Mechanic.LudraLaserLeftRight": {
+    "en": "Laser left → right",
+    "de": "Laser links → rechts",
+    "fr": "Laser gauche → droite"
+  },
+  "Combat.Mechanic.LudraPizza": {
+    "en": "Pizza",
+    "de": "Pizza",
+    "fr": "Pizza"
+  },
+  "Combat.Mechanic.LudraOrbs": {
+    "en": "Orbs",
+    "de": "Kugeln",
+    "fr": "Orbes"
+  },
   "Combat.Mechanic.RaidFirst": {
     "en": "Wave",
     "de": "Welle",
