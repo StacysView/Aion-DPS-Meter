@@ -27,7 +27,7 @@ public sealed class PatchNotesWindow : Window
 
     public PatchNotesWindow(string version, string markdown, string? title = null)
     {
-        Title = title ?? $"Aion DPS {version}";
+        Title = title ?? $"Aion 2 Forge Meter {version}";
         _confirmClose = markdown.Contains("<!-- confirm-close -->", StringComparison.Ordinal);
         Width = 560;
         Height = 640;

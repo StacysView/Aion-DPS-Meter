@@ -44,7 +44,7 @@
          runtime (see MainWindow's constructor) and the installer takes it from the git tag the release
          workflow was triggered by, so a build can always be identified from a screenshot. Keep in
          step with the release tag. -->
-    <Version>1.1.139</Version>
+    <Version>1.1.140</Version>
   </PropertyGroup>
 
   <!-- UseWindowsForms's own implicit-usings set adds a PROJECT-WIDE global "using
@@ -68,6 +68,8 @@
     <!-- Packet capture (see Aion2/): combat is read from the game's network traffic through the Npcap
          driver - passively, never touching the game process. -->
     <PackageReference Include="SharpPcap" Version="6.3.0" />
+    <!-- Windows' own offline speech recognition (the hidden developer mode: naming boss mechanics aloud, Stacy 2026-12-12). -->
+    <PackageReference Include="System.Speech" Version="10.0.0" />
     <PackageReference Include="PacketDotNet" Version="1.4.7" />
     <!-- Local fight history (History/FightStore.cs): one SQLite file under %AppData%, so past
          fights survive restarts and can be searched. Bundled native SQLite, no system install. -->

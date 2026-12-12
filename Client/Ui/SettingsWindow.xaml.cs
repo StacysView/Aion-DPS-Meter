@@ -63,7 +63,7 @@ public partial class SettingsWindow : Window
             }
         };
         CurrentVersionText.Text = string.Format(LocalizationManager.Instance["Settings.Update.Current"], AionDPS.Update.AppVersion.Text);
-        SidebarVersionText.Text = "Aion DPS " + AionDPS.Update.AppVersion.Text;
+        SidebarVersionText.Text = "Aion 2 Forge Meter " + AionDPS.Update.AppVersion.Text;
         AutoResetSecondsBox.Text = Math.Clamp(settings.AutoResetSeconds, 1, 600).ToString();
         ShowBossHpBox.IsChecked = settings.ShowBossHp;
         ShowRiftTimerBox.IsChecked = settings.ShowRiftTimer;
@@ -111,6 +111,18 @@ public partial class SettingsWindow : Window
         TargetPowerBox.IsChecked = settings.TargetPower;
         TimerPlaceBox.SelectedItem = TimerPlaceBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == settings.TimerPlace) ?? TimerPlaceBox.Items[0];
         ShortcutBarBox.IsChecked = settings.ShortcutBar;
+        ShowDevMode(settings.DevMode);
+        MechanicVoiceBox.IsChecked = settings.MechanicVoice;
+        MechanicVoiceKeyBox.ItemsSource = MechanicVoice.Keys.Select(k => k.Label).ToList();
+        MechanicVoiceKeyBox.SelectedIndex = Math.Max(0, Array.FindIndex(MechanicVoice.Keys, k => k.Name == settings.MechanicVoiceKey));
+        if (settings.DevMode)
+        {
+            SidebarVersionText.Text = "Aion 2 Forge Meter " + AionDPS.Update.AppVersion.Text + "  · dev";
+        }
+        foreach ((string tag, CheckBox box) in ShortcutBoxes())
+        {
+            box.IsChecked = !settings.HiddenShortcuts.Contains(tag);
+        }
         HideDuringMenusBox.IsChecked = settings.HideDuringMenus;
         HideWithoutGameBox.IsChecked = settings.HideWithoutGame;
         HideWhenGameNotInFrontBox.IsChecked = settings.HideWhenGameNotInFront;
@@ -255,6 +267,12 @@ public partial class SettingsWindow : Window
         _settings.TimerPlace = (TimerPlaceBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "Overlay";
         _settings.TimerPanel = _settings.TimerPlace == "Window";
         _settings.ShortcutBar = ShortcutBarBox.IsChecked ?? false;
+        _settings.MechanicVoice = MechanicVoiceBox.IsChecked ?? true;
+        if (MechanicVoiceKeyBox.SelectedIndex >= 0)
+        {
+            _settings.MechanicVoiceKey = MechanicVoice.Keys[MechanicVoiceKeyBox.SelectedIndex].Name;
+        }
+        _settings.HiddenShortcuts = ShortcutBoxes().Where(s => s.Box.IsChecked != true).Select(s => s.Tag).ToList();
         _settings.HideDuringMenus = HideDuringMenusBox.IsChecked ?? true;
         _settings.HideWithoutGame = HideWithoutGameBox.IsChecked ?? true;
         _settings.HideWhenGameNotInFront = HideWhenGameNotInFrontBox.IsChecked ?? false;
@@ -316,6 +334,58 @@ public partial class SettingsWindow : Window
     private void OnOpenFieldBossesClicked(object sender, RoutedEventArgs e) => OpenFieldBosses?.Invoke();
     public Action? OpenGroup { get; set; }
     public Action? OpenRankStats { get; set; }
+
+    public Action? OpenCraft { get; set; }
+
+    public Action? OpenMechanicNotes { get; set; }
+
+    private void OnOpenMechanicNotesClicked(object sender, RoutedEventArgs e) => OpenMechanicNotes?.Invoke();
+
+    private readonly List<DateTime> _versionClicks = new();
+
+    /// <summary>Six clicks on the version within four seconds switch the hidden developer mode on or off (saved at once, the page shows or hides).</summary>
+    private void OnVersionClicked(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        DateTime now = DateTime.UtcNow;
+        _versionClicks.RemoveAll(t => now - t > TimeSpan.FromSeconds(4));
+        _versionClicks.Add(now);
+        if (_versionClicks.Count < 6)
+        {
+            return;
+        }
+
+        _versionClicks.Clear();
+        MeterSettings onDisk = MeterSettings.Load();
+        onDisk.DevMode = !onDisk.DevMode;
+        onDisk.Save();
+        _settings.DevMode = onDisk.DevMode;
+        ShowDevMode(onDisk.DevMode);
+        if (onDisk.DevMode)
+        {
+            NavDev.IsChecked = true;
+        }
+        else if (NavDev.IsChecked == true)
+        {
+            NavGeneral.IsChecked = true;
+        }
+
+        SidebarVersionText.Text = "Aion 2 Forge Meter " + AionDPS.Update.AppVersion.Text + (onDisk.DevMode ? "  · dev" : "");
+        DevModeChanged?.Invoke();
+    }
+
+    /// <summary>Raised when the developer mode was switched (the main window applies the settings again).</summary>
+    public Action? DevModeChanged { get; set; }
+
+    private void ShowDevMode(bool on) => NavDev.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+
+    private void OnOpenCraftClicked(object sender, RoutedEventArgs e) => OpenCraft?.Invoke();
+
+    /// <summary>The shortcut bar's icons and their box (the Tag the main window's icons carry).</summary>
+    private (string Tag, CheckBox Box)[] ShortcutBoxes() =>
+    [
+        ("Pets", ShortcutPetsBox), ("FieldBosses", ShortcutFieldBossesBox), ("Recap", ShortcutRecapBox), ("Group", ShortcutGroupBox),
+        ("RankStats", ShortcutRankStatsBox), ("Craft", ShortcutCraftBox), ("DummyTest", ShortcutDummyTestBox),
+    ];
     private void OnOpenPetsClicked(object sender, RoutedEventArgs e) => NavPets.IsChecked = true; // the pets are a page of this window
     private void OnOpenGroupClicked(object sender, RoutedEventArgs e) => OpenGroup?.Invoke();
     private void OnOpenRankStatsClicked(object sender, RoutedEventArgs e) => OpenRankStats?.Invoke();

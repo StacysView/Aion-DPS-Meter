@@ -103,6 +103,9 @@ public sealed class MeterSettings
     /// <summary>The shortcut bar under the meter's list (Stacy, 2026-11-14): pets, field bosses, the day's recap, the dungeon's deaths, the dummy test. Off by default.</summary>
     public bool ShortcutBar { get; set; }
 
+    /// <summary>The shortcut bar's icons the player switched off (their Tag: Pets, FieldBosses, Recap, Group, RankStats, Craft, DummyTest); all shown by default.</summary>
+    public List<string> HiddenShortcuts { get; set; } = new();
+
     /// <summary>The overlays step aside while a game menu is open (SkeeveTV's idea; Stacy, 2026-11-14: on by default). Only in the control mode that hides the cursor while playing.</summary>
     public bool HideDuringMenus { get; set; } = true;
 
@@ -148,6 +151,15 @@ public sealed class MeterSettings
 
     /// <summary>The "Morts du donjon" table that opens at the death of Eternal Ludra (Stacy, 2026-11-09; Combat/RunDeaths, Ui/RunDeathsWindow).</summary>
     public bool RunDeathsRecap { get; set; } = true;
+
+    /// <summary>The hidden developer mode (Stacy, 2026-12-12): six clicks on « Aion DPS x.y.z » at the bottom left of Settings; it opens the « Développeur » page.</summary>
+    public bool DevMode { get; set; }
+
+    /// <summary>Developer mode: name boss mechanics aloud while a key is held (Ui/MechanicVoice).</summary>
+    public bool MechanicVoice { get; set; } = true;
+
+    /// <summary>The key held to name a mechanic (MechanicVoice.Keys: XButton1 = the mouse's back side button).</summary>
+    public string MechanicVoiceKey { get; set; } = "XButton1";
 
 
     /// <summary>A pet's line in the pet list panel and its card in the Pets window light up in purple for a moment when

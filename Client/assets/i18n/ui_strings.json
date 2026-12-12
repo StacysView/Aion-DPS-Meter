@@ -1,4 +1,23 @@
 {
+  "Dev.Nav": {"en": "Developer", "de": "Entwickler", "fr": "Développeur"},
+  "Dev.Hint": {"en": "Hidden page, for Stacy's own tools. Six clicks on the version at the bottom left switch it off again.", "de": "Versteckte Seite für Stacys eigene Werkzeuge. Sechs Klicks auf die Version unten links schalten sie wieder aus.", "fr": "Page cachée, pour tes outils perso. Six clics sur la version en bas à gauche la cachent à nouveau."},
+  "Dev.Voice": {"en": "Name the mechanics aloud", "de": "Mechaniken laut benennen", "fr": "Nommer les mécaniques à la voix"},
+  "Dev.Voice.Hint": {"en": "In a fight, hold the key below and say the mechanic's name. The meter writes it down (Windows speech recognition, offline) and ties it to the boss attack of that moment.", "de": "Halte im Kampf die Taste unten und sag den Namen der Mechanik. Der Meter schreibt ihn auf (Windows-Spracherkennung, offline) und verknüpft ihn mit dem Bossangriff dieses Moments.", "fr": "En combat, garde la touche ci-dessous enfoncée et dis le nom de la mécanique. Le meter l'écrit (reconnaissance vocale de Windows, sans internet) et le relie à l'attaque du boss de ce moment-là."},
+  "Dev.Voice.Key": {"en": "Key to hold", "de": "Taste zum Halten", "fr": "Touche à garder enfoncée"},
+  "Dev.Voice.Key.Hint": {"en": "It still reaches the game: pick one the game does not use.", "de": "Sie kommt trotzdem im Spiel an: nimm eine, die das Spiel nicht nutzt.", "fr": "Le jeu la reçoit quand même : choisis-en une qui ne sert à rien en jeu."},
+  "Dev.Voice.Listening": {"en": "Listening…", "de": "Ich höre zu…", "fr": "J'écoute…"},
+  "Dev.Voice.NothingHeard": {"en": "Nothing heard", "de": "Nichts gehört", "fr": "Rien entendu"},
+  "Dev.Voice.NoMic": {"en": "Microphone unavailable:", "de": "Mikrofon nicht verfügbar:", "fr": "Micro indisponible :"},
+  "Dev.Voice.NoCast": {"en": "no boss attack at that moment", "de": "kein Bossangriff in diesem Moment", "fr": "aucune attaque de boss à ce moment"},
+  "Dev.Notes.Title": {"en": "Named mechanics", "de": "Benannte Mechaniken", "fr": "Mécaniques nommées"},
+  "Dev.Notes.Row": {"en": "Everything you named, with the boss attack of that moment. Correct a misheard word there.", "de": "Alles, was du benannt hast, mit dem Bossangriff dieses Moments. Korrigiere dort ein falsch gehörtes Wort.", "fr": "Tout ce que tu as nommé, avec l'attaque du boss de ce moment-là. Corrige là un mot mal compris."},
+  "Dev.Notes.Hint": {"en": "Click a name to correct it, ▶ to hear your words again. The boss attack is the one under way when you pressed the key (hover it for the attacks of the 15 s before).", "de": "Klicke auf einen Namen, um ihn zu korrigieren, ▶ um deine Worte erneut zu hören. Der Bossangriff ist der, der beim Drücken lief (darüberfahren für die Angriffe der 15 s davor).", "fr": "Clique sur un nom pour le corriger, ▶ pour réentendre ce que tu as dit. L'attaque du boss est celle en cours quand tu as appuyé (passe la souris dessus pour voir celles des 15 s d'avant)."},
+  "Dev.Notes.Folder": {"en": "Open the folder", "de": "Ordner öffnen", "fr": "Ouvrir le dossier"},
+  "Dev.Notes.Empty": {"en": "Nothing named yet. In a fight, hold the key and say the mechanic's name.", "de": "Noch nichts benannt. Halte im Kampf die Taste und sag den Namen der Mechanik.", "fr": "Rien de nommé pour l'instant. En combat, garde la touche enfoncée et dis le nom de la mécanique."},
+  "Dev.Notes.Recent": {"en": "Boss attacks of the 15 s before:", "de": "Bossangriffe der 15 s davor:", "fr": "Attaques du boss des 15 s d'avant :"},
+  "Dev.Notes.Play": {"en": "Hear it again", "de": "Erneut anhören", "fr": "Réécouter"},
+  "Dev.Notes.Delete": {"en": "Delete", "de": "Löschen", "fr": "Supprimer"},
+  "Settings.OpenCraft.Hint": {"en": "Tick the recipes you want to make: the meter tells you what is missing, counting your bag and storages.", "de": "Wähle die Rezepte, die du herstellen willst: der Meter sagt dir, was fehlt (Tasche und Lager gezählt).", "fr": "Choisis les recettes que tu veux faire : le meter te dit ce qu'il te manque, en comptant ton sac et tes entrepôts."},
   "Craft.Combo": {"en": "Combo {0} % → {1}", "de": "Kombo {0} % → {1}", "fr": "Combo {0} % → {1}"},
   "Craft.Level": {"en": "lvl {0}", "de": "St. {0}", "fr": "niv. {0}"},
   "Craft.ForCraft": {"en": "↳ to make {0} × {1}:", "de": "↳ für {0} × {1}:", "fr": "↳ pour fabriquer {0} × {1} :"},
@@ -2486,9 +2505,9 @@
     "fr": "Barre de raccourcis"
   },
   "Settings.ShortcutBar.Hint": {
-    "en": "Small buttons under the meter's list: Pets, Field bosses, Weekly recap, Dummy test.",
-    "de": "Kleine Schaltflächen unter der Liste: Haustiere, Feldbosse, Wochenübersicht, Puppentest.",
-    "fr": "Des petits boutons sous la liste du meter : Familiers, Boss de terrain, Récap de la semaine, Test sur mannequin."
+    "en": "Small buttons under the meter's list, the same windows as the ☰ menu. Untick the ones you do not want.",
+    "de": "Kleine Schaltflächen unter der Liste, dieselben Fenster wie im ☰-Menü. Entferne den Haken bei denen, die du nicht willst.",
+    "fr": "Des petits boutons sous la liste du meter, les mêmes fenêtres que le menu ☰. Décoche ceux que tu ne veux pas."
   },
   "Settings.TargetPower": {
     "en": "Target's combat power",
@@ -5109,7 +5128,7 @@
     "fr": "en dessous de toi"
   },
   "Settings.MenuTip.Title": {"en": "Also in the ☰ menu of the overlay", "de": "Auch im Menü ☰ des Overlays", "fr": "Aussi dans le menu ☰ de l'overlay"},
-  "Settings.MenuTip.Hint": {"en": "The ☰ button at the top of the overlay opens the pets, the field bosses, the weekly recap, your group on the site, the ranking stats and the dummy test. The same buttons are just below.", "de": "Der Knopf ☰ oben im Overlay öffnet die Begleiter, die Feldbosse, die Wochenübersicht, deine Gruppe auf der Website, die Ranglisten-Statistik und den Puppentest. Dieselben Knöpfe findest du gleich darunter.", "fr": "Le bouton ☰ en haut de l'overlay ouvre les familiers, les boss de terrain, le récap de la semaine, ton groupe sur le site, les stats de classement et le test sur mannequin. Les mêmes boutons sont juste en dessous."},
+  "Settings.MenuTip.Hint": {"en": "The ☰ button at the top of the overlay opens the pets, the field bosses, the weekly recap, your group on the site, the ranking stats, the crafting calculator and the dummy test. The same buttons are just below.", "de": "Der Knopf ☰ oben im Overlay öffnet die Begleiter, die Feldbosse, die Wochenübersicht, deine Gruppe auf der Website, die Ranglisten-Statistik, den Handwerksrechner und den Puppentest. Dieselben Knöpfe findest du gleich darunter.", "fr": "Le bouton ☰ en haut de l'overlay ouvre les familiers, les boss de terrain, le récap de la semaine, ton groupe sur le site, les stats de classement, le calculateur d'artisanat et le test sur mannequin. Les mêmes boutons sont juste en dessous."},
   "Settings.Cube.Sound.Hint": {
     "en": "Once, as soon as the game announces a cube nearby (the season's sound with the Winter and Christmas themes).",
     "de": "Einmal, sobald das Spiel einen Würfel in der Nähe meldet (mit den Themen Winter und Weihnachten der Ton der Saison).",

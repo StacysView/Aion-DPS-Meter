@@ -189,6 +189,24 @@ public partial class MainWindow : Window
     private RankPanel? _rankPanel;
     private RankStatsWindow? _rankStatsWindow;
     private CraftWindow? _craftWindow;
+    private MechanicVoice? _mechanicVoice;
+    private MechanicNotesWindow? _mechanicNotesWindow;
+
+    /// <summary>A marker in the capture being recorded (a mechanic named aloud); nothing when none runs.</summary>
+    public void WriteCaptureMarker(DateTime at, string text) => (_source as Aion2PacketCombatSource)?.WriteMarker(at, text);
+
+    private void OpenMechanicNotes()
+    {
+        if (_mechanicNotesWindow is not null)
+        {
+            _mechanicNotesWindow.Activate();
+            return;
+        }
+
+        _mechanicNotesWindow = new MechanicNotesWindow { Owner = this, Topmost = Topmost };
+        _mechanicNotesWindow.Closed += (_, _) => _mechanicNotesWindow = null;
+        _mechanicNotesWindow.Show();
+    }
     private CraftPanel? _craftPanel;
     private string _timerPlace = "Overlay";
     private MenuWatcher? _menuWatcher;
@@ -278,7 +296,7 @@ public partial class MainWindow : Window
         // AionDPS.csproj's <Version> is the only place it is written. Needed because builds are
         // handed around the group by hand -- a screenshot or a Chat.log recorded by someone else is
         // otherwise impossible to pin to a build, which already cost a round of guesswork once.
-        Title = AppVersion.Text.Length > 0 ? $"Aion DPS {AppVersion.Text}" : "Aion DPS";
+        Title = AppVersion.Text.Length > 0 ? $"Aion 2 Forge Meter {AppVersion.Text}" : "Aion 2 Forge Meter";
 
         PlayersGrid.ItemsSource = _rows;
         OverlayContent.ItemsSource = _rows;
@@ -406,6 +424,10 @@ public partial class MainWindow : Window
         _shugoReminder = settings.ShugoReminder;
         ApplyFieldBossSettings(settings);
         _runDeathsRecap = settings.RunDeathsRecap;
+        if (!Headless)
+        {
+            (_mechanicVoice ??= new MechanicVoice(() => _source?.Entities as Aion2EntityDirectory)).Apply(settings);
+        }
         _cubeSound = settings.CubeSound;
         _cubeRadar = settings.CubeRadar;
         _cubeSoundKind = settings.CubeSoundKind;
@@ -422,6 +444,10 @@ public partial class MainWindow : Window
         _detailParts = (settings.DetailHeal ? PlayerRow.DetailHeal : 0) | (settings.DetailTaken ? PlayerRow.DetailTaken : 0) | (settings.DetailDeaths ? PlayerRow.DetailDeaths : 0);
         _detailedRows = settings.DetailedRows;
         ShortcutBar.Visibility = settings.ShortcutBar ? Visibility.Visible : Visibility.Collapsed;
+        foreach (FrameworkElement icon in ShortcutBar.Children.OfType<FrameworkElement>())
+        {
+            icon.Visibility = icon.Tag is string tag && settings.HiddenShortcuts.Contains(tag) ? Visibility.Collapsed : Visibility.Visible;
+        }
         _themeName = settings.Theme;
         _cubeAlwaysOn = settings.CubeAlwaysOn;
         SyncSideWindows(settings);
@@ -1870,6 +1896,9 @@ public partial class MainWindow : Window
             case "Recap": OnRecapClicked(sender, e); break;
             case "RunDeaths": OnRunDeathsClicked(sender, e); break;
             case "DummyTest": OnDummyTestClicked(sender, e); break;
+            case "Group": OpenGroupOnForge(); break;
+            case "RankStats": OnRankStatsClicked(sender, e); break;
+            case "Craft": OnCraftClicked(sender, e); break;
         }
     }
 
@@ -2235,6 +2264,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _mechanicVoice?.Dispose();
+        _mechanicVoice = null;
         _pollTimer.Stop();
         _updateTimer.Stop();
         _eventsTimer.Stop();
@@ -4474,7 +4505,7 @@ public partial class MainWindow : Window
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
             InitialDirectory = SessionFile.DefaultDirectory,
-            Filter = $"Aion DPS session (*{SessionFile.Extension})|*{SessionFile.Extension}",
+            Filter = $"Aion 2 Forge Meter session (*{SessionFile.Extension})|*{SessionFile.Extension}",
         };
         if (dialog.ShowDialog(this) != true)
         {
@@ -4513,7 +4544,7 @@ public partial class MainWindow : Window
         {
             InitialDirectory = SessionFile.DefaultDirectory,
             FileName = $"Session {DateTime.Now:yyyy-MM-dd HH-mm-ss}{SessionFile.Extension}",
-            Filter = $"Aion DPS session (*{SessionFile.Extension})|*{SessionFile.Extension}",
+            Filter = $"Aion 2 Forge Meter session (*{SessionFile.Extension})|*{SessionFile.Extension}",
             DefaultExt = SessionFile.Extension,
         };
         if (dialog.ShowDialog(this) != true)
@@ -4608,7 +4639,7 @@ public partial class MainWindow : Window
         AppMenu.IsSubmenuOpen = false;
         _trayIcon ??= new TrayIcon(this,
             Path.Combine(AppContext.BaseDirectory, "assets", "app", "aiondps.ico"),
-            "Aion DPS Meter",
+            "Aion 2 Forge Meter",
             LocalizationManager.Instance["Main.Tray.Show"],
             LocalizationManager.Instance["Main.MenuApp.Close"]);
         _trayIcon.MinimizeToTray();
@@ -5946,6 +5977,9 @@ public partial class MainWindow : Window
         _settingsWindow.OpenFieldBosses = () => OnFieldBossesClicked(this, new RoutedEventArgs());
         _settingsWindow.OpenGroup = OpenGroupOnForge;
         _settingsWindow.OpenRankStats = () => OnRankStatsClicked(this, new RoutedEventArgs());
+        _settingsWindow.OpenCraft = () => OnCraftClicked(this, new RoutedEventArgs());
+        _settingsWindow.OpenMechanicNotes = OpenMechanicNotes;
+        _settingsWindow.DevModeChanged = () => _mechanicVoice?.Apply(MeterSettings.Load());
         _settingsWindow.CurrentDiagnostic = () => _diagnosticFile;
         _settingsWindow.BeforeUpdateRestart = PrepareForUpdateRestart;
         _settingsWindow.ArrangeScreen = () => Dispatcher.BeginInvoke(ArrangeScreen, System.Windows.Threading.DispatcherPriority.Background);
