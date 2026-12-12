@@ -46,13 +46,45 @@ public static class BossCastBarData
             string target = atYou ? loc["Combat.You"]
                 : cast.Target <= 0 || cast.Target == cast.Actor ? loc["Combat.AllAround"]
                 : NameOf(dir, cast.Target, language) ?? LocalizationManager.Instance["Combat.SomePlayer"];
-            var row = new CastRowData(SkillText(cast.SkillId, out bool generic), NameOf(dir, cast.Actor, language) ?? LocalizationManager.Instance["Combat.Sample.Boss"], target, atYou,
+            string skill = SkillText(cast.SkillId, out bool generic);
+            if (cast.SkillId == LudraBingo)
+            {
+                // Bingo (16 s): "safe to get out" once only 3 s are left (Stacy, 2026-12-13); after it, the boss goes north for phase 2
+                if (cast.DurationMs - (now - cast.Start).TotalMilliseconds <= 3000)
+                {
+                    skill = loc["Combat.Mechanic.LudraSafe"];
+                }
+
+                _ludraBingoEnd = cast.End;
+                _ludraBoss = cast.Actor;
+            }
+            else if (cast.Actor == _ludraBoss && cast.SkillId / 10 is >= 180328 and <= 180339)
+            {
+                _ludraBingoEnd = DateTime.MinValue; // phase 2 has begun: no more "boss goes north"
+            }
+
+            var row = new CastRowData(skill, NameOf(dir, cast.Actor, language) ?? LocalizationManager.Instance["Combat.Sample.Boss"], target, atYou,
                 (now - cast.Start).TotalMilliseconds, cast.DurationMs, generic);
             scored.Add(((atYou ? 200 : 0) + (dir.BossNpcIdOf(cast.Actor) is not null ? 40 : 0), cast.End, row));
         }
 
+        // Between the Bingo and the first skill of phase 2 (about 30 s of pause), Ludra goes north: said on a row of its own (Stacy, 2026-12-13)
+        if (_ludraBingoEnd > DateTime.MinValue && now > _ludraBingoEnd + Grace && now < _ludraBingoEnd + NorthFor)
+        {
+            var north = new CastRowData(loc["Combat.Mechanic.LudraNorth"], NameOf(dir, _ludraBoss, language) ?? loc["Combat.Sample.Boss"], loc["Combat.AllAround"], false,
+                (now - _ludraBingoEnd).TotalMilliseconds, (int)NorthFor.TotalMilliseconds, false);
+            scored.Add((300, _ludraBingoEnd + NorthFor, north));
+        }
+
         return scored.OrderByDescending(s => s.Score).ThenBy(s => s.End).Take(MaxRows).OrderBy(s => s.End).Select(s => s.Row).ToList();
     }
+
+    // Ludra de perpétuité's phase change at 55-59 %: Fulguration violette (1803010, 1.7 s) then the Bingo itself (1803011, 16 s), then about
+    // 35 s of pause in which the boss goes north, then phase 2, opened by Zikel (skills 180328x to 180339x; captures of 2026-11-17 and 2026-11-20).
+    private const int LudraBingo = 1803011;
+    private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
+    private static DateTime _ludraBingoEnd = DateTime.MinValue;
+    private static int _ludraBoss;
 
     /// <summary>A boss of the catalog (under the NPC id the entity has now: ids are handed out again), or a monster of
     /// <see cref="EliteHitPoints"/> or more.</summary>
@@ -98,6 +130,12 @@ public static class BossCastBarData
         1805730 => "Combat.Mechanic.RaidNoLook",
         1805700 => "Combat.Mechanic.RaidChains",
         1803776 => "Combat.Mechanic.RaidBomb",
+        // Ludra de perpétuité, named aloud by Stacy (mechanic notes of 2026-12-13): the marked area, the attack to the front, the phase change, phase 2's line
+        // (by exact id: 1803012, 2.75 s, comes again and again inside the Bingo, 1803396 sixteen times after Zikel - captures of 2026-11-20)
+        1803250 => "Combat.Mechanic.LudraDodge",
+        1803120 => "Combat.Mechanic.LudraGetOut",
+        1803010 or LudraBingo => "Combat.Mechanic.LudraBingo",
+        1803390 => "Combat.Mechanic.LudraZikel",
         _ => (skillId / 10) switch
         {
             180183 => "Combat.Mechanic.KetuScythes",

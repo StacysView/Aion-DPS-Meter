@@ -709,6 +709,47 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "cast-shot")
+        {
+            // The boss cast bar with Ludra's named mechanics, one picture per moment, never shown: cast-shot <file.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            var loc = Ui.LocalizationManager.Instance;
+            string boss = "Ludra de perpétuité", all = loc["Combat.AllAround"];
+            var moments = new (string Title, Ui.CastRowData[] Rows)[]
+            {
+                ("1", [new(Ui.BossCastBarData.SkillText(1803250, out _), boss, all, false, 600, 1500, false)]),
+                ("2", [new(Ui.BossCastBarData.SkillText(1803120, out _), boss, all, false, 1200, 2330, false)]),
+                ("3", [new(Ui.BossCastBarData.SkillText(1803011, out _), boss, all, false, 6000, 16000, false)]),
+                ("4", [new(loc["Combat.Mechanic.LudraSafe"], boss, all, false, 13500, 16000, false)]),
+                ("5", [new(loc["Combat.Mechanic.LudraNorth"], boss, all, false, 12000, 40000, false)]),
+                ("6", [new(Ui.BossCastBarData.SkillText(1803390, out _), boss, all, false, 1500, 3000, false)]),
+            };
+            var stack = new System.Windows.Controls.StackPanel { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x2F, 0x36)) };
+            foreach (var (_, rows) in moments)
+            {
+                var view = new Ui.BossCastView { Width = 340, Margin = new System.Windows.Thickness(10, 6, 10, 6) };
+                view.Show(rows);
+                stack.Children.Add(view);
+            }
+
+            stack.Measure(new System.Windows.Size(360, double.PositiveInfinity));
+            stack.Arrange(new System.Windows.Rect(stack.DesiredSize));
+            stack.UpdateLayout();
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(stack.ActualWidth * 2), (int)Math.Ceiling(stack.ActualHeight * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(stack);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+            using (var file = File.Create(args[1]))
+            {
+                encoder.Save(file);
+            }
+
+            Console.WriteLine("cast-shot: written");
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "boss-shot")
         {
             // The field boss window with an invented "my order" list, drawn into a picture (off screen): boss-shot <file.png>

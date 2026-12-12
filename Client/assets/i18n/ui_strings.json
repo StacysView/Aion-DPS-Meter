@@ -4471,6 +4471,36 @@
     "de": "Nach jedem Bosskampf: dein eigener Schaden pro Fertigkeit, Krits, perfekte, doppelte und parierte Treffer und dein Anteil an der Gruppe. Nie die Zahlen der anderen oder der Chat. aion2-forge.stacysview.workers.dev",
     "fr": "Après chaque combat de boss : tes propres dégâts par compétence, critiques, coups parfaits, doubles et parés, et ta part du groupe. Jamais les chiffres des autres ni le chat. aion2-forge.stacysview.workers.dev"
   },
+  "Combat.Mechanic.LudraDodge": {
+    "en": "Perfect dodge",
+    "de": "Perfekt ausweichen",
+    "fr": "Esquive parfaite"
+  },
+  "Combat.Mechanic.LudraGetOut": {
+    "en": "Get out",
+    "de": "Raus aus der Zone",
+    "fr": "Sortir de la zone"
+  },
+  "Combat.Mechanic.LudraBingo": {
+    "en": "Bingo",
+    "de": "Bingo",
+    "fr": "Bingo"
+  },
+  "Combat.Mechanic.LudraSafe": {
+    "en": "Safe to get out",
+    "de": "Sicher raus",
+    "fr": "OK pour sortir"
+  },
+  "Combat.Mechanic.LudraNorth": {
+    "en": "Boss goes north",
+    "de": "Boss nach Norden",
+    "fr": "Boss au nord"
+  },
+  "Combat.Mechanic.LudraZikel": {
+    "en": "Zikel",
+    "de": "Zikel",
+    "fr": "Zikel"
+  },
   "Combat.Mechanic.RaidFirst": {
     "en": "Wave",
     "de": "Welle",
