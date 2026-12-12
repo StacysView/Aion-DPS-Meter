@@ -58,6 +58,9 @@ public sealed class FightStore : IDisposable
         // Added after the first release: a fights.db written before has no such column.
         EnsureColumn("fights", "skill_levels", "TEXT");
         EnsureColumn("fights", "extras", "TEXT");
+        // The boss of the fight was killed ("Cleared" in the list) and who pulled it (Stacy, 2026-12-13).
+        EnsureColumn("fights", "cleared", "INTEGER");
+        EnsureColumn("fights", "puller", "TEXT");
         Execute("PRAGMA foreign_keys=ON;");
     }
 
@@ -81,8 +84,8 @@ public sealed class FightStore : IDisposable
         {
             cmd.Transaction = tx;
             cmd.CommandText = """
-                INSERT INTO fights (game, server_name, started_at, ended_at, target_name, kind, total_damage, participant_count, self_name, events_gz, skill_levels, extras)
-                VALUES ($game, $server, $started, $ended, $target, $kind, $total, $count, $self, $events, $levels, $extras);
+                INSERT INTO fights (game, server_name, started_at, ended_at, target_name, kind, total_damage, participant_count, self_name, events_gz, skill_levels, extras, cleared, puller)
+                VALUES ($game, $server, $started, $ended, $target, $kind, $total, $count, $self, $events, $levels, $extras, $cleared, $puller);
                 SELECT last_insert_rowid();
                 """;
             FightSummary s = detail.Summary;
@@ -98,6 +101,8 @@ public sealed class FightStore : IDisposable
             cmd.Parameters.AddWithValue("$events", EventBlob.Pack(detail.Events, detail.Names));
             cmd.Parameters.AddWithValue("$levels", PackSkillLevels(detail.SkillLevels));
             cmd.Parameters.AddWithValue("$extras", detail.Extras is null ? DBNull.Value : JsonSerializer.Serialize(detail.Extras));
+            cmd.Parameters.AddWithValue("$cleared", s.Cleared ? 1 : 0);
+            cmd.Parameters.AddWithValue("$puller", (object?)s.Puller ?? DBNull.Value);
             long id = (long)cmd.ExecuteScalar()!;
 
             foreach (FightParticipant p in detail.Participants)
@@ -133,12 +138,12 @@ public sealed class FightStore : IDisposable
         using SqliteCommand cmd = _connection.CreateCommand();
         if (string.IsNullOrWhiteSpace(search))
         {
-            cmd.CommandText = "SELECT id, game, server_name, started_at, ended_at, target_name, kind, total_damage, participant_count, self_name FROM fights ORDER BY started_at DESC LIMIT $limit;";
+            cmd.CommandText = "SELECT id, game, server_name, started_at, ended_at, target_name, kind, total_damage, participant_count, self_name, cleared, puller FROM fights ORDER BY started_at DESC LIMIT $limit;";
         }
         else
         {
             cmd.CommandText = """
-                SELECT id, game, server_name, started_at, ended_at, target_name, kind, total_damage, participant_count, self_name
+                SELECT id, game, server_name, started_at, ended_at, target_name, kind, total_damage, participant_count, self_name, cleared, puller
                 FROM fights
                 WHERE target_name LIKE $pattern
                    OR id IN (SELECT fight_id FROM participants WHERE name LIKE $pattern)
@@ -165,7 +170,7 @@ public sealed class FightStore : IDisposable
         string? levelsJson, extrasJson;
         using (SqliteCommand cmd = _connection.CreateCommand())
         {
-            cmd.CommandText = "SELECT id, game, server_name, started_at, ended_at, target_name, kind, total_damage, participant_count, self_name, events_gz, skill_levels, extras FROM fights WHERE id = $id;";
+            cmd.CommandText = "SELECT id, game, server_name, started_at, ended_at, target_name, kind, total_damage, participant_count, self_name, events_gz, skill_levels, extras, cleared, puller FROM fights WHERE id = $id;";
             cmd.Parameters.AddWithValue("$id", id);
             using SqliteDataReader reader = cmd.ExecuteReader();
             if (!reader.Read())
@@ -230,7 +235,22 @@ public sealed class FightStore : IDisposable
         reader.GetString(6),
         reader.GetInt64(7),
         (int)reader.GetInt64(8),
-        reader.IsDBNull(9) ? null : reader.GetString(9));
+        reader.IsDBNull(9) ? null : reader.GetString(9),
+        Column(reader, "cleared") is int c && !reader.IsDBNull(c) && reader.GetInt64(c) != 0,
+        Column(reader, "puller") is int p && !reader.IsDBNull(p) ? reader.GetString(p) : null);
+
+    private static int? Column(SqliteDataReader reader, string name)
+    {
+        for (int i = 0; i < reader.FieldCount; i++)
+        {
+            if (reader.GetName(i) == name)
+            {
+                return i;
+            }
+        }
+
+        return null;
+    }
 
     private static object PackSkillLevels(IReadOnlyList<SkillLevel>? levels) =>
         levels is { Count: > 0 } ? JsonSerializer.Serialize(levels) : DBNull.Value;

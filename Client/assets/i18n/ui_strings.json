@@ -2799,6 +2799,21 @@
     "de": "Kristall",
     "fr": "Cristal"
   },
+  "Main.Overlay.Puller": {
+    "en": "Pull: {0}",
+    "de": "Pull: {0}",
+    "fr": "Pull : {0}"
+  },
+  "History.Cleared": {
+    "en": "Cleared",
+    "de": "Besiegt",
+    "fr": "Cleared"
+  },
+  "History.PulledBy": {
+    "en": "pulled by {0}",
+    "de": "gepullt von {0}",
+    "fr": "pull : {0}"
+  },
   "Main.Overlay.CubeNear": {
     "en": "Hidden Cube {0} m",
     "de": "Würfel {0} m",

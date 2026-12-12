@@ -141,7 +141,12 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel>
-                                <TextBlock Text="{Binding Target}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Visibility="{Binding ClearedShown}" Background="#2E3FBF7F" CornerRadius="4" Padding="6,0" Margin="6,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding ClearedText, StringFormat=✔ {0}}" FontSize="{DynamicResource Fs.10}" FontWeight="SemiBold" Foreground="#7FE0A8"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Target}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
                                 <DockPanel Margin="0,3,0,0">
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Damage}" FontSize="{DynamicResource Fs.11.5}" Foreground="{DynamicResource Brush.Muted}"/>
                                     <TextBlock Text="{Binding When}" FontSize="{DynamicResource Fs.11.5}" Foreground="{DynamicResource Brush.Muted}"/>

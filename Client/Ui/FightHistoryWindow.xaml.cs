@@ -28,7 +28,13 @@ public partial class FightHistoryWindow : Window
     }
 
     /// <summary>A fight in the list: its target, when and how long, the group's damage.</summary>
-    private sealed record FightItem(FightSummary Summary, string Target, string When, string Damage);
+    private sealed record FightItem(FightSummary Summary, string Target, string When, string Damage)
+    {
+        /// <summary>The boss was killed: a "Cleared" tag beside the name (Stacy, 2026-12-13).</summary>
+        public Visibility ClearedShown => Summary.Cleared ? Visibility.Visible : Visibility.Collapsed;
+
+        public string ClearedText => LocalizationManager.Instance["History.Cleared"];
+    }
 
     /// <summary>One player's line: rank by damage, the bar against the best, the numbers.</summary>
     private sealed record ParticipantRow(int Rank, string Name, string ClassName, string ClassLabel, bool IsSelf,
@@ -97,6 +103,22 @@ public partial class FightHistoryWindow : Window
         DateTime at = summary.StartedAt;
         FightSubText.Text = string.Format(loc["History.Summary"], at.ToString("dddd d MMMM") + " " + at.ToString("t"), summary.DurationDisplay,
             fight.Participants.Count, PlayerRow.Compact(fight.Participants.Sum(p => p.Damage)));
+        // On a line of its own: the summary already fills the width beside the compare button.
+        var extra = new List<string>();
+        if (summary.Cleared)
+        {
+            extra.Add("✔ " + loc["History.Cleared"]);
+        }
+
+        if (summary.Puller is { Length: > 0 } puller)
+        {
+            extra.Add(string.Format(loc["History.PulledBy"], puller));
+        }
+
+        if (extra.Count > 0)
+        {
+            FightSubText.Text += "\n" + string.Join("  ·  ", extra);
+        }
 
         long total = fight.Participants.Sum(p => p.Damage);
         long best = fight.Participants.Count > 0 ? fight.Participants.Max(p => p.Damage) : 0;

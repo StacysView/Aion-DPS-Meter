@@ -13,7 +13,9 @@ public sealed record FightSummary(
     string Kind,
     long TotalDamage,
     int ParticipantCount,
-    string? SelfName)
+    string? SelfName,
+    bool Cleared = false,
+    string? Puller = null)
 {
     public TimeSpan Duration => EndedAt - StartedAt;
 

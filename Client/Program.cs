@@ -162,6 +162,48 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "history-shot")
+        {
+            // The fight history drawn into a picture from three made-up fights in a throwaway database, never shown on screen: history-shot <file.png>
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, null, null);
+            string dbPath = Path.Combine(Path.GetTempPath(), $"history-shot-{Guid.NewGuid():N}.db");
+            var store = new History.FightStore(dbPath);
+            DateTime t0 = DateTime.Now.AddHours(-1);
+            void Add(string target, int minutes, long total, bool cleared, string? puller) => store.Insert(new History.FightDetail(
+                new History.FightSummary(0, "aion2", null, t0.AddMinutes(minutes), t0.AddMinutes(minutes + 9), target, "overlay", total, 2, "Boulenbouche", cleared, puller),
+                new[] { new History.FightParticipant("Boulenbouche", "Spiritmaster", "", true, false, total / 2, 52_000, 0, 0), new History.FightParticipant("Azaëde", "Chanter", "", false, false, total / 2, 50_000, 0, 0) },
+                Array.Empty<Combat.DamageEvent>(), new Dictionary<int, string>()));
+            Add("Black Blood Blatt", 0, 512_000_000, true, "Azaëde");
+            Add("Terminator Bargott", 15, 380_000_000, false, "Kayzia");
+            Add("Terminator Bargott", 30, 498_000_000, true, "Kayzia");
+            var window = new Ui.FightHistoryWindow(store) { WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = 1000, Height = 420 };
+            window.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var content = (System.Windows.FrameworkElement)window.Content;
+                content.UpdateLayout();
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(content);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine("history-shot: written");
+                window.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "settings-shot")
         {
             // The settings window drawn into a picture (never shown on screen): settings-shot <page: Pets|Overlay|General|Pvp|...> <file.png>

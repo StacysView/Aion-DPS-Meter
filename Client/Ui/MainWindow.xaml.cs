@@ -1595,7 +1595,11 @@ public partial class MainWindow : Window
 
                 if (directory is not null)
                 {
-                    fight = fight with { Extras = BuildFightExtras(fight, directory) };
+                    fight = fight with
+                    {
+                        Extras = BuildFightExtras(fight, directory),
+                        Summary = fight.Summary with { Cleared = BossKilledIn(toFile, directory), Puller = PullerOf(toFile, directory) },
+                    };
                 }
 
                 RecentFights.Save(_fightStore, fight);
@@ -2103,6 +2107,67 @@ public partial class MainWindow : Window
         return new RunDeathsData(bosses,
             RunDeaths.Build(bosses, present, DeathsIn, Was, ResolveDisplayName, _runZone),
             ResolveDisplayName, ResolveClassName);
+    }
+
+    // Who pulled the boss of the fight on screen, shown first on the overlay's bottom line (Stacy, 2026-12-13); the events already looked at.
+    private string? _puller;
+    private int _pullScanned;
+
+    /// <summary>The first hit anyone struck a boss in these events (a summon's goes to its owner): who pulled it. Null with no boss hit.</summary>
+    private string? PullerOf(IReadOnlyList<DamageEvent> events, Aion2.Aion2EntityDirectory directory, int from = 0)
+    {
+        DamageEvent? first = null;
+        for (int i = from; i < events.Count; i++)
+        {
+            DamageEvent ev = events[i];
+            if (!ev.IsHeal && ev.SourceObjectId != ev.TargetObjectId && directory.BossNpcIdOf(ev.TargetObjectId) is not null
+                && !directory.IsKnownPlayer(ev.TargetObjectId) && (first is null || ev.Timestamp < first.Value.Timestamp))
+            {
+                first = ev;
+            }
+        }
+
+        if (first is null)
+        {
+            return null;
+        }
+
+        int who = directory.SummonOwnerOf(first.Value.SourceObjectId) ?? first.Value.SourceObjectId;
+        return ResolveDisplayName(who);
+    }
+
+    /// <summary>Whether a boss struck in these events died ("Cleared" in the history, Stacy 2026-12-13): its hit points read 0 after the fight's start,
+    /// with the checks of the Ludra run (the biggest entity of that NPC, its own hit points falling before, the id not handed to another monster since).</summary>
+    private static bool BossKilledIn(IReadOnlyList<DamageEvent> events, Aion2.Aion2EntityDirectory directory)
+    {
+        if (events.Count == 0)
+        {
+            return false;
+        }
+
+        DateTime from = events.Min(e => e.Timestamp);
+        foreach (int id in events.Where(e => !e.IsHeal).Select(e => e.TargetObjectId).Distinct())
+        {
+            if (directory.IsKnownPlayer(id) || directory.BossNpcIdOf(id) is not int npc || directory.HitPoints.Latest(id) is not { Hp: 0 } death || death.At < from)
+            {
+                continue;
+            }
+
+            long own = directory.HitPoints.HighestSeen(id) ?? 0;
+            long biggest = directory.KnownBosses().Where(b => b.NpcId == npc).Select(b => directory.HitPoints.HighestSeen(b.EntityId) ?? 0).DefaultIfEmpty(0).Max();
+            if (own <= 0 || own < biggest * 0.5 || (directory.NpcIdOf(id) is int nowNpc && nowNpc != npc))
+            {
+                continue;
+            }
+
+            long lastMinutes = directory.HitPoints.SamplesAround(id, death.At.AddMinutes(-2), death.At).Where(x => x.At >= death.At.AddMinutes(-2)).Select(x => x.Hp).DefaultIfEmpty(0).Max();
+            if (lastMinutes >= own * 0.02)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Opens the "Morts du donjon" table (a new snapshot each time; an open one is replaced). No song: the Big Noob song was removed for good (Stacy, 2026-11-17).</summary>
@@ -5101,6 +5166,28 @@ public partial class MainWindow : Window
             }
         }
 
+        // Who pulled the boss of this fight, at the very front (Stacy, 2026-12-13): looked for in the new events only, until found.
+        if (_puller is null && _source?.Entities is Aion2.Aion2EntityDirectory pullIn && _aggregator.Events.Count > _pullScanned)
+        {
+            _puller = PullerOf(_aggregator.Events, pullIn, _pullScanned);
+            _pullScanned = _aggregator.Events.Count;
+        }
+
+        if (_puller is not null)
+        {
+            var pullRun = new System.Windows.Documents.Run(string.Format(loc["Main.Overlay.Puller"], _puller));
+            pullRun.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.Accent");
+            if (OverlayEventsText.Inlines.FirstInline is { } firstLine)
+            {
+                OverlayEventsText.Inlines.InsertBefore(firstLine, pullRun);
+                OverlayEventsText.Inlines.InsertAfter(pullRun, new System.Windows.Documents.Run("  ·  "));
+            }
+            else
+            {
+                OverlayEventsText.Inlines.Add(pullRun);
+            }
+        }
+
         // A Hidden Cube nearby comes first: the footer is cut at the overlay's width, and the cube is what matters now.
         if (_cubeDistance && _cubeMeters is double cubeMeters)
         {
@@ -5657,6 +5744,8 @@ public partial class MainWindow : Window
     {
         // Whatever is still open is over now - file it before it is gone.
         RecordFinishedFights(flushAll: true);
+        _puller = null;
+        _pullScanned = 0;
 
         _aggregator.Clear();
         _filedEvents = 0;
