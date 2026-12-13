@@ -136,6 +136,8 @@ public static class BossCastBarData
     {
         [1803225] = (TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(6.5)),
         [1803140] = (TimeSpan.FromSeconds(4.5), TimeSpan.FromSeconds(7.5)),
+        [1803310] = (TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(4.5)), // phase 2's wave hits as 1803315, 3 to 4.3 s after
+
     };
 
     // Fire spit (1803120, 2.3 s): alone at the start, then pairs 14.8 s apart, the pairs about a minute apart (captures of 2026-11-20)
@@ -195,7 +197,7 @@ public static class BossCastBarData
         1803010 or LudraBingo => "Combat.Mechanic.LudraBingo",
         1803390 => "Combat.Mechanic.LudraZikel",
         1803225 => "Combat.Mechanic.LudraMeteors", // said three times (2026-12-13, 00:41-00:43)
-        1803140 => "Combat.Mechanic.LudraWave",
+        1803140 or 1803310 => "Combat.Mechanic.LudraWave", // 1803310: the wave of phase 2 (« la vague 3 secondes », 2026-12-13)
         1803160 => "Combat.Mechanic.LudraCross", // "croix", three times
         // phase 2 (2026-12-13, 00:49-00:51): the laser twice right to left under 1803290; 1803280 comes in its place in other tries, taken for the other way
         1803290 => "Combat.Mechanic.LudraLaserRightLeft",
