@@ -35,11 +35,31 @@ public static class BossCastBarData
         var loc = LocalizationManager.Instance;
         int local = dir.LocalPlayerId >= 0 ? dir.LocalPlayerId : dir.InferLocalPlayer() ?? -1;
         var scored = new List<(int Score, DateTime End, CastRowData Row)>();
-        foreach (CastNotice cast in dir.Casts.Running(now, Grace))
+        foreach (CastNotice cast in dir.Casts.Running(now, Landing))
         {
-            if (cast.Actor == local || dir.IsKnownPlayer(cast.Actor) || !IsBoss(dir, cast.Actor))
+            // Ludra's Bingo is wound up by another entity than Ludra (2026-11-20: 37413 while Ludra was 33714), not a boss of its own
+            bool bingo = cast.SkillId is LudraBingo or 1803010;
+            if (cast.Actor == local || dir.IsKnownPlayer(cast.Actor) || (!bingo && !IsBoss(dir, cast.Actor)))
             {
                 continue; // a player's windup is no boss attack, an ordinary monster's is not shown
+            }
+
+            if (!bingo && cast.SkillId / 1000 == 1803)
+            {
+                _ludraBoss = cast.Actor;
+            }
+
+            // shown when it lands, not when it is wound up (Stacy, 2026-12-13): from its window's start to its end
+            DateTime shownFrom = cast.Start, shownTo = cast.End + Grace;
+            if (LandsLater.TryGetValue(cast.SkillId, out var window))
+            {
+                shownFrom = cast.Start + window.From;
+                shownTo = cast.Start + window.To;
+            }
+
+            if (now < shownFrom.AddMilliseconds(-500) || now > shownTo)
+            {
+                continue;
             }
 
             bool atYou = local >= 0 && cast.Target == local;
@@ -56,7 +76,6 @@ public static class BossCastBarData
                 }
 
                 _ludraBingoEnd = cast.End;
-                _ludraBoss = cast.Actor;
             }
             else if (cast.SkillId == LudraSpit)
             {
@@ -77,9 +96,14 @@ public static class BossCastBarData
                 _ludraBingoEnd = DateTime.MinValue; // phase 2 has begun: no more "boss goes north"
             }
 
-            var row = new CastRowData(skill, NameOf(dir, cast.Actor, language) ?? LocalizationManager.Instance["Combat.Sample.Boss"], target, atYou,
-                (now - cast.Start).TotalMilliseconds, cast.DurationMs, generic);
-            scored.Add(((atYou ? 200 : 0) + (dir.BossNpcIdOf(cast.Actor) is not null ? 40 : 0), cast.End, row));
+            int caster = bingo && _ludraBoss != 0 ? _ludraBoss : cast.Actor;
+            bool late = shownFrom != cast.Start;
+            var row = new CastRowData(skill, NameOf(dir, caster, language) ?? LocalizationManager.Instance["Combat.Sample.Boss"], target, atYou,
+                Math.Max(0, (now - shownFrom).TotalMilliseconds), late ? (int)(shownTo - shownFrom).TotalMilliseconds : cast.DurationMs, generic);
+            // the Bingo always shows: the short casts repeated inside it (1803012, 21 in 16 s) end sooner and used to push it off the 3 rows
+            // (Stacy, 2026-12-13: « OK pour sortir », je l'ai pas vu)
+            int score = cast.SkillId == LudraBingo ? 300 : (atYou ? 200 : 0) + (dir.BossNpcIdOf(cast.Actor) is not null ? 40 : 0);
+            scored.Add((score, late ? shownTo : cast.End, row));
         }
 
         // Between the Bingo and the first skill of phase 2 (about 30 s of pause), Ludra goes north: said on a row of its own (Stacy, 2026-12-13)
@@ -99,6 +123,20 @@ public static class BossCastBarData
     private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
     private static DateTime _ludraBingoEnd = DateTime.MinValue;
     private static int _ludraBoss;
+
+    /// <summary>A cast is looked at this long after it ended, for the skills of <see cref="LandsLater"/>.</summary>
+    private static readonly TimeSpan Landing = TimeSpan.FromSeconds(8);
+
+    /// <summary>
+    /// Skills whose effect comes well after the windup, shown for that moment instead (Stacy, 2026-12-13: « les météores, c'est annoncé quand il saute
+    /// alors qu'ils apparaissent quand il atterrit », the waves too early as well). From the hits of the captures of 2026-11-20: the meteors (1803225, 1.5 s
+    /// windup) hit 5.6 s after it began; the wave (1803140) hits as 1803155 6.3 to 7.1 s after.
+    /// </summary>
+    private static readonly Dictionary<int, (TimeSpan From, TimeSpan To)> LandsLater = new()
+    {
+        [1803225] = (TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(6.5)),
+        [1803140] = (TimeSpan.FromSeconds(4.5), TimeSpan.FromSeconds(7.5)),
+    };
 
     // Fire spit (1803120, 2.3 s): alone at the start, then pairs 14.8 s apart, the pairs about a minute apart (captures of 2026-11-20)
     private const int LudraSpit = 1803120;

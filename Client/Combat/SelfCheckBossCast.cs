@@ -163,7 +163,25 @@ public static class SelfCheckBossCast
 
         string[] seen = [At(40.5), At(84.6), At(99.5), At(162.7), At(177.5)]; // 2026-11-20 22:10:40 onwards
         bool ok = seen is ["Crachat de feu", "Crachat de feu", "Sortir de la zone", "Crachat de feu", "Sortir de la zone"];
-        return Report($"Ludra's fire spits: {string.Join(", ", seen)}", ok);
+        ok = Report($"Ludra's fire spits: {string.Join(", ", seen)}", ok);
+
+        // the meteors (1803225) and the wave (1803140) show when they land, not at the windup
+        string Shown(int skill, double s, double after)
+        {
+            dir.Casts.NoteWindup(new CastNotice(36741, skill, 0, t0.AddSeconds(s), 1500));
+            var rows = BossCastBarData.Build(dir, t0.AddSeconds(s + after), "fr");
+            return rows.Count == 1 ? rows[0].Skill : "-";
+        }
+
+        string[] land = [Shown(1803225, 300, 1), Shown(1803225, 320, 5), Shown(1803140, 340, 1), Shown(1803140, 360, 6.5), Shown(1803140, 380, 9)];
+        ok &= Report($"meteors and wave at landing: {string.Join(", ", land)}", land is ["-", "Météores", "-", "Draupnir/Vague", "-"]);
+
+        // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » in its last 3 s
+        dir.Casts.NoteWindup(new CastNotice(37413, 1803011, 0, t0.AddSeconds(400), 16000));
+        var bingo = BossCastBarData.Build(dir, t0.AddSeconds(405), "fr");
+        var safe = BossCastBarData.Build(dir, t0.AddSeconds(414), "fr");
+        ok &= Report($"Bingo: \"{Describe(bingo)}\", then \"{Describe(safe)}\"", bingo is [{ Skill: "Bingo" }] && safe is [{ Skill: "OK pour sortir" }]);
+        return ok;
     }
 
     /// <summary>Ketu's mechanics (Ludra capture, 2026-11-10 13:48): 1801940 puts down the two orbs; the adds phase is Abyssal Gaze (1801969, 20 s, once);
