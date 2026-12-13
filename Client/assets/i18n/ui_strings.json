@@ -4507,9 +4507,9 @@
     "fr": "Météores"
   },
   "Combat.Mechanic.LudraWave": {
-    "en": "Wave",
-    "de": "Welle",
-    "fr": "Vague"
+    "en": "Draupnir/Wave",
+    "de": "Draupnir/Welle",
+    "fr": "Draupnir/Vague"
   },
   "Combat.Mechanic.LudraCross": {
     "en": "Cross",
