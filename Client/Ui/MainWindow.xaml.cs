@@ -2436,6 +2436,7 @@ public partial class MainWindow : Window
             .Union(healSourceIds)
             .Where(IsPlayerName)
             .ToList();
+        var dpsGroup = sourceIds.Where(IsInScope).ToHashSet(); // the clock of every player shown, whatever the class filter
 
         // Damage RECEIVED per row (PlayerRow.DamageTaken): everything that hit them inside the
         // shown window - from the selected target only when one is picked, so the figure answers
@@ -2504,11 +2505,12 @@ public partial class MainWindow : Window
             // numbered run's iDPS must come from that same run's own window, the same
             // one-source-of-truth reasoning the PVP branch above already follows (see
             // BuildEncounterUpload's own remarks on the totalDamage/idps bug this once caused).
+            // one clock for the whole group, as on a boss: a dead player's DPS goes down (Stacy, 2026-12-13)
             row.Dps = _pvpOnly
-                ? DpsCalculator.AllDpsWallClock(filtered, sourceId)
+                ? DpsCalculator.AllDpsGroupClock(filtered, sourceId, dpsGroup)
                 : _selectedTargetId is int t
                     ? BossFight.Dps(filtered, t, sourceId)
-                    : DpsCalculator.AllDpsWallClock(_aggregator.Events, sourceId);
+                    : DpsCalculator.AllDpsGroupClock(_aggregator.Events, sourceId, dpsGroup);
             row.DamageTaken = damageTakenById.GetValueOrDefault(sourceId);
             row.HealDone = healDoneById.GetValueOrDefault(sourceId);
             row.ShowDetail = _detailedRows;

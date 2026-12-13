@@ -46,6 +46,35 @@ public static class DpsCalculator
     }
 
     /// <summary>
+    /// "ALL" view, one clock for the whole group (Stacy, 2026-12-13: « quand on meurt, notre DPS ne diminue pas »): the source's damage
+    /// over the time from the group's first hit to the group's last hit. A player who died, or arrived late, has a smaller share of that
+    /// time and so a lower DPS, as in a boss fight (<see cref="BossFight.Dps"/>); <see cref="AllDpsWallClock"/> stopped their clock at
+    /// their own last hit, so a dead player's DPS stayed frozen.
+    /// </summary>
+    public static double? AllDpsGroupClock(IReadOnlyList<DamageEvent> events, int sourceObjectId, IReadOnlyCollection<int> group)
+    {
+        DateTime? first = null, last = null;
+        long damage = 0;
+        foreach (DamageEvent e in events)
+        {
+            if (e.IsHeal || !group.Contains(e.SourceObjectId))
+            {
+                continue;
+            }
+
+            first = first is null || e.Timestamp < first ? e.Timestamp : first;
+            last = last is null || e.Timestamp > last ? e.Timestamp : last;
+            if (e.SourceObjectId == sourceObjectId)
+            {
+                damage += e.Amount;
+            }
+        }
+
+        double seconds = first is DateTime a && last is DateTime b ? (b - a).TotalSeconds : 0;
+        return seconds > 0 && damage > 0 ? damage / seconds : null;
+    }
+
+    /// <summary>
     /// "ALL" view, active-only variant: same total damage, but the denominator only counts
     /// inter-hit gaps up to <paramref name="idleThreshold"/>. Gaps longer than that (walking
     /// between mobs, waiting for a pull) are excluded entirely. Convention: the tail after the

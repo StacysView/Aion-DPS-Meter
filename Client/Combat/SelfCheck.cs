@@ -23,6 +23,7 @@ public static class SelfCheck
         ok &= RunAsciiTableScenario();
         ok &= RunToolbarIconScenario();
         ok &= RunLiveAggregatorScenario();
+        ok &= RunDeadPlayerDpsScenario();
         ok &= RunGameEventTimersScenario();
         ok &= RunRecordingKeptScenario();
         ok &= SelfCheckAion2.Run();
@@ -500,5 +501,27 @@ public static class SelfCheck
 
         return gladiatorEventCountOk && gladiatorTotalOk && zaubererTotalOk
             && zaubererShowsNotAvailable && zaubererDoesNotShowTotalAsRate && gladiatorDpsIsReal;
+    }
+
+    /// <summary>A player who dies halfway through: their DPS goes down with the group's clock (Stacy, 2026-12-13), it no longer freezes at their last hit.</summary>
+    private static bool RunDeadPlayerDpsScenario()
+    {
+        var start = new DateTime(2026, 12, 13, 12, 0, 0);
+        var events = new List<DamageEvent>();
+        for (int s = 0; s <= 60; s++)
+        {
+            events.Add(new DamageEvent(start.AddSeconds(s), 1, 99, 100, IsHeal: false)); // alive the whole minute
+            if (s <= 30)
+            {
+                events.Add(new DamageEvent(start.AddSeconds(s), 2, 99, 100, IsHeal: false)); // dead after 30 s
+            }
+        }
+
+        var group = new HashSet<int> { 1, 2 };
+        double alive = DpsCalculator.AllDpsGroupClock(events, 1, group) ?? 0;
+        double dead = DpsCalculator.AllDpsGroupClock(events, 2, group) ?? 0;
+        bool ok = Math.Abs(alive - 6100 / 60.0) < 0.01 && Math.Abs(dead - 3100 / 60.0) < 0.01;
+        Console.WriteLine($"  -> dead player's DPS goes down: alive {alive:0.0}, dead at 30 s {dead:0.0} (was {DpsCalculator.AllDpsWallClock(events, 2):0.0}): {ok}");
+        return ok;
     }
 }
