@@ -4511,6 +4511,11 @@
     "de": "Feuerspucke",
     "fr": "Crachat de feu"
   },
+  "Combat.Mechanic.LudraColor": {
+    "en": "Color",
+    "de": "Farbe",
+    "fr": "Couleur"
+  },
   "Combat.Mechanic.LudraWave": {
     "en": "Draupnir/Wave",
     "de": "Draupnir/Welle",
