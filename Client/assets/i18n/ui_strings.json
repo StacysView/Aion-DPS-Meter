@@ -4537,9 +4537,9 @@
     "fr": "Orbes"
   },
   "Combat.Mechanic.RaidFirst": {
-    "en": "Wave",
-    "de": "Welle",
-    "fr": "Vague"
+    "en": "Draupnir/Wave",
+    "de": "Draupnir/Welle",
+    "fr": "Draupnir/Vague"
   },
   "Combat.Mechanic.RaidPuddle": {
     "en": "Puddle",
