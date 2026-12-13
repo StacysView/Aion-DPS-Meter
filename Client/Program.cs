@@ -709,6 +709,35 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 0 && args[0] == "voice-test")
+        {
+            // the word list against the voices of this PC: each phrase is spoken into a .wav, then recognized from it (no microphone)
+            using var synth = new System.Speech.Synthesis.SpeechSynthesizer();
+            var voice = synth.GetInstalledVoices().FirstOrDefault(v => v.VoiceInfo.Culture.TwoLetterISOLanguageName == "fr");
+            if (voice is null) { Console.WriteLine("voice-test: no French voice installed"); return; }
+            synth.SelectVoice(voice.VoiceInfo.Name);
+            var info = System.Speech.Recognition.SpeechRecognitionEngine.InstalledRecognizers().First(r => r.Culture.TwoLetterISOLanguageName == "fr");
+            string[] phrases = args.Length > 1 ? args[1..] : ["croix", "laser de droite à gauche", "vague dans trois secondes", "la croix", "zikel", "attaque en pizza", "sortir de la zone", "dans cinq secondes bingo", "orbes", "météores", "crachat de feu", "on va manger des pâtes ce soir"];
+            int good = 0;
+            foreach (string phrase in phrases)
+            {
+                string wav = Path.Combine(Path.GetTempPath(), "voice-test.wav");
+                synth.SetOutputToWaveFile(wav);
+                synth.Speak(phrase);
+                synth.SetOutputToNull();
+                using var engine = new System.Speech.Recognition.SpeechRecognitionEngine(info);
+                engine.LoadGrammar(Ui.MechanicVocabulary.Build(info.Culture));
+                engine.SetInputToWaveFile(wav);
+                var r = engine.Recognize();
+                bool ok = r is not null && Ui.MechanicVocabulary.Clean(r.Text) == phrase && r.Confidence >= 0.5f;
+                good += ok ? 1 : 0;
+                Console.WriteLine($"voice-test: « {phrase} » -> {(r is null ? "(rien)" : $"« {Ui.MechanicVocabulary.Clean(r.Text)} » {r.Confidence:0.00}")}");
+            }
+
+            Console.WriteLine($"voice-test: {good}/{phrases.Length}");
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "cast-shot")
         {
             // The boss cast bar with Ludra's named mechanics, one picture per moment, never shown: cast-shot <file.png>

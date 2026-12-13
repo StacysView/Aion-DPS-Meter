@@ -35,6 +35,9 @@ public sealed class MechanicNote
     /// <summary>The boss windups of the 15 s before the press, oldest first (to tell afterwards which one it really was).</summary>
     public List<int> Recent { get; set; } = new();
 
+    /// <summary>How sure the recognizer was (0 to 1).</summary>
+    public double? Confidence { get; set; }
+
     /// <summary>The words as they were said (a .wav next to the list), to listen again when the recognizer misheard.</summary>
     public string? Audio { get; set; }
 }
@@ -124,9 +127,76 @@ public static class MechanicNotes
 }
 
 /// <summary>
+/// The words the recognizer listens for (Stacy, 2026-12-13: the free dictation of Windows heard « tziganes » for Zikel, « contenir varie » for vague):
+/// a mechanic, then maybe a direction and a delay (« laser de droite à gauche », « croix dans trois secondes »). With so few words to choose from the
+/// recognizer is far surer, and anything else said (talk on voice chat) does not match. A word missing here is simply not heard: add it to <see cref="Mechanics"/>.
+/// </summary>
+public static class MechanicVocabulary
+{
+    public static readonly string[] Mechanics =
+    {
+        "croix", "vague", "vagues", "laser", "pizza", "attaque en pizza", "orbes", "orbe", "boule", "boules", "bingo", "shugo",
+        "sortir", "sortir de la zone", "sortez", "il faut sortir", "ok pour sortir", "safe", "météores", "météore", "météo",
+        "zikel", "crachat", "crachat de feu", "esquive", "esquive parfaite", "boss au nord", "au nord", "nord", "cercle",
+        "embruns", "draupnir", "flaque", "chaînes", "bombe", "grab", "ne pas regarder", "adds", "faux", "stack", "dispersez",
+    };
+
+    public static readonly string[] Prefixes = { "le", "la", "les", "un", "une", "premier", "première", "deuxième", "second", "troisième", "dernier", "attention" };
+
+    public static readonly string[] Directions = { "droite", "gauche", "de droite à gauche", "de gauche à droite", "devant", "derrière", "à droite", "à gauche" };
+
+    public static readonly string[] Numbers = { "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix" };
+
+    /// <summary>The phrase as it is written down: without the article the recognizer often adds on its own (« le croix »), « secondes » in the plural.</summary>
+    public static string Clean(string heard)
+    {
+        var words = heard.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        while (words.Count > 1 && words[0] is "le" or "la" or "les" or "un" or "une")
+        {
+            words.RemoveAt(0);
+        }
+
+        for (int i = 1; i < words.Count; i++)
+        {
+            if (words[i] == "seconde" && words[i - 1] != "une")
+            {
+                words[i] = "secondes";
+            }
+        }
+
+        return string.Join(' ', words);
+    }
+
+    /// <summary>« [le] croix [de droite à gauche] [dans trois secondes] », or the delay first: « dans trois secondes croix ».</summary>
+    public static System.Speech.Recognition.Grammar Build(System.Globalization.CultureInfo culture)
+    {
+        GrammarBuilder Words(IEnumerable<string> words) => new(new Choices(words.ToArray())) { Culture = culture };
+        var delay = new GrammarBuilder("dans") { Culture = culture };
+        delay.Append(Words(Numbers));
+        delay.Append(Words(new[] { "seconde", "secondes" }));
+
+        var mechanicFirst = new GrammarBuilder { Culture = culture };
+        mechanicFirst.Append(Words(Prefixes), 0, 1);
+        mechanicFirst.Append(Words(Mechanics));
+        mechanicFirst.Append(Words(Directions), 0, 1);
+        mechanicFirst.Append(delay, 0, 1);
+
+        var delayFirst = new GrammarBuilder { Culture = culture };
+        delayFirst.Append(delay);
+        delayFirst.Append(Words(Prefixes), 0, 1);
+        delayFirst.Append(Words(Mechanics));
+        delayFirst.Append(Words(Directions), 0, 1);
+
+        var phrase = new GrammarBuilder(new Choices(mechanicFirst, delayFirst)) { Culture = culture };
+        return new System.Speech.Recognition.Grammar(phrase) { Name = "mechanics" };
+    }
+}
+
+/// <summary>
 /// The hidden developer mode's mechanic naming (Stacy, 2026-12-12: « touche + je parle »): while a key is held, the Windows speech recognizer of this PC
 /// (French, offline) writes down what is said; on release the words become a note tied to the boss windup of that moment, saved with their sound so a
-/// misheard word can be heard again and corrected in <see cref="MechanicNotesWindow"/>. The key is read, not taken: it still reaches the game. A small
+/// misheard word can be heard again and corrected in <see cref="MechanicNotesWindow"/>. Since 2026-12-13 it also listens on its own while a boss
+/// is winding up attacks (no key: « si je pouvais ne pas appuyer »), for the words of <see cref="MechanicVocabulary"/> only; each phrase is a note of its own. The key is read, not taken: it still reaches the game. A small
 /// card in the middle of the top of the screen says « J'écoute… », then what was heard. Like the panels, nothing here may end the meter.
 /// </summary>
 public sealed class MechanicVoice : IDisposable
@@ -143,17 +213,20 @@ public sealed class MechanicVoice : IDisposable
     };
 
     private const int MaxRecent = 30;
+
+    /// <summary>Listening on its own lasts this long after the last boss windup.</summary>
+    private static readonly TimeSpan FightFor = TimeSpan.FromSeconds(60);
+
+    /// <summary>Without the key, a phrase the recognizer is less sure of than this is dropped (voice chat, noise).</summary>
+    private const float AutoConfidence = 0.5f;
     private readonly Func<Aion2EntityDirectory?> _entities;
     private readonly DispatcherTimer _poll;
     private readonly List<CastNotice> _windups = new();
-    private readonly List<string> _parts = new();
     private Aion2EntityDirectory? _watched;
     private SpeechRecognitionEngine? _engine;
     private MechanicVoicePanel? _panel;
     private int _vk = 0x05;
     private bool _down, _listening, _broken;
-    private MechanicNote? _pending;
-    private byte[]? _audio;
 
     public MechanicVoice(Func<Aion2EntityDirectory?> entities)
     {
@@ -174,6 +247,10 @@ public sealed class MechanicVoice : IDisposable
         else
         {
             _poll.Stop();
+            if (_listening)
+            {
+                _engine?.RecognizeAsyncStop();
+            }
         }
     }
 
@@ -183,19 +260,24 @@ public sealed class MechanicVoice : IDisposable
         {
             Watch(_entities());
             bool down = (GetAsyncKeyState(_vk) & 0x8000) != 0;
-            if (down == _down)
+            if (down && !_down)
             {
-                return;
+                Show(LocalizationManager.Instance["Dev.Voice.Listening"], 0);
+            }
+            else if (!down && _down)
+            {
+                Show(LocalizationManager.Instance["Dev.Voice.Listening"], 1.5);
             }
 
             _down = down;
-            if (down)
+            bool wanted = down || InBossFight(DateTime.Now);
+            if (wanted && !_listening)
             {
-                Begin();
+                Begin(down);
             }
-            else
+            else if (!wanted && _listening)
             {
-                End();
+                _engine?.RecognizeAsyncStop();
             }
         }
         catch (Exception e)
@@ -242,33 +324,40 @@ public sealed class MechanicVoice : IDisposable
         }
     }
 
-    private void Begin()
+    /// <summary>A boss wound up an attack in the last minute (the windups kept are the directory's in use).</summary>
+    private bool InBossFight(DateTime now)
     {
-        if (_listening || _broken)
+        Aion2EntityDirectory? dir = _watched;
+        if (dir is null)
+        {
+            return false;
+        }
+
+        lock (_windups)
+        {
+            return _windups.Any(c => c.Start >= now - FightFor && !dir.IsKnownPlayer(c.Actor) && BossCastBarData.IsBoss(dir, c.Actor));
+        }
+    }
+
+    private void Begin(bool byKey)
+    {
+        if (_broken)
         {
             return;
         }
 
         if (_engine is null && !StartEngine())
         {
-            Show(LocalizationManager.Instance["Dev.Voice.NoMic"] + " " + Error, 5);
+            if (byKey)
+            {
+                Show(LocalizationManager.Instance["Dev.Voice.NoMic"] + " " + Error, 5);
+            }
+
             return;
         }
 
-        _pending = Context(DateTime.Now);
-        _parts.Clear();
-        _audio = null;
         _listening = true;
-        Show(LocalizationManager.Instance["Dev.Voice.Listening"], 0);
         _engine!.RecognizeAsync(RecognizeMode.Multiple);
-    }
-
-    private void End()
-    {
-        if (_listening && _engine is not null)
-        {
-            _engine.RecognizeAsyncStop(); // finishes the words being said, then RecognizeCompleted
-        }
     }
 
     private bool StartEngine()
@@ -284,11 +373,10 @@ public sealed class MechanicVoice : IDisposable
             }
 
             var engine = new SpeechRecognitionEngine(info);
-            engine.LoadGrammar(new DictationGrammar { Name = "dictation" });
+            engine.LoadGrammar(MechanicVocabulary.Build(info.Culture));
             engine.SetInputToDefaultAudioDevice();
-            engine.SpeechRecognized += (_, e) => Heard(e.Result, sure: true);
-            engine.SpeechRecognitionRejected += (_, e) => Heard(e.Result, sure: false);
-            engine.RecognizeCompleted += (_, _) => Application.Current?.Dispatcher.BeginInvoke(Finish);
+            engine.SpeechRecognized += (_, e) => Heard(e.Result);
+            engine.RecognizeCompleted += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() => _listening = false);
             _engine = engine;
             Error = null;
             return true;
@@ -302,71 +390,69 @@ public sealed class MechanicVoice : IDisposable
         }
     }
 
-    /// <summary>A phrase heard (on the recognizer's thread): its words, and the sound of the first one.</summary>
-    private void Heard(RecognitionResult? result, bool sure)
+    /// <summary>A phrase of the word list heard (on the recognizer's thread): a note of its own, tied to the boss windup of the moment it began.</summary>
+    private void Heard(RecognitionResult? result)
     {
-        if (result is null || string.IsNullOrWhiteSpace(result.Text) || (!sure && result.Confidence < 0.1f))
+        if (result is null || string.IsNullOrWhiteSpace(result.Text))
         {
             return;
         }
 
-        lock (_parts)
+        bool byKey = _down;
+        if (!byKey && result.Confidence < AutoConfidence)
         {
-            _parts.Add(sure ? result.Text : result.Text + " (?)");
-            if (_audio is null && result.Audio is { } audio)
-            {
-                using var stream = new MemoryStream();
-                audio.WriteToWaveStream(stream);
-                _audio = stream.ToArray();
-            }
+            return; // on its own, only what it is sure of
         }
+
+        DateTime began = DateTime.Now - (result.Audio?.Duration ?? TimeSpan.Zero);
+        byte[]? audio = null;
+        if (result.Audio is { } sound)
+        {
+            using var stream = new MemoryStream();
+            sound.WriteToWaveStream(stream);
+            audio = stream.ToArray();
+        }
+
+        string text = result.Text.Trim();
+        float confidence = result.Confidence;
+        Application.Current?.Dispatcher.BeginInvoke(() => Note(text, confidence, began, audio));
     }
 
-    private void Finish()
+    private void Note(string text, float confidence, DateTime began, byte[]? audio)
     {
-        _listening = false;
-        MechanicNote? note = _pending;
-        _pending = null;
-        string text;
-        lock (_parts)
+        try
         {
-            text = string.Join(" ", _parts).Trim();
-        }
-
-        if (note is null)
-        {
-            return;
-        }
-
-        if (text.Length == 0)
-        {
-            Show(LocalizationManager.Instance["Dev.Voice.NothingHeard"], 2.5);
-            return;
-        }
-
-        note.Text = note.Heard = text;
-        if (_audio is { Length: > 0 } audio)
-        {
-            try
+            MechanicNote note = Context(began);
+            note.Heard = text;
+            note.Text = MechanicVocabulary.Clean(text);
+            note.Confidence = Math.Round(confidence, 2);
+            if (audio is { Length: > 0 })
             {
-                Directory.CreateDirectory(MechanicNotes.AudioFolder);
-                string file = Path.Combine(MechanicNotes.AudioFolder, note.At.ToString("yyyy-MM-dd_HH-mm-ss-fff") + ".wav");
-                File.WriteAllBytes(file, audio);
-                note.Audio = file;
+                try
+                {
+                    Directory.CreateDirectory(MechanicNotes.AudioFolder);
+                    string file = Path.Combine(MechanicNotes.AudioFolder, note.At.ToString("yyyy-MM-dd_HH-mm-ss-fff") + ".wav");
+                    File.WriteAllBytes(file, audio);
+                    note.Audio = file;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+
+            MechanicNotes.Add(note);
+            if (_entities() is { } dir && ReferenceEquals(dir, _watched))
             {
+                // in the capture file too, when one is recorded
+                (Application.Current?.MainWindow as MainWindow)?.WriteCaptureMarker(note.At, "voice: " + note.Text + (note.Skill is int s ? $" -> {s}" : ""));
             }
-        }
 
-        MechanicNotes.Add(note);
-        if (_entities() is { } dir && ReferenceEquals(dir, _watched))
+            Show($"« {note.Text} »" + (note.SkillName is { } skill ? "  →  " + skill : "  →  " + LocalizationManager.Instance["Dev.Voice.NoCast"]), 3.5);
+        }
+        catch (Exception e)
         {
-            // in the capture file too, when one is recorded
-            (Application.Current?.MainWindow as MainWindow)?.WriteCaptureMarker(note.At, "voice: " + text + (note.Skill is int s ? $" -> {s}" : ""));
+            Error = e.Message;
         }
-
-        Show($"« {text} »" + (note.SkillName is { } skill ? "  →  " + skill : "  →  " + LocalizationManager.Instance["Dev.Voice.NoCast"]), 3.5);
     }
 
     /// <summary>The boss windup that goes with a press: the latest one started before it (or just after), and the windups of the 15 s before.</summary>
