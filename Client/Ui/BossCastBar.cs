@@ -77,20 +77,6 @@ public static class BossCastBarData
 
                 _ludraBingoEnd = cast.End;
             }
-            else if (cast.SkillId == LudraSpit)
-            {
-                // Fire spit comes alone to open the fight, then in pairs 15 s apart: only the second of a pair means "get out" (Stacy, 2026-12-13)
-                if (cast.Start != _spitStart)
-                {
-                    _spitSecond = _spitStart > DateTime.MinValue && !_spitSecond && cast.Start - _spitStart < SpitPair;
-                    _spitStart = cast.Start;
-                }
-
-                if (_spitSecond)
-                {
-                    skill = loc["Combat.Mechanic.LudraGetOut"];
-                }
-            }
             else if (cast.Actor == _ludraBoss && cast.SkillId / 10 is >= 180328 and <= 180339)
             {
                 _ludraBingoEnd = DateTime.MinValue; // phase 2 has begun: no more "boss goes north"
@@ -107,10 +93,12 @@ public static class BossCastBarData
         }
 
         // Between the Bingo and the first skill of phase 2 (about 30 s of pause), Ludra goes north: said on a row of its own (Stacy, 2026-12-13)
-        if (_ludraBingoEnd > DateTime.MinValue && now > _ludraBingoEnd + Grace && now < _ludraBingoEnd + NorthFor)
+        // only the second half of the pause: before, it is far too early (Stacy, 2026-12-13)
+        DateTime northFrom = _ludraBingoEnd + NorthFor / 2;
+        if (_ludraBingoEnd > DateTime.MinValue && now > northFrom && now < _ludraBingoEnd + NorthFor)
         {
             var north = new CastRowData(loc["Combat.Mechanic.LudraNorth"], NameOf(dir, _ludraBoss, language) ?? loc["Combat.Sample.Boss"], loc["Combat.AllAround"], false,
-                (now - _ludraBingoEnd).TotalMilliseconds, (int)NorthFor.TotalMilliseconds, false);
+                (now - northFrom).TotalMilliseconds, (int)(NorthFor / 2).TotalMilliseconds, false);
             scored.Add((300, _ludraBingoEnd + NorthFor, north));
         }
 
@@ -140,11 +128,6 @@ public static class BossCastBarData
 
     };
 
-    // Fire spit (1803120, 2.3 s): alone at the start, then pairs 14.8 s apart, the pairs about a minute apart (captures of 2026-11-20)
-    private const int LudraSpit = 1803120;
-    private static readonly TimeSpan SpitPair = TimeSpan.FromSeconds(25);
-    private static DateTime _spitStart = DateTime.MinValue;
-    private static bool _spitSecond;
 
     /// <summary>A boss of the catalog (under the NPC id the entity has now: ids are handed out again), or a monster of
     /// <see cref="EliteHitPoints"/> or more.</summary>
@@ -193,7 +176,8 @@ public static class BossCastBarData
         // Ludra de perpétuité, named aloud by Stacy (mechanic notes of 2026-12-13): the marked area, the attack to the front, the phase change, phase 2's line
         // (by exact id: 1803012, 2.75 s, comes again and again inside the Bingo, 1803396 sixteen times after Zikel - captures of 2026-11-20)
         1803250 => "Combat.Mechanic.LudraDodge",
-        1803120 => "Combat.Mechanic.LudraSpit", // the second of a pair says "get out" (Build)
+        1803120 => "Combat.Mechanic.LudraSpit",
+        1803230 => "Combat.Mechanic.LudraGetOut", // the attack 5.4 s after the second fire spit of a pair: that is when to get out (Stacy, 2026-12-13)
         1803010 or LudraBingo => "Combat.Mechanic.LudraBingo",
         1803390 => "Combat.Mechanic.LudraZikel",
         1803225 => "Combat.Mechanic.LudraMeteors", // said three times (2026-12-13, 00:41-00:43)

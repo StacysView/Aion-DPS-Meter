@@ -161,9 +161,10 @@ public static class SelfCheckBossCast
             return rows.Count == 1 ? rows[0].Skill : "-";
         }
 
-        string[] seen = [At(40.5), At(84.6), At(99.5), At(162.7), At(177.5)]; // 2026-11-20 22:10:40 onwards
-        bool ok = seen is ["Crachat de feu", "Crachat de feu", "Sortir de la zone", "Crachat de feu", "Sortir de la zone"];
-        ok = Report($"Ludra's fire spits: {string.Join(", ", seen)}", ok);
+        string[] seen = [At(40.5), At(84.6), At(99.5)]; // 2026-11-20 22:10:40 onwards
+        string getOut = BossCastBarData.SkillText(1803230, out _);
+        bool ok = seen is ["Crachat de feu", "Crachat de feu", "Crachat de feu"] && getOut == "Sortir de la zone";
+        ok = Report($"Ludra's fire spits: {string.Join(", ", seen)}, then 1803230 \"{getOut}\"", ok);
 
         // the meteors (1803225) and the wave (1803140) show when they land, not at the windup
         string Shown(int skill, double s, double after)
