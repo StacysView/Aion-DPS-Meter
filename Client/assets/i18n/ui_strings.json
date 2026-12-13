@@ -4516,6 +4516,11 @@
     "de": "Farbe",
     "fr": "Couleur"
   },
+  "Combat.Mechanic.LudraTornado": {
+    "en": "Tornadoes",
+    "de": "Tornados",
+    "fr": "Tornades"
+  },
   "Combat.Mechanic.LudraWave": {
     "en": "Draupnir/Wave",
     "de": "Draupnir/Welle",

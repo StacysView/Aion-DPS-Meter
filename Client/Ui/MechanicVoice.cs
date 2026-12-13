@@ -138,7 +138,7 @@ public static class MechanicVocabulary
         "croix", "vague", "vagues", "laser", "pizza", "attaque en pizza", "orbes", "orbe", "boule", "boules", "bingo", "shugo",
         "sortir", "sortir de la zone", "sortez", "il faut sortir", "ok pour sortir", "safe", "météores", "météore", "météo",
         "zikel", "crachat", "crachat de feu", "esquive", "esquive parfaite", "boss au nord", "au nord", "nord", "cercle",
-        "embruns", "draupnir", "couleur", "couleurs", "flaque", "chaînes", "bombe", "grab", "ne pas regarder", "adds", "faux", "stack", "dispersez",
+        "embruns", "tornade", "tornades", "draupnir", "couleur", "couleurs", "flaque", "chaînes", "bombe", "grab", "ne pas regarder", "adds", "faux", "stack", "dispersez",
     };
 
     public static readonly string[] Prefixes = { "le", "la", "les", "un", "une", "premier", "première", "deuxième", "second", "troisième", "dernier", "attention" };

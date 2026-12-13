@@ -188,6 +188,7 @@ public static class BossCastBarData
         1803280 => "Combat.Mechanic.LudraLaserLeftRight",
         1803370 => "Combat.Mechanic.LudraPizza",
         1803360 => "Combat.Mechanic.LudraOrbs",
+        1803200 => "Combat.Mechanic.LudraTornado", // « les tornades », understood by Whisper on 2026-12-13 (Windows had heard « embruns »)
         1803400 => "Combat.Mechanic.LudraColor", // « couleur », a new attack of phase 2 (Stacy, 2026-12-13); twice a fight, 2.5 s
         _ => (skillId / 10) switch
         {
