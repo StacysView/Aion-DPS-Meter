@@ -243,6 +243,7 @@ public sealed class MechanicVoice : IDisposable
         if (settings.DevMode && settings.MechanicVoice)
         {
             _poll.Start();
+            _ = MechanicWhisper.PrepareAsync(); // the precise recognizer: fetched once, then loaded
         }
         else
         {
@@ -375,7 +376,8 @@ public sealed class MechanicVoice : IDisposable
             var engine = new SpeechRecognitionEngine(info);
             engine.LoadGrammar(MechanicVocabulary.Build(info.Culture));
             engine.SetInputToDefaultAudioDevice();
-            engine.SpeechRecognized += (_, e) => Heard(e.Result);
+            engine.SpeechRecognized += (_, e) => Heard(e.Result, rejected: false);
+            engine.SpeechRecognitionRejected += (_, e) => Heard(e.Result, rejected: true);
             engine.RecognizeCompleted += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() => _listening = false);
             _engine = engine;
             Error = null;
@@ -391,17 +393,24 @@ public sealed class MechanicVoice : IDisposable
     }
 
     /// <summary>A phrase of the word list heard (on the recognizer's thread): a note of its own, tied to the boss windup of the moment it began.</summary>
-    private void Heard(RecognitionResult? result)
+    private void Heard(RecognitionResult? result, bool rejected)
     {
-        if (result is null || string.IsNullOrWhiteSpace(result.Text))
+        if (result is null)
         {
             return;
         }
 
         bool byKey = _down;
-        if (!byKey && result.Confidence < AutoConfidence)
+        // a word of the list heard surely is kept as it is (Whisper hears « non » for a lone « nord »); anything else goes to Whisper
+        bool known = !rejected && result.Grammar?.Name == "mechanics" && result.Confidence >= AutoConfidence;
+        bool whisper = !known && MechanicWhisper.Ready && result.Audio is { Duration.TotalSeconds: >= 0.3 and <= 12 };
+        if (!whisper)
         {
-            return; // on its own, only what it is sure of
+            // without Whisper: the word list only, and on its own only what it is sure of
+            if (rejected || result.Grammar?.Name != "mechanics" || string.IsNullOrWhiteSpace(result.Text) || (!byKey && result.Confidence < AutoConfidence))
+            {
+                return;
+            }
         }
 
         DateTime began = DateTime.Now - (result.Audio?.Duration ?? TimeSpan.Zero);
@@ -415,16 +424,39 @@ public sealed class MechanicVoice : IDisposable
 
         string text = result.Text.Trim();
         float confidence = result.Confidence;
-        Application.Current?.Dispatcher.BeginInvoke(() => Note(text, confidence, began, audio));
+        if (!whisper || audio is null)
+        {
+            Application.Current?.Dispatcher.BeginInvoke(() => Note(text, confidence, began, audio));
+            return;
+        }
+
+        // Whisper writes the phrase down (any word); a long sentence is talk on voice chat, not a mechanic
+        _ = Task.Run(async () =>
+        {
+            string? precise = await MechanicWhisper.TranscribeAsync(audio);
+            if (precise is null || precise.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > MaxWords
+                || Fillers.Contains(precise.Trim().Trim('.', '!', '?', ',', ' ').ToLowerInvariant()))
+            {
+                return;
+            }
+
+            Application.Current?.Dispatcher.BeginInvoke(() => Note(precise, confidence, began, audio, heard: text));
+        });
     }
 
-    private void Note(string text, float confidence, DateTime began, byte[]? audio)
+    /// <summary>A phrase longer than this (Whisper) is not a mechanic's name: talk with the group.</summary>
+    private const int MaxWords = 10;
+
+    /// <summary>Words said to the group all the time, never a mechanic.</summary>
+    private static readonly HashSet<string> Fillers = ["oui", "ouais", "non", "ok", "okay", "vas-y", "attends", "allez", "go", "hein", "euh", "bon", "voilà", "d'accord", "mais", "quoi", "putain", "merde", "gg"];
+
+    private void Note(string text, float confidence, DateTime began, byte[]? audio, string? heard = null)
     {
         try
         {
             MechanicNote note = Context(began);
-            note.Heard = text;
-            note.Text = MechanicVocabulary.Clean(text);
+            note.Heard = heard ?? text;
+            note.Text = heard is null ? MechanicVocabulary.Clean(text) : text.Trim().TrimEnd('.');
             note.Confidence = Math.Round(confidence, 2);
             if (audio is { Length: > 0 })
             {

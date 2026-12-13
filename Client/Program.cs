@@ -709,6 +709,23 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 0 && args[0] == "whisper-test")
+        {
+            // Whisper on the notes already recorded: what it hears next to what Windows heard and what Stacy corrected
+            if (!Ui.MechanicWhisper.PrepareAsync().GetAwaiter().GetResult()) { Console.WriteLine("whisper-test: " + Ui.MechanicWhisper.Error); return; }
+            int count = args.Length > 1 && int.TryParse(args[1], out int n) ? n : 30;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            foreach (var note in Ui.MechanicNotes.All().Where(x => x.Audio is { } a && File.Exists(a)).TakeLast(count))
+            {
+                var one = System.Diagnostics.Stopwatch.StartNew();
+                string? heard = Ui.MechanicWhisper.TranscribeAsync(File.ReadAllBytes(note.Audio!)).GetAwaiter().GetResult();
+                Console.WriteLine($"whisper-test: {one.ElapsedMilliseconds,5} ms | whisper « {heard} » | windows « {note.Heard} » | corrigé « {note.Text} »");
+            }
+
+            Console.WriteLine($"whisper-test: {watch.Elapsed.TotalSeconds:0.0} s in all");
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "voice-test")
         {
             // the word list against the voices of this PC: each phrase is spoken into a .wav, then recognized from it (no microphone)
@@ -728,10 +745,18 @@ internal static class Program
                 using var engine = new System.Speech.Recognition.SpeechRecognitionEngine(info);
                 engine.LoadGrammar(Ui.MechanicVocabulary.Build(info.Culture));
                 engine.SetInputToWaveFile(wav);
-                var r = engine.Recognize();
-                bool ok = r is not null && Ui.MechanicVocabulary.Clean(r.Text) == phrase && r.Confidence >= 0.5f;
+                // as in the meter: a phrase off the list is rejected, its sound still comes (for Whisper)
+                System.Speech.Recognition.RecognitionResult? r = null, off = null;
+                using var done = new ManualResetEventSlim();
+                engine.SpeechRecognized += (_, e) => r = e.Result;
+                engine.SpeechRecognitionRejected += (_, e) => off = e.Result;
+                engine.RecognizeCompleted += (_, _) => done.Set();
+                engine.RecognizeAsync(System.Speech.Recognition.RecognizeMode.Single);
+                done.Wait(10_000);
+                if (r is null && off?.Audio is { } offAudio) Console.WriteLine($"voice-test:   rejected, {offAudio.Duration.TotalSeconds:0.0} s of sound for Whisper");
+                bool ok = r is not null && r.Grammar?.Name == "mechanics" && Ui.MechanicVocabulary.Clean(r.Text) == phrase && r.Confidence >= 0.5f;
                 good += ok ? 1 : 0;
-                Console.WriteLine($"voice-test: « {phrase} » -> {(r is null ? "(rien)" : $"« {Ui.MechanicVocabulary.Clean(r.Text)} » {r.Confidence:0.00}")}");
+                Console.WriteLine($"voice-test: « {phrase} » -> {(r is null ? "(rien)" : $"« {Ui.MechanicVocabulary.Clean(r.Text)} » {r.Confidence:0.00} {r.Grammar?.Name}")}");
             }
 
             Console.WriteLine($"voice-test: {good}/{phrases.Length}");
