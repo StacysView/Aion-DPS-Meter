@@ -4506,6 +4506,11 @@
     "de": "Meteore",
     "fr": "Météores"
   },
+  "Combat.Mechanic.LudraSpit": {
+    "en": "Fire spit",
+    "de": "Feuerspucke",
+    "fr": "Crachat de feu"
+  },
   "Combat.Mechanic.LudraWave": {
     "en": "Draupnir/Wave",
     "de": "Draupnir/Welle",

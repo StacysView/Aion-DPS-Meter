@@ -58,6 +58,20 @@ public static class BossCastBarData
                 _ludraBingoEnd = cast.End;
                 _ludraBoss = cast.Actor;
             }
+            else if (cast.SkillId == LudraSpit)
+            {
+                // Fire spit comes alone to open the fight, then in pairs 15 s apart: only the second of a pair means "get out" (Stacy, 2026-12-13)
+                if (cast.Start != _spitStart)
+                {
+                    _spitSecond = _spitStart > DateTime.MinValue && !_spitSecond && cast.Start - _spitStart < SpitPair;
+                    _spitStart = cast.Start;
+                }
+
+                if (_spitSecond)
+                {
+                    skill = loc["Combat.Mechanic.LudraGetOut"];
+                }
+            }
             else if (cast.Actor == _ludraBoss && cast.SkillId / 10 is >= 180328 and <= 180339)
             {
                 _ludraBingoEnd = DateTime.MinValue; // phase 2 has begun: no more "boss goes north"
@@ -85,6 +99,12 @@ public static class BossCastBarData
     private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
     private static DateTime _ludraBingoEnd = DateTime.MinValue;
     private static int _ludraBoss;
+
+    // Fire spit (1803120, 2.3 s): alone at the start, then pairs 14.8 s apart, the pairs about a minute apart (captures of 2026-11-20)
+    private const int LudraSpit = 1803120;
+    private static readonly TimeSpan SpitPair = TimeSpan.FromSeconds(25);
+    private static DateTime _spitStart = DateTime.MinValue;
+    private static bool _spitSecond;
 
     /// <summary>A boss of the catalog (under the NPC id the entity has now: ids are handed out again), or a monster of
     /// <see cref="EliteHitPoints"/> or more.</summary>
@@ -133,7 +153,7 @@ public static class BossCastBarData
         // Ludra de perpétuité, named aloud by Stacy (mechanic notes of 2026-12-13): the marked area, the attack to the front, the phase change, phase 2's line
         // (by exact id: 1803012, 2.75 s, comes again and again inside the Bingo, 1803396 sixteen times after Zikel - captures of 2026-11-20)
         1803250 => "Combat.Mechanic.LudraDodge",
-        1803120 => "Combat.Mechanic.LudraGetOut",
+        1803120 => "Combat.Mechanic.LudraSpit", // the second of a pair says "get out" (Build)
         1803010 or LudraBingo => "Combat.Mechanic.LudraBingo",
         1803390 => "Combat.Mechanic.LudraZikel",
         1803225 => "Combat.Mechanic.LudraMeteors", // said three times (2026-12-13, 00:41-00:43)

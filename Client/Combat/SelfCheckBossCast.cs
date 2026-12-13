@@ -50,6 +50,7 @@ public static class SelfCheckBossCast
             LocalizationManager.Instance.Language = "fr";
             ok &= RunFrench();
             ok &= RunKetu();
+            ok &= RunLudraSpit();
         }
         finally
         {
@@ -144,6 +145,25 @@ public static class SelfCheckBossCast
         bool ok = raur is [{ Skill: "Attaque vers l'avant", Target: "Toi" }] && slam is [{ Skill: "Fracas aérien" }] && circle is [{ Skill: "Attaque en cercle" }];
         string name = slam.Count == 1 ? slam[0].Caster : "-";
         return Report($"in French: \"{Describe(raur)}\", \"{Describe(slam)}\", \"{Describe(circle)}\" (caster from the NPC table: {name})", ok && name.Length > 0 && name != "#36741");
+    }
+
+    /// <summary>Ludra's fire spit (1803120): alone at the start, then pairs 14.8 s apart; only the second of a pair says "get out" (Stacy, 2026-12-13).</summary>
+    private static bool RunLudraSpit()
+    {
+        var dir = new Aion2EntityDirectory { LocalPlayerId = 3279 };
+        var decoder = new Aion2FrameDecoder(Aion2Protocol.Load(), dir);
+        DateTime t0 = new(2026, 11, 20, 22, 10, 0);
+        decoder.Decode(Hex(AuldorSpawn), t0).ToArray(); // any boss of the catalog casts it here (36741)
+        string At(double s)
+        {
+            dir.Casts.NoteWindup(new CastNotice(36741, 1803120, 0, t0.AddSeconds(s), 2330));
+            var rows = BossCastBarData.Build(dir, t0.AddSeconds(s + 0.5), "fr");
+            return rows.Count == 1 ? rows[0].Skill : "-";
+        }
+
+        string[] seen = [At(40.5), At(84.6), At(99.5), At(162.7), At(177.5)]; // 2026-11-20 22:10:40 onwards
+        bool ok = seen is ["Crachat de feu", "Crachat de feu", "Sortir de la zone", "Crachat de feu", "Sortir de la zone"];
+        return Report($"Ludra's fire spits: {string.Join(", ", seen)}", ok);
     }
 
     /// <summary>Ketu's mechanics (Ludra capture, 2026-11-10 13:48): 1801940 puts down the two orbs; the adds phase is Abyssal Gaze (1801969, 20 s, once);
