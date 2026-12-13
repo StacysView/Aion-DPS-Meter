@@ -20,6 +20,24 @@ public static class Aion2RankPoints
     public const int OwnCharacterOpcode = 0x3336;
     public static readonly TimeSpan Window = TimeSpan.FromHours(1);
     public static readonly TimeSpan KillGap = TimeSpan.FromSeconds(6);
+
+    /// <summary>
+    /// The game's ranking turns over every hour, but not on the hour: on 2026-12-13 at 16:10 its Abyss ranking said 58:03 left, so at xx:08
+    /// (Stacy: « le reset par heure doit être le reset du classement du jeu »). The meter's hours start there too.
+    /// </summary>
+    public static readonly TimeSpan HourOffset = TimeSpan.FromMinutes(8);
+
+    /// <summary>No single change of the total is this big (a kill brings a few thousand): one that is comes from a wrong starting point - a total
+    /// of 0 read at a zone load, then the real total - and would show the whole season's points as one gain (reported on 2026-12-13: « aujourd'hui »
+    /// at 57 million, a player's whole total). It only becomes the new starting point.</summary>
+    public const long MaxChange = 1_000_000;
+
+    /// <summary>The start of the game's ranking hour that holds <paramref name="at"/>.</summary>
+    public static DateTime HourStart(DateTime at)
+    {
+        DateTime shifted = at - HourOffset;
+        return new DateTime(shifted.Year, shifted.Month, shifted.Day, shifted.Hour, 0, 0, at.Kind) + HourOffset;
+    }
     private const int MaxKept = 20_000;
 
     private static readonly byte[] TotalMarker = [0x03, 0x21, 0xF4, 0xCB, 0x1F];
@@ -29,7 +47,6 @@ public static class Aion2RankPoints
     private static bool _loaded;
     private static long? _total;
     private static long _sessionStart;
-    private static long _windowStart;
     private static DateTime? _windowFrom;
     private static string _character = "";
 
@@ -102,14 +119,16 @@ public static class Aion2RankPoints
     {
         lock (Gate)
         {
-            if (_total is not long total || _windowFrom is not DateTime from)
+            if (_total is not long total || _windowFrom is null)
             {
                 return null;
             }
 
-            TimeSpan left = from + Window - now;
-            bool running = left > TimeSpan.Zero;
-            return new State(running ? total - _windowStart : 0, running ? left : TimeSpan.Zero, total - _sessionStart);
+            // the game's ranking hour (HourOffset): the changes since it began, and the time left in it
+            DateTime from = HourStart(now);
+            string who = Shown();
+            long hour = Gains.Where(g => g.Character == who && g.At >= from && g.At <= now && Counts(g)).Sum(g => g.Delta);
+            return new State(hour, from + Window - now, total - _sessionStart);
         }
     }
 
@@ -148,7 +167,7 @@ public static class Aion2RankPoints
     public static IReadOnlyList<Span> Buckets(IReadOnlyList<Gain> history, bool days, int count) =>
         history
             .Where(g => g.Delta != 0)
-            .GroupBy(g => days ? g.At.Date : new DateTime(g.At.Year, g.At.Month, g.At.Day, g.At.Hour, 0, 0, g.At.Kind))
+            .GroupBy(g => days ? g.At.Date : HourStart(g.At))
             .OrderByDescending(b => b.Key)
             .Take(count)
             .Select(b => Sum(b.Key, b))
@@ -173,6 +192,11 @@ public static class Aion2RankPoints
         int kills = 0;
         foreach (Gain g in gains)
         {
+            if (!Counts(g))
+            {
+                continue; // a wrong starting point kept by an older version
+            }
+
             points += g.Delta;
             if (g.Delta < 0)
             {
@@ -193,6 +217,8 @@ public static class Aion2RankPoints
 
     private static bool Plausible(long total) => total is >= 0 and < 1_000_000_000_000;
 
+    private static bool Counts(Gain g) => Math.Abs(g.Delta) <= MaxChange;
+
     /// <summary>The total as it stands, no gain: a different one than known means another character (or a missed season reset), so the count starts again.</summary>
     private static void Baseline(long total, string? character)
     {
@@ -204,9 +230,9 @@ public static class Aion2RankPoints
                 _character = character;
             }
 
-            if (Plausible(total) && _total != total)
+            if (Plausible(total) && total > 0 && _total != total)
             {
-                _total = _sessionStart = _windowStart = total;
+                _total = _sessionStart = total;
                 _windowFrom = null;
             }
         }
@@ -230,7 +256,8 @@ public static class Aion2RankPoints
 
             // nothing known yet, or the season's reset (the total falls by more than half): only the new starting point
             bool reset = _total is long before && before - total > 100_000 && total < before / 2;
-            if (_total is not long previous || reset)
+            bool wrongStart = !reset && _total is long known && Math.Abs(total - known) > MaxChange;
+            if (_total is not long previous || reset || wrongStart)
             {
                 if (reset)
                 {
@@ -238,7 +265,7 @@ public static class Aion2RankPoints
                     kept = true;
                 }
 
-                _total = _sessionStart = _windowStart = total;
+                _total = _sessionStart = total;
                 _windowFrom = null;
             }
             else
@@ -248,11 +275,7 @@ public static class Aion2RankPoints
                     return;
                 }
 
-                if (_windowFrom is not DateTime from || at >= from + Window)
-                {
-                    _windowFrom = at;
-                    _windowStart = previous;
-                }
+                _windowFrom ??= at; // a change was seen: something to show
 
                 _total = total;
                 long delta = total - previous;

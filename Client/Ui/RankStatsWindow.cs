@@ -82,14 +82,9 @@ public sealed class RankStatsWindow : Window
         }
 
         // the four totals
-        DateTime hourStart = new(now.Year, now.Month, now.Day, now.Hour, 0, 0, now.Kind);
         var totals = new UniformGrid4();
-        // "this hour" = the same running hour as the footer and the small panel when the meter has one
-        var hourSpan = Aion2RankPoints.Since(history, hourStart);
-        if (_live && Aion2RankPoints.Now(now) is { Left.Ticks: > 0 } running)
-        {
-            hourSpan = Aion2RankPoints.Since(history, now - (Aion2RankPoints.Window - running.Left));
-        }
+        // "this hour" = the game's ranking hour (it turns over at xx:08), the same as the small panel's
+        var hourSpan = Aion2RankPoints.Since(history, Aion2RankPoints.HourStart(now));
 
         totals.Add(Tile(loc["Rank.ThisHourShort"], hourSpan));
         totals.Add(Tile(loc["Rank.Today"], Aion2RankPoints.Since(history, now.Date)));
@@ -110,7 +105,7 @@ public sealed class RankStatsWindow : Window
         kills.Children.Add(Row(loc["Rank.Lost"], all.Lost > 0 ? RankText.Signed(-all.Lost) : "0", all.Lost > 0 ? LossBrush : null, loc["Rank.LostTip"]));
         _body.Children.Add(Card(kills));
 
-        _body.Children.Add(Card(Table(loc["Rank.PerHour"], Aion2RankPoints.Buckets(history, false, HoursShown), s => s.From.ToString(s.From.Date == now.Date ? "HH:00" : "ddd HH:00", RankText.Culture))));
+        _body.Children.Add(Card(Table(loc["Rank.PerHour"], Aion2RankPoints.Buckets(history, false, HoursShown), s => s.From.ToString(s.From.Date == now.Date ? "HH:mm" : "ddd HH:mm", RankText.Culture))));
         _body.Children.Add(Card(Table(loc["Rank.PerDay"], Aion2RankPoints.Buckets(history, true, DaysShown), s => s.From.ToString("dddd d MMM", RankText.Culture))));
 
         // every kill, newest first
