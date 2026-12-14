@@ -992,11 +992,22 @@ internal static class Program
         if (args.Length > 2 && args[0] == "overlay-shot")
         {
             // The overlay's rows drawn into a picture from a recording, never shown: overlay-shot <recording.jsonl> <file.png> [server-port]
+            // SHOT_THEME=Christmas (or Winter, Halloween...) draws that theme instead of the one picked in the settings.
             var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
             var settings = Ui.MeterSettings.Load();
+            if (Environment.GetEnvironmentVariable("SHOT_THEME") is { Length: > 0 } shotTheme)
+            {
+                settings.Theme = shotTheme;
+            }
+
             Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
             Ui.MainWindow.Headless = true;
             var window = new Ui.MainWindow();
+            if (Environment.GetEnvironmentVariable("SHOT_LANG") is { Length: > 0 } shotLang)
+            {
+                Ui.LocalizationManager.Instance.Language = shotLang; // SHOT_LANG=en / fr / de: the overlay's words in that language
+            }
+
             var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             var type = typeof(Ui.MainWindow);
             var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
@@ -1052,10 +1063,23 @@ internal static class Program
 
             var panel = (System.Windows.FrameworkElement)window.FindName("CompactOverlayPanel");
             panel.Visibility = System.Windows.Visibility.Visible;
-            panel.Measure(new System.Windows.Size(panel.Width > 0 ? panel.Width : 320, double.PositiveInfinity));
+            // SHOT_W / SHOT_H: the overlay's size in the picture (the frame of a skin needs room around the rows)
+            double shotW = double.TryParse(Environment.GetEnvironmentVariable("SHOT_W"), System.Globalization.CultureInfo.InvariantCulture, out var sw) ? sw : panel.Width > 0 ? panel.Width : 320;
+            bool fixedH = double.TryParse(Environment.GetEnvironmentVariable("SHOT_H"), System.Globalization.CultureInfo.InvariantCulture, out var sh);
+            if (Environment.GetEnvironmentVariable("SHOT_W") is { Length: > 0 })
+            {
+                panel.Width = shotW;
+                var scale = (System.Windows.Media.ScaleTransform)window.FindName("CompactOverlayScale");
+                scale.ScaleX = scale.ScaleY = 1; // the picture at size 1, the margin of a skin kept out of the drawing
+                panel.Margin = new System.Windows.Thickness(0);
+            }
+            if (fixedH) { panel.Height = sh; }
+            panel.Measure(new System.Windows.Size(shotW, fixedH ? sh : double.PositiveInfinity));
             panel.Arrange(new System.Windows.Rect(panel.DesiredSize));
             panel.UpdateLayout();
-            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(panel.ActualWidth * 2), (int)Math.Ceiling(panel.ActualHeight * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+            // the margin a skin gives the panel (and the overlay's scale) push the drawing past ActualWidth: leave room for it
+            double extra = Environment.GetEnvironmentVariable("SHOT_W") is { Length: > 0 } ? 300 : 0;
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling((panel.ActualWidth + extra) * 2), (int)Math.Ceiling((panel.ActualHeight + extra) * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
             bitmap.Render(panel);
             var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
             encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
