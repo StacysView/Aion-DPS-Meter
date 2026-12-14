@@ -1468,6 +1468,14 @@ internal static class Program
             watched.LocalTargetChanged += marks.Add;
         }
 
+        // REPLAY_CASTS=1 : chronologie des sorts préparés par les boss (0x0938) et des coups de ces sorts, pour nommer les
+        // mécaniques d'un nouveau boss (skill « nouveau boss Aion », 14/12/2026). Rien n'est écrit, sortie console seulement.
+        var windups = new List<Aion2.CastNotice>();
+        if (Environment.GetEnvironmentVariable("REPLAY_CASTS") == "1" && source.Entities is Aion2.Aion2EntityDirectory castDir)
+        {
+            castDir.Casts.Windup += windups.Add;
+        }
+
         var events = new List<Combat.DamageEvent>();
         var kills = new List<Combat.Sources.KillEvent>();
         var watch = new Ui.PvpWatch();
@@ -1501,6 +1509,18 @@ internal static class Program
         }
 
         Console.WriteLine($"aion2-replay: {segments} segment(s) on port {serverPort}, {events.Count} damage/heal event(s), calibrated={protocol.IsCalibrated}");
+        if (windups.Count > 0 && source.Entities is Aion2.Aion2EntityDirectory named)
+        {
+            // les sorts d'un boss partagent leurs premiers chiffres (Ludra : 1803xxx) ; les coups de ces familles = où et quand ça touche
+            var families = windups.Select(w => w.SkillId / 1000).ToHashSet();
+            var start = windups[0].Start;
+            var lines = windups.Select(w => (At: w.Start, Text: $"cast {(w.Start - start).TotalSeconds,7:F1} s  {w.SkillId}  {w.DurationMs / 1000.0:F2} s  by {w.Actor} {named.NameFor(w.Actor) ?? "?"}  -> {w.Target}"))
+                .Concat(events.Where(e => !e.IsHeal && families.Contains(e.SkillId / 1000))
+                    .GroupBy(e => (e.SkillId, Sec: (long)(e.Timestamp - start).TotalSeconds))
+                    .Select(g => (At: g.Min(e => e.Timestamp), Text: $"hit  {(g.Min(e => e.Timestamp) - start).TotalSeconds,7:F1} s  {g.Key.SkillId}  x{g.Count()} on {g.Select(e => e.TargetObjectId).Distinct().Count()} target(s), {g.Sum(e => e.Amount):N0} dmg")))
+                .OrderBy(l => l.At);
+            foreach (var line in lines) Console.WriteLine("aion2-replay: " + line.Text);
+        }
         if (Environment.GetEnvironmentVariable("REPLAY_GROUP") == "1" && source.Entities is Aion2.Aion2EntityDirectory grouped) Console.WriteLine("aion2-replay: group " + Uri.EscapeDataString(string.Join(",", grouped.GroupForForge(events.Select(e => e.SourceObjectId).Distinct()).Select(g => $"{g.Name}@{g.Server}"))));
         if (int.TryParse(Environment.GetEnvironmentVariable("REPLAY_FROM_ID"), out int fromId)) foreach (var ev in events.Where(e => e.SourceObjectId == fromId && !e.IsHeal)) Console.WriteLine($"aion2-replay: from {ev.Timestamp:HH:mm:ss.fff} {ev.Amount} skill {ev.SkillId} summon {ev.FromSummon} tick {ev.IsTick}");
         if (long.TryParse(Environment.GetEnvironmentVariable("REPLAY_BIG"), out long big)) foreach (var ev in events.Where(e => e.Amount >= big)) Console.WriteLine($"aion2-replay: big {ev.Timestamp:HH:mm:ss.fff} {ev.Amount:N0} skill {ev.SkillId} from {ev.SourceObjectId} to {ev.TargetObjectId}");
