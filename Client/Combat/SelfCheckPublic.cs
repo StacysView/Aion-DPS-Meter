@@ -64,6 +64,11 @@ public static class SelfCheckPublic
         Console.WriteLine($"  -> the cast bar names Ludra's mechanics (dodge, get out, Bingo, Zikel), not the small repeated casts: {ludraNames}");
         ok &= ludraNames;
 
+        bool seasonNames = new[] { 1803550, 1803560, 1803510, 1803650, 1803540, 1803655, 1803511, 1804820, 1804840, 1804870, 1804680, 1804660 }.All(id => BossCastBarData.MechanicKey(id) is string key && LocalizationManager.Instance[key] != key)
+            && BossCastBarData.MechanicKey(1803550) != BossCastBarData.MechanicKey(1803560) && BossCastBarData.MechanicKey(1804640) is null;
+        Console.WriteLine($"  -> the cast bar names the season 2 Transcendence mechanics (blue and purple Draupnir apart): {seasonNames}");
+        ok &= seasonNames;
+
         var deck = new PhraseDeck(5, new Random(3));
         var seen = Enumerable.Range(0, 5).Select(_ => deck.Draw()).Distinct().Count();
         Console.WriteLine($"  -> the shuffled deck of sounds still gives every item once per round: {seen == 5}");

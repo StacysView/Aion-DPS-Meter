@@ -4581,6 +4581,41 @@
     "de": "Ketten",
     "fr": "Chaînes"
   },
+  "Combat.Mechanic.S2DraupnirBlue": {
+    "en": "Blue Draupnir (x2)",
+    "de": "Blauer Draupnir (x2)",
+    "fr": "Draupnir bleu (x2)"
+  },
+  "Combat.Mechanic.S2DraupnirPurple": {
+    "en": "Purple Draupnir (x1)",
+    "de": "Violetter Draupnir (x1)",
+    "fr": "Draupnir mauve (x1)"
+  },
+  "Combat.Mechanic.S2Crystal": {
+    "en": "Crystal",
+    "de": "Kristall",
+    "fr": "Cristal"
+  },
+  "Combat.Mechanic.S2Bubble": {
+    "en": "Targeted bubble",
+    "de": "Gezielte Blase",
+    "fr": "Bulle ciblée"
+  },
+  "Combat.Mechanic.S2Bumper": {
+    "en": "Bumper",
+    "de": "Rückstoß",
+    "fr": "Bumper"
+  },
+  "Combat.Mechanic.S2Wall": {
+    "en": "Wall",
+    "de": "Mauer",
+    "fr": "Mur"
+  },
+  "Combat.Mechanic.S2Donut": {
+    "en": "Donut",
+    "de": "Donut",
+    "fr": "Donut"
+  },
   "Combat.Mechanic.RaidBomb": {
     "en": "Thrown bomb",
     "de": "Geworfene Bombe",

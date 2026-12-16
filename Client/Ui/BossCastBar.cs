@@ -190,6 +190,19 @@ public static class BossCastBarData
         1803360 => "Combat.Mechanic.LudraOrbs",
         1803200 => "Combat.Mechanic.LudraTornado", // « les tornades », understood by Whisper on 2026-12-13 (Windows had heard « embruns »)
         1803400 => "Combat.Mechanic.LudraColor", // « couleur », a new attack of phase 2 (Stacy, 2026-12-13); twice a fight, 2.5 s
+        // the three bosses of the season 2 Transcendence, named aloud by Stacy (mechanic notes of 2026-12-16, sorted by him; no capture of these fights yet,
+        // so shown during the windup). The last boss: the blue Draupnir comes twice in a row ("double vague" on 1803550), the purple one once (1803560).
+        1803550 => "Combat.Mechanic.S2DraupnirBlue",
+        1803560 => "Combat.Mechanic.S2DraupnirPurple",
+        1803510 or 1803650 => "Combat.Mechanic.S2Crystal",
+        1803540 => "Combat.Mechanic.RaidPuddle",
+        1803655 => "Combat.Mechanic.S2Bubble",
+        1803511 => "Combat.Mechanic.S2Bumper",
+        1804820 => "Combat.Mechanic.LudraWave", // « second draupnir devant »
+        1804840 => "Combat.Mechanic.RaidChains",
+        1804870 => "Combat.Mechanic.RaidBomb",
+        1804680 => "Combat.Mechanic.S2Wall",
+        1804660 => "Combat.Mechanic.S2Donut",
         _ => (skillId / 10) switch
         {
             180183 => "Combat.Mechanic.KetuScythes",
