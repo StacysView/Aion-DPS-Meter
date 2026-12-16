@@ -125,6 +125,7 @@ public static class BossCastBarData
         [1803225] = (TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(6.5)),
         [1803140] = (TimeSpan.FromSeconds(4.5), TimeSpan.FromSeconds(7.5)),
         [1803310] = (TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(4.5)), // phase 2's wave hits as 1803315, 3 to 4.3 s after
+        [1803610] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // purple zones: 3 s windup, then hits from +6 s to +15 s (capture 2026-12-16 20:33)
 
     };
 
@@ -194,13 +195,16 @@ public static class BossCastBarData
         // so shown during the windup). The last boss: the blue Draupnir comes twice in a row ("double vague" on 1803550), the purple one once (1803560).
         1803550 => "Combat.Mechanic.S2DraupnirBlue",
         1803560 => "Combat.Mechanic.S2DraupnirPurple",
-        1803510 or 1803650 => "Combat.Mechanic.S2Crystal",
+        // Stacy, 2026-12-16 evening (capture 20:33): 1803650 comes every rotation and ticks every 2 s - the spin, not the crystal; the crystal is
+        // 1803510, once at the start. 1803511 is only the windup shared by two different mechanics, so it stays unnamed: what follows it names
+        // them (1803570/1803571, 4 s: up in the air and jump; 1803610, 3 s then hits for ~9 s: the purple zones, turn with the boss).
+        1803510 => "Combat.Mechanic.S2Crystal",
+        1803650 => "Combat.Mechanic.S2Spin",
         1803540 => "Combat.Mechanic.RaidPuddle",
         1803655 => "Combat.Mechanic.S2Bubble",
-        1803511 => "Combat.Mechanic.S2Bumper",
-        1804820 => "Combat.Mechanic.LudraWave", // « second draupnir devant »
-        1804840 => "Combat.Mechanic.RaidChains",
-        1804870 => "Combat.Mechanic.RaidBomb",
+        1803570 or 1803571 => "Combat.Mechanic.S2Jump",
+        1803610 => "Combat.Mechanic.S2PurpleTurn",
+        // the 18048xx boss: the names given on 2026-12-16 were wrong (Stacy: « rien ne va »), left unnamed until named again
         1804680 => "Combat.Mechanic.S2Wall",
         1804660 => "Combat.Mechanic.S2Donut",
         _ => (skillId / 10) switch

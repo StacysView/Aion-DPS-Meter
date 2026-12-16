@@ -4601,10 +4601,20 @@
     "de": "Gezielte Blase",
     "fr": "Bulle ciblée"
   },
-  "Combat.Mechanic.S2Bumper": {
-    "en": "Bumper",
-    "de": "Rückstoß",
-    "fr": "Bumper"
+  "Combat.Mechanic.S2Spin": {
+    "en": "Spin",
+    "de": "Wirbel",
+    "fr": "Tourbillon"
+  },
+  "Combat.Mechanic.S2Jump": {
+    "en": "Up in the air: jump",
+    "de": "In die Luft: springen",
+    "fr": "Dans les airs : saute"
+  },
+  "Combat.Mechanic.S2PurpleTurn": {
+    "en": "Purple zones: turn with the boss",
+    "de": "Lila Zonen: mit dem Boss drehen",
+    "fr": "Zones mauves : tourne avec le boss"
   },
   "Combat.Mechanic.S2Wall": {
     "en": "Wall",
