@@ -128,18 +128,19 @@ public static class MechanicNotes
 
 /// <summary>
 /// The words the recognizer listens for (Stacy, 2026-12-13: the free dictation of Windows heard « tziganes » for Zikel, « contenir varie » for vague):
-/// a mechanic, then maybe a direction and a delay (« laser de droite à gauche », « croix dans trois secondes »). With so few words to choose from the
+/// a mechanic, then maybe a direction and a delay (« vague de droite à gauche », « croix dans trois secondes »). With so few words to choose from the
 /// recognizer is far surer, and anything else said (talk on voice chat) does not match. A word missing here is simply not heard: add it to <see cref="Mechanics"/>.
 /// </summary>
 public static class MechanicVocabulary
 {
     public static readonly string[] Mechanics =
     {
-        "croix", "vague", "vagues", "laser", "pizza", "attaque en pizza", "orbes", "orbe", "boule", "boules", "bingo", "shugo",
+        "croix", "vague", "vagues", "pizza", "attaque en pizza", "orbes", "orbe", "boule", "boules", "bingo", "shugo",
         "sortir", "sortir de la zone", "sortez", "il faut sortir", "ok pour sortir", "safe", "météores", "météore", "météo",
         "zikel", "crachat", "crachat de feu", "esquive", "esquive parfaite", "boss au nord", "au nord", "nord", "cercle",
-        "embruns", "tornade", "tornades", "draupnir", "couleur", "couleurs", "flaque", "chaînes", "bombe", "grab", "ne pas regarder", "adds", "faux", "stack", "dispersez",
-        // Transcendance saison 2 (Stacy, 2026-12-16 : « ce que j'ai déjà dit »)
+        "embruns", "tornade", "tornades", "draupnir", "couleur", "couleurs", "flaque", "bombe", "grab", "ne pas regarder", "adds", "stack", "dispersez",
+        // Transcendance saison 2 (Stacy, 2026-12-16 : « ce que j'ai déjà dit ») ; « chaînes », « laser » et « faux » retirés : ces mécaniques
+        // n'existent pas, la reconnaissance les entendait à tort
         "spin", "tourbillon", "tourniquet", "tourniquet mauve", "draupnir bleu", "draupnir mauve", "double draupnir", "double vague", "vague mauve",
         "donut", "mur", "diamant", "dodge", "mauve", "zones mauves", "bulle", "bulle ciblée", "saute", "bumper",
     };

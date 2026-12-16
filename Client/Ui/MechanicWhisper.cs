@@ -21,7 +21,7 @@ public static class MechanicWhisper
     public static string ModelPath => Path.Combine(AppDataFolder.Path, "whisper", "ggml-large-v3-turbo-q5_0.bin");
 
     /// <summary>The names said most, so Whisper spells them as they are written in the game.</summary>
-    private const string Prompt = "Ludra, Zikel, Draupnir, Bingo, shugo, croix, vague, laser de droite à gauche, pizza, orbes, météores, crachat de feu, sortir de la zone, couleur, tornades, boss au nord, Bargott, Ketu, spin, tourbillon, tourniquet, Draupnir bleu, Draupnir mauve, donut, mur, diamant, dodge, flaque, bulle ciblée, zones mauves.";
+    private const string Prompt = "Ludra, Zikel, Draupnir, Bingo, shugo, croix, vague de droite à gauche, pizza, orbes, météores, crachat de feu, sortir de la zone, couleur, tornades, boss au nord, Bargott, Ketu, spin, tourbillon, tourniquet, Draupnir bleu, Draupnir mauve, donut, mur, diamant, dodge, flaque, bulle ciblée, zones mauves.";
 
     public static string? Error { get; private set; }
 
