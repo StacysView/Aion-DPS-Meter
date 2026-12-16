@@ -8,7 +8,7 @@ namespace AionDPS.Ui;
 /// dark themes and the overlay's translucent black, and - chosen by the user, 2026-10-05 - close to
 /// the class emblem where that keeps the pair apart: Gladiator sky blue and Templar royal blue,
 /// Ranger green, Sorcerer lavender and Spiritmaster (Elementalist) deep mauve; Assassin red,
-/// Cleric yellow and Chanter pink stay as they were.
+/// Cleric yellow and Chanter pink stay as they were; Brawler orange (2026-12-16).
 /// </summary>
 public static class ClassColors
 {
@@ -23,7 +23,7 @@ public static class ClassColors
         ["Elementalist"] = "#903DAD",
         ["Cleric"] = "#F4D03F",
         ["Chanter"] = "#F08CC4",
-        ["Brawler"] = "#9AA8BC",
+        ["Brawler"] = "#FF8C1A",
     };
 
     private static Dictionary<string, SolidColorBrush> Brushes = Build(null);
