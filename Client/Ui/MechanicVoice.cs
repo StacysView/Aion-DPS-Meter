@@ -139,6 +139,9 @@ public static class MechanicVocabulary
         "sortir", "sortir de la zone", "sortez", "il faut sortir", "ok pour sortir", "safe", "météores", "météore", "météo",
         "zikel", "crachat", "crachat de feu", "esquive", "esquive parfaite", "boss au nord", "au nord", "nord", "cercle",
         "embruns", "tornade", "tornades", "draupnir", "couleur", "couleurs", "flaque", "chaînes", "bombe", "grab", "ne pas regarder", "adds", "faux", "stack", "dispersez",
+        // Transcendance saison 2 (Stacy, 2026-12-16 : « ce que j'ai déjà dit »)
+        "spin", "tourbillon", "tourniquet", "tourniquet mauve", "draupnir bleu", "draupnir mauve", "double draupnir", "double vague", "vague mauve",
+        "donut", "mur", "diamant", "dodge", "mauve", "zones mauves", "bulle", "bulle ciblée", "saute", "bumper",
     };
 
     public static readonly string[] Prefixes = { "le", "la", "les", "un", "une", "premier", "première", "deuxième", "second", "troisième", "dernier", "attention" };

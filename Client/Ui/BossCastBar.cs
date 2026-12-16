@@ -195,10 +195,9 @@ public static class BossCastBarData
         // so shown during the windup). The last boss: the blue Draupnir comes twice in a row ("double vague" on 1803550), the purple one once (1803560).
         1803550 => "Combat.Mechanic.S2DraupnirBlue",
         1803560 => "Combat.Mechanic.S2DraupnirPurple",
-        // Stacy, 2026-12-16 evening (capture 20:33): 1803650 comes every rotation and ticks every 2 s - the spin, not the crystal; the crystal is
-        // 1803510, once at the start. 1803511 is only the windup shared by two different mechanics, so it stays unnamed: what follows it names
+        // Stacy, 2026-12-16 evening (capture 20:33): 1803650 comes every rotation and ticks every 2 s - the spin, not the crystal; the crystal
+        // (1803510, once at the start) is not shown (Stacy: « ça sert à rien »). 1803511 is only the windup shared by two different mechanics, so it stays unnamed: what follows it names
         // them (1803570/1803571, 4 s: up in the air and jump; 1803610, 3 s then hits for ~9 s: the purple zones, turn with the boss).
-        1803510 => "Combat.Mechanic.S2Crystal",
         1803650 => "Combat.Mechanic.S2Spin",
         1803540 => "Combat.Mechanic.RaidPuddle",
         1803655 => "Combat.Mechanic.S2Bubble",
