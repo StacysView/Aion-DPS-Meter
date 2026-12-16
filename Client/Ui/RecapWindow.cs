@@ -738,6 +738,19 @@ public sealed class RecapWindow : Window
         {
             bool shopKnown = character.Tickets.TryGetValue(shopId, out TicketValue shop);
             int bought = shop.TimeMs > nowMs ? Math.Min(shop.Count, shopMax) : 0;
+            if (shopId is Aion2Tickets.ShopOdyleServerId or Aion2Tickets.ConvertServerId)
+            {
+                // a limit per server: what another character of the same server read this week counts here too (Stacy, 2026-12-16: 16/16 done on Boulenbouche, 0/16 on GRAdiateur)
+                foreach (TicketCharacter other in Aion2Tickets.Snapshot())
+                {
+                    if (other.ServerId == character.ServerId && other.Tickets.TryGetValue(shopId, out TicketValue theirs) && theirs.TimeMs > nowMs)
+                    {
+                        shopKnown = true;
+                        bought = Math.Max(bought, Math.Min(theirs.Count, shopMax));
+                    }
+                }
+            }
+
             open += bought < shopMax ? 1 : 0;
             AddRow(grid, shopLabel, bought, shopMax, estimated: false, countsUp: true, note: shopKnown ? null : loc["Recap.NotSeen"]);
         }
