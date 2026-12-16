@@ -29,6 +29,8 @@ public static class ChecklistManual
         public int Abyss { get; set; }
         public int ConvertBig { get; set; }
         public int ConvertSmall { get; set; }
+        /// <summary>Odyle energy bought at the trade guild, ticked by hand when the meter missed it (Stacy, 2026-12-16: bought behind a VPN).</summary>
+        public int ShopOdyle { get; set; }
         public long WeeklyAtMs { get; set; }
 
         /// <summary>What the game said about the shop goods of the scrolls (goods id, bought this week), see <see cref="NoteGoods"/>.</summary>
@@ -183,13 +185,21 @@ public static class ChecklistManual
             state.Abyss = 0;
             state.ConvertBig = 0;
             state.ConvertSmall = 0;
+            state.ShopOdyle = 0;
             state.Goods.Clear();
             state.WeeklyAtMs = Ms(now);
         }
     }
 
     /// <summary>The weekly counters that can be stepped by hand.</summary>
-    public enum Counter { Verteron, Abyss, ConvertBig, ConvertSmall }
+    public enum Counter { Verteron, Abyss, ConvertBig, ConvertSmall, ShopOdyle }
+
+    /// <summary>The key of the hand-ticked Odyle purchases: per character (x4) or per server (x16).</summary>
+    public static string ShopKey(string name, int serverId, bool perServer) =>
+        perServer ? $"(shop {serverId})" : $"(shop {serverId}) {name}";
+
+    /// <summary>The cap of a hand-ticked counter (the Odyle purchases: 16 per server, 4 per character).</summary>
+    public const int ShopOdyleMax = 16;
 
     /// <summary>Counts a hand-ticked entry up or down (0 to the maximum).</summary>
     public static void Step(string character, Counter counter, int delta, DateTime now)
@@ -207,6 +217,9 @@ public static class ChecklistManual
                     break;
                 case Counter.ConvertBig:
                     state.ConvertBig = Math.Clamp(state.ConvertBig + delta, 0, ConvertBigMax);
+                    break;
+                case Counter.ShopOdyle:
+                    state.ShopOdyle = Math.Clamp(state.ShopOdyle + delta, 0, ShopOdyleMax);
                     break;
                 default:
                     state.ConvertSmall = Math.Clamp(state.ConvertSmall + delta, 0, ConvertSmallMax);

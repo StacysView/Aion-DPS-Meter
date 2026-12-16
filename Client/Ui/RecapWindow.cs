@@ -751,8 +751,22 @@ public sealed class RecapWindow : Window
                 }
             }
 
+            // the two Odyle purchases can be ticked by hand when the meter did not see them (Stacy, 2026-12-16: bought behind a VPN)
+            string? handKey = shopId == Aion2Tickets.ShopOdyleCharId ? ChecklistManual.ShopKey(character.Name, character.ServerId, perServer: false)
+                : shopId == Aion2Tickets.ShopOdyleServerId ? ChecklistManual.ShopKey(character.Name, character.ServerId, perServer: true)
+                : null;
+            int hand = handKey is null ? 0 : Math.Min(ChecklistManual.Get(handKey, now).ShopOdyle, shopMax);
+            bought = Math.Max(bought, hand);
             open += bought < shopMax ? 1 : 0;
-            AddRow(grid, shopLabel, bought, shopMax, estimated: false, countsUp: true, note: shopKnown ? null : loc["Recap.NotSeen"]);
+            int gridRow = AddRow(grid, shopLabel, bought, shopMax, estimated: false, countsUp: true, note: shopKnown || hand > 0 ? null : loc["Recap.NotSeen"]);
+            if (handKey is not null)
+            {
+                int shown = bought, cap = shopMax, mine = hand;
+                var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+                buttons.Children.Add(StepButton("−", () => ChecklistManual.Step(handKey, ChecklistManual.Counter.ShopOdyle, -1, DateTime.Now), hand > 0));
+                buttons.Children.Add(StepButton(loc["Recap.Max"], () => ChecklistManual.Step(handKey, ChecklistManual.Counter.ShopOdyle, cap - mine, DateTime.Now), shown < cap, 46));
+                Place(grid, buttons, gridRow, 4);
+            }
         }
 
         // hand-ticked: the scroll purchases (the shop limit is per server: shared by the characters)
@@ -851,7 +865,7 @@ public sealed class RecapWindow : Window
     }
 
     /// <summary>A counter that counts up to its cap (handed in, bought).</summary>
-    private void AddRow(Grid grid, string label, int count, int cap, bool estimated, bool countsUp, string? note = null)
+    private int AddRow(Grid grid, string label, int count, int cap, bool estimated, bool countsUp, string? note = null)
     {
         int row = NewRow(grid);
         bool left = countsUp ? count < cap : count > 0;
@@ -867,6 +881,7 @@ public sealed class RecapWindow : Window
             hint.HorizontalAlignment = HorizontalAlignment.Right;
             Place(grid, hint, row, 3);
         }
+        return row;
     }
 
     private void AddManualRow(Grid grid, string label, int count, int cap, string tip, Action<int> step, ref int open)
