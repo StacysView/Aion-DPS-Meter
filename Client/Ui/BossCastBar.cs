@@ -139,7 +139,8 @@ public static class BossCastBarData
     /// <summary>A boss of the catalog (under the NPC id the entity has now: ids are handed out again), or a monster of
     /// <see cref="EliteHitPoints"/> or more.</summary>
     public static bool IsBoss(Aion2EntityDirectory dir, int entity) =>
-        (dir.BossNpcIdOf(entity) is int boss && (dir.NpcIdOf(entity) ?? boss) == boss) || (dir.HitPoints.HighestSeen(entity) ?? 0) >= EliteHitPoints;
+        (dir.BossNpcIdOf(entity) is int boss && (dir.NpcIdOf(entity) ?? boss) == boss)
+        || (dir.NpcIdOf(entity) is int cloneOf && Aion2BossCatalog.IsBossNamed(cloneOf)) || (dir.HitPoints.HighestSeen(entity) ?? 0) >= EliteHitPoints;
 
     /// <summary>The skill's client text in the UI language; a skill without one ("Attack") says what it paints on the floor
     /// ("Attack to the front"), else "Attack" - never a bare number.</summary>
