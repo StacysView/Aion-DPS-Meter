@@ -839,6 +839,13 @@
 
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="SpeakMechanicsBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.SpeakMechanics}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.SpeakMechanics.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="TargetPowerBox">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.TargetPower}" Style="{StaticResource RowTitle}"/>

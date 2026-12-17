@@ -3249,6 +3249,16 @@
     "de": "Boss-Zauberleiste",
     "fr": "Barre d'incantation des boss"
   },
+  "Settings.SpeakMechanics": {
+    "en": "Say the mechanics aloud",
+    "de": "Mechaniken laut ansagen",
+    "fr": "Dire les mécaniques à voix haute"
+  },
+  "Settings.SpeakMechanics.Hint": {
+    "en": "With the cast bar on: each named boss mechanic is also said by the Windows voice, once, when it shows.",
+    "de": "Mit eingeschalteter Zauberleiste: jede benannte Boss-Mechanik wird zusätzlich einmal von der Windows-Stimme angesagt, sobald sie erscheint.",
+    "fr": "Avec la barre d'incantation : chaque mécanique de boss nommée est aussi dite par la voix de Windows, une fois, quand elle apparaît."
+  },
   "Settings.BossCastBar.Hint": {
     "en": "A small panel over the game: the skill a boss or an elite monster is casting, its target (in red when it is you) and the time left.",
     "de": "Eine kleine Anzeige über dem Spiel: der Skill, den ein Boss oder ein Elitemonster wirkt, sein Ziel (rot, wenn du es bist) und die verbleibende Zeit.",

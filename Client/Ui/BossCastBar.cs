@@ -11,7 +11,7 @@ namespace AionDPS.Ui;
 /// <summary>One skill a boss is winding up, as the bar shows it: the skill's name (its client text in the game language,
 /// or what it paints on the floor when it has none), who casts it, whom it is aimed at, and how far the cast has come.
 /// <see cref="Generic"/>: the skill has no name of its own ("Attack"), so the caster leads and the skill sits below.</summary>
-public sealed record CastRowData(string Skill, string Caster, string Target, bool AtYou, double ElapsedMs, int CastMs, bool Generic, bool Sample = false);
+public sealed record CastRowData(string Skill, string Caster, string Target, bool AtYou, double ElapsedMs, int CastMs, bool Generic, bool Sample = false, bool Mechanic = false);
 
 /// <summary>
 /// The boss cast bar's rows from what the windup frames said (<see cref="Aion2BossCasts"/>): no window, so the self-test
@@ -85,7 +85,8 @@ public static class BossCastBarData
             int caster = bingo && _ludraBoss != 0 ? _ludraBoss : cast.Actor;
             bool late = shownFrom != cast.Start;
             var row = new CastRowData(skill, NameOf(dir, caster, language) ?? LocalizationManager.Instance["Combat.Sample.Boss"], target, atYou,
-                Math.Max(0, (now - shownFrom).TotalMilliseconds), late ? (int)(shownTo - shownFrom).TotalMilliseconds : cast.DurationMs, generic);
+                Math.Max(0, (now - shownFrom).TotalMilliseconds), late ? (int)(shownTo - shownFrom).TotalMilliseconds : cast.DurationMs, generic,
+                Mechanic: MechanicKey(cast.SkillId) is not null || cast.SkillId == LudraBingo);
             // the Bingo always shows: the short casts repeated inside it (1803012, 21 in 16 s) end sooner and used to push it off the 3 rows
             // (Stacy, 2026-12-13: « OK pour sortir », je l'ai pas vu)
             int score = cast.SkillId == LudraBingo ? 300 : (atYou ? 200 : 0) + (dir.BossNpcIdOf(cast.Actor) is not null ? 40 : 0);
@@ -98,7 +99,7 @@ public static class BossCastBarData
         if (_ludraBingoEnd > DateTime.MinValue && now > northFrom && now < _ludraBingoEnd + NorthFor)
         {
             var north = new CastRowData(loc["Combat.Mechanic.LudraNorth"], NameOf(dir, _ludraBoss, language) ?? loc["Combat.Sample.Boss"], loc["Combat.AllAround"], false,
-                (now - northFrom).TotalMilliseconds, (int)(NorthFor / 2).TotalMilliseconds, false);
+                (now - northFrom).TotalMilliseconds, (int)(NorthFor / 2).TotalMilliseconds, false, Mechanic: true);
             scored.Add((300, _ludraBingoEnd + NorthFor, north));
         }
 
@@ -408,6 +409,8 @@ public sealed class BossCastBarPanel : PetPanelWindow
             return;
         }
 
+        _speak = settings.SpeakMechanics;
+
         try
         {
             SetLocked(settings.BossCastBarLocked);
@@ -459,6 +462,30 @@ public sealed class BossCastBarPanel : PetPanelWindow
     }
 
     /// <summary>The rows for a moment, a sample one while unlocked and nothing is cast (to place the bar).</summary>
+    private bool _speak;
+    private HashSet<string> _saidRows = new();
+
+    /// <summary>With « Dire les mécaniques » on (Stacy, 2026-12-17): each named mechanic is said aloud once, when its row appears.</summary>
+    private void SayNew(IReadOnlyList<CastRowData> rows)
+    {
+        var now = new HashSet<string>();
+        foreach (CastRowData row in rows)
+        {
+            if (!row.Mechanic || row.Sample)
+            {
+                continue;
+            }
+
+            now.Add(row.Skill);
+            if (_speak && !_saidRows.Contains(row.Skill))
+            {
+                MechanicSpeech.Say(row.Skill);
+            }
+        }
+
+        _saidRows = now;
+    }
+
     public IReadOnlyList<CastRowData> RowsAt(DateTime now)
     {
         IReadOnlyList<CastRowData> rows = BossCastBarData.Build(_entities, now, LocalizationManager.Instance.Language);
@@ -492,6 +519,7 @@ public sealed class BossCastBarPanel : PetPanelWindow
             }
 
             _view.Show(rows);
+            SayNew(rows);
             if (!IsVisible)
             {
                 Show();

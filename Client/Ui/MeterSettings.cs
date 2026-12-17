@@ -230,6 +230,9 @@ public sealed class MeterSettings
     /// its target and the time left. On by default since Stacy tried it (2026-10-17).</summary>
     public bool BossCastBar { get; set; } = true;
 
+    /// <summary>The named mechanics of the cast bar said aloud too (Stacy, 2026-12-17), off unless ticked.</summary>
+    public bool SpeakMechanics { get; set; }
+
     /// <summary>The local player's boss fights sent to Aion 2 Forge, Stacy's site (Upload/ForgeUpload.cs; Stacy, 2026-11-28: automatic, can be switched off).</summary>
     public bool ForgeUpload { get; set; } = true;
 

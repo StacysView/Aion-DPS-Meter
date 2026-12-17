@@ -107,6 +107,7 @@ public partial class SettingsWindow : Window
         PetPanelsOpacitySlider.Value = Math.Clamp(double.IsFinite(settings.PetPanelsOpacity) ? settings.PetPanelsOpacity : 0.85, 0.3, 1);
         PetMapSizeSlider.Value = Math.Clamp(double.IsFinite(settings.PetMapSize) ? settings.PetMapSize : 260, 160, 600);
         BossCastBarBox.IsChecked = settings.BossCastBar;
+        SpeakMechanicsBox.IsChecked = settings.SpeakMechanics;
         ForgeUploadBox.IsChecked = settings.ForgeUpload;
         TargetPowerBox.IsChecked = settings.TargetPower;
         TimerPlaceBox.SelectedItem = TimerPlaceBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == settings.TimerPlace) ?? TimerPlaceBox.Items[0];
@@ -262,6 +263,7 @@ public partial class SettingsWindow : Window
         _settings.PetPanelsOpacity = PetPanelsOpacitySlider.Value;
         _settings.PetMapSize = PetMapSizeSlider.Value;
         _settings.BossCastBar = BossCastBarBox.IsChecked ?? false;
+        _settings.SpeakMechanics = SpeakMechanicsBox.IsChecked ?? false;
         _settings.ForgeUpload = ForgeUploadBox.IsChecked ?? false;
         _settings.TargetPower = TargetPowerBox.IsChecked ?? false;
         _settings.TimerPlace = (TimerPlaceBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "Overlay";
