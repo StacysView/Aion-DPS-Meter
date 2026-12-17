@@ -707,6 +707,24 @@ public partial class MainWindow : Window
 
             cubeAlert = arrived && _cubeNotify;
 
+            // A map opened by a cube goes away again once no cube is left nearby (Stacy, 2026-12-17), after a short grace.
+            if (_mapForCube is not null && !arrived)
+            {
+                bool anyLeft = source.Cubes.Live(DateTime.Now, normalOn, giantOn).Count > 0;
+                if (anyLeft)
+                {
+                    _noCubeSince = null;
+                }
+                else
+                {
+                    _noCubeSince ??= DateTime.UtcNow;
+                    if (DateTime.UtcNow - _noCubeSince.Value >= MapForCubeGrace)
+                    {
+                        HideMapAfterCubes();
+                    }
+                }
+            }
+
             _cubeArrivals = arrivals;
             _giantCubeArrivals = giantArrivals;
         }
@@ -3233,6 +3251,12 @@ public partial class MainWindow : Window
     {
         MeterSettings settings = MeterSettings.Load();
         OverlayPanels panels = settings.EffectivePanels();
+        _noCubeSince = null;
+        if (_mapForCube is null && (!panels.Map || _petPanelsHiddenByKey))
+        {
+            _mapForCube = (!panels.Map, _petPanelsHiddenByKey); // put back as it was once the cubes are gone (HideMapAfterCubes)
+        }
+
         if (!panels.Map)
         {
             settings.SetPanels(panels with { Map = true });
@@ -3243,6 +3267,33 @@ public partial class MainWindow : Window
         _petPanels?.SetHidden(false);
     }
 
+    /// <summary>The map as it was before a cube showed it (switched off in Settings, hidden with F10); null when no cube showed it.</summary>
+    private (bool WasOff, bool WasHiddenByKey)? _mapForCube;
+    private DateTime? _noCubeSince;
+    private static readonly TimeSpan MapForCubeGrace = TimeSpan.FromSeconds(3);
+
+    /// <summary>No cube left: the map a cube showed goes back to how it was (off as saved in Settings, or hidden as with F10).</summary>
+    private void HideMapAfterCubes()
+    {
+        if (_mapForCube is not { } was)
+        {
+            return;
+        }
+
+        _mapForCube = null;
+        _noCubeSince = null;
+        if (was.WasOff)
+        {
+            ApplyPetPanels(MeterSettings.Load()); // the saved setting still says off: ShowMapForCube never saved it
+        }
+
+        if (was.WasHiddenByKey)
+        {
+            _petPanelsHiddenByKey = true;
+            _petPanels?.SetHidden(true);
+        }
+    }
+
     /// <summary>The map shortcut (F10): hides the panels over the game, or shows them again where they were (also over a
     /// minimized meter). With every panel off in Settings it switches the map on and saves that (see
     /// <see cref="OverlayPanels.Toggled"/>).</summary>
@@ -3251,6 +3302,7 @@ public partial class MainWindow : Window
         MeterSettings settings = MeterSettings.Load();
         OverlayPanels before = settings.EffectivePanels();
         (OverlayPanels panels, bool hidden) = OverlayPanels.Toggled(before, _petPanels?.IsShown == true);
+        _mapForCube = null; // the player chose: a cube no longer hides the map
         if (panels != before)
         {
             settings.SetPanels(panels);
