@@ -201,9 +201,17 @@ public static class BossCastBarData
         1803650 => "Combat.Mechanic.S2Spin",
         1803540 => "Combat.Mechanic.RaidPuddle",
         1803655 => "Combat.Mechanic.S2Bubble",
-        1803570 or 1803571 => "Combat.Mechanic.S2Jump",
-        1803610 => "Combat.Mechanic.S2PurpleTurn",
-        // the 18048xx boss: the names given on 2026-12-16 were wrong (Stacy: « rien ne va »), left unnamed until named again
+        1803570 or 1803571 => "Combat.Mechanic.S2Jump", // « Bumper », plus simple (Stacy, 2026-12-17)
+        1803610 => "Combat.Mechanic.S2PurpleTurn", // the spin with souls to pick up, same way all along (Stacy, 2026-12-17)
+        1803600 => "Combat.Mechanic.S2Souls", // « âme », said 3.7 s after this 1 s windup (capture 2026-12-17 11:32, 11:47:50)
+        // the 18048xx boss, named again by Stacy (capture and mechanic notes of 2026-12-17 11:39-11:43): the same mechanic was called « esquive » and « dodge »
+        1804830 => "Combat.Mechanic.S2Dodge",
+        1804890 => "Combat.Mechanic.S2Diamond",
+        1804870 => "Combat.Mechanic.S2SpinReverse", // the spin that turns the other way at the end and spins again
+        1804850 => "Combat.Mechanic.S2FiveDraupnir",
+        1804810 => "Combat.Mechanic.S2DoubleLine",
+        // the 18046xx boss: inside then outside (1804620 hits at +1.9 s, then 1804621 at +3.7 s), the wall, the donuts
+        1804620 => "Combat.Mechanic.S2InOut",
         1804680 => "Combat.Mechanic.S2Wall",
         1804660 => "Combat.Mechanic.S2Donut",
         _ => (skillId / 10) switch

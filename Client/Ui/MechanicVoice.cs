@@ -143,6 +143,7 @@ public static class MechanicVocabulary
         // n'existent pas, la reconnaissance les entendait à tort
         "spin", "tourbillon", "tourniquet", "tourniquet mauve", "draupnir bleu", "draupnir mauve", "double draupnir", "double vague", "vague mauve",
         "donut", "mur", "diamant", "dodge", "mauve", "zones mauves", "bulle", "bulle ciblée", "saute", "bumper",
+        "esquive", "intérieur extérieur", "intérieur", "extérieur", "cinq draupnir", "5 draupnir", "double attaque linéaire", "attaque linéaire", "âme", "âmes", "tourniquet âme", "inversé", "tourniquet puis inversé",
     };
 
     public static readonly string[] Prefixes = { "le", "la", "les", "un", "une", "premier", "première", "deuxième", "second", "troisième", "dernier", "attention" };

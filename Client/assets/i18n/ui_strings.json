@@ -4607,19 +4607,54 @@
     "fr": "Tourbillon"
   },
   "Combat.Mechanic.S2Jump": {
-    "en": "Up in the air: jump",
-    "de": "In die Luft: springen",
-    "fr": "Dans les airs : saute"
+    "en": "Bumper",
+    "de": "Bumper",
+    "fr": "Bumper"
   },
   "Combat.Mechanic.S2PurpleTurn": {
-    "en": "Purple zones: turn with the boss",
-    "de": "Lila Zonen: mit dem Boss drehen",
-    "fr": "Zones mauves : tourne avec le boss"
+    "en": "Spin: pick up the souls",
+    "de": "Wirbel: Seelen einsammeln",
+    "fr": "Tourniquet : ramasse les âmes"
   },
   "Combat.Mechanic.S2Wall": {
     "en": "Wall",
     "de": "Mauer",
     "fr": "Mur"
+  },
+  "Combat.Mechanic.S2Souls": {
+    "en": "Souls",
+    "de": "Seelen",
+    "fr": "Âmes"
+  },
+  "Combat.Mechanic.S2Dodge": {
+    "en": "Dodge",
+    "de": "Ausweichen",
+    "fr": "Esquive"
+  },
+  "Combat.Mechanic.S2Diamond": {
+    "en": "Diamond",
+    "de": "Diamant",
+    "fr": "Diamant"
+  },
+  "Combat.Mechanic.S2SpinReverse": {
+    "en": "Spin, then the other way",
+    "de": "Wirbel, dann andersrum",
+    "fr": "Tourniquet puis inversé"
+  },
+  "Combat.Mechanic.S2FiveDraupnir": {
+    "en": "5 Draupnir in a row",
+    "de": "5 Draupnir hintereinander",
+    "fr": "5 Draupnir de suite"
+  },
+  "Combat.Mechanic.S2DoubleLine": {
+    "en": "Double line attack",
+    "de": "Doppelter Linienangriff",
+    "fr": "Double attaque linéaire"
+  },
+  "Combat.Mechanic.S2InOut": {
+    "en": "Inside / outside",
+    "de": "Innen / außen",
+    "fr": "Intérieur / extérieur"
   },
   "Combat.Mechanic.S2Donut": {
     "en": "Donut",
