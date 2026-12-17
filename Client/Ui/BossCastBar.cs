@@ -113,7 +113,7 @@ public static class BossCastBarData
     private static int _ludraBoss;
 
     /// <summary>A cast is looked at this long after it ended, for the skills of <see cref="LandsLater"/>.</summary>
-    private static readonly TimeSpan Landing = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan Landing = TimeSpan.FromSeconds(10);
 
     /// <summary>
     /// Skills whose effect comes well after the windup, shown for that moment instead (Stacy, 2026-12-13: « les météores, c'est annoncé quand il saute
@@ -126,6 +126,12 @@ public static class BossCastBarData
         [1803140] = (TimeSpan.FromSeconds(4.5), TimeSpan.FromSeconds(7.5)),
         [1803310] = (TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(4.5)), // phase 2's wave hits as 1803315, 3 to 4.3 s after
         [1803610] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // purple zones: 3 s windup, then hits from +6 s to +15 s (capture 2026-12-16 20:33)
+        // the 18048xx boss (capture 2026-12-17 11:32, Stacy: « le diamant c'est pas du tout bon »): shown until it really lands
+        [1804890] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // diamond: 2.5 s windup, hits 3.5 s after it began
+        [1804893] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // the same diamond under another id (11:42:10)
+        [1804870] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // spin, then the other way: hits at +2.4 s, the reverse one at +8.6 to +9.7 s
+        [1804860] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // the same spin starting the other way (hits +2 to +6.5 s, then +8 to +9.7 s)
+        [1804850] = (TimeSpan.Zero, TimeSpan.FromSeconds(8)), // 5 Draupnir: 1 s windup, the waves land from +1.8 s to +7.7 s
 
     };
 
@@ -206,8 +212,8 @@ public static class BossCastBarData
         1803600 => "Combat.Mechanic.S2Souls", // « âme », said 3.7 s after this 1 s windup (capture 2026-12-17 11:32, 11:47:50)
         // the 18048xx boss, named again by Stacy (capture and mechanic notes of 2026-12-17 11:39-11:43): the same mechanic was called « esquive » and « dodge »
         1804830 => "Combat.Mechanic.S2Dodge",
-        1804890 => "Combat.Mechanic.S2Diamond",
-        1804870 => "Combat.Mechanic.S2SpinReverse", // the spin that turns the other way at the end and spins again
+        1804890 or 1804893 => "Combat.Mechanic.S2Diamond",
+        1804870 or 1804860 => "Combat.Mechanic.S2SpinReverse", // the spin that turns the other way at the end and spins again
         1804850 => "Combat.Mechanic.S2FiveDraupnir",
         1804810 => "Combat.Mechanic.S2DoubleLine",
         // the 18046xx boss: inside then outside (1804620 hits at +1.9 s, then 1804621 at +3.7 s), the wall, the donuts

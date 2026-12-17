@@ -177,6 +177,18 @@ public static class SelfCheckBossCast
         string[] land = [Shown(1803225, 300, 1), Shown(1803225, 320, 5), Shown(1803140, 340, 1), Shown(1803140, 360, 6.5), Shown(1803140, 380, 9)];
         ok &= Report($"meteors and wave at landing: {string.Join(", ", land)}", land is ["-", "Météores", "-", "Draupnir/Vague", "-"]);
 
+        // the 18048xx boss (capture 2026-12-17 11:32): the diamond hits 3.5 s after its 2.5 s windup, the spin turns back at +9 s, the 5 Draupnir land until +7.7 s
+        string Lands(int skill, double s, int ms, double after)
+        {
+            dir.Casts.NoteWindup(new CastNotice(36741, skill, 0, t0.AddSeconds(s), ms));
+            var rows = BossCastBarData.Build(dir, t0.AddSeconds(s + after), "fr");
+            return rows.Count == 1 ? rows[0].Skill : "-";
+        }
+
+        string diamond = BossCastBarData.SkillText(1804890, out _), spin = BossCastBarData.SkillText(1804870, out _), five = BossCastBarData.SkillText(1804850, out _);
+        string[] s2 = [Lands(1804890, 500, 2500, 3.6), Lands(1804893, 520, 2500, 3.6), Lands(1804890, 540, 2500, 4.6), Lands(1804860, 560, 1670, 9.2), Lands(1804870, 580, 1670, 9.2), Lands(1804850, 600, 1000, 7)];
+        ok &= Report($"18048xx at landing: {string.Join(", ", s2)}", s2.SequenceEqual([diamond, diamond, "-", spin, spin, five]) && diamond != "-");
+
         // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » in its last 3 s
         dir.Casts.NoteWindup(new CastNotice(37413, 1803011, 0, t0.AddSeconds(400), 16000));
         var bingo = BossCastBarData.Build(dir, t0.AddSeconds(405), "fr");
