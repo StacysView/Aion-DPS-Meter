@@ -579,7 +579,16 @@ public sealed class Aion2FrameDecoder
             }
         }
 
-        p += 3;
+        // The patch of 16 December 2026 (client 2.0.16) put two more bytes in front of the NPC id (before: type, type, flag; now five
+        // bytes). The NPC table decides when both readings are possible; an id neither reading knows is read the new way (SkeeveTV a44e324a).
+        int npcOld = frame.Length >= p + 3 + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 3)..])) : 0;
+        int npcNew = frame.Length >= p + 5 + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 5)..])) : 0;
+        p += npcNew != 0 && (Aion2Npcs.Knows(npcNew) || !Aion2Npcs.Knows(npcOld)) ? 5 : 3;
+        if (frame.Length < p + 7)
+        {
+            return;
+        }
+
         int npcId = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]));
         // Two bytes after the NPC id, its place: x, y, z floats (the enemy guards on the map; 2026-10-17 17:03:10 recording).
         if (_guards is not null && frame.Length >= p + 14)

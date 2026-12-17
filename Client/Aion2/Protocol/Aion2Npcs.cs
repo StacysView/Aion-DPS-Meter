@@ -15,6 +15,9 @@ public static class Aion2Npcs
     private static readonly string FilePath = Path.Combine(AppContext.BaseDirectory, "assets", "aion2", "npcs", "npc_names.json");
     private static readonly Lazy<Dictionary<int, Dictionary<string, string>>> Table = new(Load, LazyThreadSafetyMode.ExecutionAndPublication);
 
+    /// <summary>True when the table lists this NPC id (used to tell the two layouts of a spawn frame apart).</summary>
+    public static bool Knows(int npcId) => Table.Value.ContainsKey(npcId);
+
     /// <summary>The monster's name in a language, else English; null when the NPC id is unknown.</summary>
     public static string? NameOf(int npcId, string language) =>
         Table.Value.TryGetValue(npcId, out var names) ? names.GetValueOrDefault(language) ?? names.GetValueOrDefault("en") : null;
