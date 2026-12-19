@@ -192,10 +192,10 @@ public static class SelfCheckBossCast
         // Balkan and Bakarma (capture 2026-12-18 21:45): the blue and red charges; Bakarma keeps only the soak, the line, the front spin and the gather zone
         // (Stacy, 2026-12-19 evening); the purple zone (1804030, also a plain attack), the pizzas, the green zone, the unsoak and the cleave are no mechanics
         string[] bb = [Lands(1804070, 700, 2000, 1), Lands(1804080, 720, 2000, 1), Lands(1804210, 740, 1800, 1), Lands(1804280, 760, 1170, 1),
-            Lands(1804260, 780, 1000, 2), Lands(1804290, 800, 1000, 4.5)];
-        int[] gone = [1804030, 1804240, 1804241, 1804350, 1804274, 1804271, 1804272, 1804273, 1804220];
+            Lands(1804260, 780, 1000, 2), Lands(1804290, 800, 1000, 4.5), Lands(1804240, 820, 4000, 8.5), Lands(1804241, 840, 4000, 9.5)];
+        int[] gone = [1804030, 1804350, 1804274, 1804271, 1804272, 1804273, 1804220];
         ok &= Report($"Balkan/Bakarma: {string.Join(", ", bb)}",
-            bb.SequenceEqual(["Bleu", "Rouge", "Soak devant", "Ligne devant", "Spin avant", "Éloigne-toi puis reviens au cac"]) && gone.All(id => BossCastBarData.MechanicKey(id) is null));
+            bb.SequenceEqual(["Bleu", "Rouge", "Soak devant", "Ligne devant", "Spin avant", "Éloigne-toi puis reviens au cac", "Pizza droite", "-"]) && gone.All(id => BossCastBarData.MechanicKey(id) is null));
         // a blue charge aimed at you says so
         dir.Casts.NoteWindup(new CastNotice(36741, 1804070, 3279, t0.AddSeconds(860), 2000));
         string blueYou = BossCastBarData.Build(dir, t0.AddSeconds(861), "fr") is [var r2] ? r2.Skill : "-";

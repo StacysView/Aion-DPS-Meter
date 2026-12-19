@@ -143,6 +143,8 @@ public static class BossCastBarData
         [1804850] = (TimeSpan.Zero, TimeSpan.FromSeconds(8)), // 5 Draupnir: 1 s windup, the waves land from +1.8 s to +7.7 s
         // Balkan solennel and Bakarma tourmenté (capture 2026-12-18 21:45, mechanic notes of 2026-12-19 01:51-01:57): shown until the last hit
         [1804210] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // soak: 1.8 s windup, hits at +2.6 s then 1804212 at +3.5 s
+        [1804240] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)), // pizza: 4 s windup, hits from +5.2 to +8.5 s
+        [1804241] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)),
         [1804260] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // front spin: hits from +2 to +3.4 s
         [1804290] = (TimeSpan.Zero, TimeSpan.FromSeconds(5)), // gather zone: goes off at +3.6 to +4.9 s (1804293, 1804294, 1804291)
 
@@ -241,8 +243,10 @@ public static class BossCastBarData
         1804080 => "Combat.Mechanic.BalRed",
         // Balkan's purple zone (1804030) taken out (Stacy, 2026-12-19 evening): that id is also his plain chained attack on one player, shown as « Zone mauve »
         // on every one of them. Bakarma tourmenté (2321301): Stacy kept only the soak, the line, the front spin and the gather zone (2026-12-19 evening, « trop
-        // de trucs bizarres »); the pizzas (1804240/1804241), the green zone (1804350), the unsoak (1804274) and the cleave (1804271/1804273/1804272) are out until
+        // de trucs bizarres »); the pizzas came back the same evening; the green zone (1804350), the unsoak (1804274) and the cleave (1804271/1804273/1804272) are out until
         // he notes them again.
+        1804240 => "Combat.Mechanic.BakPizzaRight", // kept: « c'était super » (Stacy, 2026-12-19 evening)
+        1804241 => "Combat.Mechanic.BakPizzaLeft",
         1804210 => "Combat.Mechanic.BakSoak",
         1804280 => "Combat.Mechanic.BakLine",
         1804260 => "Combat.Mechanic.BakSpin",
