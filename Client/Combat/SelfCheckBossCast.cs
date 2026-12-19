@@ -191,12 +191,16 @@ public static class SelfCheckBossCast
 
         // Balkan and Bakarma (capture 2026-12-18 21:45): the blue and red charges, the pizza shown until +8.5 s, the purple zone until +5.7 s, the star unnamed
         string[] bb = [Lands(1804070, 700, 2000, 1), Lands(1804080, 720, 2000, 1), Lands(1804240, 740, 4000, 8.5), Lands(1804240, 760, 4000, 9.5),
-            Lands(1804030, 780, 1000, 5.5), Lands(1804272, 800, 1000, 1), Lands(1804290, 820, 1000, 4.5)];
+            Lands(1804030, 780, 1000, 5.5), Lands(1804271, 800, 1000, 3.5), Lands(1804290, 820, 1000, 4.5)];
         string star = BossCastBarData.MechanicKey(1804220) ?? "-";
         // the unsoak names the player aimed at, or tells you to move away from the others when it is you
         dir.Casts.NoteWindup(new CastNotice(36741, 1804274, 3279, t0.AddSeconds(840), 1000));
         string spreadYou = BossCastBarData.Build(dir, t0.AddSeconds(841), "fr") is [var r1] ? r1.Skill : "-";
         ok &= Report($"Bakarma unsoak at you: {spreadYou}", spreadYou == "Éloigne-toi des autres");
+        // a blue charge aimed at you says so; the cleave is said from the boss's windup, its copy's echo (1804272) no more
+        dir.Casts.NoteWindup(new CastNotice(36741, 1804070, 3279, t0.AddSeconds(860), 2000));
+        string blueYou = BossCastBarData.Build(dir, t0.AddSeconds(861), "fr") is [var r2] ? r2.Skill : "-";
+        ok &= Report($"Balkan blue at you: {blueYou}, echo {BossCastBarData.MechanicKey(1804272) ?? "-"}", blueYou == "Bleu : sur toi" && BossCastBarData.MechanicKey(1804272) is null);
         ok &= Report($"Balkan/Bakarma: {string.Join(", ", bb)}, star {star}",
             bb.SequenceEqual(["Bleu", "Rouge", "Pizza droite", "-", "Zone mauve : reste au cac", "Cleave", "Zone de regroupement : attends"]) && star == "-");
 

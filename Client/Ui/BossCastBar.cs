@@ -11,7 +11,7 @@ namespace AionDPS.Ui;
 /// <summary>One skill a boss is winding up, as the bar shows it: the skill's name (its client text in the game language,
 /// or what it paints on the floor when it has none), who casts it, whom it is aimed at, and how far the cast has come.
 /// <see cref="Generic"/>: the skill has no name of its own ("Attack"), so the caster leads and the skill sits below.</summary>
-public sealed record CastRowData(string Skill, string Caster, string Target, bool AtYou, double ElapsedMs, int CastMs, bool Generic, bool Sample = false, bool Mechanic = false);
+public sealed record CastRowData(string Skill, string Caster, string Target, bool AtYou, double ElapsedMs, int CastMs, bool Generic, bool Sample = false, bool Mechanic = false, string? Speech = null);
 
 /// <summary>
 /// The boss cast bar's rows from what the windup frames said (<see cref="Aion2BossCasts"/>): no window, so the self-test
@@ -67,11 +67,22 @@ public static class BossCastBarData
                 : cast.Target <= 0 || cast.Target == cast.Actor ? loc["Combat.AllAround"]
                 : NameOf(dir, cast.Target, language) ?? LocalizationManager.Instance["Combat.SomePlayer"];
             string skill = SkillText(cast.SkillId, out bool generic);
+            string? speech = null;
             if (cast.SkillId == BakarmaSpread)
             {
                 // the unsoak aims at one player: say whom to move away from (Stacy, 2026-12-19: « unsoak » would confuse the others)
                 string? aimed = atYou || cast.Target <= 0 || cast.Target == cast.Actor ? null : NameOf(dir, cast.Target, language);
                 skill = atYou ? loc["Combat.Mechanic.BakSpreadYou"] : aimed is not null ? string.Format(loc["Combat.SpreadFrom"], aimed) : skill;
+                if (aimed is not null && !atYou)
+                {
+                    speech = loc["Combat.Mechanic.BakSpread"]; // the name changes every time: the recording says « Éloigne-toi »
+                }
+            }
+
+            if (atYou && cast.SkillId is BalkanBlue or BalkanRed)
+            {
+                // the charge aims at one player: say it when it is you (Stacy, 2026-12-19)
+                skill = loc[cast.SkillId == BalkanBlue ? "Combat.Mechanic.BalBlueYou" : "Combat.Mechanic.BalRedYou"];
             }
 
             if (cast.SkillId == LudraBingo)
@@ -93,7 +104,7 @@ public static class BossCastBarData
             bool late = shownFrom != cast.Start;
             var row = new CastRowData(skill, NameOf(dir, caster, language) ?? LocalizationManager.Instance["Combat.Sample.Boss"], target, atYou,
                 Math.Max(0, (now - shownFrom).TotalMilliseconds), late ? (int)(shownTo - shownFrom).TotalMilliseconds : cast.DurationMs, generic,
-                Mechanic: MechanicKey(cast.SkillId) is not null || cast.SkillId == LudraBingo);
+                Mechanic: MechanicKey(cast.SkillId) is not null || cast.SkillId == LudraBingo, Speech: speech);
             // the Bingo always shows: the short casts repeated inside it (1803012, 21 in 16 s) end sooner and used to push it off the 3 rows
             // (Stacy, 2026-12-13: « OK pour sortir », je l'ai pas vu)
             int score = cast.SkillId == LudraBingo ? 300 : (atYou ? 200 : 0) + (dir.BossNpcIdOf(cast.Actor) is not null ? 40 : 0);
@@ -116,6 +127,7 @@ public static class BossCastBarData
     // Ludra de perpétuité's phase change at 55-59 %: Fulguration violette (1803010, 1.7 s) then the Bingo itself (1803011, 16 s), then about
     // 35 s of pause in which the boss goes north, then phase 2, opened by Zikel (skills 180328x to 180339x; captures of 2026-11-17 and 2026-11-20).
     private const int LudraBingo = 1803011;
+    private const int BalkanBlue = 1804070, BalkanRed = 1804080;
     private const int BakarmaSpread = 1804274; // Bakarma tourmenté's unsoak, aimed at one player
     private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
     private static DateTime _ludraBingoEnd = DateTime.MinValue;
@@ -146,6 +158,8 @@ public static class BossCastBarData
         [1804240] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)), // pizza: 4 s windup, hits from +5.2 to +8.5 s
         [1804241] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)),
         [1804210] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // soak: 1.8 s windup, hits at +2.6 s then 1804212 at +3.5 s
+        [1804271] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.2)), // cleave: the boss winds up 1 s, a copy's 1804272 lands at +4 s (said 2.3 s sooner, Stacy 2026-12-19)
+        [1804273] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.2)),
         [1804274] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // spread: hits at +2 and +3 s
         [1804260] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // front spin: hits from +2 to +3.4 s
         [1804290] = (TimeSpan.Zero, TimeSpan.FromSeconds(5)), // gather zone: goes off at +3.6 to +4.9 s (1804293, 1804294, 1804291)
@@ -244,15 +258,15 @@ public static class BossCastBarData
         1804070 => "Combat.Mechanic.BalBlue",
         1804080 => "Combat.Mechanic.BalRed",
         1804030 => "Combat.Mechanic.BalPurple",
-        // Bakarma tourmenté (2321301) and its copies, named aloud by Stacy (2026-12-19). Left out: the star (1804220, « on le voit arriver »), the cleave's
-        // side (1804271/1804273/1804274 before it, never sure), 1804300 (135 k on 3, nothing said about it), the copies' and orbs' repeated hits (1804340, 1804310, 1804320)
+        // Bakarma tourmenté (2321301) and its copies, named aloud by Stacy (2026-12-19). Left out: the star (1804220, « on le voit arriver »), the
+        // copies' echo (1804272, 2.3 s after the boss's 1804271/1804273 which now carry it), 1804300 (135 k on 3, nothing said about it), the copies' and orbs' repeated hits (1804340, 1804310, 1804320)
         1804240 => "Combat.Mechanic.BakPizzaRight",
         1804241 => "Combat.Mechanic.BakPizzaLeft",
         1804350 => "Combat.Mechanic.BakGreen",
         1804210 => "Combat.Mechanic.BakSoak",
         1804280 => "Combat.Mechanic.BakLine",
         1804274 => "Combat.Mechanic.BakSpread",
-        1804272 => "Combat.Mechanic.BakCleave",
+        1804271 or 1804273 => "Combat.Mechanic.BakCleave", // the boss's windup, 2.3 s before the copy's 1804272
         1804260 => "Combat.Mechanic.BakSpin",
         1804290 => "Combat.Mechanic.BakGather",
         _ => (skillId / 10) switch
@@ -512,7 +526,7 @@ public sealed class BossCastBarPanel : PetPanelWindow
             now.Add(row.Skill);
             if (_speak && !_saidRows.Contains(row.Skill))
             {
-                MechanicSpeech.Say(row.Skill);
+                MechanicSpeech.Say(row.Speech ?? row.Skill);
             }
         }
 

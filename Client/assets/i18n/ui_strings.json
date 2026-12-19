@@ -4686,6 +4686,16 @@
     "de": "Rot",
     "fr": "Rouge"
   },
+  "Combat.Mechanic.BalBlueYou": {
+    "en": "Blue: on you",
+    "de": "Blau: auf dir",
+    "fr": "Bleu : sur toi"
+  },
+  "Combat.Mechanic.BalRedYou": {
+    "en": "Red: on you",
+    "de": "Rot: auf dir",
+    "fr": "Rouge : sur toi"
+  },
   "Combat.Mechanic.BalPurple": {
     "en": "Purple zone: stay in melee",
     "de": "Lila Zone: im Nahkampf bleiben",
