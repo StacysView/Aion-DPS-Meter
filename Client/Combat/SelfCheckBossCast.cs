@@ -193,6 +193,10 @@ public static class SelfCheckBossCast
         string[] bb = [Lands(1804070, 700, 2000, 1), Lands(1804080, 720, 2000, 1), Lands(1804240, 740, 4000, 8.5), Lands(1804240, 760, 4000, 9.5),
             Lands(1804030, 780, 1000, 5.5), Lands(1804272, 800, 1000, 1), Lands(1804290, 820, 1000, 4.5)];
         string star = BossCastBarData.MechanicKey(1804220) ?? "-";
+        // the unsoak names the player aimed at, or tells you to move away from the others when it is you
+        dir.Casts.NoteWindup(new CastNotice(36741, 1804274, 3279, t0.AddSeconds(840), 1000));
+        string spreadYou = BossCastBarData.Build(dir, t0.AddSeconds(841), "fr") is [var r1] ? r1.Skill : "-";
+        ok &= Report($"Bakarma unsoak at you: {spreadYou}", spreadYou == "Éloigne-toi des autres");
         ok &= Report($"Balkan/Bakarma: {string.Join(", ", bb)}, star {star}",
             bb.SequenceEqual(["Bleu", "Rouge", "Pizza droite", "-", "Zone mauve : reste au cac", "Cleave", "Zone de regroupement : attends"]) && star == "-");
 

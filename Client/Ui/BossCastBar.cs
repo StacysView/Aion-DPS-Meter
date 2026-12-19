@@ -67,6 +67,13 @@ public static class BossCastBarData
                 : cast.Target <= 0 || cast.Target == cast.Actor ? loc["Combat.AllAround"]
                 : NameOf(dir, cast.Target, language) ?? LocalizationManager.Instance["Combat.SomePlayer"];
             string skill = SkillText(cast.SkillId, out bool generic);
+            if (cast.SkillId == BakarmaSpread)
+            {
+                // the unsoak aims at one player: say whom to move away from (Stacy, 2026-12-19: « unsoak » would confuse the others)
+                string? aimed = atYou || cast.Target <= 0 || cast.Target == cast.Actor ? null : NameOf(dir, cast.Target, language);
+                skill = atYou ? loc["Combat.Mechanic.BakSpreadYou"] : aimed is not null ? string.Format(loc["Combat.SpreadFrom"], aimed) : skill;
+            }
+
             if (cast.SkillId == LudraBingo)
             {
                 // Bingo (16 s): "safe to get out" once only 3 s are left (Stacy, 2026-12-13); after it, the boss goes north for phase 2
@@ -109,6 +116,7 @@ public static class BossCastBarData
     // Ludra de perpétuité's phase change at 55-59 %: Fulguration violette (1803010, 1.7 s) then the Bingo itself (1803011, 16 s), then about
     // 35 s of pause in which the boss goes north, then phase 2, opened by Zikel (skills 180328x to 180339x; captures of 2026-11-17 and 2026-11-20).
     private const int LudraBingo = 1803011;
+    private const int BakarmaSpread = 1804274; // Bakarma tourmenté's unsoak, aimed at one player
     private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
     private static DateTime _ludraBingoEnd = DateTime.MinValue;
     private static int _ludraBoss;

@@ -4717,9 +4717,19 @@
     "fr": "Ligne devant"
   },
   "Combat.Mechanic.BakSpread": {
-    "en": "Unsoak: spread out",
-    "de": "Unsoak: verteilen",
-    "fr": "Unsoak : écarte-toi"
+    "en": "Move away",
+    "de": "Weg von ihm",
+    "fr": "Éloigne-toi"
+  },
+  "Combat.Mechanic.BakSpreadYou": {
+    "en": "Move away from the others",
+    "de": "Weg von den anderen",
+    "fr": "Éloigne-toi des autres"
+  },
+  "Combat.SpreadFrom": {
+    "en": "Move away from {0}",
+    "de": "Weg von {0}",
+    "fr": "Éloigne-toi de {0}"
   },
   "Combat.Mechanic.BakCleave": {
     "en": "Cleave",
