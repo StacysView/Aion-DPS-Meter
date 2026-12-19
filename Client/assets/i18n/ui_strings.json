@@ -4752,9 +4752,9 @@
     "fr": "Spin avant"
   },
   "Combat.Mechanic.BakGather": {
-    "en": "Gather zone: wait for it",
-    "de": "Sammelzone: abwarten",
-    "fr": "Zone de regroupement : attends"
+    "en": "Move away, then back to melee",
+    "de": "Weg, dann zurück in den Nahkampf",
+    "fr": "Éloigne-toi puis reviens au cac"
   },
   "Combat.Mechanic.RaidBomb": {
     "en": "Thrown bomb",
