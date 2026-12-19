@@ -196,7 +196,7 @@ public static class SelfCheckBossCast
             Lands(1804010, 900, 1300, 2), Lands(1804060, 920, 1830, 7), Lands(1804270, 940, 1000, 3.5), Lands(1804274, 960, 1000, 3.5)];
         int[] gone = [1804030, 1804350, 1804272, 1804220];
         ok &= Report($"Balkan/Bakarma: {string.Join(", ", bb)}",
-            bb.SequenceEqual(["Bleu", "Rouge", "Soak devant", "Ligne devant", "Spin avant", "Éloigne-toi puis reviens au cac", "Pizza droite", "-", "Attaque sautée", "Éloigne-toi du cac", "Cleave", "Cleave"]) && gone.All(id => BossCastBarData.MechanicKey(id) is null));
+            bb.SequenceEqual(["Bleu", "Rouge", "Soak devant", "Attaque en ligne devant", "Spin avant", "Éloigne-toi puis reviens au cac", "Pizza droite", "-", "Attaque sautée", "Éloigne-toi du cac", "Cleave", "Cleave"]) && gone.All(id => BossCastBarData.MechanicKey(id) is null));
         // a blue charge aimed at you says so
         dir.Casts.NoteWindup(new CastNotice(36741, 1804070, 3279, t0.AddSeconds(860), 2000));
         string blueYou = BossCastBarData.Build(dir, t0.AddSeconds(861), "fr") is [var r2] ? r2.Skill : "-";
