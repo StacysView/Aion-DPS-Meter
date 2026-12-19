@@ -192,14 +192,21 @@ public static class SelfCheckBossCast
         // Balkan and Bakarma (capture 2026-12-18 21:45): the blue and red charges; Bakarma keeps only the soak, the line, the front spin and the gather zone
         // (Stacy, 2026-12-19 evening); the purple zone (1804030, also a plain attack), the pizzas, the green zone, the unsoak and the cleave are no mechanics
         string[] bb = [Lands(1804070, 700, 2000, 1), Lands(1804080, 720, 2000, 1), Lands(1804210, 740, 1800, 1), Lands(1804280, 760, 1170, 1),
-            Lands(1804260, 780, 1000, 2), Lands(1804290, 800, 1000, 4.5), Lands(1804240, 820, 4000, 8.5), Lands(1804241, 840, 4000, 9.5)];
-        int[] gone = [1804030, 1804350, 1804274, 1804271, 1804272, 1804273, 1804220];
+            Lands(1804260, 780, 1000, 2), Lands(1804290, 800, 1000, 4.5), Lands(1804240, 820, 4000, 8.5), Lands(1804241, 840, 4000, 9.5),
+            Lands(1804010, 900, 1300, 2), Lands(1804060, 920, 1830, 7), Lands(1804270, 940, 1000, 3.5), Lands(1804274, 960, 1000, 3.5)];
+        int[] gone = [1804030, 1804350, 1804272, 1804220];
         ok &= Report($"Balkan/Bakarma: {string.Join(", ", bb)}",
-            bb.SequenceEqual(["Bleu", "Rouge", "Soak devant", "Ligne devant", "Spin avant", "Éloigne-toi puis reviens au cac", "Pizza droite", "-"]) && gone.All(id => BossCastBarData.MechanicKey(id) is null));
+            bb.SequenceEqual(["Bleu", "Rouge", "Soak devant", "Ligne devant", "Spin avant", "Éloigne-toi puis reviens au cac", "Pizza droite", "-", "Attaque sautée", "Éloigne-toi du cac", "Cleave", "Cleave"]) && gone.All(id => BossCastBarData.MechanicKey(id) is null));
         // a blue charge aimed at you says so
         dir.Casts.NoteWindup(new CastNotice(36741, 1804070, 3279, t0.AddSeconds(860), 2000));
         string blueYou = BossCastBarData.Build(dir, t0.AddSeconds(861), "fr") is [var r2] ? r2.Skill : "-";
         ok &= Report($"Balkan blue at you: {blueYou}", blueYou == "Bleu : sur toi");
+        // the jump aimed at you says so; the unsoak (1804300) names the aimed player, or tells you to move away when it is you
+        dir.Casts.NoteWindup(new CastNotice(36741, 1804010, 3279, t0.AddSeconds(1000), 1300));
+        string jumpYou = BossCastBarData.Build(dir, t0.AddSeconds(1001), "fr") is [var r3] ? r3.Skill : "-";
+        dir.Casts.NoteWindup(new CastNotice(36741, 1804300, 3279, t0.AddSeconds(1020), 1300));
+        string spreadYou = BossCastBarData.Build(dir, t0.AddSeconds(1021), "fr") is [var r4] ? r4.Skill : "-";
+        ok &= Report($"Balkan jump at you: {jumpYou}, Bakarma unsoak at you: {spreadYou}", jumpYou == "Attaque sautée sur toi" && spreadYou == "Éloigne-toi des autres");
 
         // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » in its last 3 s
         dir.Casts.NoteWindup(new CastNotice(37413, 1803011, 0, t0.AddSeconds(400), 16000));

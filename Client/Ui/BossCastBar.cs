@@ -74,6 +74,22 @@ public static class BossCastBarData
                 skill = loc[cast.SkillId == BalkanBlue ? "Combat.Mechanic.BalBlueYou" : "Combat.Mechanic.BalRedYou"];
             }
 
+            if (atYou && cast.SkillId == BalkanJump)
+            {
+                skill = loc["Combat.Mechanic.BalJumpYou"]; // only « sur toi », never the others' names (Stacy, 2026-12-19)
+            }
+
+            if (cast.SkillId == BakarmaSpread)
+            {
+                // the boss aims at one player who must be left alone (capture 2026-12-19 23:17, note « éloigner du mec ciblé » 3.7 s after it)
+                string? aimed = atYou || cast.Target <= 0 || cast.Target == cast.Actor ? null : NameOf(dir, cast.Target, language);
+                skill = atYou ? loc["Combat.Mechanic.BakSpreadYou"] : aimed is not null ? string.Format(loc["Combat.SpreadFrom"], aimed) : skill;
+                if (aimed is not null)
+                {
+                    speech = loc["Combat.Mechanic.BakSpread"]; // the name changes every time: the recording says « Éloigne-toi »
+                }
+            }
+
             if (cast.SkillId == LudraBingo)
             {
                 // Bingo (16 s): "safe to get out" once only 3 s are left (Stacy, 2026-12-13); after it, the boss goes north for phase 2
@@ -116,7 +132,8 @@ public static class BossCastBarData
     // Ludra de perpétuité's phase change at 55-59 %: Fulguration violette (1803010, 1.7 s) then the Bingo itself (1803011, 16 s), then about
     // 35 s of pause in which the boss goes north, then phase 2, opened by Zikel (skills 180328x to 180339x; captures of 2026-11-17 and 2026-11-20).
     private const int LudraBingo = 1803011;
-    private const int BalkanBlue = 1804070, BalkanRed = 1804080;
+    private const int BalkanBlue = 1804070, BalkanRed = 1804080, BalkanJump = 1804010;
+    private const int BakarmaSpread = 1804300; // Bakarma tourmenté: move away from the player it aims at (not 1804274, a cleave)
     private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
     private static DateTime _ludraBingoEnd = DateTime.MinValue;
     private static int _ludraBoss;
@@ -145,6 +162,13 @@ public static class BossCastBarData
         [1804210] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // soak: 1.8 s windup, hits at +2.6 s then 1804212 at +3.5 s
         [1804240] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)), // pizza: 4 s windup, hits from +5.2 to +8.5 s
         [1804241] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)),
+        [1804010] = (TimeSpan.Zero, TimeSpan.FromSeconds(3)), // Balkan's jump: 1.3 s windup on one player, lands at +2.5 s
+        [1804060] = (TimeSpan.Zero, TimeSpan.FromSeconds(7.5)), // Balkan's two circles: hits at +2.5 and +4.2 s, waves (1804066) until +7.4 s
+        [1804270] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.2)), // Bakarma's cleave: the boss winds up 1 s on the tank, a copy's 1804272 lands at +3.3 to +4 s
+        [1804271] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.2)),
+        [1804273] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.2)),
+        [1804274] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.2)),
+        [1804300] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // move away from the aimed player: 1.3 s windup, lands at +2.9 s
         [1804260] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // front spin: hits from +2 to +3.4 s
         [1804290] = (TimeSpan.Zero, TimeSpan.FromSeconds(5)), // gather zone: goes off at +3.6 to +4.9 s (1804293, 1804294, 1804291)
 
@@ -239,16 +263,21 @@ public static class BossCastBarData
         // Balkan solennel (actor of 2321303): the poles phase (1804100), then 4 charges, each blue (1804070, hits as 1804090) or red (1804080, hits
         // as 1804095), in any order (capture 2026-12-18 21:45: blue, red, red, blue; Stacy: « il alterne pas forcément »)
         1804100 => "Combat.Mechanic.BalPoles",
+        1804010 => "Combat.Mechanic.BalJump", // capture 2026-12-19 23:17: « attaque sautée » noted twice on it
+        1804060 => "Combat.Mechanic.BalCircles", // « 2 attaques en cercle, une petite au cac et la même en plus grande », noted 4 times on it
         1804070 => "Combat.Mechanic.BalBlue",
         1804080 => "Combat.Mechanic.BalRed",
-        // Balkan's purple zone (1804030) taken out (Stacy, 2026-12-19 evening): that id is also his plain chained attack on one player, shown as « Zone mauve »
-        // on every one of them. Bakarma tourmenté (2321301): Stacy kept only the soak, the line, the front spin and the gather zone (2026-12-19 evening, « trop
-        // de trucs bizarres »); the pizzas came back the same evening; the green zone (1804350), the unsoak (1804274) and the cleave (1804271/1804273/1804272) are out until
-        // he notes them again.
+        // 1804030 is Balkan's cleave on the tank (3 hits), not the purple zone: left out on purpose (Stacy, 2026-12-19: « pas super utile », not to mix it
+        // up with Bakarma's). The purple zone itself is not found yet. Bakarma tourmenté (2321301): the green zone (1804350) stays out (« trop de trucs
+        // bizarres », 2026-12-19); the cleave and the unsoak were set again from the 23:17 capture.
         1804240 => "Combat.Mechanic.BakPizzaRight", // kept: « c'était super » (Stacy, 2026-12-19 evening)
         1804241 => "Combat.Mechanic.BakPizzaLeft",
         1804210 => "Combat.Mechanic.BakSoak",
         1804280 => "Combat.Mechanic.BakLine",
+        // the cleave: Stacy's 7 « CLEAVE » notes (2026-12-19 23:21-23:25) all fall on a copy's 1804272, which always follows one of these 4 boss windups
+        // by 2.3 s: said from the boss's windup, every time
+        1804270 or 1804271 or 1804273 or 1804274 => "Combat.Mechanic.BakCleave",
+        1804300 => "Combat.Mechanic.BakSpread",
         1804260 => "Combat.Mechanic.BakSpin",
         1804290 => "Combat.Mechanic.BakGather",
         _ => (skillId / 10) switch

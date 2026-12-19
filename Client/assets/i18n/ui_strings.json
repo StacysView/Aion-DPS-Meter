@@ -4686,6 +4686,21 @@
     "de": "Rot",
     "fr": "Rouge"
   },
+  "Combat.Mechanic.BalJump": {
+    "en": "Jump attack",
+    "de": "Sprungangriff",
+    "fr": "Attaque sautée"
+  },
+  "Combat.Mechanic.BalJumpYou": {
+    "en": "Jump attack on you",
+    "de": "Sprungangriff auf dich",
+    "fr": "Attaque sautée sur toi"
+  },
+  "Combat.Mechanic.BalCircles": {
+    "en": "Get away from melee",
+    "de": "Weg vom Nahkampf",
+    "fr": "Éloigne-toi du cac"
+  },
   "Combat.Mechanic.BalBlueYou": {
     "en": "Blue: on you",
     "de": "Blau: auf dir",

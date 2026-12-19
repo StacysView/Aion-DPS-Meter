@@ -64,7 +64,7 @@ public static class SelfCheckPublic
         Console.WriteLine($"  -> the cast bar names Ludra's mechanics (dodge, get out, Bingo, Zikel), not the small repeated casts: {ludraNames}");
         ok &= ludraNames;
 
-        bool seasonNames = new[] { 1803550, 1803560, 1803650, 1803540, 1803655, 1803570, 1803571, 1803610, 1804680, 1804660, 1803600, 1804830, 1804890, 1804893, 1804870, 1804860, 1804850, 1804810, 1804620, 1804100, 1804070, 1804080, 1804240, 1804241, 1804210, 1804280, 1804260, 1804290 }.All(id => BossCastBarData.MechanicKey(id) is string key && LocalizationManager.Instance[key] != key)
+        bool seasonNames = new[] { 1803550, 1803560, 1803650, 1803540, 1803655, 1803570, 1803571, 1803610, 1804680, 1804660, 1803600, 1804830, 1804890, 1804893, 1804870, 1804860, 1804850, 1804810, 1804620, 1804100, 1804070, 1804080, 1804010, 1804060, 1804270, 1804271, 1804273, 1804274, 1804300, 1804240, 1804241, 1804210, 1804280, 1804260, 1804290 }.All(id => BossCastBarData.MechanicKey(id) is string key && LocalizationManager.Instance[key] != key)
             && BossCastBarData.MechanicKey(1803550) != BossCastBarData.MechanicKey(1803560) && BossCastBarData.MechanicKey(1804640) is null
             && BossCastBarData.MechanicKey(1803511) is null && BossCastBarData.MechanicKey(1804820) is null && BossCastBarData.MechanicKey(1804621) is null && BossCastBarData.MechanicKey(1803510) is null;
         Console.WriteLine($"  -> the cast bar names the season 2 Transcendence mechanics (blue and purple Draupnir apart): {seasonNames}");
