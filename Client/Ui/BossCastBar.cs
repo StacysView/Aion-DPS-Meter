@@ -74,7 +74,12 @@ public static class BossCastBarData
                 skill = loc[cast.SkillId == BalkanBlue ? "Combat.Mechanic.BalBlueYou" : "Combat.Mechanic.BalRedYou"];
             }
 
-            if (atYou && cast.SkillId == BalkanJump)
+            if (cast.SkillId == BalkanJump && now - cast.Start >= TimeSpan.FromSeconds(3))
+            {
+                // after the jump (lands at +2.5 s) comes the inner circle (1804050 at +5.2 s, no windup of its own): the row turns into it, said aloud
+                skill = loc["Combat.Mechanic.BalInner"];
+            }
+            else if (atYou && cast.SkillId == BalkanJump)
             {
                 skill = loc["Combat.Mechanic.BalJumpYou"]; // only « sur toi », never the others' names (Stacy, 2026-12-19)
             }
@@ -162,7 +167,8 @@ public static class BossCastBarData
         [1804210] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // soak: 1.8 s windup, hits at +2.6 s then 1804212 at +3.5 s
         [1804240] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)), // pizza: 4 s windup, hits from +5.2 to +8.5 s
         [1804241] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)),
-        [1804010] = (TimeSpan.Zero, TimeSpan.FromSeconds(3)), // Balkan's jump: 1.3 s windup on one player, lands at +2.5 s
+        [1804010] = (TimeSpan.Zero, TimeSpan.FromSeconds(5.5)), // Balkan's jump: 1.3 s windup on one player, lands at +2.5 s; the inner circle (1804050) at +5.2 s
+        [1804030] = (TimeSpan.FromSeconds(2.5), TimeSpan.FromSeconds(6)), // Balkan's cleave on the tank: only its inner circle (1804050 at +5.7 s) is shown
         [1804060] = (TimeSpan.Zero, TimeSpan.FromSeconds(7.5)), // Balkan's two circles: hits at +2.5 and +4.2 s, waves (1804066) until +7.4 s
         [1804270] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.2)), // Bakarma's cleave: the boss winds up 1 s on the tank, a copy's 1804272 lands at +3.3 to +4 s
         [1804271] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.2)),
@@ -263,12 +269,15 @@ public static class BossCastBarData
         // Balkan solennel (actor of 2321303): the poles phase (1804100), then 4 charges, each blue (1804070, hits as 1804090) or red (1804080, hits
         // as 1804095), in any order (capture 2026-12-18 21:45: blue, red, red, blue; Stacy: « il alterne pas forcément »)
         1804100 => "Combat.Mechanic.BalPoles",
-        1804010 => "Combat.Mechanic.BalJump", // capture 2026-12-19 23:17: « attaque sautée » noted twice on it
+        1804010 => "Combat.Mechanic.BalJump",
+        // the inner circle (« cac pas safe et extérieur pas safe », once called the purple zone) is 1804050, which has no windup: it always follows the
+        // jump (+5.2 s) and the cleave on the tank (+5.7 s) — 7 of 7 in the captures of 2026-12-18 and 19 (Stacy's notes, 2026-12-20 00:01)
+        1804030 => "Combat.Mechanic.BalInner", // capture 2026-12-19 23:17: « attaque sautée » noted twice on it
         1804060 => "Combat.Mechanic.BalCircles", // « 2 attaques en cercle, une petite au cac et la même en plus grande », noted 4 times on it
         1804070 => "Combat.Mechanic.BalBlue",
         1804080 => "Combat.Mechanic.BalRed",
-        // 1804030 is Balkan's cleave on the tank (3 hits), not the purple zone: left out on purpose (Stacy, 2026-12-19: « pas super utile », not to mix it
-        // up with Bakarma's). The purple zone itself is not found yet. Bakarma tourmenté (2321301): the green zone (1804350) stays out (« trop de trucs
+        // 1804030 is Balkan's cleave on the tank (3 hits): the cleave itself is not said (Stacy, 2026-12-19: « pas super utile », not to mix it up
+        // with Bakarma's), only the inner circle that follows it. Bakarma tourmenté (2321301): the green zone (1804350) stays out (« trop de trucs
         // bizarres », 2026-12-19); the cleave and the unsoak were set again from the 23:17 capture.
         1804240 => "Combat.Mechanic.BakPizzaRight", // kept: « c'était super » (Stacy, 2026-12-19 evening)
         1804241 => "Combat.Mechanic.BakPizzaLeft",

@@ -4696,10 +4696,15 @@
     "de": "Sprungangriff auf dich",
     "fr": "Attaque sautée sur toi"
   },
+  "Combat.Mechanic.BalInner": {
+    "en": "Inner circle",
+    "de": "Innerer Kreis",
+    "fr": "Cercle intérieur"
+  },
   "Combat.Mechanic.BalCircles": {
-    "en": "Get away from melee",
-    "de": "Weg vom Nahkampf",
-    "fr": "Éloigne-toi du cac"
+    "en": "Get away from the boss",
+    "de": "Weg vom Boss",
+    "fr": "Éloigne-toi du boss"
   },
   "Combat.Mechanic.BalBlueYou": {
     "en": "Blue: on you",
