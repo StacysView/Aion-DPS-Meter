@@ -4671,6 +4671,71 @@
     "de": "Donut",
     "fr": "Donut"
   },
+  "Combat.Mechanic.BalPoles": {
+    "en": "Poles",
+    "de": "Pfähle",
+    "fr": "Poteaux"
+  },
+  "Combat.Mechanic.BalBlue": {
+    "en": "Blue",
+    "de": "Blau",
+    "fr": "Bleu"
+  },
+  "Combat.Mechanic.BalRed": {
+    "en": "Red",
+    "de": "Rot",
+    "fr": "Rouge"
+  },
+  "Combat.Mechanic.BalPurple": {
+    "en": "Purple zone: stay in melee",
+    "de": "Lila Zone: im Nahkampf bleiben",
+    "fr": "Zone mauve : reste au cac"
+  },
+  "Combat.Mechanic.BakPizzaRight": {
+    "en": "Pizza right",
+    "de": "Pizza rechts",
+    "fr": "Pizza droite"
+  },
+  "Combat.Mechanic.BakPizzaLeft": {
+    "en": "Pizza left",
+    "de": "Pizza links",
+    "fr": "Pizza gauche"
+  },
+  "Combat.Mechanic.BakGreen": {
+    "en": "Green zone: go in",
+    "de": "Grüne Zone: hinein",
+    "fr": "Zone verte : va dedans"
+  },
+  "Combat.Mechanic.BakSoak": {
+    "en": "Soak in front",
+    "de": "Soak vorne",
+    "fr": "Soak devant"
+  },
+  "Combat.Mechanic.BakLine": {
+    "en": "Line in front",
+    "de": "Linie vorne",
+    "fr": "Ligne devant"
+  },
+  "Combat.Mechanic.BakSpread": {
+    "en": "Unsoak: spread out",
+    "de": "Unsoak: verteilen",
+    "fr": "Unsoak : écarte-toi"
+  },
+  "Combat.Mechanic.BakCleave": {
+    "en": "Cleave",
+    "de": "Cleave",
+    "fr": "Cleave"
+  },
+  "Combat.Mechanic.BakSpin": {
+    "en": "Front spin",
+    "de": "Drehung vorne",
+    "fr": "Spin avant"
+  },
+  "Combat.Mechanic.BakGather": {
+    "en": "Gather zone: wait for it",
+    "de": "Sammelzone: abwarten",
+    "fr": "Zone de regroupement : attends"
+  },
   "Combat.Mechanic.RaidBomb": {
     "en": "Thrown bomb",
     "de": "Geworfene Bombe",

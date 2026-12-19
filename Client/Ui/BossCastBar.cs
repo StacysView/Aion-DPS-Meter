@@ -133,6 +133,14 @@ public static class BossCastBarData
         [1804870] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // spin, then the other way: hits at +2.4 s, the reverse one at +8.6 to +9.7 s
         [1804860] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // the same spin starting the other way (hits +2 to +6.5 s, then +8 to +9.7 s)
         [1804850] = (TimeSpan.Zero, TimeSpan.FromSeconds(8)), // 5 Draupnir: 1 s windup, the waves land from +1.8 s to +7.7 s
+        // Balkan solennel and Bakarma tourmenté (capture 2026-12-18 21:45, mechanic notes of 2026-12-19 01:51-01:57): shown until the last hit
+        [1804030] = (TimeSpan.Zero, TimeSpan.FromSeconds(6)), // purple zone: 1 s windup, hits at +1.6, +3.1 and +5.7 s (1804040, 1804050)
+        [1804240] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)), // pizza: 4 s windup, hits from +5.2 to +8.5 s
+        [1804241] = (TimeSpan.Zero, TimeSpan.FromSeconds(9)),
+        [1804210] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // soak: 1.8 s windup, hits at +2.6 s then 1804212 at +3.5 s
+        [1804274] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // spread: hits at +2 and +3 s
+        [1804260] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // front spin: hits from +2 to +3.4 s
+        [1804290] = (TimeSpan.Zero, TimeSpan.FromSeconds(5)), // gather zone: goes off at +3.6 to +4.9 s (1804293, 1804294, 1804291)
 
     };
 
@@ -222,6 +230,23 @@ public static class BossCastBarData
         1804620 => "Combat.Mechanic.S2InOut",
         1804680 => "Combat.Mechanic.S2Wall",
         1804660 => "Combat.Mechanic.S2Donut",
+        // Balkan solennel (actor of 2321303): the poles phase (1804100), then 4 charges, each blue (1804070, hits as 1804090) or red (1804080, hits
+        // as 1804095), in any order (capture 2026-12-18 21:45: blue, red, red, blue; Stacy: « il alterne pas forcément »)
+        1804100 => "Combat.Mechanic.BalPoles",
+        1804070 => "Combat.Mechanic.BalBlue",
+        1804080 => "Combat.Mechanic.BalRed",
+        1804030 => "Combat.Mechanic.BalPurple",
+        // Bakarma tourmenté (2321301) and its copies, named aloud by Stacy (2026-12-19). Left out: the star (1804220, « on le voit arriver »), the cleave's
+        // side (1804271/1804273/1804274 before it, never sure), 1804300 (135 k on 3, nothing said about it), the copies' and orbs' repeated hits (1804340, 1804310, 1804320)
+        1804240 => "Combat.Mechanic.BakPizzaRight",
+        1804241 => "Combat.Mechanic.BakPizzaLeft",
+        1804350 => "Combat.Mechanic.BakGreen",
+        1804210 => "Combat.Mechanic.BakSoak",
+        1804280 => "Combat.Mechanic.BakLine",
+        1804274 => "Combat.Mechanic.BakSpread",
+        1804272 => "Combat.Mechanic.BakCleave",
+        1804260 => "Combat.Mechanic.BakSpin",
+        1804290 => "Combat.Mechanic.BakGather",
         _ => (skillId / 10) switch
         {
             180183 => "Combat.Mechanic.KetuScythes",

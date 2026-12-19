@@ -189,6 +189,13 @@ public static class SelfCheckBossCast
         string[] s2 = [Lands(1804890, 500, 2500, 3.6), Lands(1804893, 520, 2500, 3.6), Lands(1804890, 540, 2500, 4.6), Lands(1804860, 560, 1670, 9.2), Lands(1804870, 580, 1670, 9.2), Lands(1804850, 600, 1000, 7)];
         ok &= Report($"18048xx at landing: {string.Join(", ", s2)}", s2.SequenceEqual([diamond, diamond, "-", spin, spin, five]) && diamond != "-");
 
+        // Balkan and Bakarma (capture 2026-12-18 21:45): the blue and red charges, the pizza shown until +8.5 s, the purple zone until +5.7 s, the star unnamed
+        string[] bb = [Lands(1804070, 700, 2000, 1), Lands(1804080, 720, 2000, 1), Lands(1804240, 740, 4000, 8.5), Lands(1804240, 760, 4000, 9.5),
+            Lands(1804030, 780, 1000, 5.5), Lands(1804272, 800, 1000, 1), Lands(1804290, 820, 1000, 4.5)];
+        string star = BossCastBarData.MechanicKey(1804220) ?? "-";
+        ok &= Report($"Balkan/Bakarma: {string.Join(", ", bb)}, star {star}",
+            bb.SequenceEqual(["Bleu", "Rouge", "Pizza droite", "-", "Zone mauve : reste au cac", "Cleave", "Zone de regroupement : attends"]) && star == "-");
+
         // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » in its last 3 s
         dir.Casts.NoteWindup(new CastNotice(37413, 1803011, 0, t0.AddSeconds(400), 16000));
         var bingo = BossCastBarData.Build(dir, t0.AddSeconds(405), "fr");
