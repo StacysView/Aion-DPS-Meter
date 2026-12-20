@@ -2297,6 +2297,8 @@ public partial class MainWindow : Window
                     Opacity = aside ? 0 : 1;
                     IsHitTestVisible = !aside;
                 }
+
+                StepAsideOwnedWindows(aside);
             };
         }
 
@@ -2314,6 +2316,47 @@ public partial class MainWindow : Window
         {
             Dispatcher.BeginInvoke(new Action(SetHideUi), System.Windows.Threading.DispatcherPriority.Loaded);
         }
+    }
+
+    private readonly List<Window> _steppedAside = new();
+
+    /// <summary>
+    /// The windows opened from the ☰ menu (recap, loot, field bosses, history...) sit on top of the game like the overlay: they step aside too while a game
+    /// menu is open (Stacy, 2026-12-20: they stayed over the inventory), and come back without taking the keyboard when it closes. The panels over the game
+    /// (they follow the menus themselves, the pet shop keeps them), the mode picker and the placing windows are left alone.
+    /// </summary>
+    private void StepAsideOwnedWindows(bool aside)
+    {
+        if (aside)
+        {
+            foreach (Window w in OwnedWindows)
+            {
+                if (w is PetPanelWindow or ModeWindow or ArrangeWindow or AlertPlacer || !w.IsVisible)
+                {
+                    continue;
+                }
+
+                w.Hide();
+                _steppedAside.Add(w);
+            }
+
+            return;
+        }
+
+        foreach (Window w in _steppedAside)
+        {
+            if (!w.IsLoaded || PresentationSource.FromVisual(w) is null)
+            {
+                continue; // closed meanwhile
+            }
+
+            bool activated = w.ShowActivated;
+            w.ShowActivated = false;
+            w.Show();
+            w.ShowActivated = activated;
+        }
+
+        _steppedAside.Clear();
     }
 
     /// <summary>
