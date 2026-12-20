@@ -6213,7 +6213,7 @@ public partial class MainWindow : Window
         if (directory.IsLocalPlayer(objectId) && directory.LocalCharacter is { } character)
         {
             int code = character.ClassCode;
-            bool known = code % 4 is 1 or 2 && code / 4 is >= 1 and <= 8;
+            bool known = Aion2.Protocol.Aion2SkillNames.ClassFromCode(code) is not null;
             return new ProfileUpload(
                 "self",
                 character.Level,

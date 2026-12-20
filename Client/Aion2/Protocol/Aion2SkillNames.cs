@@ -154,10 +154,15 @@ public static class Aion2SkillNames
         return skillId >= 10000000 && prefix is >= 11 and <= 19 ? ClassByPrefix[prefix - 11] : null;
     }
 
-    private static readonly string[] ClassById =
+    /// <summary>The class by class id (code = 4 * id + 1..4). The Brawler is id 11 (codes 45 to 48), not 9: seen on a new character (code 46) and in NC's class list
+    /// (Skeeve, 20/12/2026); ids 9 and 10 are not used. Before, a Brawler's record was dropped (no class, no own character).</summary>
+    private static readonly Dictionary<int, string> ClassById = new()
     {
-        "Gladiator", "Templar", "Ranger", "Assassin", "Elementalist", "Sorcerer", "Cleric", "Chanter",
+        [1] = "Gladiator", [2] = "Templar", [3] = "Ranger", [4] = "Assassin", [5] = "Elementalist", [6] = "Sorcerer", [7] = "Cleric", [8] = "Chanter", [11] = "Brawler",
     };
+
+    /// <summary>True for a class id the game uses (1 to 8, and 11 for the Brawler).</summary>
+    public static bool IsClassId(int id) => ClassById.ContainsKey(id);
 
     /// <summary>
     /// True for a summon's own attack, which only a summoned entity casts: a Spiritmaster spirit's
@@ -190,7 +195,7 @@ public static class Aion2SkillNames
     public static string? ClassFromCode(int classCode)
     {
         int id = classCode / 4;
-        return classCode % 4 is 1 or 2 && id is >= 1 and <= 8 ? ClassById[id - 1] : null;
+        return classCode % 4 is 1 or 2 && ClassById.TryGetValue(id, out string? name) ? name : null;
     }
 
     /// <summary>
@@ -202,7 +207,7 @@ public static class Aion2SkillNames
     public static string? ClassFromRosterCode(int code)
     {
         int id = (code - 1) / 4;
-        return code >= 1 && id is >= 1 and <= 8 ? ClassById[id - 1] : null;
+        return code >= 1 && ClassById.TryGetValue(id, out string? name) ? name : null;
     }
 
     private static readonly string LocalizedPath = Path.Combine(AppContext.BaseDirectory, "assets", "aion2", "skills", "skill_names_i18n.json");

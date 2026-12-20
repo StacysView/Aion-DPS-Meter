@@ -1439,7 +1439,7 @@ public sealed class Aion2FrameDecoder
             // be 18 05, so the own record of anyone not on Kaisinel was never read; a plausible class
             // code (4 * class + faction bit, see Aion2SkillNames.ClassFromCode) checks the match instead.
             int classCode = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(after + 2)..]));
-            if (classCode % 4 is not (1 or 2) || classCode / 4 is < 1 or > 9)
+            if (Aion2SkillNames.ClassFromCode(classCode) is null)
             {
                 continue;
             }
@@ -1962,7 +1962,7 @@ public sealed class Aion2FrameDecoder
         // usual place, 207106 and 202984 against the own 206720): the class is kept whatever the bits, the faction only when they say Elyos or Asmodian
         // 4 codes per class (4 * class id + 1..4, the official pcId order): a code that is a multiple of 4 is the LAST of its class, not the first of the next (04/12/2026: an Assassin, code 20, was shown as a Spiritmaster)
         int classOfCode = code % 4 == 0 ? (code - 1) / 4 : code / 4;
-        int? classId = classOfCode is >= 1 and <= 8 && code > 0 && (code % 4 is 1 or 2 || code < 40) ? classOfCode : null;
+        int? classId = Aion2SkillNames.IsClassId(classOfCode) && code > 0 && (code % 4 is 1 or 2 || code < 40) ? classOfCode : null;
         int? faction = classId is null || code % 4 is not (1 or 2) ? null : code % 4;
 
         var gear = new List<Aion2EquippedItem>();

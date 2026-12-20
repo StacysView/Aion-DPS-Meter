@@ -1953,13 +1953,15 @@ public static class SelfCheckAion2
             // Fresh data replaces the restored record.
             next.SetLocalCharacter(new Aion2CharacterInfo(2037, "Aahz", 6, 34, Array.Empty<Aion2EquippedItem>(), DateTime.Now));
             bool replaced = next.LocalCharacter is { Level: 34, Restored: false } && next.LocalPlayerId == 2037;
-            bool className = Aion2SkillNames.ClassFromCode(6) == "Gladiator" && Aion2SkillNames.ClassFromCode(34) == "Chanter" && Aion2SkillNames.ClassFromCode(18) == "Assassin" && Aion2SkillNames.ClassFromCode(7) is null;
+            bool className = Aion2SkillNames.ClassFromCode(6) == "Gladiator" && Aion2SkillNames.ClassFromCode(34) == "Chanter" && Aion2SkillNames.ClassFromCode(18) == "Assassin" && Aion2SkillNames.ClassFromCode(7) is null
+                // the Brawler is class 11 (codes 45-48), not 9: a Brawler's record used to be dropped (20/12/2026)
+                && Aion2SkillNames.ClassFromCode(46) == "Brawler" && Aion2SkillNames.ClassFromRosterCode(47) == "Brawler" && Aion2SkillNames.ClassFromCode(37) is null;
 
             Console.WriteLine($"  -> the data is written to disk when the game sends it: {written}");
             Console.WriteLine($"  -> a new session restores name, level, gear with enchant, skills and boards: {header && lists}");
             Console.WriteLine($"  -> the restored record does not claim the old combat id as the local player: {notLocal}");
             Console.WriteLine($"  -> fresh data from the game replaces it: {replaced}");
-            Console.WriteLine($"  -> class from the record's class code (Gladiator 6, Assassin 18, Chanter 34): {className}");
+            Console.WriteLine($"  -> class from the record's class code (Gladiator 6, Assassin 18, Chanter 34, Brawler 46): {className}");
             return written && header && lists && notLocal && replaced && className;
         }
         finally
