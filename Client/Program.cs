@@ -590,8 +590,8 @@ internal static class Program
             // 2. the boss cast bar (the rows, inside the panel's own dark frame)
             var cast = new Ui.BossCastView { Width = 340 };
             cast.Show([
-                new Ui.CastRowData("Onde de choc", "Ludra", "Azaede", false, 900, 2600, false),
-                new Ui.CastRowData("Souffle ardent", "Ludra", "Boulenbouche", true, 1500, 2400, false),
+                new Ui.CastRowData("Onde de choc", "Ludra", "Kaelden", false, 900, 2600, false),
+                new Ui.CastRowData("Souffle ardent", "Ludra", "Mirin", true, 1500, 2400, false),
             ]);
             var castFrame = new System.Windows.Controls.Border
             {
@@ -611,7 +611,7 @@ internal static class Program
             DateTime at = DateTime.UtcNow;
             foreach ((string who, int level, int cls, int hoursAgo, int energy, int shugo, int nightmare, int invasion, int missions) in new[]
             {
-                ("Kayzia", 40, 9, 48, 210, 0, 0, 0, 5), ("Mahérann", 55, 21, 3, 600, 4, 3, 2, 2), ("Azaede", 52, 25, 5, 810, 3, 2, 1, 1), ("Boulenbouche", 55, 30, 0, 420, 1, 0, 1, 3),
+                ("Thorne", 40, 9, 48, 210, 0, 0, 0, 5), ("Lyra", 55, 21, 3, 600, 4, 3, 2, 2), ("Kaelden", 52, 25, 5, 810, 3, 2, 1, 1), ("Mirin", 55, 30, 0, 420, 1, 0, 1, 3),
             })
             {
                 DateTime when = at.AddHours(-hoursAgo);
@@ -625,7 +625,7 @@ internal static class Program
             }
 
             var recap = new Ui.RecapWindow { Left = -20000, Top = 0, ShowActivated = false, Width = 1080 };
-            recap.SelectedCharacter = "Boulenbouche";
+            recap.SelectedCharacter = "Mirin";
             recap.ShowOverview = true;
             recap.Show();
 
@@ -1025,6 +1025,17 @@ internal static class Program
             for (int i = 0; i < 3; i++)
             {
                 tick.Invoke(window, new object?[] { null, EventArgs.Empty });
+            }
+
+            // SHOT_NAMES=Lyra,Kaelden,...: invented names in the rows, a picture for the site shows no real player
+            if (Environment.GetEnvironmentVariable("SHOT_NAMES") is { Length: > 0 } shotNames)
+            {
+                string[] invented = shotNames.Split(',');
+                var named = (System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!;
+                for (int i = 0; i < named.Count && i < invented.Length; i++)
+                {
+                    ((Ui.PlayerRow)named[i]!).Name = invented[i];
+                }
             }
 
             type.GetMethod("UpdateEventTimers", flags)!.Invoke(window, null); // the footer (timers, ranking points) as it stands at the end
