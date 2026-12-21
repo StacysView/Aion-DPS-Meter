@@ -44,12 +44,12 @@ public static class SelfCheckBossCast
         string root = Path.Combine(Path.GetTempPath(), "aiondps-accent-" + Guid.NewGuid().ToString("N"));
         try
         {
-            foreach (string d in new[] { "fr", "en", "fr-ca" })
+            foreach (string d in new[] { "fr", "en", "fr-anime" })
             {
                 Directory.CreateDirectory(Path.Combine(root, d));
             }
 
-            bool ok = Ui.MechanicSpeech.FolderFor("fr", "fr-ca", root) == "fr-ca" && Ui.MechanicSpeech.FolderFor("fr", "fr-anime", root) == "fr"
+            bool ok = Ui.MechanicSpeech.FolderFor("fr", "fr-anime", root) == "fr-anime" && Ui.MechanicSpeech.FolderFor("fr", "fr-ca", root) == "fr"
                 && Ui.MechanicSpeech.FolderFor("fr", "", root) == "fr" && Ui.MechanicSpeech.FolderFor("en", "fr-ca", root) == "en"
                 && Ui.MechanicSpeech.FolderFor("de", "", root) == "en";
             Console.WriteLine($"  -> the voice accent picks its folder in French only, France when it is missing: {ok}");

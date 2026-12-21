@@ -3264,35 +3264,10 @@
     "de": "Frankreich",
     "fr": "France"
   },
-  "Settings.Accent.Quebec": {
-    "en": "Québec",
-    "de": "Québec",
-    "fr": "Québécois"
-  },
-  "Settings.Accent.Belgium": {
-    "en": "Belgium",
-    "de": "Belgien",
-    "fr": "Belge"
-  },
-  "Settings.Accent.South": {
-    "en": "South of France",
-    "de": "Südfrankreich",
-    "fr": "Marseillais"
-  },
-  "Settings.Accent.Jamaica": {
-    "en": "Jamaican",
-    "de": "Jamaikanisch",
-    "fr": "Jamaïcain"
-  },
   "Settings.Accent.Anime": {
     "en": "Anime (Japanese)",
     "de": "Anime (Japanisch)",
     "fr": "Anime japonais"
-  },
-  "Settings.Accent.Switzerland": {
-    "en": "Switzerland",
-    "de": "Schweiz",
-    "fr": "Suisse"
   },
   "Settings.SpeakMechanics.Hint": {
     "en": "With the cast bar on: each named boss mechanic is also said aloud, once, when it shows.",

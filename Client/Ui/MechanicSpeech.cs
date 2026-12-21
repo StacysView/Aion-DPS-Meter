@@ -15,7 +15,7 @@ public static class MechanicSpeech
     private static string? _filesLanguage;
     private static System.Windows.Media.MediaPlayer? _player;
 
-    /// <summary>Accent of the French voice ("" = France; "fr-ca", "fr-be", "fr-ch": MeterSettings.MechanicAccent). A missing folder falls back to France.</summary>
+    /// <summary>Accent of the French voice ("" = France; "fr-anime": MeterSettings.MechanicAccent). A missing folder falls back to France.</summary>
     public static string Accent { get; set; } = "";
 
     public static void Say(string text)

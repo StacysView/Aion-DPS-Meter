@@ -233,7 +233,7 @@ public sealed class MeterSettings
     /// <summary>The named mechanics of the cast bar said aloud too (Stacy, 2026-12-17), off unless ticked.</summary>
     public bool SpeakMechanics { get; set; }
 
-    /// <summary>The accent of the French voice that says the mechanics (Stacy, 2026-12-21): "" = France, "fr-ca" Québec, "fr-be" Belgium, "fr-ch" Switzerland, "fr-sud" Marseille, "fr-jm" Jamaica, "fr-anime" anime
+    /// <summary>The accent of the French voice that says the mechanics (Stacy, 2026-12-21): "" = France, "fr-anime" anime (the regional accents were dropped: Stacy, 2026-12-21, « trop redondant », no real southern voice)
     /// (folders assets/sounds/mechanics/&lt;accent&gt;, made by Tools/make-mechanic-voices.py). Other languages keep their own voice.</summary>
     public string MechanicAccent { get; set; } = "";
 

@@ -849,11 +849,6 @@
                                     <DockPanel Margin="26,8,0,0" IsEnabled="{Binding IsChecked, ElementName=SpeakMechanicsBox}">
                                         <ComboBox x:Name="MechanicAccentBox" DockPanel.Dock="Right" Width="210">
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.France}" Tag=""/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Quebec}" Tag="fr-ca"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Belgium}" Tag="fr-be"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Switzerland}" Tag="fr-ch"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.South}" Tag="fr-sud"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Jamaica}" Tag="fr-jm"/>
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.Anime}" Tag="fr-anime"/>
                                         </ComboBox>
                                         <TextBlock Text="{local:Loc Settings.Accent}" Style="{StaticResource RowHint}" VerticalAlignment="Center"/>
