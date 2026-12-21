@@ -126,6 +126,8 @@ public sealed class FieldBossWindow : Window
             Text = loc["FieldBosses.Help"], TextWrapping = TextWrapping.Wrap, Foreground = Muted, FontSize = 12, Margin = new Thickness(18, 14, 14, 8),
         });
 
+        _list.Children.Add(BuildNext(language));
+
         if (BuildOrder(language) is { } order)
         {
             _list.Children.Add(order);
@@ -141,6 +143,53 @@ public sealed class FieldBossWindow : Window
             Text = loc["FieldBosses.Credit"], Foreground = Muted, FontSize = 11, Margin = new Thickness(18, 6, 14, 14),
         });
     }
+
+    /// <summary>"Coming next": the three soonest bosses of all maps whose time is known, worked out anew every second; hidden while nothing is known.</summary>
+    private UIElement BuildNext(string language)
+    {
+        var loc = LocalizationManager.Instance;
+        var stack = new StackPanel();
+        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Next.Title"], FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
+        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Next.Hint"], TextWrapping = TextWrapping.Wrap, Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 2, 0, 4) });
+        var lines = Enumerable.Range(0, 3).Select(_ =>
+        {
+            var name = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 10, 0) };
+            var when = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+            var row = new DockPanel { Height = 26 };
+            DockPanel.SetDock(when, Dock.Right);
+            row.Children.Add(when);
+            row.Children.Add(name);
+            stack.Children.Add(row);
+            return (Row: row, Name: name, When: when);
+        }).ToList();
+        var card = new Border { Background = CardBack, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 8), Margin = new Thickness(12, 4, 8, 4), Child = stack };
+        _updaters.Add(now =>
+        {
+            IReadOnlyList<(FieldBossMap Map, FieldBoss Boss, DateTime At)> next = FieldBossTimers.Soonest(now, lines.Count);
+            card.Visibility = next.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                lines[i].Row.Visibility = i < next.Count ? Visibility.Visible : Visibility.Collapsed;
+                if (i >= next.Count)
+                {
+                    continue;
+                }
+
+                TimeSpan left = next[i].At - now;
+                bool soon = left <= TimeSpan.FromMinutes(10);
+                lines[i].Name.Text = Aion2FieldBosses.DisplayName(next[i].Map, next[i].Boss, language) + "  ·  " + next[i].Map.NameIn(language)
+                    + FieldBossTimers.TeleportSuffix(FieldBossTimers.TeleportOf(next[i].Boss));
+                lines[i].When.Text = string.Format(loc["FieldBosses.Next.In"], GameEventTimers.Countdown(left), Clock(next[i].At, now, language));
+                lines[i].When.Foreground = soon ? VioletText : Quiet;
+                lines[i].When.FontWeight = soon ? FontWeights.SemiBold : FontWeights.Normal;
+            }
+        });
+        return card;
+    }
+
+    /// <summary>"21:30" for today and the coming night, "jeu. 21:30" from the day after on.</summary>
+    internal static string Clock(DateTime at, DateTime now, string language) =>
+        at - now < TimeSpan.FromHours(20) ? at.ToString("HH:mm", CultureInfo.InvariantCulture) : at.ToString("ddd HH:mm", CultureInfo.GetCultureInfo(language));
 
     /// <summary>
     /// "Display order": the followed bosses as a numbered list the user reorders by dragging a line up or down; the first one is shown first in the footer
@@ -343,7 +392,7 @@ public sealed class FieldBossWindow : Window
             }
             else if (s.Phase is BossPhase.Respawn or BossPhase.Fixed && s.At is { } at && left is { } l)
             {
-                status.Text = string.Format(loc["FieldBosses.Back"], GameEventTimers.Countdown(l), at);
+                status.Text = string.Format(loc["FieldBosses.Back"], GameEventTimers.Countdown(l), Clock(at, now, language));
                 status.Foreground = l <= TimeSpan.FromMinutes(10) ? VioletText : Quiet;
                 status.FontWeight = l <= TimeSpan.FromMinutes(10) ? FontWeights.SemiBold : FontWeights.Normal;
             }

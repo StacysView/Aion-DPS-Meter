@@ -138,11 +138,18 @@ public sealed class RankStatsWindow : Window
 
         foreach (var s in spans)
         {
-            string kills = s.Kills > 0 ? "   " + string.Format(loc["Rank.KillCount"], s.Kills) : "";
+            string kills = s.Kills > 0 ? "   " + KillText(s.Kills) : "";
             stack.Children.Add(Row(label(s) + kills, RankText.Signed(s.Points), s.Points < 0 ? LossBrush : s.Points > 0 ? GainBrush : null));
         }
 
         return stack;
+    }
+
+    /// <summary>"1 kill", "12 kills"; "0 kill" in French.</summary>
+    private static string KillText(int kills)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+        return string.Format(loc[kills == 1 || (kills == 0 && loc.Language == "fr") ? "Rank.KillOne" : "Rank.KillCount"], kills);
     }
 
     private static UIElement Tile(string label, Aion2RankPoints.Span span)
@@ -158,7 +165,7 @@ public sealed class RankStatsWindow : Window
 
         value.Margin = new Thickness(0, 3, 0, 1);
         stack.Children.Add(value);
-        stack.Children.Add(Text(string.Format(loc["Rank.KillCount"], span.Kills), "Brush.Dim", 11));
+        stack.Children.Add(Text(KillText(span.Kills), "Brush.Dim", 11));
         var border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 9, 10, 9), Margin = new Thickness(0, 0, 8, 10), Child = stack };
         border.SetResourceReference(Border.BackgroundProperty, "Brush.Card");
         border.SetResourceReference(Border.BorderBrushProperty, "Brush.Frame");

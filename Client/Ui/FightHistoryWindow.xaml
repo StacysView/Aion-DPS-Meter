@@ -145,6 +145,9 @@
                                     <Border DockPanel.Dock="Right" Visibility="{Binding ClearedShown}" Background="#2E3FBF7F" CornerRadius="4" Padding="6,0" Margin="6,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding ClearedText, StringFormat=✔ {0}}" FontSize="{DynamicResource Fs.10}" FontWeight="SemiBold" Foreground="#7FE0A8"/>
                                     </Border>
+                                    <Border DockPanel.Dock="Right" Visibility="{Binding RecordShown}" Background="#33E6B93C" CornerRadius="4" Padding="6,0" Margin="6,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="★" ToolTip="{Binding RecordText}" FontSize="{DynamicResource Fs.10}" FontWeight="SemiBold" Foreground="#F5C84C"/>
+                                    </Border>
                                     <TextBlock Text="{Binding Target}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
                                 <DockPanel Margin="0,3,0,0">

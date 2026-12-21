@@ -61,6 +61,17 @@ public sealed class FightStore : IDisposable
         // The boss of the fight was killed ("Cleared" in the list) and who pulled it (Stacy, 2026-12-13).
         EnsureColumn("fights", "cleared", "INTEGER");
         EnsureColumn("fights", "puller", "TEXT");
+        // The best DPS of each own character on each boss killed: kept when the fight itself is pruned (100 fights are one evening of dungeons).
+        Execute("""
+            CREATE TABLE IF NOT EXISTS bests (
+                self_name TEXT NOT NULL,
+                target_name TEXT NOT NULL,
+                dps REAL NOT NULL,
+                started_at TEXT NOT NULL,
+                PRIMARY KEY (self_name, target_name)
+            );
+            """);
+        NoteBests();
         Execute("PRAGMA foreign_keys=ON;");
     }
 
@@ -127,8 +138,36 @@ public sealed class FightStore : IDisposable
             }
 
             tx.Commit();
+            NoteBests();
             return id;
         }
+    }
+
+    /// <summary>Raises the records from the fights stored now; a record only ever goes up.</summary>
+    private void NoteBests() => Execute("""
+        INSERT INTO bests (self_name, target_name, dps, started_at)
+        SELECT p.name, f.target_name, MAX(p.dps), f.started_at
+        FROM fights f JOIN participants p ON p.fight_id = f.id
+        WHERE f.cleared = 1 AND p.is_self = 1 AND p.dps > 0
+        GROUP BY p.name, f.target_name
+        ON CONFLICT (self_name, target_name) DO UPDATE SET dps = excluded.dps, started_at = excluded.started_at
+        WHERE excluded.dps > bests.dps;
+        """);
+
+    /// <summary>The best DPS of the own characters on every boss they killed, by character and boss name.</summary>
+    public Dictionary<(string Self, string Target), BossBest> Bests()
+    {
+        var bests = new Dictionary<(string, string), BossBest>();
+        using SqliteCommand cmd = _connection.CreateCommand();
+        cmd.CommandText = "SELECT self_name, target_name, dps, started_at FROM bests;";
+        using SqliteDataReader reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            bests[(reader.GetString(0), reader.GetString(1))] = new BossBest(reader.GetDouble(2),
+                DateTime.Parse(reader.GetString(3), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind));
+        }
+
+        return bests;
     }
 
     /// <summary>Newest first. <paramref name="search"/> matches the target name or any participant

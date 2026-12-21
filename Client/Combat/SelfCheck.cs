@@ -279,7 +279,9 @@ public static class SelfCheck
             && Reminder(21, 0, 0) == opened && Reminder(21, 2, 59) == opened && Reminder(21, 3, 0) is null;
         bool text = Schedule.GameEventTimers.Countdown(new TimeSpan(2, 20, 45)) == "2h20"
             && Schedule.GameEventTimers.Countdown(new TimeSpan(0, 20, 45)) == "20 min"
-            && Schedule.GameEventTimers.Countdown(new TimeSpan(0, 4, 5)) == "4:05";
+            && Schedule.GameEventTimers.Countdown(new TimeSpan(0, 4, 5)) == "4:05"
+            && Schedule.GameEventTimers.Countdown(new TimeSpan(47, 59, 0)) == "47h59"
+            && Schedule.GameEventTimers.Countdown(new TimeSpan(94, 36, 0), "j") == "3j 22h";
         Console.WriteLine($"  -> 20:39:15: Rift in 2:20:45, Shugo in 0:20:45, as the site showed: {site}");
         Console.WriteLine($"  -> 23:04: the Rift portal is open, 6 minutes left: {open}");
         Console.WriteLine($"  -> 23:10: the next Rift is at 02:00, 2:50 away: {midnight}");

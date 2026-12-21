@@ -31,6 +31,10 @@ public static class ThemedChrome
         {
             window.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = scrollBar;
         }
+        else
+        {
+            window.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = PetLook.ThinScrollBar; // the off-screen pictures have no main window
+        }
 
         var icon = new Image { Width = 16, Height = 16, Margin = new Thickness(8, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);

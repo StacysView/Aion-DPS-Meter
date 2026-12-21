@@ -14,6 +14,8 @@ public static class SelfCheckBossLoot
         bool ok = true;
         ok &= RunFieldBossListScenario();
         ok &= RunFieldBossFooterScenario();
+        ok &= RunFixedTimesScenario();
+        ok &= RunBossRecordScenario();
         ok &= RunLootScenario();
         ok &= RunUpdateStringsScenario();
         ok &= RunDecoderHookScenario();
@@ -115,6 +117,68 @@ public static class SelfCheckBossLoot
 
         Aion2FieldBosses.ResetForTests();
         return ok;
+    }
+
+    /// <summary>The fixed times since the patch of 4 November: the executors on Thursday and Saturday only (the game's own list, read on Sunday 20 December, gave
+    /// Thursday 24 at 21:40 as their return), Argo the Spirit King at 10:30 and 22:30. The « Prochains boss » card lists the soonest first.</summary>
+    private static bool RunFixedTimesScenario()
+    {
+        Aion2FieldBosses.ResetForTests();
+        var bosses = Aion2FieldBosses.Maps.SelectMany(m => m.Bosses).ToList();
+        FieldBoss tamasa = bosses.First(b => b.Npc == 2600096), argo = bosses.First(b => b.Npc == 2600068);
+        DateTime sunday = new(2026, 12, 20, 23, 32, 0);
+        bool executors = Aion2FieldBosses.StatusOf(tamasa, sunday).At == new DateTime(2026, 12, 24, 21, 30, 0);
+        bool spirit = Aion2FieldBosses.StatusOf(argo, sunday).At == new DateTime(2026, 12, 21, 10, 30, 0)
+            && Aion2FieldBosses.StatusOf(argo, new DateTime(2026, 12, 21, 12, 0, 0)).At == new DateTime(2026, 12, 21, 22, 30, 0);
+        var next = AionDPS.Schedule.FieldBossTimers.Soonest(sunday, 5);
+        bool sorted = next.Count > 0 && next.Zip(next.Skip(1)).All(p => p.First.At <= p.Second.At) && next.All(n => n.At > sunday);
+        bool ok = Report("executors on Thursday and Saturday only", executors);
+        ok &= Report("Argo the Spirit King at 10:30 and 22:30", spirit);
+        ok &= Report("next bosses, the soonest first", sorted);
+        return ok;
+    }
+
+    /// <summary>The own record on a boss: only kills count, it only goes up, and it outlives the fight that gave it.</summary>
+    private static bool RunBossRecordScenario()
+    {
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"records-{Guid.NewGuid():N}.db");
+        try
+        {
+            DateTime t0 = new(2026, 12, 20, 20, 0, 0);
+            bool rises, tries, kept;
+            using (var store = new AionDPS.History.FightStore(path))
+            {
+                void Add(int minute, double dps, bool cleared) => store.Insert(new AionDPS.History.FightDetail(
+                    new AionDPS.History.FightSummary(0, "aion2", null, t0.AddMinutes(minute), t0.AddMinutes(minute + 2), "Atiel", "overlay", 1000, 2, "Moi", cleared),
+                    [new AionDPS.History.FightParticipant("Moi", "Spiritmaster", "", true, false, 500, dps, 0, 0), new AionDPS.History.FightParticipant("Autre", "Cleric", "", false, false, 500, 999_999, 0, 0)],
+                    [], new Dictionary<int, string>()));
+                Add(0, 50_000, true);
+                Add(5, 90_000, false);
+                tries = store.Bests()[("Moi", "Atiel")].Dps == 50_000;
+                Add(10, 60_000, true);
+                Add(15, 55_000, true);
+                rises = store.Bests()[("Moi", "Atiel")] is { Dps: 60_000 } best && best.StartedAt == t0.AddMinutes(10) && !store.Bests().ContainsKey(("Autre", "Atiel"));
+                store.Prune(retentionDays: 36_500, maxFights: 1);
+            }
+
+            using (var again = new AionDPS.History.FightStore(path))
+            {
+                kept = again.Query(null, 10).Count == 1 && again.Bests()[("Moi", "Atiel")].Dps == 60_000;
+            }
+
+            bool ok = Report("a try is no record", tries);
+            ok &= Report("the record goes up only, own character only", rises);
+            ok &= Report("the record outlives the fight", kept);
+            return ok;
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            foreach (string suffix in new[] { "", "-wal", "-shm" })
+            {
+                System.IO.File.Delete(path + suffix);
+            }
+        }
     }
 
     private static bool RunFieldBossFooterScenario()

@@ -26,6 +26,9 @@ public sealed record FightSummary(
     public string DurationDisplay => $"{(int)Duration.TotalMinutes}:{Duration.Seconds:D2}";
 }
 
+/// <summary>The best DPS of an own character on a boss, and the start of the fight that gave it.</summary>
+public sealed record BossBest(double Dps, DateTime StartedAt);
+
 public sealed record FightParticipant(
     string Name,
     string ClassName,

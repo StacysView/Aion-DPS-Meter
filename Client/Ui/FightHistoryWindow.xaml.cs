@@ -16,6 +16,7 @@ public partial class FightHistoryWindow : Window
 {
     private readonly FightStore _store;
     private FightDetail? _shown;
+    private Dictionary<(string Self, string Target), BossBest> _bests = new();
 
     public FightHistoryWindow(FightStore store)
     {
@@ -28,12 +29,17 @@ public partial class FightHistoryWindow : Window
     }
 
     /// <summary>A fight in the list: its target, when and how long, the group's damage.</summary>
-    private sealed record FightItem(FightSummary Summary, string Target, string When, string Damage)
+    private sealed record FightItem(FightSummary Summary, string Target, string When, string Damage, bool IsRecord)
     {
         /// <summary>The boss was killed: a "Cleared" tag beside the name (Stacy, 2026-12-13).</summary>
         public Visibility ClearedShown => Summary.Cleared ? Visibility.Visible : Visibility.Collapsed;
 
         public string ClearedText => LocalizationManager.Instance["History.Cleared"];
+
+        /// <summary>The fight that holds the own character's best DPS on this boss.</summary>
+        public Visibility RecordShown => IsRecord ? Visibility.Visible : Visibility.Collapsed;
+
+        public string RecordText => LocalizationManager.Instance["History.Record"] + " : " + LocalizationManager.Instance["History.RecordNew"];
     }
 
     /// <summary>One player's line: rank by damage, the bar against the best, the numbers.</summary>
@@ -44,10 +50,11 @@ public partial class FightHistoryWindow : Window
     public void Refresh()
     {
         List<FightSummary> fights = _store.Query(null, RecentFights.Keep);
+        _bests = _store.Bests();
         DateTime today = DateTime.Today;
         FightsList.ItemsSource = fights.Select(f => new FightItem(f, f.TargetName,
             (f.StartedAt.Date == today ? f.StartedAt.ToString("t") : f.StartedAt.ToString("d MMM") + " " + f.StartedAt.ToString("t")) + " · " + f.DurationDisplay,
-            PlayerRow.Compact(f.TotalDamage))).ToList();
+            PlayerRow.Compact(f.TotalDamage), BestOf(f) is { } best && best.StartedAt == f.StartedAt)).ToList();
         CountText.Text = string.Format(LocalizationManager.Instance["History.Count"], fights.Count);
         EmptyText.Visibility = fights.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         FightsList.SelectedIndex = fights.Count > 0 ? 0 : -1;
@@ -56,6 +63,11 @@ public partial class FightHistoryWindow : Window
             ShowFight(null);
         }
     }
+
+    /// <summary>The own character's record on the boss of a killed fight; null for a try, a mix of targets or a fight without the own character.</summary>
+    private BossBest? BestOf(FightSummary fight) =>
+        fight is { Cleared: true, SelfName: { Length: > 0 } self } && fight.TargetName != LocalizationManager.Instance["Main.FilterAllTargets"]
+            ? _bests.GetValueOrDefault((self, fight.TargetName)) : null;
 
     private void OnFightSelected(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -113,6 +125,14 @@ public partial class FightHistoryWindow : Window
         if (summary.Puller is { Length: > 0 } puller)
         {
             extra.Add(string.Format(loc["History.PulledBy"], puller));
+        }
+
+        // The own record on this boss: this fight, or the better one with how far this one is.
+        if (BestOf(summary) is { } record && fight.Participants.FirstOrDefault(p => p.IsSelf)?.Dps is double own)
+        {
+            extra.Add("★ " + (record.StartedAt == summary.StartedAt ? loc["History.RecordNew"]
+                : string.Format(loc["History.RecordOther"], PlayerRow.Compact((long)record.Dps), record.StartedAt.ToString("d MMM"),
+                    ((own - record.Dps) / record.Dps * 100).ToString("+0;−0;0") + " %")));
         }
 
         if (extra.Count > 0)

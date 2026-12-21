@@ -125,7 +125,15 @@
   "Rank.PerHour": {"en": "Per hour", "fr": "Par heure", "de": "Pro Stunde"},
   "Rank.PerDay": {"en": "Per day", "fr": "Par jour", "de": "Pro Tag"},
   "Rank.AllKills": {"en": "Every kill", "fr": "Tous les kills", "de": "Alle Kills"},
-  "Rank.KillCount": {"en": "{0} kill(s)", "fr": "{0} kill(s)", "de": "{0} Kill(s)"},
+  "Rank.KillCount": {"en": "{0} kills", "fr": "{0} kills", "de": "{0} Kills"},
+  "Rank.KillOne": {"en": "{0} kill", "fr": "{0} kill", "de": "{0} Kill"},
+  "Time.DayLetter": {"en": "d", "fr": "j", "de": "T"},
+  "FieldBosses.Next.Title": {"en": "Coming next", "fr": "Prochains boss", "de": "Als Nächstes"},
+  "FieldBosses.Next.Hint": {"en": "The soonest of all maps, among those whose time is known.", "fr": "Les plus proches, toutes cartes confondues, parmi ceux dont l'heure est connue.", "de": "Die nächsten aller Karten, soweit ihre Zeit bekannt ist."},
+  "FieldBosses.Next.In": {"en": "in {0} ({1})", "fr": "dans {0} ({1})", "de": "in {0} ({1})"},
+  "History.Record": {"en": "Record", "fr": "Record", "de": "Rekord"},
+  "History.RecordNew": {"en": "your best DPS on this boss", "fr": "ton meilleur DPS sur ce boss", "de": "dein bester DPS bei diesem Boss"},
+  "History.RecordOther": {"en": "your record: {0} DPS on {1} ({2} here)", "fr": "ton record : {0} DPS le {1} (ici {2})", "de": "dein Rekord: {0} DPS am {1} (hier {2})"},
   "Settings.RankPoints": {"en": "Abyss ranking points", "fr": "Points de classement d'Abysse", "de": "Abyss-Ranglistenpunkte"},
   "Settings.RankPoints.Hint": {"en": "Points won this hour, at the bottom of the overlay.", "fr": "Les points gagnés sur l'heure, en bas de l'overlay.", "de": "In dieser Stunde gewonnene Punkte, unten im Overlay."},
   "Main.Overlay.RankHour": {"en": "Ranking {0} this hour ({1} min left)", "fr": "Classement {0} cette heure (reste {1} min)", "de": "Rang {0} in dieser Stunde (noch {1} Min.)"},
@@ -315,9 +323,9 @@
     "fr": "là"
   },
   "FieldBosses.Back": {
-    "en": "back in {0} ({1:HH:mm})",
-    "de": "zurück in {0} ({1:HH:mm})",
-    "fr": "retour dans {0} ({1:HH:mm})"
+    "en": "back in {0} ({1})",
+    "de": "zurück in {0} ({1})",
+    "fr": "retour dans {0} ({1})"
   },
   "FieldBosses.Unknown": {
     "en": "unknown",

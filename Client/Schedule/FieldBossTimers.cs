@@ -39,6 +39,16 @@ public static class FieldBossTimers
         return noInfo.Concat(timed).Take(take).ToList();
     }
 
+    /// <summary>The next bosses of all maps whose time is known, the soonest first (the « Prochains boss » card of the boss window). Bosses of the same name
+    /// that come at the same moment (the three Nahma) are one line.</summary>
+    public static IReadOnlyList<(FieldBossMap Map, FieldBoss Boss, DateTime At)> Soonest(DateTime now, int take) =>
+        Aion2FieldBosses.Maps.SelectMany(m => m.Bosses.Select(b => (Map: m, Boss: b, Status: Aion2FieldBosses.StatusOf(b, now))))
+            .Where(x => x.Status.Phase is BossPhase.Respawn or BossPhase.Fixed && x.Status.At > now)
+            .Select(x => (x.Map, x.Boss, At: x.Status.At!.Value))
+            .OrderBy(x => x.At)
+            .DistinctBy(x => (x.Map.Key, x.Boss.NameIn("en"), x.At))
+            .Take(take).ToList();
+
     /// <summary>Every reminder that is due now, in the order watched (two bosses can come back close together).</summary>
     public static IReadOnlyList<BossAlert> Reminders(IEnumerable<int> watched, DateTime now)
     {

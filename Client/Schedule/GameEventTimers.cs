@@ -50,9 +50,11 @@ public static class GameEventTimers
             : new EventTimer(false, period - TimeSpan.FromTicks(phase));
     }
 
-    /// <summary>"2h20", "20 min", or minutes and seconds under ten minutes ("4:05").</summary>
-    public static string Countdown(TimeSpan left) =>
-        left.TotalHours >= 1 ? $"{(int)left.TotalHours}h{left.Minutes:D2}"
+    /// <summary>"3j 22h" from two days on (<paramref name="day"/> = the letter of the language), "2h20", "20 min", or minutes and seconds under ten minutes
+    /// ("4:05"). A boss of the Abyss used to read "94h36".</summary>
+    public static string Countdown(TimeSpan left, string? day = null) =>
+        left.TotalHours >= 48 ? $"{(int)left.TotalDays}{day ?? Ui.LocalizationManager.Instance["Time.DayLetter"]} {left.Hours}h"
+        : left.TotalHours >= 1 ? $"{(int)left.TotalHours}h{left.Minutes:D2}"
         : left.TotalMinutes >= 10 ? $"{(int)left.TotalMinutes} min"
         : $"{(int)left.TotalMinutes}:{left.Seconds:D2}";
 }
