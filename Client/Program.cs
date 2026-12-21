@@ -91,7 +91,11 @@ internal static class Program
         //
         // SetAutoApplyOnStartup(true) is Velopack's default, written out so it is explicit: a
         // downloaded update installs by itself the next time the meter starts.
-        VelopackApp.Build().SetAutoApplyOnStartup(true).Run();
+        //
+        // The hook after an update sets the replaced version aside, so the updater opens the meter at once (Update/OldVersion.cs).
+        VelopackApp.Build().SetAutoApplyOnStartup(true)
+            .OnAfterUpdateFastCallback(_ => Update.OldVersion.SetAside(AppContext.BaseDirectory))
+            .Run();
 
         if (RelaunchElevatedIfNeeded(args))
         {

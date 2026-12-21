@@ -39,6 +39,7 @@ public static class SelfCheck
         ok &= SelfCheckRecap.Run();
         ok &= SelfCheckCraft.Run();
         ok &= SelfCheckWindowMemory.Run();
+        ok &= SelfCheckOldVersion.Run();
         ok &= SelfCheckRecapOverview.Run();
         ok &= SelfCheckRunDeaths.Run();
         ok &= SelfCheckStagger.Run();

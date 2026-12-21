@@ -334,6 +334,7 @@ public partial class MainWindow : Window
             _forgeSyncTimer.Tick += (_, _) => AutoSyncForge();
             _forgeSyncTimer.Start();
             _ = RunUpdateCheck(announceResult: false);
+            OldVersion.DeleteLater(AppContext.BaseDirectory);
         }
 
         var settings = MeterSettings.Load();

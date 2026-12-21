@@ -44,7 +44,9 @@
          runtime (see MainWindow's constructor) and the installer takes it from the git tag the release
          workflow was triggered by, so a build can always be identified from a screenshot. Keep in
          step with the release tag. -->
-    <Version>1.1.162</Version>
+    <!-- Texts of .NET's own dialogs: only the meter's three languages (the ten others were 170 files in every update). -->
+    <SatelliteResourceLanguages>en;fr;de</SatelliteResourceLanguages>
+    <Version>1.1.163</Version>
   </PropertyGroup>
 
   <!-- UseWindowsForms's own implicit-usings set adds a PROJECT-WIDE global "using
@@ -86,6 +88,16 @@
          next to the built exe so Data/SkillDatabase.cs can find them via AppContext.BaseDirectory. -->
     <None Include="assets/**/*.*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- Whisper.net copies its engine for every system it knows (Linux alone is 58 MB): only the 64-bit Windows one is ever used here,
+       and each update had to download, unpack and delete the rest (2026-12-21). -->
+  <Target Name="OnlyWindowsX64Engines" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <_OtherEngine Include="@(None);@(Content)" Condition="$([System.String]::Copy('%(FullPath)').Contains('whisper.net.runtime')) And !$([System.String]::Copy('%(FullPath)').Contains('win-x64'))" />
+      <None Remove="@(_OtherEngine)" />
+      <Content Remove="@(_OtherEngine)" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <!-- captures/ holds standalone diagnostic probe scripts with their own top-level-statement
