@@ -2,6 +2,8 @@
 
 # Aion DPS Meter
 
+**[Aion 2 Forge](https://aion2forge.app)** — le site compagnon de ce meter : guide du stuff Aion 2, fiches de perso, lignes d'âme à refaire en priorité, builds par classe et classements, nourris par le meter. **https://aion2forge.app**
+
 Site web avec classements de boss communautaires et profils de personnages : **https://aiondps.com**
 
 Un compteur de dégâts/soins pour **Aion 2**. Il lit le trafic réseau du jeu sur votre machine grâce au pilote

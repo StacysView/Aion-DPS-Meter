@@ -2,6 +2,8 @@
 
 # Aion DPS Meter
 
+**[Aion 2 Forge](https://aion2forge.app/de)** — die Begleitseite dieses Meters: Aion-2-Ausrüstungs-Guide, Charaktersuche, welche Seelenzeilen zuerst, Builds je Klasse und Ranglisten, gespeist vom Meter. **https://aion2forge.app**
+
 Webseite mit Community-Boss-Ranglisten und Charakterprofilen: **https://aiondps.com**
 
 Ein Schaden-/Heal-Meter für **Aion 2**. Es liest den Netzwerkverkehr des Spiels auf deinem Rechner über

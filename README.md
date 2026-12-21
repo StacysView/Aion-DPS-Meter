@@ -13,6 +13,8 @@
 > Aion 2 and all related names, texts and artwork are the property of NCSOFT; this meter is not
 > affiliated with NCSOFT.
 
+**[Aion 2 Forge](https://aion2forge.app/en)** — this build's companion site: Aion 2 gear guide, character lookup, which soul lines to upgrade first, class builds and rankings, fed by the meter. **https://aion2forge.app**
+
 Website with community boss leaderboards and character profiles: **https://aiondps.com**
 
 A damage/heal meter for **Aion 2**. It reads the game's own network traffic on your machine through
