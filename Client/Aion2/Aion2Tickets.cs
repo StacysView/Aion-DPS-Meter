@@ -21,8 +21,9 @@ public sealed record TicketDef(
 }
 
 /// <summary>What the game reports for one ticket: how many are left, the bonus (Odyle energy: the part from stones), the time left in milliseconds
-/// (access-time tickets). A field the frame leaves out is zero.</summary>
-public readonly record struct TicketValue(int Count, int Bonus, long TimeMs);
+/// (access-time tickets), and for the lower Abyss the time from recharges (« Temps d'utilisation rechargé », the game counts it apart and uses it once the
+/// basic one is gone; -1 = not read yet). A field the frame leaves out is zero.</summary>
+public readonly record struct TicketValue(int Count, int Bonus, long TimeMs, long ExtraMs = 0);
 
 /// <summary>One entry of a frame.</summary>
 public readonly record struct TicketReading(int Id, TicketValue Value);
@@ -47,13 +48,65 @@ public static class Aion2Tickets
 {
     public const int OdyleId = 60000001;
 
+    /// <summary>The kills of Ludra left this week: "[Sanctuary] Abyssal Forge Final Boss Kill Count", 1 every Wednesday. The game sends the change at the
+    /// kill (capture of 2026-11-20 22:18:39: 90000002 = 0, reason 3).</summary>
+    public const int LudraId = 90000002;
+
+    /// <summary>The access time of the lower Abyss: the basic time and the recharged one.</summary>
+    public const int AbyssTimeId = 3;
+
+    /// <summary>The basic Odyle energy grows by itself: 15 every 3 hours, at 01:00, 04:00 ... on the server's clock (23:00, 02:00 ... in Belgium in winter). Measured on
+    /// nine recordings of October to December 2026 (the change frame comes within 40 s of the hour) and on the game's tooltip of 2026-12-21 21:42 (next in 1 h 17).
+    /// The Global guides give the same 15 without the membership, which only raises the cap.</summary>
+    public const int OdylePerRefill = 15;
+    private const int OdyleEveryHours = 3;
+
+    /// <summary>The next refill of the basic Odyle energy after <paramref name="now"/> (local time).</summary>
+    public static DateTime NextOdyleRefill(DateTime now)
+    {
+        DateTime server = ServerTime.FromLocal(now);
+        DateTime at = server.Date.AddHours(1);
+        while (at <= server)
+        {
+            at = at.AddHours(OdyleEveryHours);
+        }
+
+        return ServerTime.ToLocal(at);
+    }
+
+    /// <summary>The basic energy now, from what was read at <paramref name="seenAt"/> (local time) and the refills since, up to the cap.</summary>
+    public static int ExpectedOdyle(int count, DateTime seenAt, DateTime now, int cap)
+    {
+        if (count >= cap || now <= seenAt)
+        {
+            return count;
+        }
+
+        DateTime first = ServerTime.FromLocal(NextOdyleRefill(seenAt));
+        DateTime server = ServerTime.FromLocal(now);
+        long refills = first > server ? 0 : 1 + (long)((server - first).TotalHours / OdyleEveryHours);
+        return (int)Math.Min(cap, count + refills * OdylePerRefill);
+    }
+
+    /// <summary>When the basic energy reaches the cap if nothing is spent; null = it is full.</summary>
+    public static DateTime? OdyleFullAt(int count, DateTime now, int cap)
+    {
+        if (count >= cap)
+        {
+            return null;
+        }
+
+        int refills = (cap - count + OdylePerRefill - 1) / OdylePerRefill;
+        return ServerTime.ToLocal(ServerTime.FromLocal(NextOdyleRefill(now)).AddHours((refills - 1) * OdyleEveryHours));
+    }
+
     /// <summary>The character level a counter starts at (what the client's ContentsUnlock table says; below it nothing is counted or collected).
     /// Shugo Festival: the quest of level 13 ("Erscheinung im Rauch" / "Verspätete Verfolgung"); the Odyle energy: the level 22 story quest
     /// ("Handelsgilde Brisenwind" / "Der Daeva, der im Traum verweilte"), here taken as level 22; the daily dungeon 30; Nightmare, Ascension rite,
     /// Dimensional Invasion and the Abyss 45.</summary>
     private static readonly Dictionary<int, int> UnlockLevels = new()
     {
-        [1] = 13, [7] = 13, [OdyleId] = 22, [101] = 30, [4] = 45, [8] = 45, [80000001] = 45, [3] = 45,
+        [1] = 13, [7] = 13, [OdyleId] = 22, [101] = 30, [4] = 45, [8] = 45, [80000001] = 45, [3] = 45, [LudraId] = 45,
     };
 
     /// <summary>The level the counter needs; 0 = no known limit.</summary>
@@ -519,6 +572,7 @@ public static class Aion2Tickets
         int id = (int)BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]);
         p += 4;
         long time = 0;
+        long extra = 0;
         long count = 0;
         long bonus = 0;
         if ((mask & 1) != 0)
@@ -533,7 +587,7 @@ public static class Aion2Tickets
         }
 
         // Bit 2: one more u64 after the time (3,600,000 = an hour for ticket 3 on the 2026-10-17 18:57:26 recording, an alt's
-        // login list). Not used; unknown before, it made the whole list unreadable and that character missing from the Recap.
+        // login list): the recharged time, which stays while the basic one runs (recordings of 2026-11-15 and 12-08, 1 h and 4 h).
         if ((mask & 2) != 0)
         {
             if (p + 8 > frame.Length)
@@ -541,6 +595,7 @@ public static class Aion2Tickets
                 return false;
             }
 
+            extra = (long)BinaryPrimitives.ReadUInt64LittleEndian(frame[p..]);
             p += 8;
         }
 
@@ -559,7 +614,7 @@ public static class Aion2Tickets
             return false;
         }
 
-        reading = new TicketReading(id, new TicketValue((int)count, (int)bonus, time));
+        reading = new TicketReading(id, new TicketValue((int)count, (int)bonus, time, extra));
         return true;
     }
 
@@ -898,8 +953,9 @@ public static class Aion2Tickets
 
             foreach (SavedCharacter c in saved.Characters)
             {
-                var tickets = c.Tickets.Where(t => t.Value.Length == 3)
-                    .ToDictionary(t => t.Key, t => new TicketValue((int)t.Value[0], (int)t.Value[1], t.Value[2]));
+                var tickets = c.Tickets.Where(t => t.Value.Length is 3 or 4)
+                    .ToDictionary(t => t.Key, t => new TicketValue((int)t.Value[0], (int)t.Value[1], t.Value[2],
+                        t.Value.Length > 3 ? t.Value[3] : t.Key == AbyssTimeId ? -1 : 0)); // a file from before the recharged time was kept: not read yet
                 Characters[c.Name] = new TicketCharacter(c.Name, c.ServerId, DateTime.SpecifyKind(DateTimeOffset.FromUnixTimeMilliseconds(c.SavedMs).DateTime, DateTimeKind.Utc), tickets, c.Level, c.ClassCode);
             }
         }
@@ -929,7 +985,9 @@ public static class Aion2Tickets
                     SavedMs = new DateTimeOffset(c.SavedAt, TimeSpan.Zero).ToUnixTimeMilliseconds(),
                     Level = c.Level,
                     ClassCode = c.ClassCode,
-                    Tickets = c.Tickets.ToDictionary(t => t.Key, t => new[] { (long)t.Value.Count, t.Value.Bonus, t.Value.TimeMs }),
+                    Tickets = c.Tickets.ToDictionary(t => t.Key, t => t.Key == AbyssTimeId && t.Value.ExtraMs >= 0
+                        ? new[] { t.Value.Count, t.Value.Bonus, t.Value.TimeMs, t.Value.ExtraMs }
+                        : new[] { (long)t.Value.Count, t.Value.Bonus, t.Value.TimeMs }),
                 }).ToList(),
             };
             _dirty = false;

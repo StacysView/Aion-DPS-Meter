@@ -13,6 +13,7 @@ public enum OverviewSort
     Invasion,
     Ascension,
     Dungeon,
+    Ludra,
     /// <summary>The mandatory tasks: the most left to hand in first.</summary>
     Tasks,
 }
@@ -20,10 +21,11 @@ public enum OverviewSort
 /// <summary>One character in the global view: its Odyle energy and what is left of each content. A content locked by the level, or never read, is null.</summary>
 public sealed record OverviewRow(
     string Name, int ClassCode, int Level, int Energy, int EnergyCap, int Charged,
-    int? Shugo, int? Nightmare, int? Invasion, int? Ascension, int? Dungeon, int? MissionsDone, bool Estimated, bool EnergyKnown)
+    int? Shugo, int? Nightmare, int? Invasion, int? Ascension, int? Dungeon, int? MissionsDone, bool Estimated, bool EnergyKnown,
+    int? Ludra = null, bool EnergyEstimated = false)
 {
     /// <summary>Everything left: the contents' entries plus the mandatory tasks not handed in.</summary>
-    public int Todo => (Shugo ?? 0) + (Nightmare ?? 0) + (Invasion ?? 0) + (Ascension ?? 0) + (Dungeon ?? 0)
+    public int Todo => (Shugo ?? 0) + (Nightmare ?? 0) + (Invasion ?? 0) + (Ascension ?? 0) + (Dungeon ?? 0) + (Ludra ?? 0)
         + (MissionsDone is int done ? Math.Max(0, Aion2Tickets.MissionsPerDay - done) : 0);
 
     /// <summary>How full the basic energy is (0..1); a character whose energy was never read counts as empty.</summary>
@@ -65,6 +67,9 @@ public static class RecapOverview
         character.Tickets.TryGetValue(Aion2Tickets.OdyleId, out TicketValue energy);
         int cap = odyle is null ? 840 : premium ? Math.Max(odyle.Max, odyle.SubscribeMax) : odyle.Max;
 
+        // an alt left alone keeps filling up (15 every 3 hours): who is about to waste energy must not be told from a reading of days ago
+        int base0 = energyKnown ? Aion2Tickets.ExpectedOdyle(energy.Count, seenAt, now, cap) : 0;
+
         int? missions = null;
         if (character.Tickets.TryGetValue(Aion2Tickets.MissionsId, out TicketValue m))
         {
@@ -74,8 +79,9 @@ public static class RecapOverview
         }
 
         return new OverviewRow(character.Name, character.ClassCode, character.Level,
-            energyKnown ? energy.Count : 0, Math.Max(cap, energyKnown ? energy.Count : 0), energyKnown ? energy.Bonus : 0,
-            Left(ShugoId), Left(NightmareId), Left(InvasionId), Left(AscensionId), Left(DungeonId), missions, estimated, energyKnown);
+            base0, Math.Max(cap, base0), energyKnown ? energy.Bonus : 0,
+            Left(ShugoId), Left(NightmareId), Left(InvasionId), Left(AscensionId), Left(DungeonId), missions, estimated, energyKnown,
+            Left(Aion2Tickets.LudraId), energyKnown && base0 != energy.Count);
     }
 
     public static IReadOnlyList<OverviewRow> Sort(IEnumerable<OverviewRow> rows, OverviewSort sort)
@@ -90,6 +96,7 @@ public static class RecapOverview
             OverviewSort.Invasion => r.Invasion ?? -1,
             OverviewSort.Ascension => r.Ascension ?? -1,
             OverviewSort.Dungeon => r.Dungeon ?? -1,
+            OverviewSort.Ludra => r.Ludra ?? -1,
             OverviewSort.Tasks => r.MissionsDone is int done ? Aion2Tickets.MissionsPerDay - done : -1,
             _ => 0,
         };

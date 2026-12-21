@@ -22,11 +22,8 @@ public sealed class RecapWindow : Window
     /// <summary>Daily contents, in this order (SkeeveTV's overview list minus the weekly Ascension rite): Shugo Festival, Nightmare, Dimensional Invasion.</summary>
     private static readonly int[] DailyTickets = { 1, 4, 8 };
 
-    /// <summary>Weekly contents from the game: the Ascension rite, then the daily dungeon (its counter is weekly: 14 every Wednesday).</summary>
-    private static readonly int[] WeeklyTickets = { 80000001, 101 };
-
-    /// <summary>The access time shown: the lower Abyss.</summary>
-    private const int AbyssTimeTicket = 3;
+    /// <summary>Weekly contents from the game: the Ascension rite, the daily dungeon (its counter is weekly: 14 every Wednesday), then Ludra (1 kill a week; Stacy, 2026-12-21).</summary>
+    private static readonly int[] WeeklyTickets = { 80000001, 101, Aion2Tickets.LudraId };
 
     /// <summary>The Odyle energy charged from stones (the second bar of the game's tooltip) has this cap.</summary>
     private const int OdyleChargedMax = 2000;
@@ -250,7 +247,7 @@ public sealed class RecapWindow : Window
         }
 
         int open = 0;
-        _body.Children.Add(OdyleCard(character, language));
+        _body.Children.Add(OdyleCard(character, seenAt, now, language));
         _body.Children.Add(TodayCard(character, seenAt, now, language, ref open));
         _body.Children.Add(WeekCard(character, seenAt, now, language, ref open));
         if (TimeCard(character, language) is { } times)
@@ -505,7 +502,7 @@ public sealed class RecapWindow : Window
 
         // the table
         var grid = new Grid();
-        double[] widths = { 26, -1, 150, 64, 52, 56, 56, 50, 56, 52, 58 };
+        double[] widths = { 26, -1, 150, 64, 52, 56, 56, 50, 56, 50, 52, 58 };
         foreach (double w in widths)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = w < 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(w) });
@@ -513,10 +510,10 @@ public sealed class RecapWindow : Window
 
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(26) });
         string[] heads = { "", loc["Recap.ColCharacter"], loc["Recap.ColEnergy"], loc["Recap.ColCharged"], loc["Recap.ColShugo"], loc["Recap.ColNightmare"],
-            loc["Recap.ColInvasion"], loc["Recap.ColAscension"], loc["Recap.ColDungeon"], loc["Recap.ColTasks"], loc["Recap.ColTodo"] };
+            loc["Recap.ColInvasion"], loc["Recap.ColAscension"], loc["Recap.ColDungeon"], loc["Recap.ColLudra"], loc["Recap.ColTasks"], loc["Recap.ColTodo"] };
         // a click on a column's title ranks the characters by it (most first); a second click goes back to the priority order
         OverviewSort?[] sortOf = { null, null, OverviewSort.Energy, OverviewSort.Charged, OverviewSort.Shugo, OverviewSort.Nightmare, OverviewSort.Invasion,
-            OverviewSort.Ascension, OverviewSort.Dungeon, OverviewSort.Tasks, OverviewSort.Todo };
+            OverviewSort.Ascension, OverviewSort.Dungeon, OverviewSort.Ludra, OverviewSort.Tasks, OverviewSort.Todo };
         for (int col = 1; col < heads.Length; col++)
         {
             OverviewSort? by = sortOf[col];
@@ -579,7 +576,7 @@ public sealed class RecapWindow : Window
 
             // basic energy: bar + number
             var energy = new StackPanel { IsHitTestVisible = false, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
-            TextBlock amount = Text(row.EnergyKnown ? $"{row.Energy.ToString("N0", _culture)} / {row.EnergyCap.ToString("N0", _culture)}" : "—",
+            TextBlock amount = Text(row.EnergyKnown ? $"{(row.EnergyEstimated ? "~" : "")}{row.Energy.ToString("N0", _culture)} / {row.EnergyCap.ToString("N0", _culture)}" : "—",
                 row.EnergyShare >= 0.9 ? "Brush.Heading" : "Brush.Body", 12, bold: row.EnergyShare >= 0.9);
             energy.Children.Add(amount);
             energy.Children.Add(Bar(row.Energy, row.EnergyCap));
@@ -591,11 +588,12 @@ public sealed class RecapWindow : Window
             Place(grid, Cell(row.Invasion), r, 6);
             Place(grid, Cell(row.Ascension), r, 7);
             Place(grid, Cell(row.Dungeon), r, 8);
+            Place(grid, Cell(row.Ludra), r, 9);
             TextBlock tasks = Text(row.MissionsDone is int done ? $"{done}/{Aion2Tickets.MissionsPerDay}" : "—",
                 row.MissionsDone is int d2 && d2 < Aion2Tickets.MissionsPerDay ? "Brush.Body" : "Brush.Faint", 12.5);
             tasks.HorizontalAlignment = HorizontalAlignment.Right;
             tasks.IsHitTestVisible = false;
-            Place(grid, tasks, r, 9);
+            Place(grid, tasks, r, 10);
             TextBlock todo = Text((row.Estimated ? "~" : "") + row.Todo.ToString(_culture), row.Todo > 0 ? "Brush.Heading" : "Brush.Faint", 14, bold: true);
             todo.HorizontalAlignment = HorizontalAlignment.Right;
             todo.IsHitTestVisible = false;
@@ -604,7 +602,7 @@ public sealed class RecapWindow : Window
                 todo.ToolTip = loc["Recap.Note"];
             }
 
-            Place(grid, todo, r, 10);
+            Place(grid, todo, r, 11);
         }
 
         var tableStack = new StackPanel();
@@ -627,7 +625,7 @@ public sealed class RecapWindow : Window
     // ---- the cards ----
 
     /// <summary>The Odyle energy as the game's tooltip shows it: the basic energy (cap 560, 840 with the membership) and the charged one (cap 2000).</summary>
-    private UIElement OdyleCard(TicketCharacter character, string language)
+    private UIElement OdyleCard(TicketCharacter character, DateTime seenAt, DateTime now, string language)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         TicketDef? def = Aion2Tickets.Find(Aion2Tickets.OdyleId);
@@ -645,21 +643,41 @@ public sealed class RecapWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        UIElement basic = Meter(loc["Recap.OdyleBase"], value.Count, Math.Max(baseCap, value.Count), locked);
+        // the basic energy fills by itself: what was read plus the refills since ("~"), and the countdown the game's tooltip shows (Stacy, 2026-12-21)
+        int energy = locked ? 0 : Aion2Tickets.ExpectedOdyle(value.Count, seenAt, now, baseCap);
+        UIElement basic = Meter(loc["Recap.OdyleBase"], energy, Math.Max(baseCap, energy), locked, energy != value.Count);
         UIElement charged = Meter(loc["Recap.OdyleCharged"], value.Bonus, Math.Max(OdyleChargedMax, value.Bonus), locked);
         Grid.SetColumn(charged, 2);
         grid.Children.Add(basic);
         grid.Children.Add(charged);
         stack.Children.Add(grid);
+        if (!locked && character.Tickets.ContainsKey(Aion2Tickets.OdyleId))
+        {
+            string line = loc["Recap.OdyleFull"];
+            if (Aion2Tickets.OdyleFullAt(energy, now, baseCap) is { } full)
+            {
+                DateTime next = Aion2Tickets.NextOdyleRefill(now);
+                int minutes = Math.Max(1, (int)Math.Ceiling((next - now).TotalMinutes));
+                string wait = minutes >= 60 ? string.Format(_culture, loc["Recap.HoursMinutes"], minutes / 60, minutes % 60) : string.Format(_culture, loc["Recap.Minutes"], minutes);
+                line = string.Format(_culture, loc["Recap.OdyleNext"], Aion2Tickets.OdylePerRefill, wait, next.ToString("t", _culture), When(full, now));
+            }
+
+            TextBlock refill = Text(line, "Brush.Dim", 11.5);
+            refill.Margin = new Thickness(0, 8, 0, 0);
+            refill.TextWrapping = TextWrapping.Wrap;
+            refill.ToolTip = loc["Recap.OdyleTip"];
+            stack.Children.Add(refill);
+        }
+
         return Card(stack, Color.FromRgb(0x4C, 0x8D, 0xFF));
     }
 
-    private UIElement Meter(string label, int value, int cap, bool locked)
+    private UIElement Meter(string label, int value, int cap, bool locked, bool estimated = false)
     {
         var stack = new StackPanel();
         var line = new DockPanel();
         var numbers = new TextBlock { VerticalAlignment = VerticalAlignment.Bottom };
-        var big = new System.Windows.Documents.Run(value.ToString("N0", _culture)) { FontWeight = FontWeights.SemiBold };
+        var big = new System.Windows.Documents.Run((estimated ? "~" : "") + value.ToString("N0", _culture)) { FontWeight = FontWeights.SemiBold };
         big.SetResourceReference(System.Windows.Documents.TextElement.FontSizeProperty, ThemeManager.FontKey(19));
         big.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, locked ? "Brush.Faint" : value > 0 ? "Brush.Heading" : "Brush.Muted");
         var rest = new System.Windows.Documents.Run(" / " + cap.ToString("N0", _culture));
@@ -786,11 +804,19 @@ public sealed class RecapWindow : Window
         LocalizationManager loc = LocalizationManager.Instance;
         Grid grid = RowsGrid();
         bool any = false;
-        if (Aion2Tickets.Find(AbyssTimeTicket) is { } abyss && (character.Tickets.ContainsKey(abyss.Id) || Aion2Tickets.IsLocked(character, abyss.Id)))
+        if (Aion2Tickets.Find(Aion2Tickets.AbyssTimeId) is { } abyss && (character.Tickets.ContainsKey(abyss.Id) || Aion2Tickets.IsLocked(character, abyss.Id)))
         {
             bool locked = Aion2Tickets.IsLocked(character, abyss.Id);
             TimeSpan left = locked ? TimeSpan.Zero : TimeSpan.FromMilliseconds(character.Tickets[abyss.Id].TimeMs);
             AddValueRow(grid, loc["Recap.AbyssTime"], locked ? string.Format(_culture, loc["Recap.Locked"], Aion2Tickets.UnlockLevel(abyss.Id)) : $"{(int)left.TotalHours}:{left.Minutes:00}", left > TimeSpan.Zero);
+            if (!locked)
+            {
+                // the time from recharges, which the game counts apart (Stacy, 2026-12-21)
+                long extraMs = character.Tickets[abyss.Id].ExtraMs;
+                TimeSpan extra = TimeSpan.FromMilliseconds(Math.Max(0, extraMs));
+                AddValueRow(grid, loc["Recap.AbyssTimeExtra"], extraMs < 0 ? loc["Recap.NotSeen"] : $"{(int)extra.TotalHours}:{extra.Minutes:00}", extra > TimeSpan.Zero);
+            }
+
             any = true;
         }
 
@@ -837,7 +863,7 @@ public sealed class RecapWindow : Window
         if (locked)
         {
             Place(grid, Mark(MarkKind.Locked), row, 0);
-            Place(grid, Text(def.ShortIn(language), "Brush.Faint", 13), row, 1);
+            Place(grid, Text(ShortName(def, language), "Brush.Faint", 13), row, 1);
             TextBlock level = Text(string.Format(_culture, loc["Recap.Locked"], Aion2Tickets.UnlockLevel(def.Id)), "Brush.Faint", 12);
             level.HorizontalAlignment = HorizontalAlignment.Right;
             Place(grid, level, row, 2);
@@ -849,7 +875,7 @@ public sealed class RecapWindow : Window
         bool left = count > 0;
         open += left ? 1 : 0;
         Place(grid, Mark(left ? MarkKind.Open : MarkKind.Done), row, 0);
-        TextBlock name = Text(def.ShortIn(language), left ? "Brush.Body" : "Brush.Dim", 13);
+        TextBlock name = Text(ShortName(def, language), left ? "Brush.Body" : "Brush.Dim", 13);
         name.ToolTip = def.NameIn(language);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         Place(grid, name, row, 1);
@@ -863,6 +889,10 @@ public sealed class RecapWindow : Window
             Place(grid, refill, row, 3);
         }
     }
+
+    /// <summary>The game's own name of the Ludra counter is a whole sentence: the players' name for it.</summary>
+    private static string ShortName(TicketDef def, string language) =>
+        def.Id == Aion2Tickets.LudraId ? LocalizationManager.Instance["Recap.Ludra"] : def.ShortIn(language);
 
     /// <summary>A counter that counts up to its cap (handed in, bought).</summary>
     private int AddRow(Grid grid, string label, int count, int cap, bool estimated, bool countsUp, string? note = null)

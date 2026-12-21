@@ -516,14 +516,14 @@ internal static class Program
                     new Aion2.TicketReading(Aion2.Aion2Tickets.OdyleId, new Aion2.TicketValue(energy, 1350, 0)),
                     new Aion2.TicketReading(1, new Aion2.TicketValue(shugo, 0, 0)), new Aion2.TicketReading(4, new Aion2.TicketValue(nightmare, 0, 0)),
                     new Aion2.TicketReading(8, new Aion2.TicketValue(invasion, 0, 0)), new Aion2.TicketReading(80000001, new Aion2.TicketValue(2, 0, 0)),
-                    new Aion2.TicketReading(101, new Aion2.TicketValue(6, 0, 0)),
+                    new Aion2.TicketReading(101, new Aion2.TicketValue(6, 0, 0)), new Aion2.TicketReading(Aion2.Aion2Tickets.LudraId, new Aion2.TicketValue(hoursAgo > 3 ? 1 : 0, 0, 0)), new Aion2.TicketReading(Aion2.Aion2Tickets.AbyssTimeId, new Aion2.TicketValue(0, 0, 0, 7_449_000)),
                     new Aion2.TicketReading(Aion2.Aion2Tickets.ConvertServerId, new Aion2.TicketValue(12, 0, new DateTimeOffset(Aion2.ChecklistManual.LastWeeklyReset(DateTime.Now).AddDays(7)).ToUnixTimeMilliseconds())),
                     new Aion2.TicketReading(Aion2.Aion2Tickets.ConvertCharacterId, new Aion2.TicketValue(4, 0, new DateTimeOffset(Aion2.ChecklistManual.LastWeeklyReset(DateTime.Now).AddDays(7)).ToUnixTimeMilliseconds())),
                 ], when);
                 Aion2.Aion2Tickets.NoteCharacter(who, 2001, when.AddSeconds(2), level, cls);
             }
 
-            var recap = new Ui.RecapWindow { Left = -20000, Top = 0, ShowActivated = false };
+            var recap = new Ui.RecapWindow { Left = -20000, Top = 0, Height = 1040, ShowActivated = false };
             recap.SelectedCharacter = "Boulenbouche";
             if (args.Length > 2 && args[2] == "overview")
             {

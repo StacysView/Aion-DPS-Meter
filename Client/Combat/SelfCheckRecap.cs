@@ -29,6 +29,36 @@ public static class SelfCheckRecap
         bool ok = true;
         ok &= RunFramesScenario();
         ok &= RunRoutingScenario();
+        ok &= RunEnergyScenario();
+        return ok;
+    }
+
+    /// <summary>The basic Odyle energy between two readings, Ludra's weekly kill and the recharged time of the lower Abyss (Stacy, 2026-12-21; real frames).</summary>
+    private static bool RunEnergyScenario()
+    {
+        // the game's clock itself, whatever the zone of this PC
+        ServerTime.Reset();
+        static DateTime Kr(int day, int hour, int minute) => new DateTime(2026, 12, day, hour, minute, 0, DateTimeKind.Utc).AddHours(-9).ToLocalTime();
+
+        // Stacy's tooltip: 21 December 21:42:46 in Belgium = 22 December 05:42:46 in Korea, next refill in 1 h 17 (07:00)
+        DateTime seen = Kr(22, 5, 42);
+        bool next = Aion2Tickets.NextOdyleRefill(seen) == Kr(22, 7, 0) && Aion2Tickets.NextOdyleRefill(Kr(22, 7, 0)) == Kr(22, 10, 0) && Aion2Tickets.NextOdyleRefill(Kr(22, 23, 0)) == Kr(23, 1, 0);
+        bool grows = Aion2Tickets.ExpectedOdyle(135, seen, Kr(22, 6, 59), 840) == 135 && Aion2Tickets.ExpectedOdyle(135, seen, Kr(22, 7, 0), 840) == 150
+            && Aion2Tickets.ExpectedOdyle(135, seen, Kr(23, 5, 42), 840) == 255 && Aion2Tickets.ExpectedOdyle(830, seen, Kr(23, 5, 42), 840) == 840
+            && Aion2Tickets.ExpectedOdyle(900, seen, Kr(23, 5, 42), 840) == 900;
+        bool full = Aion2Tickets.OdyleFullAt(840, seen, 840) is null && Aion2Tickets.OdyleFullAt(825, seen, 840) == Kr(22, 7, 0) && Aion2Tickets.OdyleFullAt(824, seen, 840) == Kr(22, 10, 0);
+
+        // the kill of Ludra on 2026-11-20 22:18:39, then the reset of the next Wednesday
+        bool kill = Aion2Tickets.TryParseUpdate(Convert.FromHexString("0c610000824a5d0503"), out TicketReading ludra, out int reason, out _) && ludra.Id == Aion2Tickets.LudraId && ludra.Value.Count == 0 && reason == 3;
+        TicketDef? def = Aion2Tickets.Find(Aion2Tickets.LudraId);
+        bool week = def is not null && Aion2Tickets.Expected(def, 0, seen, Kr(23, 15, 0)) == 0 && Aion2Tickets.Expected(def, 0, seen, Kr(23, 17, 0)) == 1;
+
+        // the lower Abyss: 0 of the basic time, 2:04:09 recharged
+        string frame = "0c6100" + "03" + "03000000" + Convert.ToHexString(BitConverter.GetBytes(0L)) + Convert.ToHexString(BitConverter.GetBytes(7_449_000L)) + "03";
+        bool abyss = Aion2Tickets.TryParseUpdate(Convert.FromHexString(frame), out TicketReading time, out _, out _) && time.Id == Aion2Tickets.AbyssTimeId && time.Value is { TimeMs: 0, ExtraMs: 7_449_000 };
+
+        bool ok = next && grows && full && kill && week && abyss;
+        Console.WriteLine($"  -> Odyle: refill hours {next}, growth {grows}, full at {full}; Ludra: kill {kill}, back on Wednesday {week}; recharged Abyss time {abyss}: {ok}");
         return ok;
     }
 

@@ -3135,9 +3135,49 @@
     "fr": "Convertir l'énergie Od (x4)"
   },
   "Recap.AbyssTime": {
-    "en": "Lower Abyss",
-    "de": "Untere Ebene des Abyss",
-    "fr": "Abysse inférieur"
+    "en": "Abyss: basic time",
+    "de": "Abyss: Grundzeit",
+    "fr": "Abysse : temps de base"
+  },
+  "Recap.AbyssTimeExtra": {
+    "en": "Abyss: recharged time",
+    "de": "Abyss: aufgeladen",
+    "fr": "Abysse : temps rechargé"
+  },
+  "Recap.Ludra": {
+    "en": "Ludra (Abyssal Forge)",
+    "de": "Ludra (Abgrundsveredelung)",
+    "fr": "Ludra (Creuset de l'Abîme)"
+  },
+  "Recap.ColLudra": {
+    "en": "Ludra",
+    "de": "Ludra",
+    "fr": "Ludra"
+  },
+  "Recap.OdyleNext": {
+    "en": "+{0} basic energy in {1} (at {2})  ·  full {3}",
+    "de": "+{0} Grundenergie in {1} (um {2})  ·  voll {3}",
+    "fr": "+{0} énergie de base dans {1} (à {2})  ·  pleine {3}"
+  },
+  "Recap.OdyleFull": {
+    "en": "Basic energy full: the next refills are lost",
+    "de": "Grundenergie voll: die nächsten Aufladungen verfallen",
+    "fr": "Énergie de base pleine : les prochaines recharges sont perdues"
+  },
+  "Recap.OdyleTip": {
+    "en": "The basic energy grows by 15 every 3 hours. The number is the one the game sends; « ~ » = worked out while this character was offline.",
+    "de": "Die Grundenergie steigt alle 3 Stunden um 15. Die Zahl kommt vom Spiel; « ~ » = berechnet, während dieser Charakter offline war.",
+    "fr": "L'énergie de base remonte de 15 toutes les 3 heures. Le chiffre est celui envoyé par le jeu ; « ~ » = calculé pendant que ce personnage était déconnecté."
+  },
+  "Recap.HoursMinutes": {
+    "en": "{0} h {1} min",
+    "de": "{0} Std. {1} Min.",
+    "fr": "{0} h {1} min"
+  },
+  "Recap.Minutes": {
+    "en": "{0} min",
+    "de": "{0} Min.",
+    "fr": "{0} min"
   },
   "Recap.Premium": {
     "en": "Quai premium membership",
