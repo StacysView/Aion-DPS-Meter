@@ -50,7 +50,7 @@ public static class BossCastBarData
             }
 
             // shown when it lands, not when it is wound up (Stacy, 2026-12-13): from its window's start to its end
-            DateTime shownFrom = cast.Start, shownTo = cast.End + Grace;
+            DateTime shownFrom = cast.Start, shownTo = cast.SkillId == LudraBingo ? cast.End + BingoTail : cast.End + Grace;
             if (LandsLater.TryGetValue(cast.SkillId, out var window))
             {
                 shownFrom = cast.Start + window.From;
@@ -97,8 +97,10 @@ public static class BossCastBarData
 
             if (cast.SkillId == LudraBingo)
             {
-                // Bingo (16 s): "safe to get out" once only 3 s are left (Stacy, 2026-12-13); after it, the boss goes north for phase 2
-                if (cast.DurationMs - (now - cast.Start).TotalMilliseconds <= 3000)
+                // Bingo (16 s): "safe to get out" 3 s before its hits end, about 3 s after the cast (hits to +19 s in the captures of 2026-11-19):
+                // 1 s before the cast's end (Stacy, 2026-12-21: « il arrive à 5 secondes au lieu de 3 »; it was 3 s before the cast's end), shown until
+                // the hits are over; after it, the boss goes north for phase 2
+                if (cast.DurationMs - (now - cast.Start).TotalMilliseconds <= 1000)
                 {
                     skill = loc["Combat.Mechanic.LudraSafe"];
                 }
@@ -137,6 +139,7 @@ public static class BossCastBarData
     // Ludra de perpétuité's phase change at 55-59 %: Fulguration violette (1803010, 1.7 s) then the Bingo itself (1803011, 16 s), then about
     // 35 s of pause in which the boss goes north, then phase 2, opened by Zikel (skills 180328x to 180339x; captures of 2026-11-17 and 2026-11-20).
     private const int LudraBingo = 1803011;
+    private static readonly TimeSpan BingoTail = TimeSpan.FromSeconds(2.5); // the Bingo's hits go on up to 3 s after its cast
     private const int BalkanBlue = 1804070, BalkanRed = 1804080, BalkanJump = 1804010;
     private const int BakarmaSpread = 1804300; // Bakarma tourmenté: move away from the player it aims at (not 1804274, a cleave)
     private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
@@ -154,6 +157,10 @@ public static class BossCastBarData
     private static readonly Dictionary<int, (TimeSpan From, TimeSpan To)> LandsLater = new()
     {
         [1803225] = (TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(6.5)),
+        [1803220] = (TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(6.5)), // the first of the two meteor showers, same landing
+        // the tornadoes (1803201, cast by the tornadoes themselves) appear 3.3 s after Ludra's windup 1803200, which came 5.4 s after the meteors and was
+        // said on top of them: said when they appear (Stacy, 2026-12-21: « les tornades, elles sont pas call »)
+        [1803200] = (TimeSpan.FromSeconds(2.5), TimeSpan.FromSeconds(5.5)),
         [1803140] = (TimeSpan.FromSeconds(4.5), TimeSpan.FromSeconds(7.5)),
         [1803310] = (TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(4.5)), // phase 2's wave hits as 1803315, 3 to 4.3 s after
         [1803610] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // purple zones: 3 s windup, then hits from +6 s to +15 s (capture 2026-12-16 20:33)
@@ -234,6 +241,9 @@ public static class BossCastBarData
         1803010 or LudraBingo => "Combat.Mechanic.LudraBingo",
         1803390 => "Combat.Mechanic.LudraZikel",
         1803225 => "Combat.Mechanic.LudraMeteors", // said three times (2026-12-13, 00:41-00:43)
+        // the first meteor shower: 1803220 always comes 5.5 s before 1803225 (6 captures of 2026-11-17 to 11-20), hits +5.9 s after its windup
+        // (Stacy, 2026-12-21: « les météores ne sont call qu'une fois alors qu'il le fait quasiment toujours 2 fois »)
+        1803220 => "Combat.Mechanic.LudraMeteors",
         1803140 or 1803310 => "Combat.Mechanic.LudraWave", // 1803310: the wave of phase 2 (« la vague 3 secondes », 2026-12-13)
         1803160 => "Combat.Mechanic.LudraCross", // "croix", three times
         // phase 2 (2026-12-13, 00:49-00:51): the laser twice right to left under 1803290; 1803280 comes in its place in other tries, taken for the other way
@@ -477,6 +487,7 @@ public sealed class BossCastBarPanel : PetPanelWindow
         }
 
         _speak = settings.SpeakMechanics;
+        MechanicSpeech.Accent = settings.MechanicAccent ?? "";
 
         try
         {

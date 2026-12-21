@@ -233,6 +233,10 @@ public sealed class MeterSettings
     /// <summary>The named mechanics of the cast bar said aloud too (Stacy, 2026-12-17), off unless ticked.</summary>
     public bool SpeakMechanics { get; set; }
 
+    /// <summary>The accent of the French voice that says the mechanics (Stacy, 2026-12-21): "" = France, "fr-ca" Québec, "fr-be" Belgium, "fr-ch" Switzerland, "fr-sud" Marseille, "fr-jm" Jamaica, "fr-anime" anime
+    /// (folders assets/sounds/mechanics/&lt;accent&gt;, made by Tools/make-mechanic-voices.py). Other languages keep their own voice.</summary>
+    public string MechanicAccent { get; set; } = "";
+
     /// <summary>The local player's boss fights sent to Aion 2 Forge, Stacy's site (Upload/ForgeUpload.cs; Stacy, 2026-11-28: automatic, can be switched off).</summary>
     public bool ForgeUpload { get; set; } = true;
 

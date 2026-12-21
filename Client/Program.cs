@@ -1500,6 +1500,14 @@ internal static class Program
             castDir.Casts.Windup += windups.Add;
         }
 
+        DateTime? barStart = null;
+        DateTime barLast = default;
+        string barShown = "";
+        if (Environment.GetEnvironmentVariable("REPLAY_BAR") == "1")
+        {
+            Ui.LocalizationManager.Instance.Language = "fr";
+        }
+
         var events = new List<Combat.DamageEvent>();
         var kills = new List<Combat.Sources.KillEvent>();
         var watch = new Ui.PvpWatch();
@@ -1519,6 +1527,22 @@ internal static class Program
             segments++;
             source.Ingest(segment with { FromServer = fromServer });
             var polled = source.Poll(false);
+            // REPLAY_BAR=1 : ce que la barre des sorts du boss affiche (et dirait) au fil du combat, pour régler un timing sans jouer (21/12/2026)
+            if (Environment.GetEnvironmentVariable("REPLAY_BAR") == "1" && source.Entities is Aion2.Aion2EntityDirectory barDir)
+            {
+                barStart ??= segment.Timestamp;
+                for (DateTime at = barLast == default ? segment.Timestamp : barLast.AddMilliseconds(100); at <= segment.Timestamp; at = at.AddMilliseconds(100))
+                {
+                    string shown = string.Join(" | ", Ui.BossCastBarData.Build(barDir, at, "fr").Select(r => r.Skill));
+                    if (shown != barShown)
+                    {
+                        Console.WriteLine($"aion2-replay: bar {(at - barStart.Value).TotalSeconds,7:0.0} s  {(shown.Length == 0 ? "(vide)" : shown)}");
+                        barShown = shown;
+                    }
+
+                    barLast = at;
+                }
+            }
             events.AddRange(polled.Damage);
             kills.AddRange(polled.Kills);
             if (source.Entities is Aion2.Aion2EntityDirectory pvpDirectory)

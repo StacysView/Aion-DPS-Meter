@@ -3254,6 +3254,46 @@
     "de": "Mechaniken laut ansagen",
     "fr": "Dire les mécaniques à voix haute"
   },
+  "Settings.Accent": {
+    "en": "Voice accent (French)",
+    "de": "Akzent der Stimme (Französisch)",
+    "fr": "Accent de la voix"
+  },
+  "Settings.Accent.France": {
+    "en": "France",
+    "de": "Frankreich",
+    "fr": "France"
+  },
+  "Settings.Accent.Quebec": {
+    "en": "Québec",
+    "de": "Québec",
+    "fr": "Québécois"
+  },
+  "Settings.Accent.Belgium": {
+    "en": "Belgium",
+    "de": "Belgien",
+    "fr": "Belge"
+  },
+  "Settings.Accent.South": {
+    "en": "South of France",
+    "de": "Südfrankreich",
+    "fr": "Marseillais"
+  },
+  "Settings.Accent.Jamaica": {
+    "en": "Jamaican",
+    "de": "Jamaikanisch",
+    "fr": "Jamaïcain"
+  },
+  "Settings.Accent.Anime": {
+    "en": "Anime (Japanese)",
+    "de": "Anime (Japanisch)",
+    "fr": "Anime japonais"
+  },
+  "Settings.Accent.Switzerland": {
+    "en": "Switzerland",
+    "de": "Schweiz",
+    "fr": "Suisse"
+  },
   "Settings.SpeakMechanics.Hint": {
     "en": "With the cast bar on: each named boss mechanic is also said aloud, once, when it shows.",
     "de": "Mit eingeschalteter Zauberleiste: jede benannte Boss-Mechanik wird zusätzlich einmal laut angesagt, sobald sie erscheint.",

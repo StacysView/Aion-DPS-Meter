@@ -1,3 +1,4 @@
+using System.IO;
 using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
 using AionDPS.Ui;
@@ -37,6 +38,29 @@ public static class SelfCheckBossCast
 
     private static byte[] Hex(string hex) => Convert.FromHexString(hex);
 
+    /// <summary>The accent of the French voice (Stacy, 2026-12-21): its folder in French only, France when the folder is missing, never for English.</summary>
+    private static bool RunAccentFolder()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "aiondps-accent-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            foreach (string d in new[] { "fr", "en", "fr-ca" })
+            {
+                Directory.CreateDirectory(Path.Combine(root, d));
+            }
+
+            bool ok = Ui.MechanicSpeech.FolderFor("fr", "fr-ca", root) == "fr-ca" && Ui.MechanicSpeech.FolderFor("fr", "fr-anime", root) == "fr"
+                && Ui.MechanicSpeech.FolderFor("fr", "", root) == "fr" && Ui.MechanicSpeech.FolderFor("en", "fr-ca", root) == "en"
+                && Ui.MechanicSpeech.FolderFor("de", "", root) == "en";
+            Console.WriteLine($"  -> the voice accent picks its folder in French only, France when it is missing: {ok}");
+            return ok;
+        }
+        finally
+        {
+            try { Directory.Delete(root, true); } catch (IOException) { }
+        }
+    }
+
     public static bool Run()
     {
         Console.WriteLine("[selftest] Boss cast bar (windup frame 0x0938, real frames of SkeeveTV and of Stacy's Canyon Urugugu run):");
@@ -50,6 +74,7 @@ public static class SelfCheckBossCast
             LocalizationManager.Instance.Language = "fr";
             ok &= RunFrench();
             ok &= RunKetu();
+            ok &= RunAccentFolder();
             ok &= RunLudraSpit();
         }
         finally
@@ -208,11 +233,14 @@ public static class SelfCheckBossCast
         string spreadYou = BossCastBarData.Build(dir, t0.AddSeconds(1021), "fr") is [var r4] ? r4.Skill : "-";
         ok &= Report($"Balkan jump at you: {jumpYou}, Bakarma unsoak at you: {spreadYou}", jumpYou == "Attaque sautée sur toi" && spreadYou == "Éloigne-toi des autres");
 
-        // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » in its last 3 s
+        // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » from 1 s before its end until its hits
+        // are over, 2.5 s after it (Stacy, 2026-12-21: 2 s too early before)
         dir.Casts.NoteWindup(new CastNotice(37413, 1803011, 0, t0.AddSeconds(400), 16000));
-        var bingo = BossCastBarData.Build(dir, t0.AddSeconds(405), "fr");
-        var safe = BossCastBarData.Build(dir, t0.AddSeconds(414), "fr");
-        ok &= Report($"Bingo: \"{Describe(bingo)}\", then \"{Describe(safe)}\"", bingo is [{ Skill: "Bingo" }] && safe is [{ Skill: "OK pour sortir" }]);
+        var bingo = BossCastBarData.Build(dir, t0.AddSeconds(414), "fr");
+        var safe = BossCastBarData.Build(dir, t0.AddSeconds(415.2), "fr");
+        var still = BossCastBarData.Build(dir, t0.AddSeconds(418), "fr");
+        ok &= Report($"Bingo: \"{Describe(bingo)}\", then \"{Describe(safe)}\", \"{Describe(still)}\"",
+            bingo is [{ Skill: "Bingo" }] && safe is [{ Skill: "OK pour sortir" }] && still is [{ Skill: "OK pour sortir" }]);
         return ok;
     }
 

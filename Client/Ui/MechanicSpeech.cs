@@ -15,6 +15,9 @@ public static class MechanicSpeech
     private static string? _filesLanguage;
     private static System.Windows.Media.MediaPlayer? _player;
 
+    /// <summary>Accent of the French voice ("" = France; "fr-ca", "fr-be", "fr-ch": MeterSettings.MechanicAccent). A missing folder falls back to France.</summary>
+    public static string Accent { get; set; } = "";
+
     public static void Say(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
@@ -42,11 +45,12 @@ public static class MechanicSpeech
     /// <summary>The recording of the mechanic shown as <paramref name="text"/> in this language (the file name is the mechanic's key).</summary>
     private static string? FileFor(string text, string language)
     {
-        if (_files is null || _filesLanguage != language)
+        string folder = FolderFor(language, Accent);
+        if (_files is null || _filesLanguage != folder)
         {
-            _filesLanguage = language;
+            _filesLanguage = folder;
             _files = new Dictionary<string, string>(StringComparer.Ordinal);
-            string dir = Path.Combine(Folder, Directory.Exists(Path.Combine(Folder, language)) ? language : "en");
+            string dir = Path.Combine(Folder, folder);
             if (Directory.Exists(dir))
             {
                 foreach (string mp3 in Directory.GetFiles(dir, "*.mp3"))
@@ -57,5 +61,17 @@ public static class MechanicSpeech
         }
 
         return _files.GetValueOrDefault(text);
+    }
+
+    /// <summary>The recordings' folder: the accent's in French when it exists, else the language's, else English.</summary>
+    public static string FolderFor(string language, string accent, string? root = null)
+    {
+        root ??= Folder;
+        if (language == "fr" && accent.StartsWith("fr-", StringComparison.Ordinal) && Directory.Exists(Path.Combine(root, accent)))
+        {
+            return accent;
+        }
+
+        return Directory.Exists(Path.Combine(root, language)) ? language : "en";
     }
 }
