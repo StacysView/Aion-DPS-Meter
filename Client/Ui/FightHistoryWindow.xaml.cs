@@ -196,6 +196,7 @@ public partial class FightHistoryWindow : Window
             Owner = this,
             Topmost = Topmost,
         };
+        WindowMemory.Track(window, "details", sizeOnly: true);
         window.Show();
     }
 }

@@ -204,6 +204,7 @@ public partial class MainWindow : Window
         }
 
         _mechanicNotesWindow = new MechanicNotesWindow { Owner = this, Topmost = Topmost };
+        WindowMemory.Track(_mechanicNotesWindow, "notes");
         _mechanicNotesWindow.Closed += (_, _) => _mechanicNotesWindow = null;
         _mechanicNotesWindow.Show();
     }
@@ -998,6 +999,7 @@ public partial class MainWindow : Window
         }
 
         _craftWindow = new CraftWindow(CraftEntities) { Owner = this, Topmost = Topmost };
+        WindowMemory.Track(_craftWindow, "craft");
         _craftWindow.OverGameChanged = _ => ApplyCraftPanel(MeterSettings.Load());
         _craftWindow.Closed += (_, _) => _craftWindow = null;
         _craftWindow.Show();
@@ -1051,6 +1053,7 @@ public partial class MainWindow : Window
         }
 
         _rankStatsWindow = new RankStatsWindow { Owner = this, Topmost = Topmost };
+        WindowMemory.Track(_rankStatsWindow, "ranks");
         _rankStatsWindow.Closed += (_, _) => _rankStatsWindow = null;
         _rankStatsWindow.Show();
     }
@@ -1876,6 +1879,7 @@ public partial class MainWindow : Window
         }
 
         _fightHistoryWindow = new FightHistoryWindow(_fightStore) { Owner = this, Topmost = Topmost };
+        WindowMemory.Track(_fightHistoryWindow, "history");
         _fightHistoryWindow.Closed += (_, _) => _fightHistoryWindow = null;
         _fightHistoryWindow.Show();
     }
@@ -1903,6 +1907,7 @@ public partial class MainWindow : Window
         }
 
         _dummyTestWindow = new DummyTestWindow(_dummyTest, _dummyTestOverlay) { Owner = this, Topmost = Topmost };
+        WindowMemory.Track(_dummyTestWindow, "dummy");
         _dummyTestWindow.Closed += (_, _) => _dummyTestWindow = null;
         _dummyTestWindow.Show();
     }
@@ -1955,6 +1960,7 @@ public partial class MainWindow : Window
         }
 
         _lootWindow = new LootWindow { Owner = this, Topmost = Topmost };
+        WindowMemory.Track(_lootWindow, "loot");
         _lootWindow.Closed += (_, _) => _lootWindow = null;
         _lootWindow.Show();
     }
@@ -2223,6 +2229,7 @@ public partial class MainWindow : Window
         }
 
         _recapWindow = new RecapWindow { Owner = this, Topmost = Topmost };
+        WindowMemory.Track(_recapWindow, "recap");
         _recapWindow.Closed += (_, _) => _recapWindow = null;
         _recapWindow.Show();
     }
@@ -2244,6 +2251,7 @@ public partial class MainWindow : Window
         }
 
         _fieldBossWindow = new FieldBossWindow { Owner = this, Topmost = Topmost };
+        WindowMemory.Track(_fieldBossWindow, "fieldboss");
         _fieldBossWindow.WatchedChanged += () =>
         {
             ApplyFieldBossSettings(MeterSettings.Load()); // the stars changed the watched list
@@ -5099,12 +5107,14 @@ public partial class MainWindow : Window
     {
         DetailKind first = forced ?? MainKind;
         PlayerDetailsData Data(DetailKind kind) => forced is null && kind == MainKind ? BuildMainDetails(row) : BuildOtherDetails(row, kind);
-        new PlayerDetailsWindow(Data(first), Data)
+        var details = new PlayerDetailsWindow(Data(first), Data)
         {
             Owner = this,
             // Over the game, like the overlay it was opened from.
             Topmost = Topmost,
-        }.Show();
+        };
+        WindowMemory.Track(details, "details", sizeOnly: true);
+        details.Show();
     }
 
     /// <summary>One player's healing, damage dealt or damage taken over the fight on screen (the overlay's tab: Tous, Groupe, Raid, PvP), when the overlay itself is on another
