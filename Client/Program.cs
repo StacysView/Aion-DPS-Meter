@@ -525,6 +525,7 @@ internal static class Program
                     new Aion2.TicketReading(Aion2.Aion2Tickets.ConvertCharacterId, new Aion2.TicketValue(4, 0, new DateTimeOffset(Aion2.ChecklistManual.LastWeeklyReset(DateTime.Now).AddDays(7)).ToUnixTimeMilliseconds())),
                 ], when);
                 Aion2.Aion2Tickets.NoteCharacter(who, 2001, when.AddSeconds(2), level, cls);
+                if (hoursAgo == 0) Aion2.Aion2Tickets.ReceiveUpdate(new Aion2.TicketReading(Aion2.Aion2Tickets.CorridorKeysId, new Aion2.TicketValue(5, 0, 0)), when.AddSeconds(3));
             }
 
             var recap = new Ui.RecapWindow { Left = -20000, Top = 0, Height = 1040, ShowActivated = false };
@@ -1588,6 +1589,7 @@ internal static class Program
         if (int.TryParse(Environment.GetEnvironmentVariable("REPLAY_FROM_ID"), out int fromId)) foreach (var ev in events.Where(e => e.SourceObjectId == fromId && !e.IsHeal)) Console.WriteLine($"aion2-replay: from {ev.Timestamp:HH:mm:ss.fff} {ev.Amount} skill {ev.SkillId} summon {ev.FromSummon} tick {ev.IsTick}");
         if (long.TryParse(Environment.GetEnvironmentVariable("REPLAY_BIG"), out long big)) foreach (var ev in events.Where(e => e.Amount >= big)) Console.WriteLine($"aion2-replay: big {ev.Timestamp:HH:mm:ss.fff} {ev.Amount:N0} skill {ev.SkillId} from {ev.SourceObjectId} to {ev.TargetObjectId}");
         Console.WriteLine($"aion2-replay: bag read={Aion2.Aion2Stock.HasData}, hidden cube keys in bag={(Aion2.Aion2Stock.HiddenCubeKeys()?.ToString() ?? "unknown")}, zone={source.Position.ZoneId} map={source.Position.Map?.Key ?? "none"}, own power={(source.Entities as Aion2.Aion2EntityDirectory)?.OwnCombatPower?.ToString() ?? "unknown"}, cubes seen={source.Cubes.Arrivals}, keys in all places={Aion2.Aion2Stock.HiddenCubeKeyItems.Sum(i => Aion2.Aion2Stock.Count(i, Aion2.StockSources.All))}");
+        foreach (var ticketOwner in Aion2.Aion2Tickets.Snapshot()) Console.WriteLine($"aion2-replay: corridor keys of {ticketOwner.Name}: {Aion2.Aion2Tickets.CorridorKeys(ticketOwner, DateTime.Now)?.ToString() ?? "to do"} (raw {ticketOwner.Tickets.GetValueOrDefault(Aion2.Aion2Tickets.CorridorKeysId)})");
         if (source.Position.Last is { } lastPlace)
         {
             Console.WriteLine($"aion2-replay: height: own z={source.Position.LastZ:F0} cm, nearest cube delta={source.Cubes.NearestHeightDelta(lastPlace.X, lastPlace.Y, source.Position.LastZ, lastPlace.At, true, true)?.ToString("F1") ?? "unknown"} m");

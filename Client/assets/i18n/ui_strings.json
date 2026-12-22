@@ -3157,6 +3157,31 @@
     "de": "Ludra (Abgrundsveredelung)",
     "fr": "Ludra (Creuset de l'Abîme)"
   },
+  "Recap.CorridorKeys": {
+    "en": "Abyss Corridor keys",
+    "de": "Schlüssel: Abyss-Korridor",
+    "fr": "Clés du corridor (Abysse)"
+  },
+  "Recap.CorridorKeysTip": {
+    "en": "Each artifact siege earns 2 keys per corridor captured and 1 per corridor lost. The game hands them out when you enter the Abyss; one key opens one chest.",
+    "de": "Jede Artefakt-Belagerung bringt 2 Schlüssel pro erobertem und 1 pro verlorenem Korridor. Das Spiel gibt sie beim Betreten des Abyss; ein Schlüssel öffnet eine Truhe.",
+    "fr": "Chaque siège d'artefacts donne 2 clés par corridor gagné et 1 par corridor perdu. Le jeu te les donne quand tu entres dans l'Abysse ; une clé ouvre un coffre."
+  },
+  "Recap.CorridorCollect": {
+    "en": "to do",
+    "de": "offen",
+    "fr": "à faire"
+  },
+  "Recap.CorridorDone": {
+    "en": "done",
+    "de": "erledigt",
+    "fr": "fait"
+  },
+  "Recap.CorridorSiege": {
+    "en": "siege  ·  {0}",
+    "de": "Belagerung  ·  {0}",
+    "fr": "siège  ·  {0}"
+  },
   "Recap.ColLudra": {
     "en": "Ludra",
     "de": "Ludra",

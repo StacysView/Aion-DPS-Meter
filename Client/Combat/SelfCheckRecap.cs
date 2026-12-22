@@ -30,6 +30,7 @@ public static class SelfCheckRecap
         ok &= RunFramesScenario();
         ok &= RunRoutingScenario();
         ok &= RunEnergyScenario();
+        ok &= RunCorridorKeysScenario();
         return ok;
     }
 
@@ -60,6 +61,56 @@ public static class SelfCheckRecap
         bool ok = next && grows && full && kill && week && abyss;
         Console.WriteLine($"  -> Odyle: refill hours {next}, growth {grows}, full at {full}; Ludra: kill {kill}, back on Wednesday {week}; recharged Abyss time {abyss}: {ok}");
         return ok;
+    }
+
+    /// <summary>The keys of the Abyss Corridor (real frames of 2026-12-22): 0 at the login, 5 handed out at the entry of the Abyss, one less per chest, then the next siege.</summary>
+    private static bool RunCorridorKeysScenario()
+    {
+        const string Siege = "05E301E90300000302389CF78FA2010000C0BDACA9A201000003E9030000F1C81000020000000000000000EA030000F3C81000010000000000000000EB030000F5C81000020000000000000000";
+        bool frame = Aion2Tickets.TryParseCorridorSiege(Convert.FromHexString(Siege), out long next) && !Aion2Tickets.TryParseCorridorSiege(Convert.FromHexString(Siege)[..^1], out _);
+        DateTime siege = DateTimeOffset.FromUnixTimeMilliseconds(next).LocalDateTime;
+        DateTime login = siege.AddDays(-3);
+        static TicketReading Keys(int n) => new(Aion2Tickets.CorridorKeysId, new TicketValue(n, 0, 0));
+        static int? Held(DateTime now) => Aion2Tickets.CorridorKeys(Aion2Tickets.Snapshot().First(c => c.Name == "Mirin"), now);
+
+        Aion2Tickets.Reset();
+        try
+        {
+            Aion2Tickets.ReceiveList([Keys(0)], login);
+            Aion2Tickets.NoteCharacter("Mirin", 1303, login.AddSeconds(2), 45);
+            bool collect = Held(login) is null; // 0 before the first visit: the siege's keys may still wait
+            Aion2Tickets.ReceiveUpdate(Keys(5), login.AddSeconds(3));
+            Aion2Tickets.NoteCorridorSiege(next, login.AddSeconds(6));
+            bool five = Held(login.AddMinutes(1)) == 5;
+            for (int n = 4; n >= 0; n--)
+            {
+                Aion2Tickets.ReceiveUpdate(Keys(n), login.AddMinutes(2));
+                five &= Held(login.AddMinutes(2)) == n;
+            }
+
+            // a relog: still 0 and done; the next siege: to collect again, also after a login, until the Abyss is entered
+            Aion2Tickets.ReceiveList([Keys(0)], login.AddHours(1));
+            Aion2Tickets.NoteCharacter("Mirin", 1303, login.AddHours(1).AddSeconds(2), 45);
+            bool relog = Held(login.AddHours(1)) == 0 && Held(siege.AddMinutes(1)) is null;
+            Aion2Tickets.ReceiveList([Keys(0)], siege.AddHours(1));
+            Aion2Tickets.NoteCharacter("Mirin", 1303, siege.AddHours(1).AddSeconds(2), 45);
+            bool again = Held(siege.AddHours(1).AddMinutes(1)) is null;
+            // entered before the character's name was known: the keys wait with the login list
+            Aion2Tickets.ReceiveList([Keys(0)], siege.AddHours(2));
+            Aion2Tickets.ReceiveUpdate(Keys(4), siege.AddHours(2).AddSeconds(1));
+            Aion2Tickets.NoteCorridorSiege(new DateTimeOffset(siege.AddDays(2)).ToUnixTimeMilliseconds(), siege.AddHours(2).AddSeconds(1));
+            Aion2Tickets.NoteCharacter("Mirin", 1303, siege.AddHours(2).AddSeconds(2), 45);
+            bool pending = Held(siege.AddHours(3)) == 4 && Held(siege.AddDays(2)) is null;
+            bool evenings = Aion2Tickets.NextSiege(new DateTime(2026, 12, 22, 1, 35, 0)) == new DateTime(2026, 12, 24, 21, 10, 0)
+                && Aion2Tickets.NextSiege(new DateTime(2026, 12, 24, 21, 10, 0)) == new DateTime(2026, 12, 26, 21, 10, 0);
+            bool ok = frame && collect && five && relog && again && pending && evenings;
+            Console.WriteLine($"  -> corridor keys: frame {frame}, to collect {collect}, 5 down to 0 {five}, relog {relog}, next siege {again}, before the name {pending}, evenings {evenings}: {ok}");
+            return ok;
+        }
+        finally
+        {
+            Aion2Tickets.Reset();
+        }
     }
 
     private static bool RunFramesScenario()

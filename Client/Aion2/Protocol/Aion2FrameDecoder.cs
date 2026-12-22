@@ -102,6 +102,12 @@ public sealed class Aion2FrameDecoder
             Aion2RankPoints.Note(opcode, frame, timestamp, _entities.LocalPlayerId > 0 ? _entities.NameFor(_entities.LocalPlayerId) : null);
         }
 
+        // Entering the lower Abyss: the keys of the corridor were handed out, and when the next siege begins (Aion2Tickets.CorridorKeysId).
+        if (opcode == CorridorSiegeOpcode && Aion2Tickets.TryParseCorridorSiege(frame, out long nextSiege))
+        {
+            Aion2Tickets.NoteCorridorSiege(nextSiege, timestamp);
+        }
+
         // The two weekly Odyle energy conversions of the Transmutation (Aion2Tickets.TryParseConversionCounters, after SkeeveTV): the login list and each conversion.
         if (opcode is 0x8F8D or 0x8B8D && Aion2Tickets.TryParseConversionCounters(frame, DateTime.Now, out List<TicketReading> conversions))
         {
@@ -522,6 +528,7 @@ public sealed class Aion2FrameDecoder
     /// <summary>The field boss list of the in-game map (see <see cref="Aion2FieldBosses"/>).</summary>
     private const int FieldBossListOpcode = 0x0191;
     private const int InventoryChangeOpcode = 0x1B56;
+    private const int CorridorSiegeOpcode = 0x05E3;
 
     /// <summary>The party list the game sends when the player joins a group (seen 2026-10-29, 16:07 recording: three members, 629 bytes). The two roster frames
     /// of opcodes.json (0x0297, 0x0197) are not what it sends any more.</summary>

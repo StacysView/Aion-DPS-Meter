@@ -743,6 +743,8 @@ public sealed class RecapWindow : Window
             }
         }
 
+        AddCorridorKeysRow(grid, character, now, ref open);
+
         // the purchase counter of the trade guild: an older reset time means the week is over
         long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         foreach ((int shopId, int shopMax, string shopLabel) in new[]
@@ -850,6 +852,36 @@ public sealed class RecapWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
         return grid;
+    }
+
+    /// <summary>The keys of the Abyss Corridor in hand, and the siege that brings the next ones (Stacy, 2026-12-22); « to do » when the last siege's were not handed out yet.</summary>
+    private void AddCorridorKeysRow(Grid grid, TicketCharacter character, DateTime now, ref int open)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+        bool locked = Aion2Tickets.IsLocked(character, Aion2Tickets.CorridorKeysId);
+        int? keys = locked ? null : Aion2Tickets.CorridorKeys(character, now);
+        bool left = !locked && keys != 0;
+        open += left ? 1 : 0;
+        int row = NewRow(grid);
+        Place(grid, Mark(locked ? MarkKind.Locked : left ? MarkKind.Open : MarkKind.Done), row, 0);
+        TextBlock name = Text(loc["Recap.CorridorKeys"], locked ? "Brush.Faint" : left ? "Brush.Body" : "Brush.Dim", 13);
+        name.ToolTip = loc["Recap.CorridorKeysTip"];
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        Place(grid, name, row, 1);
+        TextBlock count = locked ? Text(string.Format(_culture, loc["Recap.Locked"], Aion2Tickets.UnlockLevel(Aion2Tickets.CorridorKeysId)), "Brush.Faint", 12)
+            : keys is int held ? Text(left ? held.ToString(_culture) : loc["Recap.CorridorDone"], left ? "Brush.BrandText" : "Brush.Muted", left ? 13 : 12, bold: left)
+            : Text(loc["Recap.CorridorCollect"], "Brush.BrandText", 12);
+        count.HorizontalAlignment = HorizontalAlignment.Right;
+        count.ToolTip = loc["Recap.CorridorKeysTip"];
+        Place(grid, count, row, 2);
+        if (!locked)
+        {
+            long nextMs = character.Tickets.TryGetValue(Aion2Tickets.CorridorKeysId, out TicketValue value) ? value.TimeMs : 0;
+            DateTime next = nextMs > 0 && DateTimeOffset.FromUnixTimeMilliseconds(nextMs).LocalDateTime is var told && told > now ? told : Aion2Tickets.NextSiege(now);
+            TextBlock siege = Text(string.Format(_culture, loc["Recap.CorridorSiege"], When(next, now)), "Brush.Dim", 11.5);
+            siege.HorizontalAlignment = HorizontalAlignment.Right;
+            Place(grid, siege, row, 3);
+        }
     }
 
     /// <summary>A content from the game: what is left (a guess from the refills since the reading gets "~"), its next refill; grey below the level it needs.</summary>

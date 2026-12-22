@@ -106,7 +106,7 @@ public static class Aion2Tickets
     /// Dimensional Invasion and the Abyss 45.</summary>
     private static readonly Dictionary<int, int> UnlockLevels = new()
     {
-        [1] = 13, [7] = 13, [OdyleId] = 22, [101] = 30, [4] = 45, [8] = 45, [80000001] = 45, [3] = 45, [LudraId] = 45,
+        [1] = 13, [7] = 13, [OdyleId] = 22, [101] = 30, [4] = 45, [8] = 45, [80000001] = 45, [3] = 45, [LudraId] = 45, [CorridorKeysId] = 45,
     };
 
     /// <summary>The level the counter needs; 0 = no known limit.</summary>
@@ -114,6 +114,73 @@ public static class Aion2Tickets
 
     /// <summary>True when the character's level is known and below what the counter needs (a character seen before levels were saved counts as unlocked).</summary>
     public static bool IsLocked(TicketCharacter character, int ticketId) => character.Level > 0 && UnlockLevel(ticketId) > character.Level;
+
+    /// <summary>
+    /// The keys of the Abyss Corridor (Stacy, 2026-12-22, his recording): the game's ticket 208, one per chest. A siege of the artifacts (Thursday and Saturday
+    /// evening) earns 2 per corridor captured and 1 per corridor lost, and the game hands them out only when the character enters the Abyss: until then the login
+    /// list says 0. The time field is ours: the start of the next siege (ms since 1970, from <see cref="TryParseCorridorSiege"/>), up to which the count holds.
+    /// </summary>
+    public const int CorridorKeysId = 208;
+
+    /// <summary>The start of the next artifact siege after <paramref name="now"/> (local time, EU servers): Thursday and Saturday 21:10. Only for what the game has not told yet.</summary>
+    public static DateTime NextSiege(DateTime now)
+    {
+        DateTime d = now.Date.AddHours(21).AddMinutes(10);
+        while (d <= now || d.DayOfWeek is not (DayOfWeek.Thursday or DayOfWeek.Saturday))
+        {
+            d = d.AddDays(1);
+        }
+
+        return d;
+    }
+
+    /// <summary>The corridor keys the character holds; null = a siege's keys are still to be collected (the character has not entered the Abyss since).</summary>
+    public static int? CorridorKeys(TicketCharacter character, DateTime now)
+    {
+        if (!character.Tickets.TryGetValue(CorridorKeysId, out TicketValue keys))
+        {
+            return null;
+        }
+
+        // keys in hand whose siege is not known (they were there at the login): good up to the first siege after that reading
+        DateTime? until = keys.TimeMs > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(keys.TimeMs).LocalDateTime
+            : keys.Count > 0 ? NextSiege(character.SavedAt.ToLocalTime()) : null;
+        return until is { } end && now < end ? keys.Count : null;
+    }
+
+    /// <summary>The frame <c>0x05e3</c> (at every entry of the lower Abyss, after the keys were handed out; read after SkeeveTV's corridor holders, MIT): <c>u8 | 1001 u32 | 2 bytes |
+    /// end of the last siege (ms) | start of the next one (ms) | n u8 | n x 17 bytes</c>. The frame must read to its last byte.</summary>
+    public static bool TryParseCorridorSiege(ReadOnlySpan<byte> frame, out long nextSiegeMs)
+    {
+        nextSiegeMs = 0;
+        const int Head = 25;
+        if (frame.Length <= Head || BinaryPrimitives.ReadUInt32LittleEndian(frame[3..]) != 1001 || frame.Length != Head + 1 + 17 * frame[Head])
+        {
+            return false;
+        }
+
+        nextSiegeMs = BinaryPrimitives.ReadInt64LittleEndian(frame[17..]);
+        return true;
+    }
+
+    /// <summary>The character entered the Abyss: the count of its corridor keys is now the true one, up to the next siege.</summary>
+    public static void NoteCorridorSiege(long nextSiegeMs, DateTime at)
+    {
+        long ms = new DateTimeOffset(at.ToUniversalTime()).ToUnixTimeMilliseconds();
+        if (nextSiegeMs <= ms || nextSiegeMs > ms + 8L * 86_400_000)
+        {
+            return;
+        }
+
+        TicketValue keys = default;
+        lock (Gate)
+        {
+            IReadOnlyDictionary<int, TicketValue>? tickets = _awaitingName ? _pending : _current is { } name && Characters.TryGetValue(name, out TicketCharacter? who) ? who.Tickets : null;
+            tickets?.TryGetValue(CorridorKeysId, out keys);
+        }
+
+        ReceiveUpdate(new TicketReading(CorridorKeysId, keys with { TimeMs = nextSiegeMs }), at);
+    }
 
     /// <summary>The Quai premium membership as a ticket of our own: the time field holds the end of the membership as milliseconds since 1970 (0 = none). The id is no game id.</summary>
     public const int PremiumId = 99000002;
@@ -673,6 +740,16 @@ public static class Aion2Tickets
         bool changed = false;
         lock (Gate)
         {
+            if (reading.Id == CorridorKeysId && reading.Value.TimeMs == 0)
+            {
+                // the game's own change carries no siege: it keeps the one known, or takes the usual evening
+                TicketValue old = default;
+                (_awaitingName ? _pending : _current is { } holder && Characters.TryGetValue(holder, out TicketCharacter? own) ? own.Tickets : null)?.TryGetValue(CorridorKeysId, out old);
+                long ms = new DateTimeOffset(at.ToUniversalTime()).ToUnixTimeMilliseconds();
+                long until = old.TimeMs > ms ? old.TimeMs : new DateTimeOffset(NextSiege(at.ToUniversalTime().ToLocalTime())).ToUnixTimeMilliseconds();
+                reading = reading with { Value = reading.Value with { TimeMs = until } };
+            }
+
             if (_awaitingName && _pending is not null)
             {
                 _pending[reading.Id] = reading.Value;
@@ -753,6 +830,13 @@ public static class Aion2Tickets
                 if (tickets.ContainsKey(MissionsId) && FirstLoginOfDay(before, receivedAt))
                 {
                     tickets.Remove(MissionsId);
+                }
+
+                // the login list tells the corridor keys but not whether the last siege's were handed out: that comes from the last visit of the Abyss
+                if (tickets.TryGetValue(CorridorKeysId, out TicketValue keys) && keys.TimeMs == 0 && before is not null && before.Tickets.TryGetValue(CorridorKeysId, out TicketValue oldKeys))
+                {
+                    long ms = new DateTimeOffset(receivedAt.ToUniversalTime()).ToUnixTimeMilliseconds();
+                    tickets[CorridorKeysId] = keys with { TimeMs = oldKeys.TimeMs > ms ? oldKeys.TimeMs : 0 };
                 }
 
                 if (before is not null)
