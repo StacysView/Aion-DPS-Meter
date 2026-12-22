@@ -15,7 +15,7 @@ public static class MechanicSpeech
     private static string? _filesLanguage;
     private static System.Windows.Media.MediaPlayer? _player;
 
-    /// <summary>Accent of the French voice ("" = France; "fr-anime": MeterSettings.MechanicAccent). A missing folder falls back to France.</summary>
+    /// <summary>Accent of the French voice ("" = France, else a folder "fr-xx": MeterSettings.MechanicAccent). A missing folder falls back to France.</summary>
     public static string Accent { get; set; } = "";
 
     /// <summary>Set by the self-test: receives what would be said, and nothing is played.</summary>
@@ -48,6 +48,21 @@ public static class MechanicSpeech
         catch (Exception e) when (e is not OutOfMemoryException)
         {
             Failed(e); // the recording could not play: the bar keeps working, silent
+        }
+    }
+
+    /// <summary>A sample of an accent, without choosing it.</summary>
+    public static void Sample(string accent)
+    {
+        string chosen = Accent;
+        Accent = accent;
+        try
+        {
+            Say(LocalizationManager.Instance["Combat.Mechanic.LudraDodge"]);
+        }
+        finally
+        {
+            Accent = chosen;
         }
     }
 

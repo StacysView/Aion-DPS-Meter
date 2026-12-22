@@ -42,6 +42,8 @@ internal static class SelfCheckSessionRecorder
 
                 // still being written: opens and reads without an error
                 recorder.Add(Segment(1, start.AddHours(5)));
+                // the recorder writes on its own thread: a busy machine can take more than a moment (2026-12-22)
+                SpinWait.SpinUntil(() => File.Exists(Path.Combine(folder, "session_2026-12-23_01-00-00.jsonl.gz")), TimeSpan.FromSeconds(5));
                 Thread.Sleep(100);
                 openReadable = SegmentRecording.Read(Path.Combine(folder, "session_2026-12-23_01-00-00.jsonl.gz")).Count() <= 1;
                 recorder.Enabled = false;

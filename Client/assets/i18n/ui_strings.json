@@ -3372,6 +3372,56 @@
     "de": "Frankreich",
     "fr": "France"
   },
+  "Settings.Accent.Quebec": {
+    "en": "Quebec",
+    "de": "Quebec",
+    "fr": "Québécois"
+  },
+  "Settings.Accent.Austria": {
+    "en": "German (Austria)",
+    "de": "Deutsch (Österreich)",
+    "fr": "Allemand (Autriche)"
+  },
+  "Settings.Accent.Flemish": {
+    "en": "Flemish",
+    "de": "Flämisch",
+    "fr": "Flamand"
+  },
+  "Settings.Accent.Italian": {
+    "en": "Italian",
+    "de": "Italienisch",
+    "fr": "Italien"
+  },
+  "Settings.Accent.Spanish": {
+    "en": "Spanish",
+    "de": "Spanisch",
+    "fr": "Espagnol"
+  },
+  "Settings.Accent.English": {
+    "en": "English",
+    "de": "Englisch",
+    "fr": "Anglais"
+  },
+  "Settings.Accent.Kenya": {
+    "en": "African (Kenya)",
+    "de": "Afrikanisch (Kenia)",
+    "fr": "Africain (Kenya)"
+  },
+  "Settings.Accent.India": {
+    "en": "Indian",
+    "de": "Indisch",
+    "fr": "Indien"
+  },
+  "Settings.Accent.Indonesia": {
+    "en": "Indonesian",
+    "de": "Indonesisch",
+    "fr": "Indonésien"
+  },
+  "Settings.Accent.Listen": {
+    "en": "Listen",
+    "de": "Anhören",
+    "fr": "Écouter"
+  },
   "Settings.Accent.Anime": {
     "en": "Anime (Japanese)",
     "de": "Anime (Japanisch)",

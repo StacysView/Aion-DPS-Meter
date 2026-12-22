@@ -164,6 +164,10 @@ public partial class SettingsWindow : Window
     /// as "Dunkel"/"Ciemny"/... depending on the current GUI language), while Tag stays the fixed,
     /// language-independent value ("Dark") that MeterSettings actually stores -- see
     /// ThemeBox's/FontSizeBox's XAML.</summary>
+    /// <summary>One mechanic in the accent picked, before saving (Stacy, 2026-12-22: eleven of them now); also a way to check that the sound works at all.</summary>
+    private void OnAccentListenClicked(object sender, RoutedEventArgs e) =>
+        MechanicSpeech.Sample((MechanicAccentBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "");
+
     private static void SelectComboItem(ComboBox box, string tag)
     {
         foreach (var item in box.Items)

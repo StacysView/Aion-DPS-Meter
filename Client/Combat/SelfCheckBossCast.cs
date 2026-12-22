@@ -61,6 +61,19 @@ public static class SelfCheckBossCast
         }
     }
 
+    /// <summary>Every voice shipped says every mechanic: no accent may stay silent on one.</summary>
+    private static bool RunVoicesComplete()
+    {
+        string root = Path.Combine(AppContext.BaseDirectory, "assets", "sounds", "mechanics");
+        static string[] Keys(string dir) => Directory.Exists(dir) ? Directory.GetFiles(dir, "*.mp3").Where(f => new FileInfo(f).Length > 2000).Select(f => Path.GetFileName(f)).Order().ToArray() : [];
+        string[] all = Keys(Path.Combine(root, "fr"));
+        string[] voices = ["en", "de", "fr-anime", "fr-ca", "fr-de", "fr-nl", "fr-it", "fr-es", "fr-gb", "fr-ke", "fr-in", "fr-id"];
+        string[] holes = voices.Where(v => !Keys(Path.Combine(root, v)).SequenceEqual(all)).ToArray();
+        bool ok = all.Length > 50 && holes.Length == 0;
+        Console.WriteLine($"  -> every voice says the {all.Length} mechanics{(ok ? "" : ", missing in " + string.Join(", ", holes))}: {ok}");
+        return ok;
+    }
+
     /// <summary>The voice says a mechanic once while it shows, and again when it comes back after an empty bar (2026-12-22: it stayed silent).</summary>
     private static bool RunCalls()
     {
@@ -117,6 +130,7 @@ public static class SelfCheckBossCast
         {
             LocalizationManager.Instance.Language = "en";
             ok &= RunCalls();
+            ok &= RunVoicesComplete();
             ok &= RunSkeeveFrame();
             ok &= RunUrugugu();
             LocalizationManager.Instance.Language = "fr";

@@ -846,9 +846,19 @@
                                         </StackPanel>
                                     </CheckBox>
                                     <!-- accent of the French voice (Stacy, 2026-12-21) -->
-                                    <DockPanel Margin="26,8,0,0" IsEnabled="{Binding IsChecked, ElementName=SpeakMechanicsBox}">
+                                    <DockPanel Margin="16,4,16,12" IsEnabled="{Binding IsChecked, ElementName=SpeakMechanicsBox}">
+                                        <Button DockPanel.Dock="Right" Content="{local:Loc Settings.Accent.Listen}" Click="OnAccentListenClicked" Margin="8,0,0,0"/>
                                         <ComboBox x:Name="MechanicAccentBox" DockPanel.Dock="Right" Width="210">
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.France}" Tag=""/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Quebec}" Tag="fr-ca"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Austria}" Tag="fr-de"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Flemish}" Tag="fr-nl"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Italian}" Tag="fr-it"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Spanish}" Tag="fr-es"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.English}" Tag="fr-gb"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Kenya}" Tag="fr-ke"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.India}" Tag="fr-in"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Indonesia}" Tag="fr-id"/>
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.Anime}" Tag="fr-anime"/>
                                         </ComboBox>
                                         <TextBlock Text="{local:Loc Settings.Accent}" Style="{StaticResource RowHint}" VerticalAlignment="Center"/>
