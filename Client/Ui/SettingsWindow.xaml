@@ -850,10 +850,11 @@
                                         <Button DockPanel.Dock="Right" Content="{local:Loc Settings.Accent.Listen}" Click="OnAccentListenClicked" Margin="8,0,0,0"/>
                                         <ComboBox x:Name="MechanicAccentBox" DockPanel.Dock="Right" Width="210">
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.France}" Tag=""/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Austria}" Tag="fr-de"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.German}" Tag="fr-de"/>
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.Italian}" Tag="fr-it"/>
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.Spanish}" Tag="fr-es"/>
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.English}" Tag="fr-gb"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Russian}" Tag="fr-ru"/>
                                             <ComboBoxItem Content="{local:Loc Settings.Accent.Anime}" Tag="fr-anime"/>
                                         </ComboBox>
                                         <TextBlock Text="{local:Loc Settings.Accent}" Style="{StaticResource RowHint}" VerticalAlignment="Center"/>

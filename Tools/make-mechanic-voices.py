@@ -11,7 +11,7 @@ VOICES = {'fr': 'fr-FR-RemyMultilingualNeural', 'en': 'en-US-GuyNeural', 'de': '
           # même recette, demandée par Stacy le 22/12/2026 : une vraie voix étrangère fait l'accent toute seule. Choisies sur 27 voix relues par
           # Whisper (note de compréhension : France 0,99, anime 0,77). Les voix d'Allemagne (0,41) sont incompréhensibles en français : l'Autriche.
           # Retirées par Stacy le 22/12/2026 après écoute : Québec (« ce n'est pas une voix québécoise »), Flandre, Kenya, Inde, Indonésie.
-          'fr-de': 'de-AT-JonasNeural', 'fr-it': 'it-IT-DiegoNeural', 'fr-es': 'es-ES-AlvaroNeural', 'fr-gb': 'en-GB-OliverNeural'}
+          'fr-de': 'de-DE-ChristophNeural', 'fr-it': 'it-IT-DiegoNeural', 'fr-es': 'es-ES-AlvaroNeural', 'fr-gb': 'en-GB-OliverNeural', 'fr-ru': 'ru-RU-DmitryNeural'}
 ONLY_LANGS = [l for l in os.environ.get('LANGS', '').split(',') if l]  # ex. LANGS=fr-anime : seulement ces dossiers
 FAST = {'BakGather': '+40%'}  # mécaniques à dire très vite (Stacy, 19/12 : « rapidement »)
 SAY = {  # ce qui est dit quand le texte affiché se lit mal
@@ -40,16 +40,74 @@ PLAIN = {'RaidNoLook': 'Ne regarde pas', 'BakGather': 'Recule, puis reviens', 'B
     'S2Crystal': 'Le cristal', 'S2Diamond': 'Le diamant', 'S2Donut': 'Donut, donut', 'BalBlue': 'Bleu, bleu', 'BalRed': 'Rouge, rouge', 'LudraCross': 'Attaque en croix',
     'BakCleave': 'Kliv, kliv', 'KetuAdds': 'Les monstres arrivent', 'LudraPizza': 'Pizza, pizza', 'S2Spin': 'Le tourbillon'}
 def words(**say): return {'pre': [], 'post': [], 'say': {**PLAIN, **say}}
-ACCENT['fr-de'] = words(LudraDodge='Achtung! Esquive!', S2Dodge='Esquive, schnell!', LudraGetOut='Raus! Sors de la zone!', LudraSafe='Wunderbar, tu peux sortir!',
-    LudraMeteors='Météores! Mein Gott!', BalCircles='Éloigne-toi du boss, los!', RaidNoLook='Nein! Ne regarde pas!', LudraBingo='Bingo! Jawohl!')
 ACCENT['fr-it'] = words(LudraDodge='Attenzione! Esquive!', S2Dodge='Esquive, presto!', LudraGetOut='Sors de la zone, andiamo!', LudraSafe='Perfetto, tu peux sortir!',
     LudraMeteors='Mamma mia, des météores!', BalCircles='Éloigne-toi du boss, dai!', RaidNoLook='Ne regarde pas, capito?', LudraBingo='Bingo! Bellissimo!')
-ACCENT['fr-es'] = words(LudraDodge='¡Cuidado! Esquive!', S2Dodge='Esquive, rápido!', LudraGetOut='Sors de la zone, vamos!', LudraSafe='Muy bien, tu peux sortir!',
-    LudraMeteors='¡Madre mía! Des météores!', BalCircles='Éloigne-toi du boss, venga!', RaidNoLook='Ne regarde pas, hombre!', LudraBingo='Bingo! ¡Olé!')
 ACCENT['fr-gb'] = words(LudraDodge='Watch out! Esquive!', S2Dodge='Esquive, hurry up!', LudraGetOut='Sors de la zone, mate!', LudraSafe='Jolly good, tu peux sortir!',
     LudraMeteors='Oh dear, des météores!', BalCircles='Éloigne-toi du boss, please!', LudraBingo='Bingo! Lovely!')
-RATE = {'fr-anime': '+20%', 'fr-gb': '+10%'}  # les moins faciles à comprendre, un peu plus lentes
+# « Très cliché » (choisis par Stacy le 22/12/2026 après écoute) : le français est écrit dans l'orthographe de la langue de la voix, comme elle doit le
+# prononcer. Toutes les mécaniques sont écrites à la main : une phrase manquante arrête le script.
+CLICHE = {
+'fr-de': {
+ 'KetuScythes': 'Achtung! Dee Fo! Dee grande Fo!', 'KetuAdds': 'Alarm! Lee Monster arriev!', 'KetuOrbs': 'Lees Orb! Schnell, lees Orb!',
+ 'LudraDodge': 'Achtung! Eskiwe, schnell, schnell!', 'LudraGetOut': 'Raus! Ssor dö la sohn, Dummkopf!', 'LudraBingo': 'Bingo! Jawohl!',
+ 'LudraSafe': 'Wunderbar! Tü pö ssortier!', 'LudraNorth': 'Lö Boss ett o Nor! Jawohl!', 'LudraZikel': 'Zikel! Achtung, Zikel!',
+ 'LudraMeteors': 'Mein Gott! Dee Meteor! Dee Meteor!', 'LudraSpit': 'Achtung! Kraschah dö fö!', 'LudraColor': 'Kulör! Kulör!',
+ 'LudraTornado': 'Tornado! Tornado! Mein Gott!', 'LudraWave': 'Draupnir! Dee Wahg!', 'LudraCross': 'Attack ang kroa!',
+ 'LudraLaserRightLeft': 'Laser! Dö droat a gohsch!', 'LudraLaserLeftRight': 'Laser! Dö gohsch a droat!', 'LudraPizza': 'Pizza! Pizza! Lecker!',
+ 'LudraOrbs': 'Lees Orb! Lees Orb!', 'RaidFirst': 'Draupnir! Dee Wahg!', 'RaidPuddle': 'Ühn flack! Igitt!', 'RaidGrab': 'Grab! Achtung, grab!',
+ 'RaidBombRoll': 'Bomben Roll! Ruhl, ruhl!', 'RaidNoLook': 'Nein, nein, nein! Nö rögard pa!', 'RaidChains': 'Lee Schähn! Lee Schähn!',
+ 'S2DraupnirBlue': 'Draupnir blö, dö foa!', 'S2DraupnirPurple': 'Draupnir mohf, ühn foa!', 'S2Crystal': 'Lö Kristall! Schnell!',
+ 'S2Bubble': 'Achtung! La Bühl!', 'S2Spin': 'Turbijong! Turbijong!', 'S2Jump': 'Bumper! Hopp, hopp!', 'S2PurpleTurn': 'Turnikeh! Ramass lees Ahm!',
+ 'S2Wall': 'Lö Mür! Achtung, lö Mür!', 'S2Souls': 'Lees Ahm! Lees Ahm!', 'S2Dodge': 'Eskiwe! Schnell!', 'S2Diamond': 'Lö Diamant! Wunderbar!',
+ 'S2SpinReverse': 'Turnikeh, püi ang werss!', 'S2FiveDraupnir': 'Ssänk Draupnir! Mein Gott!', 'S2DoubleLine': 'Dubbel Attack ang linje!',
+ 'S2InOut': 'Änterjör, exterjör!', 'S2Donut': 'Donat! Donat! Lecker!', 'BalPoles': 'Lee Potoh! Lee Potoh!', 'BalBlue': 'Blö! Blö!', 'BalRed': 'Ruhsch! Ruhsch!',
+ 'BalJump': 'Achtung! Il ssoht!', 'BalJumpYou': 'Achtung! Il ssoht ssür toa!', 'BalInner': 'Lö ssärkel, änterjör!', 'BalCircles': 'Eloannje-toa dü Boss, los, los!',
+ 'BalBlueYou': 'Blö ssür toa!', 'BalRedYou': 'Ruhsch ssür toa! Alarm!', 'BalPurple': 'Sohn mohf! Rest preh dü Boss!', 'BakPizzaRight': 'Pizza! A droat, a droat!',
+ 'BakPizzaLeft': 'Pizza! A gohsch, a gohsch!', 'BakGreen': 'Sohn wehrt! Wa dedang, los!', 'BakSoak': 'Sohk döwang! Schnell!', 'BakLine': 'Attack ang linje, döwang!',
+ 'BakSpread': 'Eloannje-toa! Raus!', 'BakSpreadYou': 'Eloannje-toa dees ohtr!', 'BakCleave': 'Klief! Achtung, klief!', 'BakSpin': 'Spin awang! Achtung!',
+ 'BakGather': 'Rökühl! Püi, röwjäng!', 'RaidBomb': 'Dee Bomb! Mein Gott, dee Bomb!'},
+'fr-es': {
+ 'KetuScythes': '¡Cuidado! ¡Las fos! ¡Las grandes fos!', 'KetuAdds': '¡Ay! ¡Le monstre arrive!', 'KetuOrbs': '¡Les orbe! ¡Les orbe!',
+ 'LudraDodge': '¡Ay, ay, ay! ¡Esquiva, rápido, rápido!', 'LudraGetOut': '¡Sorti de la zona, vamos, vamos!', 'LudraBingo': '¡Bingo! ¡Olé, olé!',
+ 'LudraSafe': '¡Olé! ¡Tu pé sortir, amigo!', 'LudraNorth': '¡Le bos e o nor, caramba!', 'LudraZikel': '¡Zikel! ¡Cuidado, Zikel!',
+ 'LudraMeteors': '¡Madre mía! ¡De meteoros! ¡De meteoros!', 'LudraSpit': '¡Cuidado! ¡Cracha de fe!', 'LudraColor': '¡Culer! ¡Culer!',
+ 'LudraTornado': '¡Tornado! ¡Tornado! ¡Madre mía!', 'LudraWave': '¡Draupnir! ¡La vag!', 'LudraCross': '¡Atac an cruá!',
+ 'LudraLaserRightLeft': '¡Láser! ¡De druat a goch!', 'LudraLaserLeftRight': '¡Láser! ¡De goch a druat!', 'LudraPizza': '¡Pizza! ¡Pizza!',
+ 'LudraOrbs': '¡Les orbe, amigo!', 'RaidFirst': '¡Draupnir! ¡La vag!', 'RaidPuddle': '¡Una flac! ¡Ay, una flac!', 'RaidGrab': '¡Grab! ¡Cuidado, grab!',
+ 'RaidBombRoll': '¡Bomba rol! ¡Rula, rula!', 'RaidNoLook': '¡No, no, no! ¡Ne regarda pa, hombre!', 'RaidChains': '¡Le chen! ¡Le chen!',
+ 'S2DraupnirBlue': '¡Draupnir ble, de fuá!', 'S2DraupnirPurple': '¡Draupnir mov, una fuá!', 'S2Crystal': '¡Le cristal, rápido!',
+ 'S2Bubble': '¡Cuidado! ¡La bul!', 'S2Spin': '¡Turbiyón! ¡Turbiyón!', 'S2Jump': '¡Bumper! ¡Salta, salta!', 'S2PurpleTurn': '¡Turniqué! ¡Ramás les am!',
+ 'S2Wall': '¡Le miur! ¡Cuidado, le miur!', 'S2Souls': '¡Les am! ¡Les am!', 'S2Dodge': '¡Esquiva, hombre!', 'S2Diamond': '¡Le diamán! ¡Qué bonito!',
+ 'S2SpinReverse': '¡Turniqué, pui an vers!', 'S2FiveDraupnir': '¡Sanc Draupnir! ¡Madre mía!', 'S2DoubleLine': '¡Duble atac an liñe!',
+ 'S2InOut': '¡Interior, exterior!', 'S2Donut': '¡Donut! ¡Donut!', 'BalPoles': '¡Le potó! ¡Le potó!', 'BalBlue': '¡Ble! ¡Ble!', 'BalRed': '¡Ruch! ¡Ruch!',
+ 'BalJump': '¡Cuidado! ¡Il sot!', 'BalJumpYou': '¡Cuidado! ¡Il sot sur tuá!', 'BalInner': '¡El sercle interior!', 'BalCircles': '¡Eluañe tuá del bos, hombre!',
+ 'BalBlueYou': '¡Ble sur tuá!', 'BalRedYou': '¡Ruch sur tuá, caramba!', 'BalPurple': '¡Zona mov! ¡Resta pre del bos!', 'BakPizzaRight': '¡Pizza a druat!',
+ 'BakPizzaLeft': '¡Pizza a goch!', 'BakGreen': '¡Zona vert! ¡Va dedán, vamos!', 'BakSoak': '¡Souc deván! ¡Rápido!', 'BakLine': '¡Atac an liñe, deván!',
+ 'BakSpread': '¡Eluañe tuá, vamos!', 'BakSpreadYou': '¡Eluañe tuá de los otr!', 'BakCleave': '¡Cliv! ¡Cuidado, cliv!', 'BakSpin': '¡Spin aván! ¡Cuidado!',
+ 'BakGather': '¡Recula! ¡Y revián!', 'RaidBomb': '¡La bomba! ¡Ay, la bomba!'},
+'fr-ru': {
+ 'KetuScythes': 'Внимание! Ля фо! Ля гранд фо!', 'KetuAdds': 'Давай! Ле монстр арив!', 'KetuOrbs': 'Лез орб! Лез орб!',
+ 'LudraDodge': 'Внимание! Эскив, быстро, быстро!', 'LudraGetOut': 'Давай, давай! Сор де ля зон!', 'LudraBingo': 'Бинго! Хорошо!',
+ 'LudraSafe': 'Хорошо! Тю пё сортир!', 'LudraNorth': 'Лё босс этт о нор, товарищ!', 'LudraZikel': 'Зикель! Внимание, Зикель!',
+ 'LudraMeteors': 'Боже мой! Де метеор! Де метеор!', 'LudraSpit': 'Внимание! Краша де фё!', 'LudraColor': 'Кулёр! Кулёр!',
+ 'LudraTornado': 'Торнадо! Торнадо! Боже мой!', 'LudraWave': 'Драупнир! Ля ваг!', 'LudraCross': 'Атак ан круа!',
+ 'LudraLaserRightLeft': 'Лазер! Де друат а гош!', 'LudraLaserLeftRight': 'Лазер! Де гош а друат!', 'LudraPizza': 'Пицца! Пицца!',
+ 'LudraOrbs': 'Лез орб, товарищ!', 'RaidFirst': 'Драупнир! Ля ваг!', 'RaidPuddle': 'Юн фляк! Юн фляк!', 'RaidGrab': 'Граб! Внимание, граб!',
+ 'RaidBombRoll': 'Бомб ролл! Руль, руль!', 'RaidNoLook': 'Нет, нет, нет! Нё регард па!', 'RaidChains': 'Ле шен! Ле шен!',
+ 'S2DraupnirBlue': 'Драупнир блё, дё фуа!', 'S2DraupnirPurple': 'Драупнир мов, юн фуа!', 'S2Crystal': 'Лё кристаль! Быстро!',
+ 'S2Bubble': 'Внимание! Ля бюль!', 'S2Spin': 'Турбийон! Турбийон!', 'S2Jump': 'Бампер! Опа, опа!', 'S2PurpleTurn': 'Турнике! Рамасс лез ам!',
+ 'S2Wall': 'Лё мюр! Внимание, лё мюр!', 'S2Souls': 'Лез ам! Лез ам!', 'S2Dodge': 'Эскив! Быстро!', 'S2Diamond': 'Лё дьяман! Хорошо!',
+ 'S2SpinReverse': 'Турнике, пюи анверс!', 'S2FiveDraupnir': 'Сэнк Драупнир! Боже мой!', 'S2DoubleLine': 'Дубль атак ан линь!',
+ 'S2InOut': 'Энтерьёр, экстерьёр!', 'S2Donut': 'Донат! Донат!', 'BalPoles': 'Ле пото! Ле пото!', 'BalBlue': 'Блё! Блё!', 'BalRed': 'Руж! Руж!',
+ 'BalJump': 'Внимание! Иль сот!', 'BalJumpYou': 'Внимание! Иль сот сюр туа!', 'BalInner': 'Серкль энтерьёр!', 'BalCircles': 'Элуань туа дю босс, товарищ!',
+ 'BalBlueYou': 'Блё сюр туа!', 'BalRedYou': 'Руж сюр туа, товарищ!', 'BalPurple': 'Зон мов! Рест прэ дю босс!', 'BakPizzaRight': 'Пицца а друат!',
+ 'BakPizzaLeft': 'Пицца а гош!', 'BakGreen': 'Зон верт! Ва дедан, давай!', 'BakSoak': 'Соук деван! Быстро!', 'BakLine': 'Атак ан линь, деван!',
+ 'BakSpread': 'Элуань туа! Давай!', 'BakSpreadYou': 'Элуань туа дез отр!', 'BakCleave': 'Клив! Внимание, клив!', 'BakSpin': 'Спин аван! Внимание!',
+ 'BakGather': 'Рекюль, пюи ревьен!', 'RaidBomb': 'Ля бомб! Боже мой, ля бомб!'},
+}
+RATE = {'fr-anime': '+20%', 'fr-de': '+8%', 'fr-es': '+5%', 'fr-ru': '+8%', 'fr-gb': '+10%'}  # les moins faciles à comprendre, un peu plus lentes
 def accented(lang, k, text):
+    if lang in CLICHE: return CLICHE[lang][k]
     a = ACCENT.get(lang)
     if not a: return text
     if k in a['say']: return a['say'][k]
@@ -67,9 +125,9 @@ async def one(gate, lang, voice, out, k):
     path = os.path.join(out, k + '.mp3')
     if os.environ.get('MISSING') == '1' and os.path.exists(path): return  # MISSING=1 : reprend là où ça s'est arrêté
     async with gate:
-        for attempt in range(4):
+        for attempt in range(8):  # la voix russe coupe une fois sur trois
             try:
-                await edge_tts.Communicate(text, voice, rate=FAST.get(k, RATE.get(lang, '+15%'))).save(path + '.part')
+                await edge_tts.Communicate(text, voice, rate=RATE[lang] if lang in CLICHE else FAST.get(k, RATE.get(lang, '+15%'))).save(path + '.part')
                 os.replace(path + '.part', path); break
             except Exception as e:
                 print('retry', lang, k, type(e).__name__); await asyncio.sleep(3)

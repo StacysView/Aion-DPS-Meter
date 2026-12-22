@@ -67,7 +67,7 @@ public static class SelfCheckBossCast
         string root = Path.Combine(AppContext.BaseDirectory, "assets", "sounds", "mechanics");
         static string[] Keys(string dir) => Directory.Exists(dir) ? Directory.GetFiles(dir, "*.mp3").Where(f => new FileInfo(f).Length > 2000).Select(f => Path.GetFileName(f)).Order().ToArray() : [];
         string[] all = Keys(Path.Combine(root, "fr"));
-        string[] voices = ["en", "de", "fr-anime", "fr-de", "fr-it", "fr-es", "fr-gb"];
+        string[] voices = ["en", "de", "fr-anime", "fr-de", "fr-it", "fr-es", "fr-gb", "fr-ru"];
         string[] holes = voices.Where(v => !Keys(Path.Combine(root, v)).SequenceEqual(all)).ToArray();
         bool ok = all.Length > 50 && holes.Length == 0;
         Console.WriteLine($"  -> every voice says the {all.Length} mechanics{(ok ? "" : ", missing in " + string.Join(", ", holes))}: {ok}");

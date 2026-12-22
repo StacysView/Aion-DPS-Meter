@@ -3372,10 +3372,15 @@
     "de": "Frankreich",
     "fr": "France"
   },
-  "Settings.Accent.Austria": {
-    "en": "German (Austria)",
-    "de": "Deutsch (Österreich)",
-    "fr": "Allemand (Autriche)"
+  "Settings.Accent.German": {
+    "en": "German",
+    "de": "Deutsch",
+    "fr": "Allemand"
+  },
+  "Settings.Accent.Russian": {
+    "en": "Russian",
+    "de": "Russisch",
+    "fr": "Russe"
   },
   "Settings.Accent.Italian": {
     "en": "Italian",
