@@ -250,7 +250,8 @@ public sealed class RecapWindow : Window
         _body.Children.Add(OdyleCard(character, seenAt, now, language));
         _body.Children.Add(TodayCard(character, seenAt, now, language, ref open));
         _body.Children.Add(WeekCard(character, seenAt, now, language, ref open));
-        if (TimeCard(character, language) is { } times)
+        _body.Children.Add(AbyssCard(character, now, ref open));
+        if (TimeCard(character) is { } times)
         {
             _body.Children.Add(times);
         }
@@ -743,17 +744,15 @@ public sealed class RecapWindow : Window
             }
         }
 
-        AddCorridorKeysRow(grid, character, now, ref open);
-
         // the purchase counter of the trade guild: an older reset time means the week is over
         long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         foreach ((int shopId, int shopMax, string shopLabel) in new[]
         {
-            (Aion2Tickets.ShopOdyleCharId, Aion2Tickets.ShopOdyleCharMax, loc["Recap.ShopOdyleChar"]),
-            (Aion2Tickets.ShopOdyleServerId, Aion2Tickets.ShopOdyleServerMax, loc["Recap.ShopOdyleServer"]),
+            (Aion2Tickets.ShopOdyleCharId, Aion2Tickets.ShopOdyleCharMax, loc["Recap.BuySmall"]),
+            (Aion2Tickets.ShopOdyleServerId, Aion2Tickets.ShopOdyleServerMax, loc["Recap.BuyBig"]),
             // the two conversions of the Transmutation, read from the game since 2026-12-11 (they were ticked by hand before)
-            (Aion2Tickets.ConvertServerId, Aion2Tickets.ConvertServerMax, loc["Recap.ConvertBig"]),
             (Aion2Tickets.ConvertCharacterId, Aion2Tickets.ConvertCharacterMax, loc["Recap.ConvertSmall"]),
+            (Aion2Tickets.ConvertServerId, Aion2Tickets.ConvertServerMax, loc["Recap.ConvertBig"]),
         })
         {
             bool shopKnown = character.Tickets.TryGetValue(shopId, out TicketValue shop);
@@ -778,7 +777,8 @@ public sealed class RecapWindow : Window
             int hand = handKey is null ? 0 : Math.Min(ChecklistManual.Get(handKey, now).ShopOdyle, shopMax);
             bought = Math.Max(bought, hand);
             open += bought < shopMax ? 1 : 0;
-            int gridRow = AddRow(grid, shopLabel, bought, shopMax, estimated: false, countsUp: true, note: shopKnown || hand > 0 ? null : loc["Recap.NotSeen"]);
+            int gridRow = AddRow(grid, shopLabel, bought, shopMax, estimated: false, countsUp: true, note: shopKnown || hand > 0 ? null : loc["Recap.NotSeen"],
+                tip: shopId == Aion2Tickets.ShopOdyleCharId ? loc["Recap.ShopOdyleChar"] : shopId == Aion2Tickets.ShopOdyleServerId ? loc["Recap.ShopOdyleServer"] : null);
             if (handKey is not null)
             {
                 int shown = bought, cap = shopMax, mine = hand;
@@ -800,12 +800,12 @@ public sealed class RecapWindow : Window
         return Card(stack, Color.FromRgb(0x5E, 0xE6, 0xC5));
     }
 
-    /// <summary>The time left in the lower Abyss (as read) and of the Quai premium membership.</summary>
-    private UIElement? TimeCard(TicketCharacter character, string language)
+    /// <summary>The Abyss in one card (Stacy, 2026-12-22): the corridor's keys, then the time left in the lower Abyss, basic and recharged.</summary>
+    private UIElement AbyssCard(TicketCharacter character, DateTime now, ref int open)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         Grid grid = RowsGrid();
-        bool any = false;
+        AddCorridorKeysRow(grid, character, now, ref open);
         if (Aion2Tickets.Find(Aion2Tickets.AbyssTimeId) is { } abyss && (character.Tickets.ContainsKey(abyss.Id) || Aion2Tickets.IsLocked(character, abyss.Id)))
         {
             bool locked = Aion2Tickets.IsLocked(character, abyss.Id);
@@ -818,10 +818,20 @@ public sealed class RecapWindow : Window
                 TimeSpan extra = TimeSpan.FromMilliseconds(Math.Max(0, extraMs));
                 AddValueRow(grid, loc["Recap.AbyssTimeExtra"], extraMs < 0 ? loc["Recap.NotSeen"] : $"{(int)extra.TotalHours}:{extra.Minutes:00}", extra > TimeSpan.Zero);
             }
-
-            any = true;
         }
 
+        var stack = new StackPanel();
+        stack.Children.Add(CardTitle(loc["Recap.Abyss"], null));
+        stack.Children.Add(grid);
+        return Card(stack, Color.FromRgb(0xE0, 0x6C, 0x9F));
+    }
+
+    /// <summary>The time left of the Quai premium membership; no card without one.</summary>
+    private UIElement? TimeCard(TicketCharacter character)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+        Grid grid = RowsGrid();
+        bool any = false;
         if (character.Tickets.TryGetValue(Aion2Tickets.PremiumId, out TicketValue premium))
         {
             TimeSpan left = premium.TimeMs > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(premium.TimeMs) - DateTimeOffset.UtcNow : TimeSpan.Zero;
@@ -927,14 +937,14 @@ public sealed class RecapWindow : Window
         def.Id == Aion2Tickets.LudraId ? LocalizationManager.Instance["Recap.Ludra"] : def.ShortIn(language);
 
     /// <summary>A counter that counts up to its cap (handed in, bought).</summary>
-    private int AddRow(Grid grid, string label, int count, int cap, bool estimated, bool countsUp, string? note = null)
+    private int AddRow(Grid grid, string label, int count, int cap, bool estimated, bool countsUp, string? note = null, string? tip = null)
     {
         int row = NewRow(grid);
         bool left = countsUp ? count < cap : count > 0;
         Place(grid, Mark(left ? MarkKind.Open : MarkKind.Done), row, 0);
         TextBlock name = Text(label, left ? "Brush.Body" : "Brush.Dim", 13);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
-        name.ToolTip = label;
+        name.ToolTip = tip ?? label;
         Place(grid, name, row, 1);
         Place(grid, Count(count, cap, estimated, left), row, 2);
         if (note is not null)

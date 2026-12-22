@@ -3057,6 +3057,11 @@
     "de": "Diese Woche",
     "fr": "Cette semaine"
   },
+  "Recap.Abyss": {
+    "en": "Abyss",
+    "de": "Abyss",
+    "fr": "Abysse"
+  },
   "Recap.Time": {
     "en": "Time left",
     "de": "Restzeit",
@@ -3132,6 +3137,16 @@
     "de": "Auftragsschriftrollen (Abyss)",
     "fr": "Parchemins de consigne (Abysse)"
   },
+  "Recap.BuySmall": {
+    "en": "Buy Odyle energy (x4)",
+    "de": "Odyle-Energie kaufen (x4)",
+    "fr": "Acheter l'énergie Od (x4)"
+  },
+  "Recap.BuyBig": {
+    "en": "Buy Odyle energy (x16)",
+    "de": "Odyle-Energie kaufen (x16)",
+    "fr": "Acheter l'énergie Od (x16)"
+  },
   "Recap.ConvertBig": {
     "en": "Convert Odyle energy (x16)",
     "de": "Odyle-Energie umwandeln (x16)",
@@ -3143,14 +3158,14 @@
     "fr": "Convertir l'énergie Od (x4)"
   },
   "Recap.AbyssTime": {
-    "en": "Abyss: basic time",
-    "de": "Abyss: Grundzeit",
-    "fr": "Abysse : temps de base"
+    "en": "Basic time",
+    "de": "Grundzeit",
+    "fr": "Temps de base"
   },
   "Recap.AbyssTimeExtra": {
-    "en": "Abyss: recharged time",
-    "de": "Abyss: aufgeladen",
-    "fr": "Abysse : temps rechargé"
+    "en": "Recharged time",
+    "de": "Aufgeladene Zeit",
+    "fr": "Temps rechargé"
   },
   "Recap.Ludra": {
     "en": "Ludra (Abyssal Forge)",
@@ -3158,9 +3173,9 @@
     "fr": "Ludra (Creuset de l'Abîme)"
   },
   "Recap.CorridorKeys": {
-    "en": "Abyss Corridor keys",
-    "de": "Schlüssel: Abyss-Korridor",
-    "fr": "Clés du corridor (Abysse)"
+    "en": "Corridor keys",
+    "de": "Korridor-Schlüssel",
+    "fr": "Clés du corridor"
   },
   "Recap.CorridorKeysTip": {
     "en": "Each artifact siege earns 2 keys per corridor captured and 1 per corridor lost. The game hands them out when you enter the Abyss; one key opens one chest.",
