@@ -16,9 +16,27 @@ public static class FieldBossTimers
     public static readonly TimeSpan ReminderLead = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan BackFor = TimeSpan.FromMinutes(2);
 
-    public static IReadOnlyList<BossFooterEntry> Footer(IEnumerable<int> watched, DateTime now, string language, int take = 1)
+    /// <summary>How long a boss keeps the line without news of it before the next one takes over (Stacy, 2026-12-22: « au bout de 5 minutes, sans info sur le
+    /// boss, ça passe au prochain »; in the Abyss the line stayed on a boss surely dead and never told the next one).</summary>
+    public static readonly TimeSpan TurnFor = TimeSpan.FromMinutes(5);
+
+    private static readonly DateTime Started = DateTime.Now;
+
+    /// <summary>The watched bosses for the overlay, the first one on the line:
+    /// <list type="number">
+    /// <item>those with news less than <see cref="TurnFor"/> old (seen there, or their time has just come), in the order of priority;</item>
+    /// <item>the known ones that come within <see cref="ReminderLead"/>, the soonest first;</item>
+    /// <item>the ones without fresh news, <see cref="TurnFor"/> each in the order of priority, going round; the next boss whose time is known has its turn
+    /// after them;</item>
+    /// <item>the other known ones, the soonest first (Stacy, 2026-12-07: a boss just killed gives way).</item>
+    /// </list>
+    /// The round starts after the boss whose news went stale last, or at the top of the list when nothing was known since <paramref name="since"/> (the start
+    /// of the meter).</summary>
+    public static IReadOnlyList<BossFooterEntry> Footer(IEnumerable<int> watched, DateTime now, string language, int take = 1, DateTime? since = null)
     {
-        var list = new List<BossFooterEntry>();
+        var fresh = new List<BossFooterEntry>();
+        var round = new List<(BossFooterEntry Entry, DateTime? Stale)>();
+        var timed = new List<BossFooterEntry>();
         foreach (int npc in watched)
         {
             if (Find(npc) is not { } boss)
@@ -28,15 +46,54 @@ public static class FieldBossTimers
 
             BossStatus status = Aion2FieldBosses.StatusOf(boss, now);
             TimeSpan? left = status.Phase is BossPhase.Respawn or BossPhase.Fixed ? status.Remaining(now) : null;
-            list.Add(new BossFooterEntry(ShortName(boss, language), status.Phase, left, status.Estimated, TeleportOf(boss)));
+            var entry = new BossFooterEntry(ShortName(boss, language), status.Phase, left, status.Estimated, TeleportOf(boss));
+            if (status.Phase is not (BossPhase.Now or BossPhase.Unknown))
+            {
+                timed.Add(entry);
+                continue;
+            }
+
+            // the last news: the game's list said something of it, or its time has come
+            DateTime? news = status.Phase == BossPhase.Now ? new[] { status.At, status.SeenAt }.Where(d => d <= now).Max() : null;
+            if (now - news < TurnFor)
+            {
+                fresh.Add(entry);
+            }
+            else
+            {
+                round.Add((entry, news + TurnFor));
+            }
         }
 
-        // The list order is the priority only while a boss is up or nothing is known of it (Stacy, 2026-12-07: « la priorité doit servir que quand on n'a
-        // pas l'info »; Gartua just killed still showed « dans 10h59 » before the other bosses). A boss known dead with its time back gives way: those come
-        // after, the soonest first. The reminders in the middle of the screen still come for every watched boss.
-        var noInfo = list.Where(e => e.Phase is BossPhase.Now or BossPhase.Unknown);
-        var timed = list.Where(e => e.Phase is not (BossPhase.Now or BossPhase.Unknown)).OrderBy(e => e.Left ?? TimeSpan.MaxValue);
-        return noInfo.Concat(timed).Take(take).ToList();
+        timed = timed.OrderBy(e => e.Left ?? TimeSpan.MaxValue).ToList();
+        var soon = timed.Where(e => e.Left <= ReminderLead).ToList();
+        timed.RemoveAll(soon.Contains);
+
+        DateTime from = since ?? Started;
+        int start = 0;
+        for (int i = 0; i < round.Count; i++)
+        {
+            if (round[i].Stale is { } stale && stale > from)
+            {
+                from = stale;
+                start = i + 1;
+            }
+        }
+
+        var turns = round.Select(r => r.Entry).ToList();
+        if (turns.Count > 0 && timed.Count > 0)
+        {
+            turns.Add(timed[0]);
+            timed.RemoveAt(0);
+        }
+
+        if (turns.Count > 0)
+        {
+            int first = (int)((start + Math.Max(0, (long)((now - from) / TurnFor))) % turns.Count);
+            turns = [.. turns.Skip(first), .. turns.Take(first)];
+        }
+
+        return fresh.Concat(soon).Concat(turns).Concat(timed).Take(take).ToList();
     }
 
     /// <summary>The next bosses of all maps whose time is known, the soonest first (the « Prochains boss » card of the boss window). Bosses of the same name

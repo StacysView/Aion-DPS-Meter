@@ -353,9 +353,9 @@
     "fr": "Ordre d'affichage"
   },
   "FieldBosses.Order.Hint": {
-    "en": "Drag a line up or down. The first boss is the one shown first in the overlay and the timers.",
-    "de": "Ziehe eine Zeile nach oben oder unten. Der erste Boss wird im Overlay und bei den Timern zuerst angezeigt.",
-    "fr": "Glisse une ligne vers le haut ou le bas. Le premier boss est celui affiché en premier dans l'overlay et les minuteurs."
+    "en": "Drag a line up or down. The first boss is the one shown first in the overlay and the timers. Without news of a boss for 5 minutes, the next one takes over.",
+    "de": "Ziehe eine Zeile nach oben oder unten. Der erste Boss wird im Overlay und bei den Timern zuerst angezeigt. Nach 5 Minuten ohne Neuigkeiten zu einem Boss kommt der nächste dran.",
+    "fr": "Glisse une ligne vers le haut ou le bas. Le premier boss est celui affiché en premier dans l'overlay et les minuteurs. Après 5 minutes sans info sur un boss, on passe au suivant."
   },
   "FieldBosses.Watch": {
     "en": "Follow this boss in the overlay",
@@ -3372,20 +3372,10 @@
     "de": "Frankreich",
     "fr": "France"
   },
-  "Settings.Accent.Quebec": {
-    "en": "Quebec",
-    "de": "Quebec",
-    "fr": "Québécois"
-  },
   "Settings.Accent.Austria": {
     "en": "German (Austria)",
     "de": "Deutsch (Österreich)",
     "fr": "Allemand (Autriche)"
-  },
-  "Settings.Accent.Flemish": {
-    "en": "Flemish",
-    "de": "Flämisch",
-    "fr": "Flamand"
   },
   "Settings.Accent.Italian": {
     "en": "Italian",
@@ -3401,21 +3391,6 @@
     "en": "English",
     "de": "Englisch",
     "fr": "Anglais"
-  },
-  "Settings.Accent.Kenya": {
-    "en": "African (Kenya)",
-    "de": "Afrikanisch (Kenia)",
-    "fr": "Africain (Kenya)"
-  },
-  "Settings.Accent.India": {
-    "en": "Indian",
-    "de": "Indisch",
-    "fr": "Indien"
-  },
-  "Settings.Accent.Indonesia": {
-    "en": "Indonesian",
-    "de": "Indonesisch",
-    "fr": "Indonésien"
   },
   "Settings.Accent.Listen": {
     "en": "Listen",

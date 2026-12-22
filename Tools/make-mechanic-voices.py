@@ -10,9 +10,8 @@ VOICES = {'fr': 'fr-FR-RemyMultilingualNeural', 'en': 'en-US-GuyNeural', 'de': '
           'fr-anime': 'ja-JP-NanamiNeural',  # anime : voix japonaise qui lit du français
           # même recette, demandée par Stacy le 22/12/2026 : une vraie voix étrangère fait l'accent toute seule. Choisies sur 27 voix relues par
           # Whisper (note de compréhension : France 0,99, anime 0,77). Les voix d'Allemagne (0,41) sont incompréhensibles en français : l'Autriche.
-          'fr-ca': 'fr-CA-ThierryNeural', 'fr-de': 'de-AT-JonasNeural', 'fr-nl': 'nl-BE-ArnaudNeural', 'fr-it': 'it-IT-DiegoNeural',
-          'fr-es': 'es-ES-AlvaroNeural', 'fr-gb': 'en-GB-OliverNeural', 'fr-ke': 'sw-KE-RafikiNeural', 'fr-in': 'hi-IN-MadhurNeural',
-          'fr-id': 'id-ID-ArdiNeural'}  # l'Indonésie : pas de voix de Papouasie-Nouvelle-Guinée, c'est la voisine sur la même île
+          # Retirées par Stacy le 22/12/2026 après écoute : Québec (« ce n'est pas une voix québécoise »), Flandre, Kenya, Inde, Indonésie.
+          'fr-de': 'de-AT-JonasNeural', 'fr-it': 'it-IT-DiegoNeural', 'fr-es': 'es-ES-AlvaroNeural', 'fr-gb': 'en-GB-OliverNeural'}
 ONLY_LANGS = [l for l in os.environ.get('LANGS', '').split(',') if l]  # ex. LANGS=fr-anime : seulement ces dossiers
 FAST = {'BakGather': '+40%'}  # mécaniques à dire très vite (Stacy, 19/12 : « rapidement »)
 SAY = {  # ce qui est dit quand le texte affiché se lit mal
@@ -41,25 +40,15 @@ PLAIN = {'RaidNoLook': 'Ne regarde pas', 'BakGather': 'Recule, puis reviens', 'B
     'S2Crystal': 'Le cristal', 'S2Diamond': 'Le diamant', 'S2Donut': 'Donut, donut', 'BalBlue': 'Bleu, bleu', 'BalRed': 'Rouge, rouge', 'LudraCross': 'Attaque en croix',
     'BakCleave': 'Kliv, kliv', 'KetuAdds': 'Les monstres arrivent', 'LudraPizza': 'Pizza, pizza', 'S2Spin': 'Le tourbillon'}
 def words(**say): return {'pre': [], 'post': [], 'say': {**PLAIN, **say}}
-ACCENT['fr-ca'] = words(LudraDodge='Esquive, tabarnak!', S2Dodge='Envoye, esquive!', LudraGetOut='Sors de la zone, mon chum!', LudraSafe='Tu peux sortir, tiguidou!',
-    LudraMeteors='Des météores, câlisse!', BalCircles='Tasse-toi du boss!', RaidNoLook='Regarde pas, ostie!', BakSpread='Tasse-toi, là!')
 ACCENT['fr-de'] = words(LudraDodge='Achtung! Esquive!', S2Dodge='Esquive, schnell!', LudraGetOut='Raus! Sors de la zone!', LudraSafe='Wunderbar, tu peux sortir!',
     LudraMeteors='Météores! Mein Gott!', BalCircles='Éloigne-toi du boss, los!', RaidNoLook='Nein! Ne regarde pas!', LudraBingo='Bingo! Jawohl!')
-ACCENT['fr-nl'] = words(LudraDodge='Amai, esquive!', S2Dodge='Esquive, allez, hop!', LudraGetOut='Sors de la zone, manneke!', LudraSafe='Tu peux sortir, plezant!',
-    LudraMeteors='Des météores, potverdekke!', BalCircles='Éloigne-toi du boss, komaan!', LudraBingo='Bingo, goed zo!')
 ACCENT['fr-it'] = words(LudraDodge='Attenzione! Esquive!', S2Dodge='Esquive, presto!', LudraGetOut='Sors de la zone, andiamo!', LudraSafe='Perfetto, tu peux sortir!',
     LudraMeteors='Mamma mia, des météores!', BalCircles='Éloigne-toi du boss, dai!', RaidNoLook='Ne regarde pas, capito?', LudraBingo='Bingo! Bellissimo!')
 ACCENT['fr-es'] = words(LudraDodge='¡Cuidado! Esquive!', S2Dodge='Esquive, rápido!', LudraGetOut='Sors de la zone, vamos!', LudraSafe='Muy bien, tu peux sortir!',
     LudraMeteors='¡Madre mía! Des météores!', BalCircles='Éloigne-toi du boss, venga!', RaidNoLook='Ne regarde pas, hombre!', LudraBingo='Bingo! ¡Olé!')
 ACCENT['fr-gb'] = words(LudraDodge='Watch out! Esquive!', S2Dodge='Esquive, hurry up!', LudraGetOut='Sors de la zone, mate!', LudraSafe='Jolly good, tu peux sortir!',
     LudraMeteors='Oh dear, des météores!', BalCircles='Éloigne-toi du boss, please!', LudraBingo='Bingo! Lovely!')
-ACCENT['fr-ke'] = words(LudraDodge='Hatari! Esquive!', S2Dodge='Esquive, haraka!', LudraGetOut='Sors de la zone, twende!', LudraSafe='Hakuna matata, tu peux sortir!',
-    LudraMeteors='Météores! Pole pole, non, vite!', BalCircles='Éloigne-toi du boss, rafiki!', LudraBingo='Bingo! Safi sana!')
-ACCENT['fr-in'] = words(LudraDodge='Arre! Esquive!', S2Dodge='Esquive, jaldi!', LudraGetOut='Sors de la zone, chalo!', LudraSafe='Accha, tu peux sortir!',
-    LudraMeteors='Baap re! Des météores!', BalCircles='Éloigne-toi du boss, bhai!', LudraBingo='Bingo! Shabash!')
-ACCENT['fr-id'] = words(LudraDodge='Awas! Esquive!', S2Dodge='Esquive, cepat!', LudraGetOut='Sors de la zone, ayo!', LudraSafe='Mantap, tu peux sortir!',
-    LudraMeteors='Aduh! Des météores!', BalCircles='Éloigne-toi du boss, teman!', LudraBingo='Bingo! Bagus!')
-RATE = {'fr-anime': '+20%', 'fr-ke': '+5%', 'fr-in': '+5%', 'fr-id': '+5%', 'fr-gb': '+10%'}  # les moins faciles à comprendre, un peu plus lentes
+RATE = {'fr-anime': '+20%', 'fr-gb': '+10%'}  # les moins faciles à comprendre, un peu plus lentes
 def accented(lang, k, text):
     a = ACCENT.get(lang)
     if not a: return text

@@ -203,8 +203,24 @@ public static class SelfCheckBossLoot
         ok &= Report("respawn passed: estimated", after[0].Estimated);
         var unknown = AionDPS.Schedule.FieldBossTimers.Footer([2101217], t, "fr");
         ok &= Report("unknown watched boss: Unknown, Left null", unknown.Count == 1 && unknown[0].Phase == BossPhase.Unknown && unknown[0].Left is null);
+        // Stacy, 2026-12-22: news less than 5 minutes old comes first, then 5 minutes each, going round in the order of priority
         var ordered = AionDPS.Schedule.FieldBossTimers.Footer([2101217, 2101074], t, "fr");
-        ok &= Report("the list order is the priority: the first watched boss is shown, even an unknown one", ordered.Count == 1 && ordered[0].Phase == BossPhase.Unknown);
+        ok &= Report("a boss whose time has just come goes before an unknown one", ordered.Count == 1 && ordered[0].ShortName == "Gartua");
+        string First(int[] list, double minutes, double since = -600) =>
+            AionDPS.Schedule.FieldBossTimers.Footer(list, t.AddMinutes(minutes), "fr", 1, t.AddMinutes(since))[0].ShortName;
+        var names = Aion2FieldBosses.Maps.SelectMany(m => m.Bosses).ToDictionary(b => b.Npc, b => AionDPS.Schedule.FieldBossTimers.ShortName(b, "fr"));
+        int[] nobody = Aion2FieldBosses.Maps.SelectMany(m => m.Bosses).Where(b => b.Rule is null && b.Npc != 2101074 && Aion2FieldBosses.StatusOf(b, t).Phase == BossPhase.Unknown)
+            .DistinctBy(b => names[b.Npc]).Select(b => b.Npc).Take(2).ToArray();
+        string one = names[nobody[0]], two = names[nobody[1]];
+        ok &= Report("no news for 5 minutes: the next one, then the one after, then round again",
+            First([2101074, nobody[0], nobody[1]], 4.9) == "Gartua" && First([2101074, nobody[0], nobody[1]], 5) == one && First([2101074, nobody[0], nobody[1]], 9.9) == one
+            && First([2101074, nobody[0], nobody[1]], 10) == two && First([2101074, nobody[0], nobody[1]], 15) == "Gartua" && First([2101074, nobody[0], nobody[1]], 20) == one);
+        ok &= Report("nothing known at all: the order of priority from the start, 5 minutes each",
+            First(nobody, 0, 0) == one && First(nobody, 4.9, 0) == one && First(nobody, 5, 0) == two && First(nobody, 10, 0) == one);
+        ok &= Report("the next boss with a known time has its turn, and the line 5 minutes before it comes",
+            First([2101074, nobody[0], nobody[1]], -72, -72) == one && First([2101074, nobody[0], nobody[1]], -67, -72) == two && First([2101074, nobody[0], nobody[1]], -62, -72) == "Gartua"
+            && First([nobody[0], nobody[1], 2101074], -4.9, -600) == "Gartua");
+        ok &= Report("a single boss without news keeps the line", First([2101074], 300) == "Gartua");
         var reordered = AionDPS.Schedule.FieldBossTimers.Footer([2101074, 2101217], t, "fr");
         ok &= Report("moved up the list, a known boss comes first", reordered.Count == 1 && reordered[0].ShortName == "Gartua");
         // Stacy, 2026-12-07: a boss killed with its time known gives way to the next one, even when it is first in the list
@@ -213,7 +229,7 @@ public static class SelfCheckBossLoot
         var killedThree = AionDPS.Schedule.FieldBossTimers.Footer([2101074, 2101217], t.AddMinutes(-72), "fr", 3);
         ok &= Report("the dead boss still shows after it", killedThree.Count == 2 && killedThree[1].ShortName == "Gartua" && killedThree[1].Phase == BossPhase.Respawn);
         var three = AionDPS.Schedule.FieldBossTimers.Footer([2101217, 2101074], t, "fr", 3);
-        ok &= Report("three entries follow the list order", three.Count == 2 && three[0].Phase == BossPhase.Unknown && three[1].ShortName == "Gartua");
+        ok &= Report("three entries: the news first, then the list order", three.Count == 2 && three[0].ShortName == "Gartua" && three[1].Phase == BossPhase.Unknown);
 
         var r4 = AionDPS.Schedule.FieldBossTimers.Reminders(watched, t.AddMinutes(-4));
         ok &= Report("4 min before: Back=false", r4.Count == 1 && r4[0] is { Back: false, Npc: 2101074 } && r4[0].Respawn == t);
