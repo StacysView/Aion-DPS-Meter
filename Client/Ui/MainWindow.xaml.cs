@@ -1166,7 +1166,7 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Shows the boss cast bar (<see cref="BossCastBarPanel"/>) when it is on and the source is the packet capture
+    /// <summary>Shows the boss cast bar (<see cref="BossCastBarPanel"/>) when it is on (or only its voice: the bar then never shows) and the source is the packet capture
     /// (it reads the windup frames through the source's directory), and closes it otherwise. Called with each new source and
     /// after Settings is saved.</summary>
     internal void ApplyCastBar(MeterSettings settings)
@@ -1177,7 +1177,7 @@ public partial class MainWindow : Window
         ApplyCraftPanel(settings);
         ApplyTimerPanel(settings);
         ApplyRankPanel(settings);
-        if (Headless || !settings.BossCastBar || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
+        if (Headless || !(settings.BossCastBar || settings.SpeakMechanics) || _source is not Aion2PacketCombatSource { Entities: Aion2EntityDirectory entities })
         {
             _castBar?.CloseBar();
             _castBar = null;

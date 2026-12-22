@@ -3378,9 +3378,9 @@
     "fr": "Anime japonais"
   },
   "Settings.SpeakMechanics.Hint": {
-    "en": "With the cast bar on: each named boss mechanic is also said aloud, once, when it shows.",
-    "de": "Mit eingeschalteter Zauberleiste: jede benannte Boss-Mechanik wird zusätzlich einmal laut angesagt, sobald sie erscheint.",
-    "fr": "Avec la barre d'incantation : chaque mécanique de boss nommée est aussi dite à voix haute, une fois, quand elle apparaît."
+    "en": "Each named boss mechanic is said aloud when it comes, even with the cast bar switched off.",
+    "de": "Jede benannte Boss-Mechanik wird laut angesagt, sobald sie kommt, auch bei ausgeschalteter Zauberleiste.",
+    "fr": "Chaque mécanique de boss nommée est dite à voix haute quand elle arrive, même si la barre d'incantation est éteinte."
   },
   "Settings.BossCastBar.Hint": {
     "en": "A small panel over the game: the skill a boss or an elite monster is casting, its target (in red when it is you) and the time left.",

@@ -18,6 +18,9 @@ public static class MechanicSpeech
     /// <summary>Accent of the French voice ("" = France; "fr-anime": MeterSettings.MechanicAccent). A missing folder falls back to France.</summary>
     public static string Accent { get; set; } = "";
 
+    /// <summary>Set by the self-test: receives what would be said, and nothing is played.</summary>
+    internal static Action<string>? Instead { get; set; }
+
     public static void Say(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
@@ -25,11 +28,17 @@ public static class MechanicSpeech
             return;
         }
 
+        if (Instead is { } instead)
+        {
+            instead(text);
+            return;
+        }
+
         try
         {
             if (FileFor(text, LocalizationManager.Instance.Language) is string file)
             {
-                _player ??= new System.Windows.Media.MediaPlayer();
+                _player ??= NewPlayer();
                 _player.Stop();
                 _player.Open(new Uri(file));
                 _player.Volume = 1.0;
@@ -38,7 +47,28 @@ public static class MechanicSpeech
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            // the recording could not play: the bar keeps working, silent
+            Failed(e); // the recording could not play: the bar keeps working, silent
+        }
+    }
+
+    /// <summary>A sound Windows refuses (no media components, a sound device gone) fails later, on the player's own event.</summary>
+    private static System.Windows.Media.MediaPlayer NewPlayer()
+    {
+        var player = new System.Windows.Media.MediaPlayer();
+        player.MediaFailed += (_, e) => Failed(e.ErrorException);
+        return player;
+    }
+
+    /// <summary>Written to pvp.log like the cube's sounds, for the diagnostic; the next mechanic starts with a fresh player.</summary>
+    private static void Failed(Exception? error)
+    {
+        _player = null;
+        try
+        {
+            File.AppendAllText(Path.Combine(AppDataFolder.Path, "pvp.log"), $"{DateTime.Now:HH:mm:ss.f} VOIX EN ÉCHEC {error?.GetType().Name}: {error?.Message}{Environment.NewLine}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
         }
     }
 

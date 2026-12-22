@@ -429,6 +429,21 @@ public sealed class BossCastView : StackPanel
     }
 }
 
+/// <summary>Which mechanics are to be said aloud (Stacy, 2026-12-17): each named one once, when its row appears, and again when it comes back
+/// after having left the bar. Fed with the rows of every tick, empty ones included; no window, so the self-test runs it.</summary>
+public sealed class MechanicCalls
+{
+    private HashSet<string> _shown = new();
+
+    public IReadOnlyList<string> New(IReadOnlyList<CastRowData> rows)
+    {
+        List<CastRowData> named = rows.Where(r => r.Mechanic && !r.Sample).ToList();
+        List<string> calls = named.Where(r => !_shown.Contains(r.Skill)).Select(r => r.Speech ?? r.Skill).ToList();
+        _shown = named.Select(r => r.Skill).ToHashSet();
+        return calls;
+    }
+}
+
 /// <summary>
 /// The boss cast bar over the game (Settings → Overlay, off by default): a small panel like the pet panels - topmost, never
 /// takes the keyboard, click-through when locked, dragged and resized (its width) when unlocked, place and width saved.
@@ -447,7 +462,8 @@ public sealed class BossCastBarPanel : PetPanelWindow
     private readonly BossCastView _view = new();
     private readonly DispatcherTimer _timer;
     private DateTime _lastTop = DateTime.MinValue;
-    private bool _placed, _hidden, _closed;
+    private readonly MechanicCalls _calls = new();
+    private bool _placed, _hidden, _closed, _speak, _showBar = true;
 
     public BossCastBarPanel(Aion2EntityDirectory entities) : base("Aion DPS - boss cast bar")
     {
@@ -487,6 +503,7 @@ public sealed class BossCastBarPanel : PetPanelWindow
         }
 
         _speak = settings.SpeakMechanics;
+        _showBar = settings.BossCastBar;
         MechanicSpeech.Accent = settings.MechanicAccent ?? "";
 
         try
@@ -540,30 +557,6 @@ public sealed class BossCastBarPanel : PetPanelWindow
     }
 
     /// <summary>The rows for a moment, a sample one while unlocked and nothing is cast (to place the bar).</summary>
-    private bool _speak;
-    private HashSet<string> _saidRows = new();
-
-    /// <summary>With « Dire les mécaniques » on (Stacy, 2026-12-17): each named mechanic is said aloud once, when its row appears.</summary>
-    private void SayNew(IReadOnlyList<CastRowData> rows)
-    {
-        var now = new HashSet<string>();
-        foreach (CastRowData row in rows)
-        {
-            if (!row.Mechanic || row.Sample)
-            {
-                continue;
-            }
-
-            now.Add(row.Skill);
-            if (_speak && !_saidRows.Contains(row.Skill))
-            {
-                MechanicSpeech.Say(row.Speech ?? row.Skill);
-            }
-        }
-
-        _saidRows = now;
-    }
-
     public IReadOnlyList<CastRowData> RowsAt(DateTime now)
     {
         IReadOnlyList<CastRowData> rows = BossCastBarData.Build(_entities, now, LocalizationManager.Instance.Language);
@@ -585,8 +578,18 @@ public sealed class BossCastBarPanel : PetPanelWindow
 
         try
         {
-            IReadOnlyList<CastRowData> rows = _hidden ? [] : RowsAt(DateTime.Now);
-            if (rows.Count == 0)
+            // the voice does not need the bar: said with the bar switched off or the meter minimized too (players had ticked the voice and
+            // heard nothing, 2026-12-22), and asked at every tick, an empty bar included, so that the same mechanic coming back is said again
+            IReadOnlyList<CastRowData> rows = RowsAt(DateTime.Now);
+            foreach (string call in _calls.New(rows))
+            {
+                if (_speak)
+                {
+                    MechanicSpeech.Say(call);
+                }
+            }
+
+            if (rows.Count == 0 || _hidden || !_showBar)
             {
                 if (IsVisible)
                 {
@@ -597,7 +600,6 @@ public sealed class BossCastBarPanel : PetPanelWindow
             }
 
             _view.Show(rows);
-            SayNew(rows);
             if (!IsVisible)
             {
                 Show();

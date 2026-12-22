@@ -1519,6 +1519,7 @@ internal static class Program
         DateTime? barStart = null;
         DateTime barLast = default;
         string barShown = "";
+        var barCalls = new Ui.MechanicCalls();
         if (Environment.GetEnvironmentVariable("REPLAY_BAR") == "1")
         {
             Ui.LocalizationManager.Instance.Language = "fr";
@@ -1549,7 +1550,13 @@ internal static class Program
                 barStart ??= segment.Timestamp;
                 for (DateTime at = barLast == default ? segment.Timestamp : barLast.AddMilliseconds(100); at <= segment.Timestamp; at = at.AddMilliseconds(100))
                 {
-                    string shown = string.Join(" | ", Ui.BossCastBarData.Build(barDir, at, "fr").Select(r => r.Skill));
+                    var barRows = Ui.BossCastBarData.Build(barDir, at, "fr");
+                    foreach (string call in barCalls.New(barRows))
+                    {
+                        Console.WriteLine($"aion2-replay: say {(at - barStart.Value).TotalSeconds,7:0.0} s  {call}");
+                    }
+
+                    string shown = string.Join(" | ", barRows.Select(r => r.Skill));
                     if (shown != barShown)
                     {
                         Console.WriteLine($"aion2-replay: bar {(at - barStart.Value).TotalSeconds,7:0.0} s  {(shown.Length == 0 ? "(vide)" : shown)}");

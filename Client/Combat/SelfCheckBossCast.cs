@@ -61,6 +61,53 @@ public static class SelfCheckBossCast
         }
     }
 
+    /// <summary>The voice says a mechanic once while it shows, and again when it comes back after an empty bar (2026-12-22: it stayed silent).</summary>
+    private static bool RunCalls()
+    {
+        static CastRowData Row(string skill, bool mechanic = true, bool sample = false, string? speech = null) => new(skill, "Boss", "x", false, 0, 1000, false, sample, mechanic, speech);
+        var calls = new MechanicCalls();
+        string Say(params CastRowData[] rows) => string.Join("|", calls.New(rows));
+        bool ok = Say(Row("Bleu")) == "Bleu" && Say(Row("Bleu")) == "" && Say() == "" && Say(Row("Bleu")) == "Bleu"
+            && Say(Row("Bleu"), Row("Rouge")) == "Rouge" && Say(Row("Attaque", mechanic: false)) == "" && Say(Row("Rouge")) == "Rouge"
+            && Say(Row("Exemple", sample: true)) == "" && Say(Row("Éloigne-toi de Bob", speech: "Éloigne-toi")) == "Éloigne-toi";
+        Console.WriteLine($"  -> the voice: once while it shows, again when it comes back after an empty bar: {ok}");
+        return ok;
+    }
+
+    /// <summary>The real panel with the bar switched off, then with the meter minimized as well: the voice speaks, no window comes up (2026-12-22).</summary>
+    private static bool RunVoiceWithoutBar()
+    {
+        var said = new List<string>();
+        MechanicSpeech.Instead = said.Add;
+        BossCastBarPanel? panel = null;
+        try
+        {
+            var dir = new Aion2EntityDirectory { LocalPlayerId = 3279 };
+            dir.HitPoints.Note(36741, DateTime.Now, 2_400_000);
+            panel = new BossCastBarPanel(dir);
+            var on = new MeterSettings { BossCastBar = false, SpeakMechanics = true };
+            var off = new MeterSettings { BossCastBar = false, SpeakMechanics = false };
+            panel.Apply(on);
+            dir.Casts.NoteWindup(new CastNotice(36741, 1804080, 0, DateTime.Now, 5000));
+            panel.Apply(on);
+            string first = string.Join("|", said);
+            panel.SetHidden(true);
+            dir.Casts.NoteWindup(new CastNotice(36741, 1804280, 0, DateTime.Now, 5000));
+            panel.Apply(on);
+            string second = string.Join("|", said);
+            dir.Casts.NoteWindup(new CastNotice(36741, 1804260, 0, DateTime.Now, 5000));
+            panel.Apply(off);
+            bool ok = first == "Rouge" && second == "Rouge|Attaque en ligne devant" && said.Count == 2 && !panel.IsVisible && !panel.Failed;
+            Console.WriteLine($"  -> the voice without the bar, then minimized (\"{string.Join("|", said)}\"), silent when unticked, no window: {ok}");
+            return ok;
+        }
+        finally
+        {
+            panel?.CloseBar();
+            MechanicSpeech.Instead = null;
+        }
+    }
+
     public static bool Run()
     {
         Console.WriteLine("[selftest] Boss cast bar (windup frame 0x0938, real frames of SkeeveTV and of Stacy's Canyon Urugugu run):");
@@ -69,10 +116,12 @@ public static class SelfCheckBossCast
         try
         {
             LocalizationManager.Instance.Language = "en";
+            ok &= RunCalls();
             ok &= RunSkeeveFrame();
             ok &= RunUrugugu();
             LocalizationManager.Instance.Language = "fr";
             ok &= RunFrench();
+            ok &= RunVoiceWithoutBar();
             ok &= RunKetu();
             ok &= RunAccentFolder();
             ok &= RunLudraSpit();
