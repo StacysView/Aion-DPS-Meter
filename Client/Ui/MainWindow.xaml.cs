@@ -498,6 +498,8 @@ public partial class MainWindow : Window
                 (source.Entities as Aion2EntityDirectory)?.SetConfiguredLocalName(learned);
             }
         };
+        ApplyPermanentRecording(settings);
+        source.SessionRecorder = _sessionRecorder;
         ReplaceSource(source);
         if (recording is not null)
         {
@@ -2416,6 +2418,7 @@ public partial class MainWindow : Window
         }
 
         _source?.Dispose();
+        _sessionRecorder.Dispose();
         _overlay?.Dispose();
         _trayIcon?.Dispose();
         base.OnClosed(e);
@@ -3434,6 +3437,15 @@ public partial class MainWindow : Window
     });
 
     private string? _diagnosticFile;
+
+    private readonly Aion2.Capture.SessionRecorder _sessionRecorder = new();
+
+    /// <summary>The permanent recording as set in the settings. Old files go at every start, also once it was switched off.</summary>
+    private void ApplyPermanentRecording(MeterSettings settings)
+    {
+        _sessionRecorder.Enabled = settings.PermanentRecording;
+        System.Threading.Tasks.Task.Run(() => Aion2.Capture.SessionRecorder.Prune(Aion2.Capture.SessionRecorder.DefaultFolder, DateTime.UtcNow));
+    }
 
     /// <summary>
     /// Settings' diagnostic recording: every captured segment of the game's traffic into
@@ -5023,6 +5035,7 @@ public partial class MainWindow : Window
         Aion2.Aion2Loot.Flush();
         Aion2.Aion2Tickets.Flush(force: true);
         ClearDamageData();
+        _sessionRecorder.CloseFile();
         try
         {
             SaveWindowStateToSettings();
@@ -6206,6 +6219,7 @@ public partial class MainWindow : Window
             ThemeManager.Apply(Application.Current, settings.Theme, settings.FontSize); // repaints every open window
             // Only another network card or character name restarts the capture: a restart for nothing
             // ended the running recording (2026-10-13) and forgot the group and the names.
+            ApplyPermanentRecording(settings);
             if (settings.CaptureKey() != captureBefore)
             {
                 ExitHistoryMode(); // a viewed past fight must not survive a source change underneath it

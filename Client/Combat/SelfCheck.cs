@@ -26,6 +26,7 @@ public static class SelfCheck
         ok &= RunDeadPlayerDpsScenario();
         ok &= RunGameEventTimersScenario();
         ok &= RunRecordingKeptScenario();
+        ok &= SelfCheckSessionRecorder.Run();
         ok &= SelfCheckAion2.Run();
         ok &= SelfCheckThemes.Run();
         ok &= SelfCheckHistory.Run();

@@ -1,4 +1,5 @@
 using System.IO;
+using System.IO.Compression;
 using System.Text.Json;
 
 namespace AionDPS.Aion2.Capture;
@@ -33,7 +34,21 @@ public static class SegmentRecording
             _out = new StreamWriter(path, append) { AutoFlush = true };
         }
 
+        /// <summary>Onto a stream (the compressed files of <see cref="SessionRecorder"/>), written out only by <see cref="Flush"/> and at the end.</summary>
+        public Writer(Stream stream)
+        {
+            _out = new StreamWriter(stream);
+        }
+
         public int Count { get; private set; }
+
+        public void Flush()
+        {
+            lock (_gate)
+            {
+                _out.Flush();
+            }
+        }
 
         public void Write(TcpSegment segment)
         {
@@ -70,13 +85,38 @@ public static class SegmentRecording
         public void Dispose() => _out.Dispose();
     }
 
+    /// <summary>The lines of a recording, plain or compressed (.gz). Shared read/write: a recording that is still being written (the
+    /// recorder keeps it open) can be read while it grows. A compressed one still open, or cut off by a crash, gives what was
+    /// written out so far, without its unfinished last line.</summary>
+    private static IEnumerable<string> Lines(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        bool compressed = path.EndsWith(".gz", StringComparison.OrdinalIgnoreCase);
+        using var reader = new StreamReader(compressed ? new GZipStream(stream, CompressionMode.Decompress) : stream);
+        while (true)
+        {
+            string? line;
+            try
+            {
+                line = reader.ReadLine();
+            }
+            catch (InvalidDataException) when (compressed)
+            {
+                yield break;
+            }
+
+            if (line is null || compressed && !line.EndsWith('}') && line.Length > 0)
+            {
+                yield break;
+            }
+
+            yield return line;
+        }
+    }
+
     public static IEnumerable<TcpSegment> Read(string path)
     {
-        // Shared read/write: a recording that is still being written (the recorder keeps it open)
-        // can be replayed while it grows.
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var reader = new StreamReader(stream);
-        while (reader.ReadLine() is string line)
+        foreach (string line in Lines(path))
         {
             if (line.Length == 0)
             {
@@ -97,9 +137,7 @@ public static class SegmentRecording
     public static IReadOnlyList<Marker> ReadMarkers(string path)
     {
         var markers = new List<Marker>();
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var reader = new StreamReader(stream);
-        while (reader.ReadLine() is string line)
+        foreach (string line in Lines(path))
         {
             if (!line.Contains("\"Marker\"", StringComparison.Ordinal))
             {
@@ -119,9 +157,7 @@ public static class SegmentRecording
     public static IReadOnlyList<(DateTime At, string Note)> ReadNotes(string path)
     {
         var notes = new List<(DateTime, string)>();
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var reader = new StreamReader(stream);
-        while (reader.ReadLine() is string line)
+        foreach (string line in Lines(path))
         {
             if (line.Contains("\"Note\"", StringComparison.Ordinal) && JsonSerializer.Deserialize<NoteLine>(line) is { Note: not null } parsed)
             {

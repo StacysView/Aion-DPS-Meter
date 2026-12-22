@@ -46,6 +46,7 @@ public partial class SettingsWindow : Window
         }
 
         CheckForUpdatesBox.IsChecked = settings.CheckForUpdates;
+        PermanentRecordingBox.IsChecked = settings.PermanentRecording;
         SelectComboItem(ThemeBox, ThemeManager.Normalize(settings.Theme)); // a theme of an older build: Auto
         SelectComboItem(FontSizeBox, settings.FontSize);
         AlwaysOnTopBox.IsChecked = settings.AlwaysOnTopOnStartup;
@@ -223,6 +224,7 @@ public partial class SettingsWindow : Window
         }
 
         _settings.CheckForUpdates = CheckForUpdatesBox.IsChecked ?? true;
+        _settings.PermanentRecording = PermanentRecordingBox.IsChecked ?? false;
         _settings.Theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _settings.Theme;
         _settings.FontSize = (FontSizeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _settings.FontSize;
         _settings.Language = LocalizationManager.Instance.Language;

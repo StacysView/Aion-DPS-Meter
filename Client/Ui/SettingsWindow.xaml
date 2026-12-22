@@ -1531,6 +1531,13 @@
                                             <TextBlock x:Name="DiagnosticStatusLine" Style="{StaticResource StatusLine}" Margin="0,8,0,0"/>
                                         </StackPanel>
                                     </Border>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="PermanentRecordingBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.PermanentRecording}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.PermanentRecording.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
                                 </StackPanel>
                             </Border>
                             <TextBlock Text="{local:Loc Settings.About}" Style="{StaticResource SectionLabel}"/>

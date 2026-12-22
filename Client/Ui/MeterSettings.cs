@@ -351,6 +351,10 @@ public sealed class MeterSettings
     /// %AppData%\Aion DPS Meter\fights.db). Local only - nothing about it is ever uploaded.</summary>
     public bool RecordFightHistory { get; set; } = true;
 
+    /// <summary>The permanent recording of the game's traffic (Aion2/Capture/SessionRecorder): compressed files kept 7 days on this PC.
+    /// Off by default, they hold the chat too.</summary>
+    public bool PermanentRecording { get; set; }
+
     /// <summary>History retention: fights older than this, or beyond the newest
     /// <see cref="HistoryMaxFights"/>, are pruned at startup.</summary>
     public int HistoryRetentionDays { get; set; } = 90;

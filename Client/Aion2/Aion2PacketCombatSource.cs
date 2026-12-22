@@ -347,9 +347,13 @@ public sealed class Aion2PacketCombatSource : ICombatSource
     /// <summary>A note in the running recording (the microphone's language, a word heard but not taken); nothing when none runs.</summary>
     public void WriteNote(DateTime at, string note) => _recording?.WriteNote(at, note);
 
+    /// <summary>The permanent recording (off by default), kept by the main window: it outlives a restarted capture.</summary>
+    public Capture.SessionRecorder? SessionRecorder { get; set; }
+
     public void Ingest(Capture.TcpSegment segment)
     {
         _recording?.Write(segment);
+        SessionRecorder?.Add(segment);
         // Only the server's stream carries combat; the client's small command packets are a
         // different vocabulary and would only risk a false frame.
         if (!segment.FromServer)
