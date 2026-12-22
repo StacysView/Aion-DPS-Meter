@@ -316,12 +316,14 @@ public sealed class Aion2FrameDecoder
                 if (Aion2Tickets.TryParseList(frame, out List<TicketReading> tickets))
                 {
                     Aion2Tickets.ReceiveList(tickets, timestamp);
+                    if (LogTickets) Console.WriteLine($"aion2-replay: tickets {timestamp:HH:mm:ss} zone {_position?.ZoneId} list " + string.Join(" ", tickets.Select(t => $"{t.Id}={t.Value.Count}/{t.Value.Bonus}/{t.Value.TimeMs / 1000}")));
                 }
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.TicketChange:
-                if (Aion2Tickets.TryParseUpdate(frame, out TicketReading ticket, out _, out _))
+                if (Aion2Tickets.TryParseUpdate(frame, out TicketReading ticket, out int ticketReason, out int ticketGained))
                 {
                     Aion2Tickets.ReceiveUpdate(ticket, timestamp);
+                    if (LogTickets) Console.WriteLine($"aion2-replay: tickets {timestamp:HH:mm:ss} zone {_position?.ZoneId} change {ticket.Id}={ticket.Value.Count}/{ticket.Value.Bonus}/{ticket.Value.TimeMs / 1000} reason {ticketReason} gained {ticketGained}");
                 }
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.PetShop:
@@ -1836,6 +1838,9 @@ public sealed class Aion2FrameDecoder
     /// <summary>Replay only (REPLAY_SELFDEBUFF=1): prints each debuff the crowd-control alert sees.</summary>
     /// <summary>The scripted 9,999,999 a player gets from himself (see DecodeDamage).</summary>
     internal const int SelfStrikeSkill = 9971;
+
+    /// <summary>Replay only (REPLAY_TICKETS=1): prints the ticket counters as the game sends them, to name a new one.</summary>
+    internal static bool LogTickets = Environment.GetEnvironmentVariable("REPLAY_TICKETS") == "1";
 
     internal static bool TraceSelfDebuffs = Environment.GetEnvironmentVariable("REPLAY_SELFDEBUFF") == "1";
 
