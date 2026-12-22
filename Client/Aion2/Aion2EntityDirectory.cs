@@ -899,6 +899,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         {
             _inView.Remove(id);
         }
+
+        ReleaseGone(id);
     }
 
     /// <summary>Nobody is in view any more: a change of zone, where the game does not take the players away one by one.</summary>
@@ -1097,34 +1099,126 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>False while the last hit points read for the local player are 0 (he is dead); true otherwise, also while unknown.</summary>
     public bool LocalPlayerAlive => LocalPlayerId < 0 || HitPoints.Latest(LocalPlayerId) is not { Hp: 0 };
 
+    /// <summary>How long a mark the game itself does not hold stays the target after its last sign (Stacy, 2026-12-22).</summary>
+    public static readonly TimeSpan MarkHold = TimeSpan.FromSeconds(3);
+
+    /// <summary>After his death the local player's marks count again at his return; at the latest after this, should the return go unseen.</summary>
+    private static readonly TimeSpan DeadAtMost = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan DeathGrace = TimeSpan.FromSeconds(4);
+
+    private readonly object _targetGate = new();
     private int _localTarget;
+    private int _heldTarget; // the target the game says he has (0x3138)
+    private DateTime _markedAt, _diedAt;
+    private bool _dead;
 
     /// <summary>The entity the local player marked last (tab or click); 0 = none.</summary>
-    public int LocalTarget => Volatile.Read(ref _localTarget);
+    public int LocalTarget => LocalTargetAt(DateTime.UtcNow);
+
+    /// <summary>The target at a moment (UTC). A target the game holds (0x3138) stays until the game lets it go; a mark alone (tab, click) only for
+    /// <see cref="MarkHold"/> after its last sign, because nothing is sent when it is dropped.</summary>
+    public int LocalTargetAt(DateTime now)
+    {
+        lock (_targetGate)
+        {
+            return _localTarget != 0 && (_localTarget == _heldTarget || now - _markedAt <= MarkHold) ? _localTarget : 0;
+        }
+    }
 
     /// <summary>Raised on the capture thread when the local player marks another entity.</summary>
     public event Action<int>? LocalTargetChanged;
 
-    private long _deathTicks;
-
-    /// <summary>The local player died now: his target is let go, and the target the game gives him next (it points him at his killer) is ignored for a few seconds
-    /// (recordings of 2026-11-14: right after each death the game sends the killer as the new target and says nothing when he comes back).</summary>
-    public void NoteLocalDeath()
+    /// <summary>The local player died now: his target is let go, and until he is back his marks do not count. The game points him at his killer right after the death,
+    /// and the death screen keeps marking the killer (recording of 2026-12-22: until 5 s after the death, one second past the 4 s ignored before, and the panel stayed).</summary>
+    public void NoteLocalDeath(DateTime? now = null)
     {
-        Interlocked.Exchange(ref _deathTicks, DateTime.UtcNow.Ticks);
-        SetLocalTarget(0);
-    }
-
-    public void SetLocalTarget(int id)
-    {
-        if (id != 0 && DateTime.UtcNow.Ticks - Interlocked.Read(ref _deathTicks) < TimeSpan.FromSeconds(4).Ticks)
+        lock (_targetGate)
         {
-            return;
+            _dead = true;
+            _diedAt = now ?? DateTime.UtcNow;
         }
 
-        if (Interlocked.Exchange(ref _localTarget, id) != id)
+        SetLocalTarget(0, now);
+    }
+
+    /// <summary>The local player is back (his own figure left the view, another zone or another id): his marks count again.</summary>
+    public void NoteLocalReturn()
+    {
+        lock (_targetGate)
+        {
+            _dead = false;
+        }
+    }
+
+    /// <summary>The game says who the local player's target is (0x3138); 0 = none.</summary>
+    public void SetLocalTarget(int id, DateTime? now = null) => SetTarget(id, held: true, now ?? DateTime.UtcNow);
+
+    /// <summary>The local player marked an entity (tab or click), or marked it again: the game may never confirm it.</summary>
+    public void MarkLocalTarget(int id, DateTime? now = null) => SetTarget(id, held: false, now ?? DateTime.UtcNow);
+
+    /// <summary>The local player aimed a skill at an entity: a sign that it still is his target.</summary>
+    public void NoteOwnAim(int id, DateTime? now = null)
+    {
+        lock (_targetGate)
+        {
+            if (id != 0 && id == _localTarget)
+            {
+                _markedAt = now ?? DateTime.UtcNow;
+            }
+        }
+    }
+
+    private void SetTarget(int id, bool held, DateTime now)
+    {
+        bool changed;
+        lock (_targetGate)
+        {
+            if (id != 0 && _dead)
+            {
+                TimeSpan since = now - _diedAt;
+                if (since < DeathGrace || (!held && since < DeadAtMost))
+                {
+                    return;
+                }
+
+                _dead = false; // the game gives him a target again: he was raised on the spot
+            }
+
+            if (held)
+            {
+                _heldTarget = id;
+            }
+
+            changed = _localTarget != id;
+            _localTarget = id;
+            _markedAt = now;
+        }
+
+        if (changed)
         {
             LocalTargetChanged?.Invoke(id);
+        }
+    }
+
+    /// <summary>A player left the view: he is nobody's target any more; the local player himself = he comes back from a death.</summary>
+    private void ReleaseGone(int id)
+    {
+        if (id == LocalPlayerId)
+        {
+            NoteLocalReturn();
+        }
+
+        bool changed;
+        lock (_targetGate)
+        {
+            _heldTarget = _heldTarget == id ? 0 : _heldTarget;
+            changed = id != 0 && _localTarget == id;
+            _localTarget = changed ? 0 : _localTarget;
+        }
+
+        if (changed)
+        {
+            LocalTargetChanged?.Invoke(0);
         }
     }
 

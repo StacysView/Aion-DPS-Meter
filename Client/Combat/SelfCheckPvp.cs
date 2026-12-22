@@ -110,11 +110,75 @@ public static class SelfCheckPvp
         bool nearOk = numbers && nearest && suffix && lastFive && comesBack && few && tooSoon && quietEmpty && rings && silentJoin && oneLeft && shortGap && again && friend && spawn;
         Console.WriteLine($"  -> enemy near: one sound for the first after an empty second {rings}, none for those who join {silentJoin && oneLeft}, not after a shorter gap {tooSoon && shortGap}, again once empty {again}, friends do not count {friend}");
         Console.WriteLine($"  -> score 5-2 (he leads), forgotten after 14 days, kept in a file, damaged file ignored: {score && forgotten}; the lead: {lead}; watch off outside the Abyss {outside}, quiet on entry {entry}, Abyss zones {abyss}, off again {left}");
-        return score && forgotten && lead && outside && entry && abyss && left && nearOk;
+        return score && forgotten && lead && outside && entry && abyss && left && nearOk && TargetLetGo(now);
     }
 
     /// <summary>Players' report of 2026-11-29: in the Abyss the "enemy near" beep rang on arrival at the spawn point with nobody around. Two causes: the side byte
     /// was read as "1 = enemy" (true only for a character on side 2) and the burst of players the game announces some seconds after the loading screen rang.</summary>
+    /// <summary>The target panel after a death: the marks of the recording of 2026-12-22 12:38 (seconds after the first one), where Maff's power stayed on screen.</summary>
+    private static bool TargetLetGo(DateTime now)
+    {
+        const int me = 6509, killer = 10802, other = 4301;
+        Aion2EntityDirectory New()
+        {
+            var d = new Aion2EntityDirectory { LocalPlayerId = me };
+            d.Register(killer, "Killer");
+            d.Register(other, "Other");
+            return d;
+        }
+
+        DateTime At(double s) => now.AddSeconds(s);
+        bool Shows(Aion2EntityDirectory d, double s, int id) => d.LocalTargetAt(At(s)) == id;
+
+        var dir = New();
+        dir.MarkLocalTarget(killer, At(0));
+        bool shown = Shows(dir, 0.1, killer);
+        dir.MarkLocalTarget(killer, At(1.35));
+        dir.SetLocalTarget(killer, At(1.7));
+        dir.SetLocalTarget(0, At(2.0));
+        dir.NoteLocalDeath(At(2.0));
+        bool quiet = Shows(dir, 2.1, 0);
+        foreach (double s in new[] { 3.5, 4.0, 4.8, 6.85 }) // the death screen marks the killer again and again, the last time 4.85 s after the death
+        {
+            dir.MarkLocalTarget(killer, At(s));
+            quiet &= Shows(dir, s + 0.05, 0);
+        }
+
+        dir.NotePlayerGone(me); // back at the camp
+        dir.MarkLocalTarget(other, At(14));
+        bool again = Shows(dir, 14.1, other);
+
+        // The safety: a mark the game never confirms goes 3 s after its last sign; one the game holds stays.
+        bool expires = Shows(dir, 16.9, other) && Shows(dir, 17.2, 0);
+        dir.MarkLocalTarget(other, At(18));
+        dir.NoteOwnAim(other, At(20));
+        bool renewed = Shows(dir, 22.5, other) && Shows(dir, 23.5, 0);
+        dir.SetLocalTarget(other, At(24));
+        bool held = Shows(dir, 90, other);
+        dir.MarkLocalTarget(killer, At(91));
+        dir.MarkLocalTarget(other, At(92)); // back to the one the game holds
+        held &= Shows(dir, 120, other);
+        dir.NotePlayerGone(killer);
+        held &= Shows(dir, 121, other);
+        dir.NotePlayerGone(other);
+        bool gone = Shows(dir, 121, 0);
+
+        // Raised on the spot: nobody leaves the view, but the game gives him a target again.
+        var raised = New();
+        raised.NoteLocalDeath(At(0));
+        raised.SetLocalTarget(killer, At(1)); // the killer the game points him at
+        bool spot = Shows(raised, 1.1, 0);
+        raised.SetLocalTarget(other, At(10));
+        spot &= Shows(raised, 60, other);
+        var unseen = New();
+        unseen.NoteLocalDeath(At(0));
+        unseen.MarkLocalTarget(other, At(61));
+        spot &= Shows(unseen, 61.1, other);
+
+        Console.WriteLine($"  -> target panel: shown on a mark {shown}, nobody after a death {quiet}, again once back {again}, a lone mark goes after 3 s {expires}, a skill renews it {renewed}, one the game holds stays {held}, gone from view {gone}, raised on the spot {spot}");
+        return shown && quiet && again && expires && renewed && held && gone && spot;
+    }
+
     private static bool SpawnArrival(DateTime now)
     {
         // Sides: the own server 1303 on side 1 (the others' frames say so), friends of 1302 on side 1 too, enemies of 1301 on side 2.

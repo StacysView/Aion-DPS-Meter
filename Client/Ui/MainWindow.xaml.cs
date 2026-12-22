@@ -594,6 +594,7 @@ public partial class MainWindow : Window
         if ((_targetZone != 0 && zone != _targetZone) || (_targetLocalId >= 0 && local >= 0 && local != _targetLocalId))
         {
             entities.SetLocalTarget(0);
+            entities.NoteLocalReturn();
             MenuWatcher.NoteAlive(); // back after a death: the death screen no longer keeps the meter shown
             // The players in view are forgotten by the decoder itself, in the order of the frames (a clear from here came late and wiped the players just announced).
         }

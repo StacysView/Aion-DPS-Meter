@@ -378,7 +378,7 @@ public sealed class Aion2FrameDecoder
                 int tp = 2;
                 if (TryReadVarint(frame, ref tp, out long marked) && frame.Length - tp <= 3)
                 {
-                    _entities.SetLocalTarget(unchecked((int)marked));
+                    _entities.MarkLocalTarget(unchecked((int)marked));
                 }
 
                 return Array.Empty<DamageEvent>();
@@ -1691,6 +1691,7 @@ public sealed class Aion2FrameDecoder
         }
 
         _entities.Own.NoteCast(timestamp, skillId, (int)Math.Clamp(target, 0, 10_000_000));
+        _entities.NoteOwnAim((int)Math.Clamp(target, 0, 10_000_000));
     }
 
     /// <summary>
