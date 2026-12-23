@@ -15,7 +15,7 @@ VOICES = {'fr': 'fr-FR-RemyMultilingualNeural', 'en': 'en-US-GuyNeural', 'de': '
 ONLY_LANGS = [l for l in os.environ.get('LANGS', '').split(',') if l]  # ex. LANGS=fr-anime : seulement ces dossiers
 FAST = {'BakGather': '+40%'}  # mécaniques à dire très vite (Stacy, 19/12 : « rapidement »)
 SAY = {  # ce qui est dit quand le texte affiché se lit mal
-    'fr': {'DraMelee': 'Va au corps à corps', 'S2DraupnirBlue': 'Draupnir bleu, deux fois', 'S2DraupnirPurple': 'Draupnir mauve, une fois',
+    'fr': {'DraRain': 'Pluie de poison, petits œufs !', 'DraMelee': 'Corps à corps, colle le boss !', 'DraEggs': 'Les adz arrivent', 'DraHatch': 'Tue les petits adz !', 'S2DraupnirBlue': 'Draupnir bleu, deux fois', 'S2DraupnirPurple': 'Draupnir mauve, une fois',
            'LudraLaserRightLeft': 'Laser, de droite à gauche', 'LudraLaserLeftRight': 'Laser, de gauche à droite',
            'S2InOut': 'Intérieur, extérieur', 'RaidNoLook': "Don't look", 'S2FiveDraupnir': 'Cinq Draupnir de suite',
            'S2PurpleTurn': 'Tourniquet et âmes', 'S2Donut': 'Doneute', 'BalPurple': 'Zone mauve, reste au corps à corps', 'BakGather': 'Recule, puis cac', 'BalBlueYou': 'Bleu sur toi', 'BalRedYou': 'Rouge sur toi'},
@@ -38,7 +38,7 @@ PLAIN = {'RaidNoLook': 'Ne regarde pas', 'BakGather': 'Recule, puis reviens', 'B
     # un mot seul et court se perd avec un accent : un article ou une répétition laisse le temps de l'attraper ; « Kliv » : cleave, lu à la française
     'KetuOrbs': 'Les orbes', 'LudraOrbs': 'Les orbes', 'RaidPuddle': 'Une flaque', 'RaidChains': 'Les chaînes', 'BalPoles': 'Les poteaux', 'S2Souls': 'Les âmes',
     'S2Crystal': 'Le cristal', 'S2Diamond': 'Le diamant', 'S2Donut': 'Donut, donut', 'BalBlue': 'Bleu, bleu', 'BalRed': 'Rouge, rouge', 'LudraCross': 'Attaque en croix',
-    'BakCleave': 'Kliv, kliv', 'KetuAdds': 'Les monstres arrivent', 'LudraPizza': 'Pizza, pizza', 'S2Spin': 'Le tourbillon', 'DraLink': 'Le lien, le lien', 'DraBubble': 'La bulle, la bulle', 'DraCombo': 'Combo, combo'}
+    'BakCleave': 'Kliv, kliv', 'KetuAdds': 'Les monstres arrivent', 'LudraPizza': 'Pizza, pizza', 'S2Spin': 'Le tourbillon', 'DraLink': 'Le lien, le lien', 'DraBubble': 'La bulle, la bulle'}
 def words(**say): return {'pre': [], 'post': [], 'say': {**PLAIN, **say}}
 ACCENT['fr-it'] = words(LudraDodge='Attenzione! Esquive!', S2Dodge='Esquive, presto!', LudraGetOut='Sors de la zone, andiamo!', LudraSafe='Perfetto, tu peux sortir!',
     LudraMeteors='Mamma mia, des météores!', BalCircles='Éloigne-toi du boss, dai!', RaidNoLook='Ne regarde pas, capito?', LudraBingo='Bingo! Bellissimo!')
@@ -66,7 +66,7 @@ CLICHE = {
  'BakPizzaLeft': 'Pizza! A gohsch, a gohsch!', 'BakGreen': 'Sohn wehrt! Wa dedang, los!', 'BakSoak': 'Sohk döwang! Schnell!', 'BakLine': 'Attack ang linje, döwang!',
  'BakSpread': 'Eloannje-toa! Raus!', 'BakSpreadYou': 'Eloannje-toa dees ohtr!', 'BakCleave': 'Klief! Achtung, klief!', 'BakSpin': 'Spin awang! Achtung!',
  'BakGather': 'Rökühl! Püi, röwjäng!', 'RaidBomb': 'Dee Bomb! Mein Gott, dee Bomb!',
- 'DraRain': 'Achtung! Plüi dö poasong!', 'DraBreath': 'Achtung! Lö ssufl, il turn!', 'DraPillar': 'Schnell! Wa o piljeh, los!', 'DraEggs': 'Kass lees ö! Kaputt, kaputt!', 'DraHatch': 'Alarm! Tü lee pötieh! Schnell!', 'DraLink': 'Lö ljäng! Lö ljäng!', 'DraLinkYou': 'Achtung! Lö ljäng ssür toa!', 'DraBubble': 'La Bühl! La Bühl!', 'DraBubbleYou': 'La Bühl ssür toa! Los!', 'DraMelee': 'Wa o kack! Schnell, o kack!', 'DraCharge': 'Achtung! Dubbel scharsch!', 'DraCombo': 'Kombo! Achtung, kombo!', 'DraBlade': 'Dee lamm! Wa o piljeh, los!'},
+ 'DraRain': 'Plüi dö poasong! Pötieh ö, schnell!', 'DraBreath': 'Achtung! Lö ssufl, il turn!', 'DraPillar': 'Schnell! Wa o piljeh, los!', 'DraEggs': 'Alarm! Lees adds arriev!', 'DraHatch': 'Tü lee pötieh adds! Schnell!', 'DraLink': 'Lö ljäng! Lö ljäng!', 'DraLinkYou': 'Achtung! Lö ljäng ssür toa!', 'DraBubble': 'La Bühl! La Bühl!', 'DraBubbleYou': 'La Bühl ssür toa! Los!', 'DraMelee': 'Wa o kack! Koll lö Boss, los!', 'DraBlade': 'Dee lamm! Wa o piljeh, los!'},
 'fr-es': {
  'KetuScythes': '¡Cuidado! ¡Las fos! ¡Las grandes fos!', 'KetuAdds': '¡Ay! ¡Le monstre arrive!', 'KetuOrbs': '¡Les orbe! ¡Les orbe!',
  'LudraDodge': '¡Ay, ay, ay! ¡Esquiva, rápido, rápido!', 'LudraGetOut': '¡Sorti de la zona, vamos, vamos!', 'LudraBingo': '¡Bingo! ¡Olé, olé!',
@@ -86,7 +86,7 @@ CLICHE = {
  'BakPizzaLeft': '¡Pizza a goch!', 'BakGreen': '¡Zona vert! ¡Va dedán, vamos!', 'BakSoak': '¡Souc deván! ¡Rápido!', 'BakLine': '¡Atac an liñe, deván!',
  'BakSpread': '¡Eluañe tuá, vamos!', 'BakSpreadYou': '¡Eluañe tuá de los otr!', 'BakCleave': '¡Cliv! ¡Cuidado, cliv!', 'BakSpin': '¡Spin aván! ¡Cuidado!',
  'BakGather': '¡Recula! ¡Y revián!', 'RaidBomb': '¡La bomba! ¡Ay, la bomba!',
- 'DraRain': '¡Cuidado! ¡Pluí de puasón!', 'DraBreath': '¡Cuidado! ¡Le sufle, il turne!', 'DraPillar': '¡Va o pilié, rápido, rápido!', 'DraEggs': '¡Cas les e! ¡Vamos, cas les e!', 'DraHatch': '¡Ay! ¡Tu le petí! ¡Rápido!', 'DraLink': '¡Le lian! ¡Le lian!', 'DraLinkYou': '¡Cuidado! ¡Le lian sur tuá!', 'DraBubble': '¡La bul! ¡La bul!', 'DraBubbleYou': '¡La bul sur tuá, amigo!', 'DraMelee': '¡Va o cac! ¡Rápido, o cac!', 'DraCharge': '¡Cuidado! ¡Duble charch!', 'DraCombo': '¡Combo! ¡Cuidado, combo!', 'DraBlade': '¡Les lam! ¡Va o pilié, vamos!'},
+ 'DraRain': '¡Pluí de puasón! ¡Petí es, rápido!', 'DraBreath': '¡Cuidado! ¡Le sufle, il turne!', 'DraPillar': '¡Va o pilié, rápido, rápido!', 'DraEggs': '¡Ay! ¡Les ads arrive!', 'DraHatch': '¡Tu le petí ads! ¡Rápido!', 'DraLink': '¡Le lian! ¡Le lian!', 'DraLinkYou': '¡Cuidado! ¡Le lian sur tuá!', 'DraBubble': '¡La bul! ¡La bul!', 'DraBubbleYou': '¡La bul sur tuá, amigo!', 'DraMelee': '¡Va o cac! ¡Col le bos, vamos!', 'DraBlade': '¡Les lam! ¡Va o pilié, vamos!'},
 'fr-ru': {
  'KetuScythes': 'Внимание! Ля фо! Ля гранд фо!', 'KetuAdds': 'Давай! Ле монстр арив!', 'KetuOrbs': 'Лез орб! Лез орб!',
  'LudraDodge': 'Внимание! Эскив, быстро, быстро!', 'LudraGetOut': 'Давай, давай! Сор де ля зон!', 'LudraBingo': 'Бинго! Хорошо!',
@@ -106,7 +106,7 @@ CLICHE = {
  'BakPizzaLeft': 'Пицца а гош!', 'BakGreen': 'Зон верт! Ва дедан, давай!', 'BakSoak': 'Соук деван! Быстро!', 'BakLine': 'Атак ан линь, деван!',
  'BakSpread': 'Элуань туа! Давай!', 'BakSpreadYou': 'Элуань туа дез отр!', 'BakCleave': 'Клив! Внимание, клив!', 'BakSpin': 'Спин аван! Внимание!',
  'BakGather': 'Рекюль, пюи ревьен!', 'RaidBomb': 'Ля бомб! Боже мой, ля бомб!',
- 'DraRain': 'Внимание! Плюи де пуазон!', 'DraBreath': 'Внимание! Лё суфль, иль турн!', 'DraPillar': 'Быстро! Ва о пилье, давай!', 'DraEggs': 'Касс лез ё! Давай, касс лез ё!', 'DraHatch': 'Боже мой! Тю ле пети! Быстро!', 'DraLink': 'Лё льен! Лё льен!', 'DraLinkYou': 'Внимание! Лё льен сюр туа!', 'DraBubble': 'Ля бюль! Ля бюль!', 'DraBubbleYou': 'Ля бюль сюр туа! Давай!', 'DraMelee': 'Ва о кор а кор! Быстро!', 'DraCharge': 'Внимание! Дубль шарж!', 'DraCombo': 'Комбо! Внимание, комбо!', 'DraBlade': 'Ле лам! Ва о пилье, давай!'},
+ 'DraRain': 'Плюи де пуазон! Пети зё, быстро!', 'DraBreath': 'Внимание! Лё суфль, иль турн!', 'DraPillar': 'Быстро! Ва о пилье, давай!', 'DraEggs': 'Внимание! Лез адс арив!', 'DraHatch': 'Тю ле пети адс! Быстро!', 'DraLink': 'Лё льен! Лё льен!', 'DraLinkYou': 'Внимание! Лё льен сюр туа!', 'DraBubble': 'Ля бюль! Ля бюль!', 'DraBubbleYou': 'Ля бюль сюр туа! Давай!', 'DraMelee': 'Ва о кор а кор! Коль лё босс!', 'DraBlade': 'Ле лам! Ва о пилье, давай!'},
 }
 RATE = {'fr-anime': '+20%', 'fr-de': '+8%', 'fr-es': '+5%', 'fr-ru': '+8%', 'fr-gb': '+10%'}  # les moins faciles à comprendre, un peu plus lentes
 def accented(lang, k, text):

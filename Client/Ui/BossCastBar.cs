@@ -74,6 +74,17 @@ public static class BossCastBarData
                 skill = loc[cast.SkillId == BalkanBlue ? "Combat.Mechanic.BalBlueYou" : "Combat.Mechanic.BalRedYou"];
             }
 
+            if (cast.SkillId == DurvatiRain && now - cast.Start >= TimeSpan.FromSeconds(8.5))
+            {
+                // the 4 waves are over: straight to the boss, the ring (1604335) comes 1.7 s later (Stacy, 2026-12-23: « va au cac, c'est juste après la pluie »)
+                if (dir.Casts.Running(now, Landing).Any(c => c.SkillId == DurvatiRing && c.Actor == cast.Actor && c.Start > cast.Start))
+                {
+                    continue; // the ring's own row says it from now on
+                }
+
+                skill = loc["Combat.Mechanic.DraMelee"];
+            }
+
             if (atYou && cast.SkillId is DramataLink or DramataBubble)
             {
                 skill = loc[cast.SkillId == DramataLink ? "Combat.Mechanic.DraLinkYou" : "Combat.Mechanic.DraBubbleYou"];
@@ -148,6 +159,7 @@ public static class BossCastBarData
     /// <summary>Mechanics of Dying Dramata's Nest without a windup, ids of our own (Aion2FrameDecoder.NoteDramataEffect).</summary>
     public const int DramataLink = 99160501, DramataBubble = 99160502, DramataHatch = 99160401;
     private static readonly TimeSpan BingoTail = TimeSpan.FromSeconds(2.5); // the Bingo's hits go on up to 3 s after its cast
+    private const int DurvatiRain = 1604230, DurvatiRing = 1604335;
     private const int BalkanBlue = 1804070, BalkanRed = 1804080, BalkanJump = 1804010;
     private const int BakarmaSpread = 1804300; // Bakarma tourmenté: move away from the player it aims at (not 1804274, a cleave)
     private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
@@ -193,15 +205,13 @@ public static class BossCastBarData
         [1804260] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // front spin: hits from +2 to +3.4 s
         [1804290] = (TimeSpan.Zero, TimeSpan.FromSeconds(5)), // gather zone: goes off at +3.6 to +4.9 s (1804293, 1804294, 1804291)
         // Durvati décomposée (Dying Dramata's Nest, hard, 2026-12-23 14:18-14:21)
-        [1604230] = (TimeSpan.Zero, TimeSpan.FromSeconds(8.5)), // poison rain: 3.3 s windup, 4 waves of 5 zones, hits from +5.8 to +8.5 s
+        [1604230] = (TimeSpan.Zero, TimeSpan.FromSeconds(10.6)), // poison rain: 3.3 s windup, 4 waves of 5 zones, hits from +5.8 to +8.5 s, then « go to melee » until 1604335 (+10.2 s)
         [1604190] = (TimeSpan.Zero, TimeSpan.FromSeconds(7)), // turning breath: 2.2 s windup, hits at +2.7, +4.7 and +6.7 s
         [1805110] = (TimeSpan.Zero, TimeSpan.FromSeconds(8)), // poison land: 4 s windup, the floor hits from +5 to +8 s
         [1805120] = (TimeSpan.Zero, TimeSpan.FromSeconds(11.5)), // the same, rising: hits until +11.5 s
-        [1604330] = (TimeSpan.Zero, TimeSpan.FromSeconds(7.5)), // eggs: they hatch at +7.6 s
+        [1604330] = (TimeSpan.Zero, TimeSpan.FromSeconds(7.5)), // the adds: out of the eggs at +7.6 s
         [1604140] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.5)), // Draupnir: the waves hit from +2.9 to +4.4 s
         [1604335] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.5)), // the ring that always follows the rain by 10.3 s (4 of 4): stay in melee
-        [1604150] = (TimeSpan.Zero, TimeSpan.FromSeconds(6.5)), // double charge: hits at +2 s, the second (1604180, 4.5 s later) at +6.5 s
-        [1607160] = (TimeSpan.Zero, TimeSpan.FromSeconds(5.2)), // combo of three: +1.8 to +2.8 s, then 1607165 until +5.1 s
         [1606200] = (TimeSpan.Zero, TimeSpan.FromSeconds(6)), // Nasium's blades: hits from +1.7 s on, for 13 s; shorter, as it can come again after 10 s
 
     };
@@ -326,8 +336,7 @@ public static class BossCastBarData
         1604330 => "Combat.Mechanic.DraEggs",
         1604140 => "Combat.Mechanic.LudraWave",
         1604335 => "Combat.Mechanic.DraMelee",
-        1604150 => "Combat.Mechanic.DraCharge", // not 1604180, its second half
-        1607160 => "Combat.Mechanic.DraCombo",
+        // no call for the combo of three (1607160) nor the double charge (1604150, 1604180): plain attacks (Stacy, 2026-12-23)
         1606200 => "Combat.Mechanic.DraBlade", // « Blade, go to pillar », 5 notes
         DramataHatch => "Combat.Mechanic.DraHatch",
         DramataLink => "Combat.Mechanic.DraLink",

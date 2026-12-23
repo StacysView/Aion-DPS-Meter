@@ -798,8 +798,8 @@ internal static class Program
                     ("", [new(you ? loc[Ui.BossCastBarData.MechanicKey(id) + "You"] : Ui.BossCastBarData.SkillText(id, out _), by, you ? loc["Combat.You"] : all, you, ms * 0.4, ms, false)]);
                 const string first = "Nayatman d'éclosion", second = "Administrateur Nasium", last = "Durvati décomposée";
                 moments = [Row(Ui.BossCastBarData.DramataLink, first, 10000), Row(Ui.BossCastBarData.DramataLink, first, 10000, true), Row(Ui.BossCastBarData.DramataBubble, first, 3000, true),
-                    Row(1606200, second, 6000), Row(1604140, last, 4500), Row(1604230, last, 8500), Row(1604335, last, 4500), Row(1604150, last, 6500), Row(1805110, last, 8000),
-                    Row(1607160, last, 5200), Row(1604190, last, 7000), Row(1604330, last, 7500), Row(Ui.BossCastBarData.DramataHatch, last, 8000)];
+                    Row(1606200, second, 6000), Row(1604140, last, 4500), Row(1604230, last, 8500), Row(1604335, last, 4500), Row(1805110, last, 8000),
+                    Row(1604190, last, 7000), Row(1604330, last, 7500), Row(Ui.BossCastBarData.DramataHatch, last, 8000)];
             }
 
             var stack = new System.Windows.Controls.StackPanel { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x2F, 0x36)) };
