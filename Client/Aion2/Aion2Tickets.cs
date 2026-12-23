@@ -205,6 +205,11 @@ public static class Aion2Tickets
     public const int ShopOdyleServerId = 99000005;
     public const int ShopOdyleCharCounter = 1209;
     public const int ShopOdyleServerCounter = 1210;
+
+    /// <summary>Season 2 (16 December 2026) gave the two lines new counters; 1209 and 1210 are no longer sent, so the Recap stood still. Proven on Stacy's
+    /// recording of 2026-12-23: 11:56:08 100339 = 4 (per character), 11:56:11 100340 = 16 (per server), both 0 in the login list before and 4 / 16 in the one after.</summary>
+    public const int ShopOdyleCharCounterS2 = 100339;
+    public const int ShopOdyleServerCounterS2 = 100340;
     public const int ShopOdyleCharMax = 4;
     public const int ShopOdyleServerMax = 16;
     public const int MaxCharacters = 40;
@@ -567,8 +572,8 @@ public static class Aion2Tickets
             ReadOnlySpan<byte> entry = frame.Slice(5 + 16 * i, 16);
             uint counter = BinaryPrimitives.ReadUInt32LittleEndian(entry);
             int id = counter == ShopOdyleCounter ? ShopOdyleId
-                : counter == ShopOdyleCharCounter ? ShopOdyleCharId
-                : counter == ShopOdyleServerCounter ? ShopOdyleServerId
+                : counter is ShopOdyleCharCounter or ShopOdyleCharCounterS2 ? ShopOdyleCharId
+                : counter is ShopOdyleServerCounter or ShopOdyleServerCounterS2 ? ShopOdyleServerId
                 : 0;
             if (id == 0)
             {

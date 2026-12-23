@@ -125,6 +125,7 @@ public sealed class Aion2FrameDecoder
 
         // Which opcodes arrive and when, for the dummy test's question of whether the skills tab resends the skill list (two array writes).
         _entities.Own.ObserveOpcode(opcode, timestamp);
+        if (LogOpcodes.Length > 0 && (LogOpcodes == "*" || LogOpcodes.Contains(opcode.ToString("X4"), StringComparison.OrdinalIgnoreCase))) Console.WriteLine($"aion2-replay: frame {timestamp:HH:mm:ss.fff} {opcode:X4} {frame.Length} {Convert.ToHexString(frame[..Math.Min(frame.Length, 600)])}");
 
         if (opcode == PartyListOpcode)
         {
@@ -1848,6 +1849,8 @@ public sealed class Aion2FrameDecoder
     internal const int SelfStrikeSkill = 9971;
 
     /// <summary>Replay only (REPLAY_TICKETS=1): prints the ticket counters as the game sends them, to name a new one.</summary>
+    /// <summary>REPLAY_OPCODES=8E56,038C (or *): the raw frames of these opcodes, to look up what an action in the game sent.</summary>
+    private static readonly string LogOpcodes = Environment.GetEnvironmentVariable("REPLAY_OPCODES") ?? "";
     internal static bool LogTickets = Environment.GetEnvironmentVariable("REPLAY_TICKETS") == "1";
 
     internal static bool TraceSelfDebuffs = Environment.GetEnvironmentVariable("REPLAY_SELFDEBUFF") == "1";

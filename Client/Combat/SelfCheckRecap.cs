@@ -256,7 +256,14 @@ public static class SelfCheckRecap
                 && Aion2Tickets.TryParseShopCounterList(Convert.FromHexString("8E56000001B904000001000000808974EDA1010000"), out List<TicketReading> shopChar) // 2026-11-11 capture: one purchase of each line
                 && shopChar.Count == 1 && shopChar[0].Id == Aion2Tickets.ShopOdyleCharId && shopChar[0].Value.Count == 1 && shopChar[0].Value.TimeMs == 1794985200000
                 && Aion2Tickets.TryParseShopCounterList(Convert.FromHexString("8E56000001BA04000001000000808974EDA1010000"), out List<TicketReading> shopServer)
-                && shopServer.Count == 1 && shopServer[0].Id == Aion2Tickets.ShopOdyleServerId && shopServer[0].Value.Count == 1;
+                && shopServer.Count == 1 && shopServer[0].Id == Aion2Tickets.ShopOdyleServerId && shopServer[0].Value.Count == 1
+                // season 2: the two purchases of Stacy's 2026-12-23 recording (11:56:08 and 11:56:11), and both in one list with a foreign counter
+                && Aion2Tickets.TryParseShopCounterList(Convert.FromHexString("8E56000001F38701000400000080A1BFC5A2010000"), out List<TicketReading> shopCharS2)
+                && shopCharS2.Count == 1 && shopCharS2[0].Id == Aion2Tickets.ShopOdyleCharId && shopCharS2[0].Value.Count == 4 && shopCharS2[0].Value.TimeMs == 1798614000000
+                && Aion2Tickets.TryParseShopCounterList(Convert.FromHexString("8E56000001F48701001000000080A1BFC5A2010000"), out List<TicketReading> shopServerS2)
+                && shopServerS2.Count == 1 && shopServerS2[0].Id == Aion2Tickets.ShopOdyleServerId && shopServerS2[0].Value.Count == 16
+                && Aion2Tickets.TryParseShopCounterList(Convert.FromHexString("8E560000039104000000000000" + "80A1BFC5A2010000" + "F38701000400000080A1BFC5A2010000" + "F48701001000000080A1BFC5A2010000"), out List<TicketReading> shopLoginS2)
+                && shopLoginS2.Count == 2 && shopLoginS2[0].Value.Count == 4 && shopLoginS2[1].Value.Count == 16;
             Console.WriteLine($"  -> mission counter from the quest list 0x1C8D: {missionsRead}; Odyle purchase counter 0x8E56: {shopRead}");
 
             // the two Odyle energy conversions: Stacy's 2026-12-11 14:49 conversion (x2, per server 10 -> 12) and a login list (per server 3, per character 4)

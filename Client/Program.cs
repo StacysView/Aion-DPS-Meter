@@ -1499,6 +1499,8 @@ internal static class Program
 
     private static void RunAion2ReplayMode(string path, int serverPort, string? ownName)
     {
+        // A replay must never write the player's own weekly counters (NoteGoods saves the shop scrolls).
+        Aion2.ChecklistManual.PathOverride = Path.Combine(Path.GetTempPath(), $"aion2-replay-checklist-{Environment.ProcessId}.json");
         var protocol = Aion2.Protocol.Aion2Protocol.Load();
         using var source = new Aion2.Aion2PacketCombatSource(protocol);
         (source.Entities as Aion2.Aion2EntityDirectory)?.SetConfiguredLocalName(ownName);
@@ -1720,6 +1722,7 @@ internal static class Program
             ticketed.Tickets.TryGetValue(Aion2.Aion2Tickets.OdyleId, out Aion2.TicketValue odyle);
             ticketed.Tickets.TryGetValue(Aion2.Aion2Tickets.MissionsId, out Aion2.TicketValue missions);
             ticketed.Tickets.TryGetValue(Aion2.Aion2Tickets.ShopOdyleId, out Aion2.TicketValue shop);
+            Console.WriteLine($"aion2-replay: Odyle bought by {ticketed.Name}: character {ticketed.Tickets.GetValueOrDefault(Aion2.Aion2Tickets.ShopOdyleCharId)}, server {ticketed.Tickets.GetValueOrDefault(Aion2.Aion2Tickets.ShopOdyleServerId)}");
             Console.WriteLine($"aion2-replay: recap of {ticketed.Name} (server {ticketed.ServerId}, level {ticketed.Level}): {ticketed.Tickets.Count} ticket(s), Odyle {odyle.Count} + {odyle.Bonus}, missions {missions.Count}/{Aion2.Aion2Tickets.MissionsPerDay}, Odyle bought {shop.Count}");
         }
     }
