@@ -47,12 +47,16 @@ public static class ForgeUpload
     /// <summary>The local player's Genus Insight (Stacy, 2026-11-29: "Genus Insight" on the forge): the five boards of the login frame.</summary>
     public sealed record Genus(IReadOnlyList<GenusBoard> Boards);
 
-    public sealed record Payload(string Version, string Install, Character Character, Fight? Fight, Stats? Stats = null, Genus? Genus = null);
+    /// <summary>One skill the player has learned (active, passive or stigma), with the level the game counts (gear and arcana bonuses included).</summary>
+    public sealed record SkillLevel(int Id, int Level);
+
+    public sealed record Payload(string Version, string Install, Character Character, Fight? Fight, Stats? Stats = null, Genus? Genus = null,
+        IReadOnlyList<SkillLevel>? Learned = null);
 
     /// <summary>A sync without a fight (the "Send to Aion 2 Forge now" menu item, 1.1.100): the stat sheet and the Genus only, so they reach the site
     /// without waiting for a boss. Null when there is nothing to send. The site accepts a body without "fight" when stats or genus are there.</summary>
     public static Payload? BuildSync(string characterName, int serverId, string install, string version,
-        StatSnapshot? stats, StatSnapshot? sheet, IReadOnlyList<Aion2.Aion2GenusBoard>? genus)
+        StatSnapshot? stats, StatSnapshot? sheet, IReadOnlyList<Aion2.Aion2GenusBoard>? genus, IReadOnlyList<SkillLevel>? learned = null)
     {
         if (serverId <= 0 || string.IsNullOrWhiteSpace(characterName))
         {
@@ -61,7 +65,7 @@ public static class ForgeUpload
 
         var s = StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis);
         var g = GenusOf(genus);
-        return s is null && g is null ? null : new Payload(version, install, new Character(characterName, serverId), null, s, g);
+        return s is null && g is null ? null : new Payload(version, install, new Character(characterName, serverId), null, s, g, learned);
     }
 
     // no "stats": null for a player whose stat table has not come yet: the field is left out, as an older meter does
@@ -161,15 +165,40 @@ public static class ForgeUpload
             .ToList());
     }
 
+    /// <summary>The learned skills sent with a fight (Stacy, 2026-12-23: six stigmas in game, four on the site): NC's own page forgets stigmas and shows
+    /// old levels, the game's login list has them all. Base skills of the character's class only (ids ending in 0000: no variant, no gathering or
+    /// weapon entry of another range); null for the list restored from an earlier run, another class's list or a list too short to be one.</summary>
+    public static IReadOnlyList<SkillLevel>? LearnedOf(IReadOnlyList<Aion2.Aion2SkillEntry>? skills, string? className, bool fromGame)
+    {
+        if (!fromGame || skills is null || className is null)
+        {
+            return null;
+        }
+
+        var own = skills.Where(s => s.SkillId % 10000 == 0 && s.Level > 0 && Aion2.Protocol.Aion2SkillNames.ClassOf(s.SkillId) == className)
+            .GroupBy(s => s.SkillId)
+            .Select(g => new SkillLevel(g.Key, g.Max(s => s.Level)))
+            .OrderBy(s => s.Id)
+            .Take(80)
+            .ToList();
+        return own.Count < 5 ? null : own;
+    }
+
+    /// <summary>The same for the local player of a directory.</summary>
+    public static IReadOnlyList<SkillLevel>? LearnedOf(Aion2.Aion2EntityDirectory directory) =>
+        LearnedOf(directory.LocalSkills, directory.LocalCharacter is { } me ? Aion2.Protocol.Aion2SkillNames.ClassFromCode(me.ClassCode) : null, directory.SkillListReceived);
+
     /// <summary>The upload of a filed fight, or null when it is not the local player's boss fight: no own damage, too short, or the target the
     /// player hit most is not a boss (<paramref name="isBoss"/>, asked with the fight's own ids while they are still live). <paramref name="sheet"/> is
     /// the local player's stat sheet (the game's whole table, without the fight's buffs) and goes when there is one; else <paramref name="stats"/>, the
     /// live table at the fight (only the ids of <see cref="StatIds"/> go).
     /// <paramref name="npcIdOf"/> gives the game's NPC id of the target (sent as bossId, and its French name from npc_names.json when the fight only
     /// knows the placeholder "0x000062C0": NameFor knows boss_npcs.json only, while IsBoss also takes big elites - Stacy, 2026-11-29).
-    /// <paramref name="genus"/> is the local player's Genus Insight (<see cref="GenusOf"/>), left out when unknown.</summary>
+    /// <paramref name="genus"/> is the local player's Genus Insight (<see cref="GenusOf"/>), left out when unknown; <paramref name="learned"/> the
+    /// learned skills (<see cref="LearnedOf(Aion2.Aion2EntityDirectory)"/>), likewise.</summary>
     public static Payload? Build(FightDetail fight, string characterName, int serverId, string install, string version, Func<int, bool> isBoss,
-        StatSnapshot? stats = null, StatSnapshot? sheet = null, Func<int, int?>? npcIdOf = null, IReadOnlyList<Aion2.Aion2GenusBoard>? genus = null)
+        StatSnapshot? stats = null, StatSnapshot? sheet = null, Func<int, int?>? npcIdOf = null, IReadOnlyList<Aion2.Aion2GenusBoard>? genus = null,
+        IReadOnlyList<SkillLevel>? learned = null)
     {
         if (serverId <= 0 || string.IsNullOrWhiteSpace(characterName) || fight.Summary.Duration < MinDuration)
         {
@@ -223,7 +252,7 @@ public static class ForgeUpload
         string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{characterName}|{serverId}|{startMs}|{boss}")))[..32].ToLowerInvariant();
         return new Payload(version, install, new Character(characterName, serverId),
             new Fight(id, boss, Math.Max(0, npcId), startMs, (long)fight.Summary.Duration.TotalMilliseconds, damage, Math.Max(1, friends.Count), damage / (double)groupDamage, skills),
-            StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis), GenusOf(genus));
+            StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis), GenusOf(genus), learned);
     }
 
     /// <summary>No real name: empty, or the "0x0000ABCD" the window shows for an entity it cannot name.</summary>

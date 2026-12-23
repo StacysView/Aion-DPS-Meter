@@ -295,11 +295,27 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         NotifyCharacterChanged();
     }
 
+    private bool _skillListReceived;
+
+    /// <summary>True once the game itself sent the whole skill list (login), false with only the list saved from an earlier run: that one may miss
+    /// what changed since, so it is not sent to the forge.</summary>
+    public bool SkillListReceived
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _skillListReceived;
+            }
+        }
+    }
+
     public void SetLocalSkills(IReadOnlyList<Aion2SkillEntry> skills)
     {
         lock (_gate)
         {
             _skills = skills;
+            _skillListReceived = true;
         }
 
         NotifyCharacterChanged();

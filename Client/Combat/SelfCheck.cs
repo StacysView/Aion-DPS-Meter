@@ -201,7 +201,27 @@ public static class SelfCheck
             && Upload.ForgeUpload.BuildSync("Moi", 1303, new string('a', 32), "test", null, null, null) is null
             && Upload.ForgeUpload.BuildSync("", 1303, new string('a', 32), "test", null, syncSheet, null) is null;
         Console.WriteLine($"  -> send now without a fight: stats only, no fight field, nothing to send = nothing ({syncOk})");
-        return own && site && notBoss && tooShort && sameId && stats && noStats && window && npcName && genus && syncOk;
+        // The learned skills (Stacy, 2026-12-23: 6 stigmas in game, 4 on the site): his own login list, the stigmas with their level, base skills of the
+        // class only; nothing from the list of an earlier run, of another class, and no field at all from a meter that has none
+        var login = new List<Aion2.Aion2SkillEntry>
+        {
+            new(16370000, 20, 20), new(16240000, 20, 20), new(16190000, 20, 20), new(16250000, 20, 20), new(16150000, 20, 20), new(16060000, 10, 10),
+            new(16070000, 7, 6), new(16240040, 20, 20), new(4900202, 1, 1), new(11010000, 5, 5),
+        };
+        var learned = Upload.ForgeUpload.LearnedOf(login, "Elementalist", true);
+        var withLearned = Upload.ForgeUpload.Build(fight, "Moi", 1303, new string('a', 32), "test", id => id == boss, learned: learned);
+        string learnedJson = withLearned is null ? "" : Upload.ForgeUpload.ToJson(withLearned);
+        bool learnedOk = learned is { Count: 7 } && learned[0] == new Upload.ForgeUpload.SkillLevel(16060000, 10) && learned.Any(s => s is { Id: 16070000, Level: 7 })
+            && learnedJson.Contains("\"learned\":[{\"id\":16060000,\"level\":10}") && withLearned!.Fight!.Id == payload?.Fight!.Id && !json.Contains("learned")
+            && Upload.ForgeUpload.LearnedOf(login, "Elementalist", false) is null && Upload.ForgeUpload.LearnedOf(login, "Cleric", true) is null
+            && Upload.ForgeUpload.LearnedOf(login, null, true) is null
+            && Upload.ForgeUpload.BuildSync("Moi", 1303, new string('a', 32), "test", null, syncSheet, null, learned)?.Learned?.Count == 7;
+        var fresh = new Aion2.Aion2EntityDirectory();
+        bool notReceived = !fresh.SkillListReceived;
+        fresh.SetLocalSkills(login);
+        learnedOk &= notReceived && fresh.SkillListReceived;
+        Console.WriteLine($"  -> my learned skills go with it, all six stigmas with their level, only from the game's own list ({learnedOk})");
+        return own && site && notBoss && tooShort && sameId && stats && noStats && window && npcName && genus && syncOk && learnedOk;
     }
 
     /// <summary>

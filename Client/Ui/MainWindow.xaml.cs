@@ -1659,7 +1659,7 @@ public partial class MainWindow : Window
         }
 
         var payload = Upload.ForgeUpload.BuildSync(me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text,
-            directory.LocalStats, directory.StatSheet, directory.LocalGenus);
+            directory.LocalStats, directory.StatSheet, directory.LocalGenus, Upload.ForgeUpload.LearnedOf(directory));
         if (payload is null)
         {
             ShowUploadStatus("Aion 2 Forge : rien à envoyer pour l'instant (ouvre ta fiche de stats et ton Genus en jeu)");
@@ -1699,7 +1699,10 @@ public partial class MainWindow : Window
         }
 
         _forgeSentSheetAt = sheet.At;
-        string key = me.Name + "|" + string.Join(",", sheet.Values.OrderBy(v => v.Key).Select(v => v.Key + "=" + v.Value));
+        // the learned skills count too: a stigma swapped without a stat change still goes with the next table (2026-12-23)
+        var learned = Upload.ForgeUpload.LearnedOf(directory);
+        string key = me.Name + "|" + string.Join(",", sheet.Values.OrderBy(v => v.Key).Select(v => v.Key + "=" + v.Value))
+            + "|" + string.Join(",", (learned ?? []).Select(s => s.Id + "=" + s.Level));
         if (key == _forgeSentKey)
         {
             return;
@@ -1712,7 +1715,8 @@ public partial class MainWindow : Window
             settings.Save();
         }
 
-        var payload = Upload.ForgeUpload.BuildSync(me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text, directory.LocalStats, sheet, directory.LocalGenus);
+        var payload = Upload.ForgeUpload.BuildSync(me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text, directory.LocalStats, sheet, directory.LocalGenus,
+            learned);
         if (payload is null)
         {
             return;
@@ -1757,7 +1761,8 @@ public partial class MainWindow : Window
         }
 
         var payload = Upload.ForgeUpload.Build(fight, me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text,
-            id => BossCastBarData.IsBoss(directory, id) && !directory.IsKnownPlayer(id), directory.LocalStats, directory.StatSheet, directory.NpcIdOf, directory.LocalGenus);
+            id => BossCastBarData.IsBoss(directory, id) && !directory.IsKnownPlayer(id), directory.LocalStats, directory.StatSheet, directory.NpcIdOf, directory.LocalGenus,
+            Upload.ForgeUpload.LearnedOf(directory));
         if (payload is null)
         {
             return;
