@@ -609,6 +609,8 @@ public sealed class Aion2FrameDecoder
 
         _entities.NoteSpawned(unchecked((int)entityId));
         _entities.RegisterNpc(unchecked((int)entityId), npcId);
+        NoteDramataSpawn(unchecked((int)entityId), npcId, timestamp);
+        if (LogNpcs) Console.WriteLine($"aion2-replay: npc  {timestamp:HH:mm:ss.f} {npcId} {Aion2Npcs.NameOf(npcId, "fr")} entity {entityId}");
         _entities.SetSummonOwnerName(unchecked((int)entityId), ownerName);
 
         // Further on: eight FF bytes, eight more bytes, then the owner's id (varint). An ordinary
@@ -1677,13 +1679,19 @@ public sealed class Aion2FrameDecoder
     private void DecodeOwnCast(ReadOnlySpan<byte> frame, DateTime timestamp)
     {
         int p = 2;
-        if (!TryReadVarint(frame, ref p, out long actor) || actor is < 1 or > 10_000_000 || p + 7 > frame.Length || !_entities.IsSettledLocalPlayer((int)actor))
+        if (!TryReadVarint(frame, ref p, out long actor) || actor is < 1 or > 10_000_000 || p + 7 > frame.Length)
         {
             return;
         }
 
         p += 1;
         int skillId = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]));
+        NoteDramataCast((int)actor, skillId, timestamp);
+        if (!_entities.IsSettledLocalPlayer((int)actor))
+        {
+            return;
+        }
+
         p += 4 + 2; // sequence, aim flags
         long target = 0;
         if (!TryReadVarint(frame, ref p, out target))
@@ -1791,6 +1799,76 @@ public sealed class Aion2FrameDecoder
         }
 
         _entities.Debuffs.NoteOn(timestamp, (int)target, (int)instance, effect, stays != 0 ? -1 : (int)Math.Min(duration, 86_400_000u));
+        if (!renewed)
+        {
+            NoteDramataEffect(effect, (int)target, timestamp);
+        }
+    }
+
+    // Dying Dramata's Nest (patch of 23 December 2026, Stacy's hard runs of that day): three mechanics have no windup frame of their own.
+    // The link is an effect on two players (16053771 on one, 16053772 on the other, 10 s at most, damage every 0.6 to 0.9 s) until they break it
+    // (16053770); each of them then carries 16053712 or 16053714 and must take its bubble within 3 s (who did not took 22,500, 14:24:43).
+    // The eggs left at the end of Durvati's cast 1604330 hatch about 7.6 s after it began: 2921009 the small ones (they break the pillars), 2921011 the big ones.
+    private int _nayatman, _durvati;
+    private DateTime _linkedAt; // when the link was last put on the local player: the bubble that follows is theirs too
+
+    private void NoteDramataSpawn(int entity, int npcId, DateTime timestamp)
+    {
+        if (npcId is 2300154 or 2310508 or 2300508)
+        {
+            _nayatman = entity;
+        }
+        else if (npcId is 2300155 or 2310509 or 2300509)
+        {
+            _durvati = entity;
+        }
+        else if (npcId == 2921009 && _durvati != 0)
+        {
+            _entities.Casts.NoteShown(new CastNotice(_durvati, Ui.BossCastBarData.DramataHatch, 0, timestamp, 8000), _entities.LocalPlayerId, TimeSpan.FromSeconds(20));
+        }
+    }
+
+    /// <summary>Two casts of the nest's bosses that only the cast frame (0x0238) tells: Durvati's Draupnir (1604140: the waves 1604145 leave 1.5 s later and
+    /// hit from +2.9 to +4.4 s) and Nayatman's link (1605370, up to 2.3 s before the effect is on the two players).</summary>
+    private void NoteDramataCast(int actor, int skill, DateTime timestamp)
+    {
+        if (skill == 1604140)
+        {
+            _entities.Casts.NoteWindup(new CastNotice(actor, skill, 0, timestamp, 1600));
+        }
+        else if (skill == 1605370)
+        {
+            _nayatman = actor;
+            _entities.Casts.NoteShown(new CastNotice(actor, Ui.BossCastBarData.DramataLink, 0, timestamp, 12_000), _entities.LocalPlayerId, TimeSpan.FromSeconds(4));
+        }
+    }
+
+    private void NoteDramataEffect(uint effect, int target, DateTime timestamp)
+    {
+        if (_nayatman == 0)
+        {
+            return;
+        }
+
+        switch (effect)
+        {
+            case 16053771 or 16053772:
+                if (target == _entities.LocalPlayerId)
+                {
+                    _linkedAt = timestamp;
+                }
+
+                _entities.Casts.NoteShown(new CastNotice(_nayatman, Ui.BossCastBarData.DramataLink, target, timestamp, 10_000), _entities.LocalPlayerId, TimeSpan.FromSeconds(4));
+                break;
+            case 16053770:
+                _entities.Casts.EndShown(Ui.BossCastBarData.DramataLink);
+                break;
+            case 16053712 or 16053714:
+                _entities.Casts.EndShown(Ui.BossCastBarData.DramataLink);
+                _entities.Casts.NoteShown(new CastNotice(_nayatman, Ui.BossCastBarData.DramataBubble,
+                    timestamp - _linkedAt < TimeSpan.FromSeconds(12) ? _entities.LocalPlayerId : target, timestamp, 3000), _entities.LocalPlayerId, TimeSpan.FromSeconds(3));
+                break;
+        }
     }
 
     /// <summary>Effects that ended on an entity (0x2C38, layout in <see cref="DecodeOwnEffectEnd"/>): the cleanse mark goes as soon as the debuff does.</summary>
@@ -1844,15 +1922,19 @@ public sealed class Aion2FrameDecoder
     /// An effect put on (0x2A38) or renewed (0x2B38) on the local player, for the dummy test (layout by SkeeveTV, see <see cref="DecodeEffectPlace"/>): target varint |
     /// for "on": 01 | type | instance varint | effect id u32 | duration u32 | stays-on u32 | 8 bytes. Effects on anybody else are not kept.
     /// </summary>
-    /// <summary>Replay only (REPLAY_SELFDEBUFF=1): prints each debuff the crowd-control alert sees.</summary>
     /// <summary>The scripted 9,999,999 a player gets from himself (see DecodeDamage).</summary>
     internal const int SelfStrikeSkill = 9971;
 
-    /// <summary>Replay only (REPLAY_TICKETS=1): prints the ticket counters as the game sends them, to name a new one.</summary>
+    /// <summary>REPLAY_NPCS=1: every monster the game announces, with the time.</summary>
+    private static readonly bool LogNpcs = Environment.GetEnvironmentVariable("REPLAY_NPCS") == "1";
+
     /// <summary>REPLAY_OPCODES=8E56,038C (or *): the raw frames of these opcodes, to look up what an action in the game sent.</summary>
     private static readonly string LogOpcodes = Environment.GetEnvironmentVariable("REPLAY_OPCODES") ?? "";
+
+    /// <summary>Replay only (REPLAY_TICKETS=1): prints the ticket counters as the game sends them, to name a new one.</summary>
     internal static bool LogTickets = Environment.GetEnvironmentVariable("REPLAY_TICKETS") == "1";
 
+    /// <summary>Replay only (REPLAY_SELFDEBUFF=1): prints each debuff the crowd-control alert sees.</summary>
     internal static bool TraceSelfDebuffs = Environment.GetEnvironmentVariable("REPLAY_SELFDEBUFF") == "1";
 
     private void DecodeOwnEffect(ReadOnlySpan<byte> frame, DateTime timestamp, bool renewed)

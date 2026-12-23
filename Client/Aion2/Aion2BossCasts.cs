@@ -60,6 +60,44 @@ public sealed class Aion2BossCasts
         }
     }
 
+    /// <summary>
+    /// A mechanic the boss does not wind up (an effect put on players, monsters that appear), shown on the bar like a cast under an id of our own.
+    /// The same one within <paramref name="same"/> is one mechanic: the first stays, unless the new one is aimed at the local player.
+    /// </summary>
+    public void NoteShown(CastNotice cast, int local, TimeSpan same)
+    {
+        lock (_gate)
+        {
+            int at = _active.FindIndex(a => a.Notice.SkillId == cast.SkillId && (cast.Start - a.Notice.Start).Duration() < same);
+            if (at >= 0)
+            {
+                if (cast.Target == local && _active[at].Notice.Target != local && !_active[at].Stopped)
+                {
+                    _active[at] = (_active[at].Notice with { Target = local }, false);
+                }
+
+                return;
+            }
+        }
+
+        NoteWindup(cast);
+    }
+
+    /// <summary>A mechanic of <see cref="NoteShown"/> is over before its time.</summary>
+    public void EndShown(int skillId)
+    {
+        lock (_gate)
+        {
+            for (int i = 0; i < _active.Count; i++)
+            {
+                if (_active[i].Notice.SkillId == skillId)
+                {
+                    _active[i] = (_active[i].Notice, true);
+                }
+            }
+        }
+    }
+
     /// <summary>The entity died or left (0x4236): its cast is over, it does not run on to the end.</summary>
     public void NoteGone(int entity)
     {

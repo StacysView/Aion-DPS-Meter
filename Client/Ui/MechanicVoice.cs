@@ -144,6 +144,10 @@ public static class MechanicVocabulary
         "spin", "tourbillon", "tourniquet", "tourniquet mauve", "draupnir bleu", "draupnir mauve", "double draupnir", "double vague", "vague mauve",
         "donut", "mur", "diamant", "dodge", "mauve", "zones mauves", "bulle", "bulle ciblée", "saute", "bumper",
         "esquive", "intérieur extérieur", "intérieur", "extérieur", "cinq draupnir", "5 draupnir", "double attaque linéaire", "attaque linéaire", "âme", "âmes", "tourniquet âme", "inversé", "tourniquet puis inversé",
+        // Nid du Dramata Mort (Stacy, 2026-12-23) : ses mots, donnés avant le donjon ; sans eux, « blade » devenait « boule à gauche »
+        "lien", "link", "lien puis bulle", "lien plus bulle", "bubble", "blade", "lame", "lames", "pilier", "poteau", "blade pilier", "va au pilier", "pilier poison",
+        "crachat devant", "gros crachat devant", "souffle", "pluie de poison", "poison", "œuf", "œufs", "spawn des adds", "spawn maintenant", "petits monstres", "gros monstres",
+        "coup de queue", "combo", "double charge", "charge", "triple slam", "va au cac", "puis cac",
     };
 
     public static readonly string[] Prefixes = { "le", "la", "les", "un", "une", "premier", "première", "deuxième", "second", "troisième", "dernier", "attention" };

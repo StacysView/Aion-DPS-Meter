@@ -296,6 +296,26 @@ public static class SelfCheckBossCast
         string spreadYou = BossCastBarData.Build(dir, t0.AddSeconds(1021), "fr") is [var r4] ? r4.Skill : "-";
         ok &= Report($"Balkan jump at you: {jumpYou}, Bakarma unsoak at you: {spreadYou}", jumpYou == "Attaque sautée sur toi" && spreadYou == "Éloigne-toi des autres");
 
+        // Dying Dramata's Nest (2026-12-23): Durvati's attacks stay until their last hits; the link, the bubble and the hatching eggs have no windup: one row
+        // for the two linked players, red when it is you, gone when the link breaks
+        string[] dra = [Lands(1604230, 1100, 3330, 8), Lands(1604190, 1120, 2230, 6.5), Lands(1805110, 1140, 4000, 7.5), Lands(1805120, 1160, 4000, 11), Lands(1604330, 1180, 2000, 7), Lands(1604330, 1200, 2000, 8.5), Lands(1604140, 1260, 1600, 4),
+            Lands(1604335, 1280, 2000, 4), Lands(1604150, 1300, 1200, 6), Lands(1607160, 1320, 1500, 5), Lands(1606200, 1340, 1000, 5)];
+        void Shows(int id, int target, double s, int ms) => dir.Casts.NoteShown(new CastNotice(36741, id, target, t0.AddSeconds(s), ms), 3279, TimeSpan.FromSeconds(3));
+        string RowsAt(double s) => string.Join("|", BossCastBarData.Build(dir, t0.AddSeconds(s), "fr").Select(r => r.Skill));
+        Shows(BossCastBarData.DramataLink, 111, 1220, 10_000);
+        string link = RowsAt(1220.1);
+        Shows(BossCastBarData.DramataLink, 3279, 1220.1, 10_000);
+        string linkYou = RowsAt(1220.2);
+        dir.Casts.EndShown(BossCastBarData.DramataLink);
+        Shows(BossCastBarData.DramataBubble, 111, 1224, 3000);
+        string bubble = RowsAt(1224.5);
+        Shows(BossCastBarData.DramataHatch, 0, 1240, 8000);
+        Shows(BossCastBarData.DramataHatch, 0, 1240.2, 8000);
+        string hatch = RowsAt(1241);
+        ok &= Report($"Dramata's Nest: {string.Join(", ", dra)}, {link}, {linkYou}, {bubble}, {hatch}",
+            dra.SequenceEqual(["Pluie de poison", "Souffle tournant", "Va au pilier !", "Va au pilier !", "Casse les œufs", "-", "Draupnir/Vague", "Va au cac", "Double charge", "Combo", "Lames : va au pilier !"])
+            && link == "Lien" && linkYou == "Lien : sur toi" && bubble == "Bulle" && hatch == "Tue les petits !");
+
         // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » from 1 s before its end until its hits
         // are over, 2.5 s after it (Stacy, 2026-12-21: 2 s too early before)
         dir.Casts.NoteWindup(new CastNotice(37413, 1803011, 0, t0.AddSeconds(400), 16000));

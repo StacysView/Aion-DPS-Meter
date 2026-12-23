@@ -74,6 +74,11 @@ public static class BossCastBarData
                 skill = loc[cast.SkillId == BalkanBlue ? "Combat.Mechanic.BalBlueYou" : "Combat.Mechanic.BalRedYou"];
             }
 
+            if (atYou && cast.SkillId is DramataLink or DramataBubble)
+            {
+                skill = loc[cast.SkillId == DramataLink ? "Combat.Mechanic.DraLinkYou" : "Combat.Mechanic.DraBubbleYou"];
+            }
+
             if (cast.SkillId == BalkanJump && now - cast.Start >= TimeSpan.FromSeconds(3))
             {
                 // after the jump (lands at +2.5 s) comes the inner circle (1804050 at +5.2 s, no windup of its own): the row turns into it, said aloud
@@ -139,6 +144,9 @@ public static class BossCastBarData
     // Ludra de perpétuité's phase change at 55-59 %: Fulguration violette (1803010, 1.7 s) then the Bingo itself (1803011, 16 s), then about
     // 35 s of pause in which the boss goes north, then phase 2, opened by Zikel (skills 180328x to 180339x; captures of 2026-11-17 and 2026-11-20).
     private const int LudraBingo = 1803011;
+
+    /// <summary>Mechanics of Dying Dramata's Nest without a windup, ids of our own (Aion2FrameDecoder.NoteDramataEffect).</summary>
+    public const int DramataLink = 99160501, DramataBubble = 99160502, DramataHatch = 99160401;
     private static readonly TimeSpan BingoTail = TimeSpan.FromSeconds(2.5); // the Bingo's hits go on up to 3 s after its cast
     private const int BalkanBlue = 1804070, BalkanRed = 1804080, BalkanJump = 1804010;
     private const int BakarmaSpread = 1804300; // Bakarma tourmenté: move away from the player it aims at (not 1804274, a cleave)
@@ -184,6 +192,17 @@ public static class BossCastBarData
         [1804300] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // move away from the aimed player: 1.3 s windup, lands at +2.9 s
         [1804260] = (TimeSpan.Zero, TimeSpan.FromSeconds(3.5)), // front spin: hits from +2 to +3.4 s
         [1804290] = (TimeSpan.Zero, TimeSpan.FromSeconds(5)), // gather zone: goes off at +3.6 to +4.9 s (1804293, 1804294, 1804291)
+        // Durvati décomposée (Dying Dramata's Nest, hard, 2026-12-23 14:18-14:21)
+        [1604230] = (TimeSpan.Zero, TimeSpan.FromSeconds(8.5)), // poison rain: 3.3 s windup, 4 waves of 5 zones, hits from +5.8 to +8.5 s
+        [1604190] = (TimeSpan.Zero, TimeSpan.FromSeconds(7)), // turning breath: 2.2 s windup, hits at +2.7, +4.7 and +6.7 s
+        [1805110] = (TimeSpan.Zero, TimeSpan.FromSeconds(8)), // poison land: 4 s windup, the floor hits from +5 to +8 s
+        [1805120] = (TimeSpan.Zero, TimeSpan.FromSeconds(11.5)), // the same, rising: hits until +11.5 s
+        [1604330] = (TimeSpan.Zero, TimeSpan.FromSeconds(7.5)), // eggs: they hatch at +7.6 s
+        [1604140] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.5)), // Draupnir: the waves hit from +2.9 to +4.4 s
+        [1604335] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.5)), // the ring that always follows the rain by 10.3 s (4 of 4): stay in melee
+        [1604150] = (TimeSpan.Zero, TimeSpan.FromSeconds(6.5)), // double charge: hits at +2 s, the second (1604180, 4.5 s later) at +6.5 s
+        [1607160] = (TimeSpan.Zero, TimeSpan.FromSeconds(5.2)), // combo of three: +1.8 to +2.8 s, then 1607165 until +5.1 s
+        [1606200] = (TimeSpan.Zero, TimeSpan.FromSeconds(6)), // Nasium's blades: hits from +1.7 s on, for 13 s; shorter, as it can come again after 10 s
 
     };
 
@@ -299,6 +318,20 @@ public static class BossCastBarData
         1804300 => "Combat.Mechanic.BakSpread",
         1804260 => "Combat.Mechanic.BakSpin",
         1804290 => "Combat.Mechanic.BakGather",
+        // Dying Dramata's Nest (23 December 2026), Stacy's own words and voice notes of that day: Durvati's attacks, then the three
+        // mechanics without a windup (Aion2FrameDecoder.NoteDramataEffect / NoteDramataSpawn)
+        1604230 => "Combat.Mechanic.DraRain",
+        1604190 => "Combat.Mechanic.DraBreath",
+        1805110 or 1805120 => "Combat.Mechanic.DraPillar",
+        1604330 => "Combat.Mechanic.DraEggs",
+        1604140 => "Combat.Mechanic.LudraWave",
+        1604335 => "Combat.Mechanic.DraMelee",
+        1604150 => "Combat.Mechanic.DraCharge", // not 1604180, its second half
+        1607160 => "Combat.Mechanic.DraCombo",
+        1606200 => "Combat.Mechanic.DraBlade", // « Blade, go to pillar », 5 notes
+        DramataHatch => "Combat.Mechanic.DraHatch",
+        DramataLink => "Combat.Mechanic.DraLink",
+        DramataBubble => "Combat.Mechanic.DraBubble",
         _ => (skillId / 10) switch
         {
             180183 => "Combat.Mechanic.KetuScythes",

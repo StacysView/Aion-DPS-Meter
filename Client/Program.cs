@@ -789,6 +789,19 @@ internal static class Program
                 ("9", [new(Ui.BossCastBarData.SkillText(1803360, out _), boss, all, false, 1200, 2500, false)]),
                 ("10", [new(Ui.BossCastBarData.SkillText(1803160, out _), boss, all, false, 700, 1500, false)]),
             };
+            if (args.Length > 2 && args[2] == "dramata")
+            {
+                // Dying Dramata's Nest: cast-shot <file.png> dramata
+                Ui.LocalizationManager.Instance.Language = "fr";
+                all = loc["Combat.AllAround"];
+                (string, Ui.CastRowData[]) Row(int id, string by, int ms, bool you = false) =>
+                    ("", [new(you ? loc[Ui.BossCastBarData.MechanicKey(id) + "You"] : Ui.BossCastBarData.SkillText(id, out _), by, you ? loc["Combat.You"] : all, you, ms * 0.4, ms, false)]);
+                const string first = "Nayatman d'éclosion", second = "Administrateur Nasium", last = "Durvati décomposée";
+                moments = [Row(Ui.BossCastBarData.DramataLink, first, 10000), Row(Ui.BossCastBarData.DramataLink, first, 10000, true), Row(Ui.BossCastBarData.DramataBubble, first, 3000, true),
+                    Row(1606200, second, 6000), Row(1604140, last, 4500), Row(1604230, last, 8500), Row(1604335, last, 4500), Row(1604150, last, 6500), Row(1805110, last, 8000),
+                    Row(1607160, last, 5200), Row(1604190, last, 7000), Row(1604330, last, 7500), Row(Ui.BossCastBarData.DramataHatch, last, 8000)];
+            }
+
             var stack = new System.Windows.Controls.StackPanel { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x2F, 0x36)) };
             foreach (var (_, rows) in moments)
             {
@@ -1497,6 +1510,13 @@ internal static class Program
         }
     }
 
+    /// <summary>The hit points of a boss at a moment, in percent of the most seen ("?" when none was read in the 20 s before).</summary>
+    private static string HpShare(Aion2.Aion2EntityDirectory entities, int actor, DateTime at)
+    {
+        var samples = entities.HitPoints.SamplesAround(actor, at.AddSeconds(-20), at);
+        return samples.Count > 0 && entities.HitPoints.HighestSeen(actor) is long top and > 0 ? $"{samples[^1].Hp * 100.0 / top:F0} %" : "?";
+    }
+
     private static void RunAion2ReplayMode(string path, int serverPort, string? ownName)
     {
         // A replay must never write the player's own weekly counters (NoteGoods saves the shop scrolls).
@@ -1555,13 +1575,13 @@ internal static class Program
                     var barRows = Ui.BossCastBarData.Build(barDir, at, "fr");
                     foreach (string call in barCalls.New(barRows))
                     {
-                        Console.WriteLine($"aion2-replay: say {(at - barStart.Value).TotalSeconds,7:0.0} s  {call}");
+                        Console.WriteLine($"aion2-replay: say {at:HH:mm:ss.f} {(at - barStart.Value).TotalSeconds,7:0.0} s  {call}");
                     }
 
                     string shown = string.Join(" | ", barRows.Select(r => r.Skill));
                     if (shown != barShown)
                     {
-                        Console.WriteLine($"aion2-replay: bar {(at - barStart.Value).TotalSeconds,7:0.0} s  {(shown.Length == 0 ? "(vide)" : shown)}");
+                        Console.WriteLine($"aion2-replay: bar {at:HH:mm:ss.f} {(at - barStart.Value).TotalSeconds,7:0.0} s  {(shown.Length == 0 ? "(vide)" : shown)}");
                         barShown = shown;
                     }
 
@@ -1587,10 +1607,10 @@ internal static class Program
             // les sorts d'un boss partagent leurs premiers chiffres (Ludra : 1803xxx) ; les coups de ces familles = où et quand ça touche
             var families = windups.Select(w => w.SkillId / 1000).ToHashSet();
             var start = windups[0].Start;
-            var lines = windups.Select(w => (At: w.Start, Text: $"cast {(w.Start - start).TotalSeconds,7:F1} s  {w.SkillId}  {w.DurationMs / 1000.0:F2} s  by {w.Actor} {named.NameFor(w.Actor) ?? "?"}  -> {w.Target}"))
+            var lines = windups.Select(w => (At: w.Start, Text: $"cast {w.Start:HH:mm:ss.f} {(w.Start - start).TotalSeconds,7:F1} s  {w.SkillId}  {w.DurationMs / 1000.0:F2} s  by {w.Actor} {named.NameFor(w.Actor) ?? "?"}  -> {w.Target}  hp {HpShare(named, w.Actor, w.Start)}"))
                 .Concat(events.Where(e => !e.IsHeal && families.Contains(e.SkillId / 1000))
                     .GroupBy(e => (e.SkillId, Sec: (long)(e.Timestamp - start).TotalSeconds))
-                    .Select(g => (At: g.Min(e => e.Timestamp), Text: $"hit  {(g.Min(e => e.Timestamp) - start).TotalSeconds,7:F1} s  {g.Key.SkillId}  x{g.Count()} on {g.Select(e => e.TargetObjectId).Distinct().Count()} target(s), {g.Sum(e => e.Amount):N0} dmg")))
+                    .Select(g => (At: g.Min(e => e.Timestamp), Text: $"hit  {g.Min(e => e.Timestamp):HH:mm:ss.f} {(g.Min(e => e.Timestamp) - start).TotalSeconds,7:F1} s  {g.Key.SkillId}  x{g.Count()} on {g.Select(e => e.TargetObjectId).Distinct().Count()} target(s), {g.Sum(e => e.Amount):N0} dmg")))
                 .OrderBy(l => l.At);
             foreach (var line in lines) Console.WriteLine("aion2-replay: " + line.Text);
         }
