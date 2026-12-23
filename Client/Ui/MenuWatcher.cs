@@ -174,7 +174,8 @@ public sealed class MenuWatcher : IDisposable
 
         bool inGame = GameWindow.ForegroundIsGame();
         bool cursor = inGame && GameWindow.IsCursorVisible();
-        ControlMode learned = _learner.Note(DateTime.UtcNow, inGame, DateTime.UtcNow - _lastOwnHit < TimeSpan.FromSeconds(2), cursor);
+        bool overOwn = cursor && GameWindow.CursorOverOwnWindow(); // the arrow of the meter's own window: no sign of the game, neither a menu nor a control mode
+        ControlMode learned = _learner.Note(DateTime.UtcNow, inGame && !overOwn, DateTime.UtcNow - _lastOwnHit < TimeSpan.FromSeconds(2), cursor);
         if (learned != ControlMode.Unknown && learned != Mode)
         {
             Mode = learned;
@@ -213,6 +214,6 @@ public sealed class MenuWatcher : IDisposable
             _lastClick = DateTime.UtcNow;
         }
 
-        Set(_detector.Update(DateTime.UtcNow, inGame, cursor, _held, !AllOverlaysLocked(_settings), _lastClick));
+        Set(_detector.Update(DateTime.UtcNow, inGame, cursor, _held, !AllOverlaysLocked(_settings), _lastClick, overOwn));
     }
 }

@@ -39,13 +39,22 @@ public sealed class MenuDetector
         MenuOpen = false;
     }
 
-    /// <summary>One look. <paramref name="suppressed"/>: the meter's own windows are being used (an unlocked overlay is placed), which must never hide.</summary>
-    public bool Update(DateTime now, bool gameInFront, bool cursorShown, bool keyHeld, bool suppressed, DateTime? lastClick = null)
+    /// <summary>One look. <paramref name="suppressed"/>: the meter's own windows are being used (an unlocked overlay is placed), which must never hide.
+    /// <paramref name="overOwnWindow"/>: the mouse is over one of the meter's windows (the recap ...), whose own arrow shows: it tells nothing about the game,
+    /// so the state stays as it was. Counted as a menu, it hid the recap, which took the arrow away, which brought the recap back under the mouse: it blinked
+    /// while the mouse moved and stayed away while it did not (Stacy, 2026-12-23).</summary>
+    public bool Update(DateTime now, bool gameInFront, bool cursorShown, bool keyHeld, bool suppressed, DateTime? lastClick = null, bool overOwnWindow = false)
     {
         if (!gameInFront || suppressed)
         {
             Reset();
             return false;
+        }
+
+        if (cursorShown && overOwnWindow)
+        {
+            _shownSince = _heldSince = _hiddenSince = null;
+            return MenuOpen;
         }
 
         if (!cursorShown)

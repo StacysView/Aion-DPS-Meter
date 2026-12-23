@@ -24,7 +24,35 @@ internal static class GameWindow
     [DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int key);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(Point point);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr hWnd, int index);
+
+    private const int ExStyle = -20, ExTransparent = 0x00000020;
+
     private const int CursorShowing = 1;
+
+    /// <summary>Whether the mouse is over one of the meter's own windows: Windows then shows the arrow for that window, whatever the game does with its
+    /// cursor. The panels that let the mouse through to the game do not count.</summary>
+    public static bool CursorOverOwnWindow()
+    {
+        var info = new CursorInfo { Size = Marshal.SizeOf<CursorInfo>() };
+        if (!GetCursorInfo(ref info))
+        {
+            return false;
+        }
+
+        IntPtr hwnd = WindowFromPoint(info.Position);
+        if (hwnd == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        GetWindowThreadProcessId(hwnd, out uint pid);
+        return pid == (uint)Environment.ProcessId && (GetWindowLong(hwnd, ExStyle) & ExTransparent) == 0;
+    }
 
     /// <summary>Whether Windows is showing a mouse cursor. The game hides it while playing (in the control mode that does) and shows it when a menu opens.
     /// A failing call counts as "not shown": the overlays then simply stay up.</summary>
