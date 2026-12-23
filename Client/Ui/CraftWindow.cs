@@ -401,9 +401,16 @@ public sealed class CraftWindow : Window
         CraftPlan.Touch();
     }
 
-    /// <summary>The recipes of the faction, one per item (the cheapest twin), without the hidden combo recipes.</summary>
-    private List<CraftRecipe> Catalogue() =>
-        Aion2CraftData.Visible(IsElyos(_entities())).GroupBy(r => r.Product).Select(g => g.OrderBy(r => r.Level).ThenBy(r => r.Id).First()).ToList();
+    private List<CraftRecipe> Catalogue() => Catalogue(IsElyos(_entities()));
+
+    /// <summary>
+    /// The recipes of a faction, one per item (the cheapest twin), without the hidden combo recipes. Since season 2 the client also lists the True / Star Dragon
+    /// Lord gear a second time (another item id, same name, same materials, no combo): the one with the combo stands for both.
+    /// </summary>
+    public static List<CraftRecipe> Catalogue(bool elyos) =>
+        Aion2CraftData.Visible(elyos).GroupBy(r => r.Product).Select(g => g.OrderBy(r => r.Level).ThenBy(r => r.Id).First())
+            .GroupBy(r => ItemName(r.Product) + "|" + string.Join("|", r.Components.Select(c => c.Count + " " + ItemName(c.Item))))
+            .Select(g => g.OrderByDescending(r => r.ComboChance).ThenBy(r => r.Id).First()).ToList();
 
     private void Search()
     {

@@ -40,8 +40,23 @@ internal static class SelfCheckCraft
         bool bound = cards.Count == 1 && cards[0].Lines.Any(l => l.Item == 610511015 && l.Have == 4) && cards[0].Lines.Any(l => l.Item == 610610016 && l.Have == 5);
         bool earrings = cards.Count == 1 && cards[0].Lines.Any(l => l.Item == 310230013 && l.Missing == 1) && cards[0].Sub.ContainsKey(610730024) && !cards[0].Sub.ContainsKey(310230013);
 
-        bool ok = loaded && broken && filled && flat && pictures && effect && bound && earrings;
-        Console.WriteLine($"[craft] recipes {all.Count}, break-down {broken}, full stock {filled}, plain {flat}, icons {withIcon}/{items.Count}, names {withName}/{items.Count}, effect icon {effect}, bound copies {bound}, earrings kept {earrings}: {ok}");
+        // Season 2 and the 23 December patch (2026-12-23): the heroic Noble / Celestial Dragon Lord gear and the Brawler's gauntlets are listed for both factions,
+        // every tab has a text, no line stands twice, and the best gear comes last in its tab
+        bool season = true;
+        foreach (bool elyos in new[] { true, false })
+        {
+            List<CraftRecipe> list = Ui.CraftWindow.Catalogue(elyos);
+            List<int> swords = list.Where(r => r.Tab == "Sword").OrderBy(Ui.CraftWindow.LevelOf).Select(r => Aion2ItemTable.GradeOf(r.Product)).ToList();
+            season &= swords.Count(g => g == 5) == 3 && swords.TakeLast(3).All(g => g == 5)
+                && list.Count(r => r.Tab == "Gauntlet") == list.Count(r => r.Tab == "Sword")
+                && list.Where(r => r.Tab.Length > 0).All(r => Ui.CraftWindow.Tab(r) != r.Tab || LocalizationManagerHas("Craft.Tab." + r.Tab))
+                && list.GroupBy(r => (r.Category, r.Tab, Name: Ui.CraftWindow.ItemName(r.Product))).All(g => g.Count() == 1);
+        }
+
+        bool ok = loaded && broken && filled && flat && pictures && effect && bound && earrings && season;
+        Console.WriteLine($"[craft] recipes {all.Count}, break-down {broken}, full stock {filled}, plain {flat}, icons {withIcon}/{items.Count}, names {withName}/{items.Count}, effect icon {effect}, bound copies {bound}, earrings kept {earrings}, season 2 gear {season}: {ok}");
         return ok;
     }
+
+    private static bool LocalizationManagerHas(string key) => Ui.LocalizationManager.Instance[key] is { Length: > 0 } text && text != key;
 }

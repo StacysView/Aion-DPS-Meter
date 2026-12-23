@@ -460,7 +460,9 @@ internal static class Program
             app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
             Ui.ThemeManager.Apply(app, null, null);
             // Stacy's earrings of 2026-12-11 (« Boucles d'oreilles du Roi dragon sage »), with what the game showed: bound copies in the bag, the rest in storage
-            var picks = new List<Aion2.CraftEntry> { new() { Recipe = 213033014, Count = 1 } };
+            // craft-shot <file.png> [recipe,recipe...] [trade to open]
+            List<Aion2.CraftEntry> picks = args.Length > 2 ? args[2].Split(',').Select(id => new Aion2.CraftEntry { Recipe = int.Parse(id), Count = 1 }).ToList()
+                : new List<Aion2.CraftEntry> { new() { Recipe = 213033014, Count = 1 } };
             var stock = Aion2.CraftStock.Fold(new Dictionary<int, long>
             {
                 [610530010] = 2, [630530004] = 3, [610511013] = 1, [610511014] = 2, [630511014] = 1, [610511015] = 1, [630511015] = 3,
@@ -468,7 +470,7 @@ internal static class Program
             });
             var window = new Ui.CraftWindow(() => null) { Left = -20000, Top = 0, ShowActivated = false, Height = 1300, PreviewSource = () => (picks, stock) };
             window.Render();
-            window.OpenTrade("Jewelcrafting");
+            window.OpenTrade(args.Length > 3 ? args[3] : "Jewelcrafting");
             window.Show();
             var panelCard = new Ui.CraftPanel(() => null);
             panelCard.Fill(Aion2.CraftCalc.Total(Aion2.CraftCalc.Compute(picks, stock, true, true)).Where(l => l.Missing > 0).ToList());
