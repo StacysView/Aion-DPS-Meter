@@ -107,7 +107,8 @@ public sealed class Aion2FrameDecoder
         {
             _entities.Power.NoteLoad(timestamp);
         }
-        else if (opcode is Aion2PowerLog.PowerOpcode or Aion2PowerLog.EquipOpcode or Aion2PowerLog.InventoryOpcode or Aion2PowerLog.LineOpcode)
+        else if (opcode is Aion2PowerLog.PowerOpcode or Aion2PowerLog.EquipOpcode or Aion2PowerLog.InventoryOpcode or Aion2PowerLog.LineOpcode
+            or Aion2PowerLog.WingOpcode or Aion2PowerLog.PresetOpcode or Aion2PowerLog.PetLineOpcode)
         {
             _entities.Power.Observe(opcode, frame, timestamp, () => _entities.PowerOwner);
         }

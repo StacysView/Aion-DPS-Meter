@@ -15,12 +15,15 @@ namespace AionDPS.Aion2;
 /// </summary>
 public sealed class Aion2PowerLog
 {
-    public const int PowerOpcode = 0x5636, EquipOpcode = 0x1C56, LineOpcode = 0x3256, InventoryOpcode = 0x1B56;
+    public const int PowerOpcode = 0x5636, EquipOpcode = 0x1C56, LineOpcode = 0x3256, InventoryOpcode = 0x1B56,
+        WingOpcode = 0x95E2, PresetOpcode = 0x90E2, PetLineOpcode = 0x1890;
 
     /// <summary>One change: stats and skills as id to (before, after); <paramref name="Item"/> the game's id of the piece put on, taken off or changed (0 unknown);
-    /// <paramref name="Line"/> a rerolled line: old stat, old skill, new stat, its value, new skill, its level; <paramref name="Base"/> what the totals are made of, after the change.</summary>
+    /// <paramref name="Line"/> a rerolled line: old stat, old skill, new stat, its value, new skill, its level; <paramref name="Source"/> what else the player
+    /// changed: 1 and the wing's id, 2 with the kind of preset (1 arcana cards, 2 skills, 6 pet board) and its number, 3 and a pet's two rerolled lines (stat, value, stat, value);
+    /// <paramref name="Base"/> what the totals are made of, after the change.</summary>
     public sealed record Change(DateTime At, string Name, int Server, long From, long To, IReadOnlyDictionary<int, int[]> Stats, IReadOnlyDictionary<int, int[]> Skills,
-        int Item, int[]? Line, IReadOnlyDictionary<int, int> Base);
+        int Item, int[]? Line, IReadOnlyDictionary<int, int> Base, int[]? Source = null);
 
     /// <summary>The power together with the whole stat table and the skill levels of the same moment (at each zone load).</summary>
     public sealed record Snapshot(DateTime At, string Name, int Server, long Power, IReadOnlyDictionary<int, int> Stats, IReadOnlyDictionary<int, int>? Skills);
@@ -55,7 +58,7 @@ public sealed class Aion2PowerLog
         public int Server, Item;
         public long From, To;
         public Dictionary<int, int[]> Stats = [], Skills = [];
-        public int[]? Line;
+        public int[]? Line, Source;
         public Dictionary<int, int> Base = [];
     }
 
@@ -66,9 +69,9 @@ public sealed class Aion2PowerLog
     private bool _tableWhole, _levelsWhole, _partial;
     private int _own;
     private string? _class;
-    private DateTime _causeAt, _itemAt, _lineAt, _loadAt;
+    private DateTime _causeAt, _itemAt, _lineAt, _sourceAt, _loadAt;
     private int _item;
-    private int[]? _line;
+    private int[]? _line, _source;
     private long _power;
     private Snapshot? _snapshot;
     private string? _snapshotTaken;
@@ -262,6 +265,32 @@ public sealed class Aion2PowerLog
                     BinaryPrimitives.ReadInt32LittleEndian(frame[25..]), frame[29],
                 ]);
                 break;
+            case WingOpcode when frame.Length == 7 && frame[2] == 3:
+                NoteSource(at, [1, BinaryPrimitives.ReadInt32LittleEndian(frame[3..])]);
+                break;
+            case PresetOpcode when frame.Length == 8:
+                NoteSource(at, [2, frame[4], frame[5]]);
+                break;
+            case PetLineOpcode when frame.Length == 45:
+                NoteSource(at,
+                [
+                    3, BinaryPrimitives.ReadUInt16LittleEndian(frame[9..]), BinaryPrimitives.ReadInt32LittleEndian(frame[11..]),
+                    BinaryPrimitives.ReadUInt16LittleEndian(frame[22..]), BinaryPrimitives.ReadInt32LittleEndian(frame[24..]),
+                ]);
+                break;
+        }
+    }
+
+    /// <summary>A wing, a preset or a pet's reroll (seen on Stacy's test of 2026-12-25 17:38: 19 wings, 2 pet boards, 13 rerolls, each in the very go of the power).</summary>
+    private void NoteSource(DateTime at, int[] source)
+    {
+        lock (_gate)
+        {
+            (_source, _sourceAt) = (source, at);
+            foreach (Draft c in _changes.Where(c => c.Source is null && at >= c.At && at - c.At <= SameMoment))
+            {
+                c.Source = source;
+            }
         }
     }
 
@@ -321,6 +350,7 @@ public sealed class Aion2PowerLog
                 Skills = caused ? new Dictionary<int, int[]>(_skills) : [],
                 Item = at - _itemAt <= SamePiece && at >= _itemAt ? _item : 0,
                 Line = at - _lineAt <= SamePiece && at >= _lineAt ? _line : null,
+                Source = at - _sourceAt <= SameMoment && at >= _sourceAt ? _source : null,
                 Base = BaseIds.Where(_table.ContainsKey).ToDictionary(id => id, id => _table[id]),
             };
             _stats.Clear();
@@ -407,7 +437,7 @@ public sealed class Aion2PowerLog
                 _snapshotTaken = SnapshotKey(snapshot);
             }
 
-            return (batch.Select(c => new Change(c.At, c.Name, c.Server, c.From, c.To, c.Stats, c.Skills, c.Item, c.Line, c.Base)).ToList(), snapshot);
+            return (batch.Select(c => new Change(c.At, c.Name, c.Server, c.From, c.To, c.Stats, c.Skills, c.Item, c.Line, c.Base, c.Source)).ToList(), snapshot);
         }
     }
 
@@ -419,7 +449,7 @@ public sealed class Aion2PowerLog
             _changes.InsertRange(0, changes.Select(c => new Draft
             {
                 At = c.At, Name = c.Name, Server = c.Server, From = c.From, To = c.To, Class = _class, Stats = new Dictionary<int, int[]>(c.Stats), Skills = new Dictionary<int, int[]>(c.Skills),
-                Item = c.Item, Line = c.Line, Base = new Dictionary<int, int>(c.Base),
+                Item = c.Item, Line = c.Line, Source = c.Source, Base = new Dictionary<int, int>(c.Base),
             }));
             if (_changes.Count > MaxKept)
             {

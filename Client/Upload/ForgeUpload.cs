@@ -55,7 +55,7 @@ public static class ForgeUpload
 
     /// <summary>One change of the own combat power and what moved at the same moment (<see cref="Aion2.Aion2PowerLog.Change"/>): ids to [before, after].</summary>
     public sealed record PowerChange(long At, long From, long To, IReadOnlyDictionary<int, int[]>? Stats, IReadOnlyDictionary<int, int[]>? Skills, int? Item, int[]? Line,
-        IReadOnlyDictionary<int, int> Base);
+        IReadOnlyDictionary<int, int> Base, int[]? Source = null);
 
     /// <summary>The own power with the whole own stat table and skill levels of the same moment.</summary>
     public sealed record PowerSnapshot(long At, long Power, IReadOnlyDictionary<int, int> Stats, IReadOnlyDictionary<int, int>? Skills);
@@ -75,7 +75,7 @@ public static class ForgeUpload
 
         static long Ms(DateTime at) => new DateTimeOffset(at.Kind == DateTimeKind.Utc ? at : at.ToUniversalTime()).ToUnixTimeMilliseconds();
         static IReadOnlyDictionary<int, T>? Some<T>(IReadOnlyDictionary<int, T> d) => d.Count == 0 ? null : new SortedDictionary<int, T>(d.ToDictionary(kv => kv.Key, kv => kv.Value));
-        var list = changes.Select(c => new PowerChange(Ms(c.At), c.From, c.To, Some(c.Stats), Some(c.Skills), c.Item > 0 ? c.Item : null, c.Line, c.Base)).ToList();
+        var list = changes.Select(c => new PowerChange(Ms(c.At), c.From, c.To, Some(c.Stats), Some(c.Skills), c.Item > 0 ? c.Item : null, c.Line, c.Base, c.Source)).ToList();
         var snap = snapshot is null ? null : new PowerSnapshot(Ms(snapshot.At), snapshot.Power, new SortedDictionary<int, int>(snapshot.Stats.ToDictionary(kv => kv.Key, kv => kv.Value)),
             snapshot.Skills is null ? null : new SortedDictionary<int, int>(snapshot.Skills.ToDictionary(kv => kv.Key, kv => kv.Value)));
         string seed = $"{name}|{server}|{string.Join(",", list.Select(c => $"{c.At}:{c.From}:{c.To}"))}|{snap?.At}|{snap?.Power}";

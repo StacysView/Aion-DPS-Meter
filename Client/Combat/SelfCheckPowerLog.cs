@@ -68,6 +68,20 @@ public static class SelfCheckPowerLog
         var line = log.Take(r.AddMinutes(1), TimeSpan.FromSeconds(30));
         ok &= Report("a changed line is told: health to 30 block", line is { Changes: [{ Line: [193, 0, 255, 30, 0, 0] }] });
 
+        // a wing, a pet board and a pet's reroll (as recorded, 17:38 and 17:39)
+        DateTime w = t.AddMinutes(14);
+        See(Convert.FromHexString("95E20390D8CC01"), w);
+        See(PowerFrame(271_474), w);
+        See(Convert.FromHexString("90E2000006020000"), w.AddSeconds(5));
+        See(PowerFrame(263_301), w.AddSeconds(5));
+        See(Convert.FromHexString("189000000401020103C10039000000000000000A02019A012100000000000000040A0000000000000000000000"), w.AddSeconds(9));
+        See(PowerFrame(263_232), w.AddSeconds(9));
+        See(PowerFrame(263_233), w.AddSeconds(12));
+        var named = log.Take(w.AddMinutes(1), TimeSpan.FromSeconds(30));
+        ok &= Report("a wing, a pet board and a pet's reroll are named, the next change is not", named is { Changes: [var wing, var board, var roll, { Source: null }] }
+            && wing.Source is [1, 30202000] && board.Source is [2, 6, 2] && roll.Source is [3, 193, 57, 410, 33]
+            && ForgeUpload.ToJson(ForgeUpload.BuildPower("k", "test", named.Value.Changes, null)!).Contains("\"source\":[1,30202000]"));
+
         // a zone load: the power drops and climbs in three steps 5 s before the own character's frame, then the whole table comes
         DateTime z = t.AddMinutes(20);
         See(PowerFrame(209_805), z);
