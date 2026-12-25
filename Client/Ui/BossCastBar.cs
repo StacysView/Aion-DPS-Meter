@@ -231,7 +231,12 @@ public static class BossCastBarData
         [1804290] = (TimeSpan.Zero, TimeSpan.FromSeconds(5)), // gather zone: goes off at +3.6 to +4.9 s (1804293, 1804294, 1804291)
         // Durvati décomposée (Dying Dramata's Nest, hard, 2026-12-23 14:18-14:21)
         [1604230] = (TimeSpan.Zero, TimeSpan.FromSeconds(10.6)), // poison rain: 3.3 s windup, 4 waves of 5 zones, hits from +5.8 to +8.5 s, then « go to melee » until 1604335 (+10.2 s)
-        [1604190] = (TimeSpan.Zero, TimeSpan.FromSeconds(7)), // turning breath: 2.2 s windup, hits at +2.7, +4.7 and +6.7 s
+        [1604190] = (TimeSpan.Zero, TimeSpan.FromSeconds(7)), // breath to the front, three times: 2.2 s windup, hits at +2.7, +4.7 and +6.7 s
+        // the turning breath: 1.5 s windup, then it leaves the front and sweeps one side (1805126) or the other (1805125): hits from +3 to +6 s, further round each time
+        [1805125] = (TimeSpan.Zero, TimeSpan.FromSeconds(7)),
+        [1805126] = (TimeSpan.Zero, TimeSpan.FromSeconds(7)),
+        [1604090] = (TimeSpan.Zero, TimeSpan.FromSeconds(2)), // tail: 0.9 s windup, hits at +1.2 s
+        [1604150] = (TimeSpan.Zero, TimeSpan.FromSeconds(6.5)), // double charge: hits at +2 s, the second (1604180, 4.6 s later) at +6.5 s
         [1805110] = (TimeSpan.Zero, TimeSpan.FromSeconds(13)), // poison land: 4 s windup, the floor hits from +7.1 s, then « safe » (PoisonOver)
         [1805120] = (TimeSpan.Zero, TimeSpan.FromSeconds(15.3)), // the same with a second floor behind the first
         [1604330] = (TimeSpan.Zero, TimeSpan.FromSeconds(7.5)), // the adds: out of the eggs at +7.6 s
@@ -357,12 +362,17 @@ public static class BossCastBarData
         // Dying Dramata's Nest (23 December 2026), Stacy's own words and voice notes of that day: Durvati's attacks, then the three
         // mechanics without a windup (Aion2FrameDecoder.NoteDramataEffect / NoteDramataSpawn)
         1604230 => "Combat.Mechanic.DraRain",
-        1604190 => "Combat.Mechanic.DraBreath",
+        // Stacy, 2026-12-25: 1604190 is « le souffle devant, 3 fois », the turning one is another attack. From 5 recordings of 23 to 25 December: where the players who
+        // were hit stood, seen from the boss: 1604190 ahead; 1805125 / 1805126 ahead first, then 54 and 107 degrees round; 1604090 never ahead (32 hits, all 90 degrees or more round)
+        1604190 => "Combat.Mechanic.DraFront",
+        1805125 or 1805126 => "Combat.Mechanic.DraBreath",
+        1604090 => "Combat.Mechanic.DraTail",
+        1604150 => "Combat.Mechanic.DraCharge", // asked again by Stacy on 2026-12-25; not 1604180, its second half
         1805110 or 1805120 => "Combat.Mechanic.DraPillar",
         1604330 => "Combat.Mechanic.DraEggs",
         1604140 => "Combat.Mechanic.LudraWave",
         1604335 => "Combat.Mechanic.DraMelee",
-        // no call for the combo of three (1607160) nor the double charge (1604150, 1604180): plain attacks (Stacy, 2026-12-23)
+        // no call for the combo of three (1607160): a plain attack (Stacy, 2026-12-23)
         1606200 => "Combat.Mechanic.DraBlade", // « Blade, go to pillar », 5 notes
         DramataHatch => "Combat.Mechanic.DraHatch",
         DramataLink => "Combat.Mechanic.DraLink",
