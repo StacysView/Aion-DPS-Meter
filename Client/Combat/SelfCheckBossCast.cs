@@ -316,6 +316,14 @@ public static class SelfCheckBossCast
         dir.Casts.EndShown(BossCastBarData.DramataLink);
         Shows(BossCastBarData.DramataBubble, 111, 1224, 3000);
         string bubble = RowsAt(1224.5);
+        Shows(BossCastBarData.DramataLink, 3279, 1228, 10_000);
+        var aloud = new MechanicCalls();
+        var said = aloud.New(BossCastBarData.Build(dir, t0.AddSeconds(1228.1), "fr")).ToList();
+        dir.Casts.EndShown(BossCastBarData.DramataLink);
+        Shows(BossCastBarData.DramataBubble, 3279, 1231, 3000);
+        string bubbleYou = RowsAt(1231.5);
+        said.AddRange(aloud.New(BossCastBarData.Build(dir, t0.AddSeconds(1231.5), "fr")));
+        ok &= Report($"link then bubble on you: said {string.Join(", ", said)}, shown {bubbleYou}", said.SequenceEqual(["Lien : sur toi"]) && bubbleYou == "Bulle : sur toi");
         Shows(BossCastBarData.DramataHatch, 0, 1240, 8000);
         Shows(BossCastBarData.DramataHatch, 0, 1240.2, 8000);
         string hatch = RowsAt(1241);

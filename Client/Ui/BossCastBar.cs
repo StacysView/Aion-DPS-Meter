@@ -88,6 +88,8 @@ public static class BossCastBarData
             if (atYou && cast.SkillId is DramataLink or DramataBubble)
             {
                 skill = loc[cast.SkillId == DramataLink ? "Combat.Mechanic.DraLinkYou" : "Combat.Mechanic.DraBubbleYou"];
+                // who had the link always has the bubble too: only the link is said aloud (Stacy, 2026-12-25: « ne pas dire les deux »), the row still shows the 3 s left
+                speech = cast.SkillId == DramataBubble ? "" : null;
             }
 
             if (cast.SkillId is SpinClockwise or SpinCounter && now - cast.Start >= TimeSpan.FromSeconds(6.8))
@@ -491,7 +493,7 @@ public sealed class MechanicCalls
     public IReadOnlyList<string> New(IReadOnlyList<CastRowData> rows)
     {
         List<CastRowData> named = rows.Where(r => r.Mechanic && !r.Sample).ToList();
-        List<string> calls = named.Where(r => !_shown.Contains(r.Skill)).Select(r => r.Speech ?? r.Skill).ToList();
+        List<string> calls = named.Where(r => !_shown.Contains(r.Skill)).Select(r => r.Speech ?? r.Skill).Where(s => s.Length > 0).ToList();
         _shown = named.Select(r => r.Skill).ToHashSet();
         return calls;
     }
