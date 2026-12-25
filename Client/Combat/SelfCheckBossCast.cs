@@ -306,7 +306,7 @@ public static class SelfCheckBossCast
 
         // Dying Dramata's Nest (2026-12-23): Durvati's attacks stay until their last hits; the link and the hatching eggs have no windup (no call for the bubble, 2026-12-25): one row
         // for the two linked players, red when it is you, gone when the link breaks
-        string[] dra = [Lands(1604230, 1100, 3330, 8), RowsAt(1109.5), Lands(1604190, 1120, 2230, 6.5), Lands(1805110, 1140, 4000, 7.5), Lands(1805120, 1160, 4000, 11), Lands(1604330, 1180, 2000, 7), Lands(1604330, 1200, 2000, 8.5), Lands(1604140, 1260, 1600, 4),
+        string[] dra = [Lands(1604230, 1100, 3330, 8), RowsAt(1109.5), Lands(1604190, 1120, 2230, 6.5), Lands(1805110, 1140, 4000, 10.8), RowsAt(1151.1), RowsAt(1153.2), Lands(1805120, 1160, 4000, 13), RowsAt(1173.4), RowsAt(1175.2), RowsAt(1175.5), Lands(1604330, 1180, 2000, 7), Lands(1604330, 1200, 2000, 8.5), Lands(1604140, 1260, 1600, 4),
             Lands(1604335, 1280, 2000, 4), Lands(1606200, 1340, 1000, 5)];
         void Shows(int id, int target, double s, int ms) => dir.Casts.NoteShown(new CastNotice(36741, id, target, t0.AddSeconds(s), ms), 3279, TimeSpan.FromSeconds(3));
         string RowsAt(double s) => string.Join("|", BossCastBarData.Build(dir, t0.AddSeconds(s), "fr").Select(r => r.Skill));
@@ -319,7 +319,7 @@ public static class SelfCheckBossCast
         Shows(BossCastBarData.DramataHatch, 0, 1240.2, 8000);
         string hatch = RowsAt(1241);
         ok &= Report($"Dramata's Nest: {string.Join(", ", dra)}, {link}, {linkYou}, {hatch}",
-            dra.SequenceEqual(["Pluie de poison : petits œufs !", "Va au cac, colle le boss !", "Souffle tournant", "Va au pilier !", "Va au pilier !", "Les adds arrivent", "-", "Draupnir/Vague", "Va au cac, colle le boss !", "Lames : va au pilier !"])
+            dra.SequenceEqual(["Pluie de poison : petits œufs !", "Va au cac, colle le boss !", "Souffle tournant", "Va au pilier !", "C'est bon, tu peux sortir !", "", "Va au pilier !", "C'est bon, tu peux sortir !", "C'est bon, tu peux sortir !", "", "Les adds arrivent", "-", "Draupnir/Vague", "Va au cac, colle le boss !", "Lames : va au pilier !"])
             && link == "Liens" && linkYou == "Liens sur toi" && hatch == "Tue les petits adds !");
 
         // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » from 1 s before its end until its hits

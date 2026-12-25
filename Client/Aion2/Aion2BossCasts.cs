@@ -16,7 +16,7 @@ public readonly record struct CastNotice(int Actor, int SkillId, int Target, Dat
 public sealed class Aion2BossCasts
 {
     /// <summary>A cast is forgotten this long after it ended.</summary>
-    private static readonly TimeSpan Linger = TimeSpan.FromSeconds(10); // the cast bar shows some skills when they land, up to 8 s after
+    private static readonly TimeSpan Linger = TimeSpan.FromSeconds(12); // the cast bar shows some skills when they land, up to 11.3 s after
 
     private const int MaxActive = 200;
 

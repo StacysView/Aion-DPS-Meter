@@ -90,6 +90,11 @@ public static class BossCastBarData
                 skill = loc["Combat.Mechanic.DraMelee"];
             }
 
+            if (PoisonOver(cast.SkillId) is { } over && now - cast.Start >= over)
+            {
+                skill = loc["Combat.Mechanic.DraSafe"]; // the row turns into it, said aloud
+            }
+
             if (atYou && cast.SkillId == DramataLink)
             {
                 skill = loc["Combat.Mechanic.DraLinkYou"];
@@ -171,6 +176,11 @@ public static class BossCastBarData
     public const int BakarmaLine = 1804280;
     public const int DramataLink = 99160501, DramataHatch = 99160401;
     private static readonly TimeSpan BingoTail = TimeSpan.FromSeconds(2.5); // the Bingo's hits go on up to 3 s after its cast
+    /// <summary>From when Durvati's poison is gone and the pillar can be left (Stacy, 2026-12-25: « il y a un moment où c'est safe »). The floor is an entity of the game:
+    /// over 33 casts of 23 to 25 December it appears at +7.0 to +7.1 s and is gone at +10.5 to +10.7 s (1805110); 1805120 puts a second one down at +8.9 s, gone at
+    /// +13.0 s at the latest, its last hit at +12.98 s. The boss begins nothing else before +12.5 s and +15.4 s. 0.3 s are added.</summary>
+    private static TimeSpan? PoisonOver(int skillId) => skillId switch { 1805110 => TimeSpan.FromSeconds(11), 1805120 => TimeSpan.FromSeconds(13.3), _ => null };
+
     private const int DurvatiRain = 1604230, DurvatiRing = 1604335;
     private const int BalkanBlue = 1804070, BalkanRed = 1804080, BalkanJump = 1804010;
     /// <summary>The spin of the Transcendence second boss: its beams go clockwise first (seen from above: to your left when you face the boss), or the other way.</summary>
@@ -181,7 +191,7 @@ public static class BossCastBarData
     private static int _ludraBoss;
 
     /// <summary>A cast is looked at this long after it ended, for the skills of <see cref="LandsLater"/>.</summary>
-    private static readonly TimeSpan Landing = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Landing = TimeSpan.FromSeconds(12);
 
     /// <summary>
     /// Skills whose effect comes well after the windup, shown for that moment instead (Stacy, 2026-12-13: « les météores, c'est annoncé quand il saute
@@ -222,8 +232,8 @@ public static class BossCastBarData
         // Durvati décomposée (Dying Dramata's Nest, hard, 2026-12-23 14:18-14:21)
         [1604230] = (TimeSpan.Zero, TimeSpan.FromSeconds(10.6)), // poison rain: 3.3 s windup, 4 waves of 5 zones, hits from +5.8 to +8.5 s, then « go to melee » until 1604335 (+10.2 s)
         [1604190] = (TimeSpan.Zero, TimeSpan.FromSeconds(7)), // turning breath: 2.2 s windup, hits at +2.7, +4.7 and +6.7 s
-        [1805110] = (TimeSpan.Zero, TimeSpan.FromSeconds(8)), // poison land: 4 s windup, the floor hits from +5 to +8 s
-        [1805120] = (TimeSpan.Zero, TimeSpan.FromSeconds(11.5)), // the same, rising: hits until +11.5 s
+        [1805110] = (TimeSpan.Zero, TimeSpan.FromSeconds(13)), // poison land: 4 s windup, the floor hits from +7.1 s, then « safe » (PoisonOver)
+        [1805120] = (TimeSpan.Zero, TimeSpan.FromSeconds(15.3)), // the same with a second floor behind the first
         [1604330] = (TimeSpan.Zero, TimeSpan.FromSeconds(7.5)), // the adds: out of the eggs at +7.6 s
         [1604140] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.5)), // Draupnir: the waves hit from +2.9 to +4.4 s
         [1604335] = (TimeSpan.Zero, TimeSpan.FromSeconds(4.5)), // the ring that always follows the rain by 10.3 s (4 of 4): stay in melee

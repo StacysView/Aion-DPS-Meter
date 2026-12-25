@@ -4940,6 +4940,7 @@
   "Combat.Mechanic.DraBlade": {"en": "Blades: go to the pillar!", "de": "Klingen: zur Säule!", "fr": "Lames : va au pilier !"},
   "Combat.Mechanic.DraBreath": {"en": "Turning breath", "de": "Drehender Atem", "fr": "Souffle tournant"},
   "Combat.Mechanic.DraPillar": {"en": "Go to the pillar!", "de": "Zur Säule!", "fr": "Va au pilier !"},
+  "Combat.Mechanic.DraSafe": {"en": "Safe, you can leave!", "de": "Sicher, du kannst raus!", "fr": "C'est bon, tu peux sortir !"},
   "Combat.Mechanic.DraEggs": {"en": "Adds incoming", "de": "Adds kommen", "fr": "Les adds arrivent"},
   "Combat.Mechanic.DraHatch": {"en": "Kill the small adds!", "de": "Kleine Adds töten!", "fr": "Tue les petits adds !"},
   "Combat.Mechanic.DraLink": {"en": "Links", "de": "Verbindungen", "fr": "Liens"},
