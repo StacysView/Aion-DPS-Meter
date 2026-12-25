@@ -1619,6 +1619,18 @@ internal static class Program
         if (Environment.GetEnvironmentVariable("REPLAY_GROUP") == "1" && source.Entities is Aion2.Aion2EntityDirectory grouped) Console.WriteLine("aion2-replay: group " + Uri.EscapeDataString(string.Join(",", grouped.GroupForForge(events.Select(e => e.SourceObjectId).Distinct()).Select(g => $"{g.Name}@{g.Server}"))));
         if (int.TryParse(Environment.GetEnvironmentVariable("REPLAY_FROM_ID"), out int fromId)) foreach (var ev in events.Where(e => e.SourceObjectId == fromId && !e.IsHeal)) Console.WriteLine($"aion2-replay: from {ev.Timestamp:HH:mm:ss.fff} {ev.Amount} skill {ev.SkillId} summon {ev.FromSummon} tick {ev.IsTick}");
         if (long.TryParse(Environment.GetEnvironmentVariable("REPLAY_BIG"), out long big)) foreach (var ev in events.Where(e => e.Amount >= big)) Console.WriteLine($"aion2-replay: big {ev.Timestamp:HH:mm:ss.fff} {ev.Amount:N0} skill {ev.SkillId} from {ev.SourceObjectId} to {ev.TargetObjectId}");
+        if (Environment.GetEnvironmentVariable("REPLAY_POWER") == "1" && source.Entities is Aion2.Aion2EntityDirectory powered)
+        {
+            // what the meter would send to the forge (ForgeUpload.BuildPower), a line per batch; the key is a stand-in
+            while (powered.Power.Take(DateTime.MaxValue, TimeSpan.Zero) is var (powerChanges, powerSnapshot))
+            {
+                if (Upload.ForgeUpload.BuildPower(new string('a', 32), "replay", powerChanges, powerSnapshot) is { } powerPayload)
+                {
+                    Console.WriteLine("aion2-replay: power " + Upload.ForgeUpload.ToJson(powerPayload));
+                }
+            }
+        }
+
         Console.WriteLine($"aion2-replay: bag read={Aion2.Aion2Stock.HasData}, hidden cube keys in bag={(Aion2.Aion2Stock.HiddenCubeKeys()?.ToString() ?? "unknown")}, zone={source.Position.ZoneId} map={source.Position.Map?.Key ?? "none"}, own power={(source.Entities as Aion2.Aion2EntityDirectory)?.OwnCombatPower?.ToString() ?? "unknown"}, cubes seen={source.Cubes.Arrivals}, keys in all places={Aion2.Aion2Stock.HiddenCubeKeyItems.Sum(i => Aion2.Aion2Stock.Count(i, Aion2.StockSources.All))}");
         foreach (var ticketOwner in Aion2.Aion2Tickets.Snapshot()) Console.WriteLine($"aion2-replay: corridor keys of {ticketOwner.Name}: {Aion2.Aion2Tickets.CorridorKeys(ticketOwner, DateTime.Now)?.ToString() ?? "to do"} (raw {ticketOwner.Tickets.GetValueOrDefault(Aion2.Aion2Tickets.CorridorKeysId)})");
         if (source.Position.Last is { } lastPlace)

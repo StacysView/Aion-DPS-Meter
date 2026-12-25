@@ -51,7 +51,37 @@ public static class ForgeUpload
     public sealed record SkillLevel(int Id, int Level);
 
     public sealed record Payload(string Version, string Install, Character Character, Fight? Fight, Stats? Stats = null, Genus? Genus = null,
-        IReadOnlyList<SkillLevel>? Learned = null);
+        IReadOnlyList<SkillLevel>? Learned = null, PowerReport? Power = null);
+
+    /// <summary>One change of the own combat power and what moved at the same moment (<see cref="Aion2.Aion2PowerLog.Change"/>): ids to [before, after].</summary>
+    public sealed record PowerChange(long At, long From, long To, IReadOnlyDictionary<int, int[]>? Stats, IReadOnlyDictionary<int, int[]>? Skills, int? Item, int[]? Line,
+        IReadOnlyDictionary<int, int> Base);
+
+    /// <summary>The own power with the whole own stat table and skill levels of the same moment.</summary>
+    public sealed record PowerSnapshot(long At, long Power, IReadOnlyDictionary<int, int> Stats, IReadOnlyDictionary<int, int>? Skills);
+
+    public sealed record PowerReport(string Id, IReadOnlyList<PowerChange> Changes, PowerSnapshot? Snapshot);
+
+    /// <summary>The changes of the own combat power for the site's price table (Stacy, 2026-12-25: his friends test pieces, "sent by itself"): own numbers only, no name
+    /// but the character's, no chat. Only with the setting <see cref="MeterSettings.ForgePower"/>, off by default. Null when there is nothing to send.</summary>
+    public static Payload? BuildPower(string install, string version, IReadOnlyList<Aion2.Aion2PowerLog.Change> changes, Aion2.Aion2PowerLog.Snapshot? snapshot)
+    {
+        string? name = changes.Count > 0 ? changes[0].Name : snapshot?.Name;
+        int server = changes.Count > 0 ? changes[0].Server : snapshot?.Server ?? 0;
+        if (string.IsNullOrWhiteSpace(name) || server <= 0)
+        {
+            return null;
+        }
+
+        static long Ms(DateTime at) => new DateTimeOffset(at.Kind == DateTimeKind.Utc ? at : at.ToUniversalTime()).ToUnixTimeMilliseconds();
+        static IReadOnlyDictionary<int, T>? Some<T>(IReadOnlyDictionary<int, T> d) => d.Count == 0 ? null : new SortedDictionary<int, T>(d.ToDictionary(kv => kv.Key, kv => kv.Value));
+        var list = changes.Select(c => new PowerChange(Ms(c.At), c.From, c.To, Some(c.Stats), Some(c.Skills), c.Item > 0 ? c.Item : null, c.Line, c.Base)).ToList();
+        var snap = snapshot is null ? null : new PowerSnapshot(Ms(snapshot.At), snapshot.Power, new SortedDictionary<int, int>(snapshot.Stats.ToDictionary(kv => kv.Key, kv => kv.Value)),
+            snapshot.Skills is null ? null : new SortedDictionary<int, int>(snapshot.Skills.ToDictionary(kv => kv.Key, kv => kv.Value)));
+        string seed = $"{name}|{server}|{string.Join(",", list.Select(c => $"{c.At}:{c.From}:{c.To}"))}|{snap?.At}|{snap?.Power}";
+        string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(seed)))[..32].ToLowerInvariant();
+        return new Payload(version, install, new Character(name, server), null, Power: new PowerReport(id, list, snap));
+    }
 
     /// <summary>A sync without a fight (the "Send to Aion 2 Forge now" menu item, 1.1.100): the stat sheet and the Genus only, so they reach the site
     /// without waiting for a boss. Null when there is nothing to send. The site accepts a body without "fight" when stats or genus are there.</summary>

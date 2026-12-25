@@ -1283,6 +1283,14 @@
                                             <TextBlock Text="{local:Loc Settings.Forge.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
                                     </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <!-- What changes the own combat power, for the site's price table (Upload/ForgeUpload.BuildPower). Off by default. -->
+                                    <CheckBox x:Name="ForgePowerBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.Forge.Power}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.Forge.Power.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
                                 </StackPanel>
                             </Border>
 

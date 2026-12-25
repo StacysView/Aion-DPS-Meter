@@ -102,6 +102,17 @@ public sealed class Aion2FrameDecoder
             Aion2RankPoints.Note(opcode, frame, timestamp, _entities.LocalPlayerId > 0 ? _entities.NameFor(_entities.LocalPlayerId) : null);
         }
 
+        // What each change of the own combat power came from (Aion2PowerLog): a zone load is told apart by the own character's frame.
+        if (opcode == Aion2RankPoints.OwnCharacterOpcode)
+        {
+            _entities.Power.NoteLoad(timestamp);
+        }
+        else if (opcode is Aion2PowerLog.PowerOpcode or Aion2PowerLog.EquipOpcode or Aion2PowerLog.InventoryOpcode or Aion2PowerLog.LineOpcode)
+        {
+            _entities.Power.Observe(opcode, frame, timestamp, _entities.IsSettledLocalPlayer,
+                () => _entities.LocalCharacter is { Restored: false } me ? (me.Name, me.ServerId) : (null, 0), () => _entities.LocalStats?.Values);
+        }
+
         // Entering the lower Abyss: the keys of the corridor were handed out, and when the next siege begins (Aion2Tickets.CorridorKeysId).
         if (opcode == CorridorSiegeOpcode && Aion2Tickets.TryParseCorridorSiege(frame, out long nextSiege))
         {
@@ -1629,7 +1640,7 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
-        _entities.UpdateLocalSkill(new Aion2SkillEntry(id, level, baseLevel));
+        _entities.UpdateLocalSkill(new Aion2SkillEntry(id, level, baseLevel), timestamp);
         _entities.NoteSkillFrame(timestamp, opcode);
     }
 

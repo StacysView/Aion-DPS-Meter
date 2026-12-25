@@ -332,6 +332,7 @@ public partial class MainWindow : Window
             _updateTimer.Tick += (_, _) => _ = RunUpdateCheck(announceResult: false);
             _updateTimer.Start();
             _forgeSyncTimer.Tick += (_, _) => AutoSyncForge();
+            _forgeSyncTimer.Tick += (_, _) => AutoSendPower();
             _forgeSyncTimer.Start();
             _ = RunUpdateCheck(announceResult: false);
             OldVersion.DeleteLater(AppContext.BaseDirectory);
@@ -441,6 +442,7 @@ public partial class MainWindow : Window
         _pvpVolume = Math.Clamp(settings.PvpAlertVolume is double pv && double.IsFinite(pv) ? pv : _cubeVolume, 0, 1);
         _cubeDistance = settings.CubeDistance;
         _forgeAuto = settings.ForgeUpload;
+        _forgePower = settings.ForgePower;
         _showMapOnCube = settings.ShowMapOnCube;
         _cubeNotify = settings.CubeNotify;
         _detailParts = (settings.DetailHeal ? PlayerRow.DetailHeal : 0) | (settings.DetailTaken ? PlayerRow.DetailTaken : 0) | (settings.DetailDeaths ? PlayerRow.DetailDeaths : 0);
@@ -1735,6 +1737,73 @@ public partial class MainWindow : Window
                     ShowUploadStatus($"Aion 2 Forge : {message}");
                 });
             }
+        });
+    }
+
+    private bool _forgePower;
+    private DateTime _forgePowerNext;
+    private int _forgePowerSent;
+
+    /// <summary>The changes of the own combat power sent to Aion 2 Forge (Aion2PowerLog, ForgeUpload.BuildPower), only when its setting is on: once the player has left the
+    /// gear alone for 30 s, or when 50 changes are waiting. Who volunteers sees on the status line that it went. A failed batch is tried again 5 min later, unless
+    /// the site refused it for good (4xx).</summary>
+    private void AutoSendPower()
+    {
+        if (Headless || _source?.Entities is not Aion2.Aion2EntityDirectory directory)
+        {
+            return;
+        }
+
+        if (!_forgePower)
+        {
+            directory.Power.Clear();
+            return;
+        }
+
+        DateTime now = DateTime.Now;
+        if (now < _forgePowerNext || directory.Power.Take(now, TimeSpan.FromSeconds(30)) is not var (changes, snapshot))
+        {
+            return;
+        }
+
+        var settings = MeterSettings.Load();
+        if (string.IsNullOrEmpty(settings.ForgeInstallKey))
+        {
+            settings.ForgeInstallKey = Upload.ForgeUpload.NewInstallKey();
+            settings.Save();
+        }
+
+        if (Upload.ForgeUpload.BuildPower(settings.ForgeInstallKey!, AppVersion.Text, changes, snapshot) is not { } payload)
+        {
+            return;
+        }
+
+        _forgePowerNext = now.AddSeconds(15);
+        _ = Task.Run(async () =>
+        {
+            var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (ok)
+                {
+                    _forgePowerSent += changes.Count;
+                    if (changes.Count > 0)
+                    {
+                        ShowUploadStatus(string.Format(LocalizationManager.Instance["Main.ForgePower.Sent"], _forgePowerSent));
+                    }
+
+                    return;
+                }
+
+                bool refused = message.StartsWith('4') && !message.StartsWith("429", StringComparison.Ordinal);
+                if (!refused)
+                {
+                    directory.Power.PutBack(changes, snapshot);
+                    _forgePowerNext = DateTime.Now.AddMinutes(5);
+                }
+
+                ShowUploadStatus($"Aion 2 Forge : {message}");
+            });
         });
     }
 

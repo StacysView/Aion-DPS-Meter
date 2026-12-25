@@ -375,11 +375,16 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     }
 
     /// <summary>One skill's new level from a single-entry frame: replaces the entry of that skill, or adds it. The rest of the list stays.</summary>
-    public void UpdateLocalSkill(Aion2SkillEntry entry)
+    public void UpdateLocalSkill(Aion2SkillEntry entry, DateTime? at = null)
     {
         bool listChanged = false;
         lock (_gate)
         {
+            if (at is { } when && entry.SkillId % 10000 == 0 && (_skills?.FirstOrDefault(s => s.SkillId == entry.SkillId)?.Level ?? 0) is var had && had != entry.Level)
+            {
+                Power.NoteSkill(when, entry.SkillId, had, entry.Level);
+            }
+
             bool inBase = _skills is not null && _skills.Any(s => s.SkillId == entry.SkillId);
             if (inBase || entry.SkillId % 10000 == 0)
             {
@@ -538,6 +543,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 }
 
                 next ??= _stats is null ? new Dictionary<int, int>() : new Dictionary<int, int>(_stats.Values);
+                if (_stats is not null)
+                {
+                    Power.NoteStat(at, id, _stats.Values.GetValueOrDefault(id), value);
+                }
+
                 next[id] = value;
             }
 
@@ -580,6 +590,24 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _pendingStats.Clear();
+            if (table.Keys.Any(id => id is >= 1 and <= 6))
+            {
+                // a table outside a zone load is an attribute that moved: what differs is what the power change behind it came from
+                if (!Power.IsLoading(at) && _stats is not null)
+                {
+                    foreach (int id in _stats.Values.Keys.Union(table.Keys))
+                    {
+                        if (_stats.Values.GetValueOrDefault(id) is var had && table.GetValueOrDefault(id) is var has && had != has)
+                        {
+                            Power.NoteStat(at, id, had, has);
+                        }
+                    }
+                }
+
+                Power.NoteSheet(at, _character is { Restored: false } ? _character.Name : null, _character?.ServerId ?? 0, table,
+                    _skillListReceived ? _skills?.Where(s => s.SkillId % 10000 == 0).GroupBy(s => s.SkillId).ToDictionary(g => g.Key, g => g.Max(s => s.Level)) : null);
+            }
+
             var snapshot = new Combat.StatSnapshot(at, table);
             _stats = snapshot;
             if (table.Keys.Any(id => id is >= 1 and <= 6))
@@ -612,6 +640,9 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             _genus = boards.ToList();
         }
     }
+
+    /// <summary>What each change of the own combat power came from (see <see cref="Aion2PowerLog"/>).</summary>
+    public Aion2PowerLog Power { get; } = new();
 
     /// <summary>What the local player did - skill uses, effects, opcodes seen (see <see cref="Aion2OwnActivity"/>).</summary>
     public Aion2OwnActivity Own { get; } = new();

@@ -111,6 +111,7 @@ public partial class SettingsWindow : Window
         SpeakMechanicsBox.IsChecked = settings.SpeakMechanics;
         SelectComboItem(MechanicAccentBox, settings.MechanicAccent ?? "");
         ForgeUploadBox.IsChecked = settings.ForgeUpload;
+        ForgePowerBox.IsChecked = settings.ForgePower;
         TargetPowerBox.IsChecked = settings.TargetPower;
         TimerPlaceBox.SelectedItem = TimerPlaceBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == settings.TimerPlace) ?? TimerPlaceBox.Items[0];
         ShortcutBarBox.IsChecked = settings.ShortcutBar;
@@ -273,6 +274,7 @@ public partial class SettingsWindow : Window
         _settings.SpeakMechanics = SpeakMechanicsBox.IsChecked ?? false;
         _settings.MechanicAccent = (MechanicAccentBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
         _settings.ForgeUpload = ForgeUploadBox.IsChecked ?? false;
+        _settings.ForgePower = ForgePowerBox.IsChecked ?? false;
         _settings.TargetPower = TargetPowerBox.IsChecked ?? false;
         _settings.TimerPlace = (TimerPlaceBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "Overlay";
         _settings.TimerPanel = _settings.TimerPlace == "Window";

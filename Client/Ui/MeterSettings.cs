@@ -240,6 +240,10 @@ public sealed class MeterSettings
     /// <summary>The local player's boss fights sent to Aion 2 Forge, Stacy's site (Upload/ForgeUpload.cs; Stacy, 2026-11-28: automatic, can be switched off).</summary>
     public bool ForgeUpload { get; set; } = true;
 
+    /// <summary>The changes of the own combat power sent to Aion 2 Forge, for its table of what each stat and level is worth (Upload/ForgeUpload.BuildPower; Stacy,
+    /// 2026-12-25). Off by default: only who volunteers.</summary>
+    public bool ForgePower { get; set; }
+
     /// <summary>The secret of this install that the site ties the character to on the first fight sent (made once, kept).</summary>
     public string? ForgeInstallKey { get; set; }
 
