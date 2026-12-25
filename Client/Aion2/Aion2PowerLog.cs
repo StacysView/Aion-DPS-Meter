@@ -11,7 +11,7 @@ namespace AionDPS.Aion2;
 /// Own numbers only: no name of anybody, no chat, no recording.
 /// It keeps its own stat table and levels, because it must work in a meter started in the middle of the game too (2026-12-25: Stacy updated, tested his arcana cards at once, and
 /// nothing was kept: the character was not known yet). The frames it reads are about the own character only (0x4A36: one id at a time in all 40 recordings of 22 to 25 December).
-/// A value the meter never saw before its change makes that change useless, so it is left out: the piece put back gives it.
+/// A change with a value the meter never saw before keeps the piece, wing or board it came from and its power, without stats nor levels; with none of these it is left out.
 /// </summary>
 public sealed class Aion2PowerLog
 {
@@ -54,11 +54,12 @@ public sealed class Aion2PowerLog
     {
         public DateTime At;
         public string Name = ""; // empty: not known yet whose
-        public string? Class;
+        public string? Class, Guess; // Guess: the character saved from an earlier run, when the change came
         public int Server, Item;
         public long From, To;
         public Dictionary<int, int[]> Stats = [], Skills = [];
         public int[]? Line, Source;
+        public bool Partial; // some of its causes start from an unknown value: they are not told
         public Dictionary<int, int> Base = [];
     }
 
@@ -146,7 +147,7 @@ public sealed class Aion2PowerLog
             _class = of;
             bool known = _levels.TryGetValue(id, out int before) || _levelsWhole;
             Moved(at, id, level, _levels, _levelsWhole, _skills);
-            if (known && before != level && _changes.Count > 0 && _changes[^1] is { Stats.Count: 0, Skills.Count: 0 } late && at - late.At > SameMoment && at - late.At <= SamePiece)
+            if (known && before != level && _changes.Count > 0 && _changes[^1] is { Partial: false, Stats.Count: 0, Skills.Count: 0 } late && at - late.At > SameMoment && at - late.At <= SamePiece)
             {
                 late.Skills[id] = [before, level];
                 _skills.Remove(id);
@@ -166,7 +167,7 @@ public sealed class Aion2PowerLog
         lock (_gate)
         {
             _class = Protocol.Aion2SkillNames.ClassOf(own[0].Id);
-            _changes.RemoveAll(c => c.Name.Length == 0 && c.Class != _class);
+            _changes.RemoveAll(c => c.Name.Length == 0 && c.Class is not null && c.Class != _class); // no class yet (wings, pet, gear only): Claim decides
             _levels.Clear();
             foreach ((int id, int level) in own)
             {
@@ -234,7 +235,12 @@ public sealed class Aion2PowerLog
 
         if (owner.Sure)
         {
-            _changes.RemoveAll(c => c.Name.Length == 0 && c.Class is not null && owner.Class is not null && c.Class != owner.Class);
+            // no skill level went by before the login that names the character (2026-12-25: 20 wings, 2 pet boards and 14 rerolls of a meter started in the middle of the
+            // game were thrown away): taken as this character's when it is the saved one too and the power goes on from there
+            bool goesOn = _changes.Count > 0 && Math.Abs(_changes[^1].To - _power) <= _power / 20;
+            _changes.RemoveAll(c => c.Name.Length == 0 && (c.Class is null
+                ? !goesOn || c.Guess != Key(owner)
+                : owner.Class is not null && c.Class != owner.Class));
         }
 
         foreach (Draft c in _changes.Where(c => c.Name.Length == 0))
@@ -338,16 +344,18 @@ public sealed class Aion2PowerLog
             long before = _power;
             _power = power;
             bool caused = at >= _causeAt && at - _causeAt <= SameMoment;
-            if (before <= 0 || before == power || IsLoading(at) || caused && _partial)
+            if (before <= 0 || before == power || IsLoading(at))
             {
                 return;
             }
 
+            bool whole = caused && !_partial;
             var change = new Draft
             {
-                At = at, Class = _class, From = before, To = power,
-                Stats = caused ? new Dictionary<int, int[]>(_stats) : [],
-                Skills = caused ? new Dictionary<int, int[]>(_skills) : [],
+                Partial = caused && _partial,
+                At = at, Class = _class, Guess = Key(who), From = before, To = power,
+                Stats = whole ? new Dictionary<int, int[]>(_stats) : [],
+                Skills = whole ? new Dictionary<int, int[]>(_skills) : [],
                 Item = at - _itemAt <= SamePiece && at >= _itemAt ? _item : 0,
                 Line = at - _lineAt <= SamePiece && at >= _lineAt ? _line : null,
                 Source = at - _sourceAt <= SameMoment && at >= _sourceAt ? _source : null,
@@ -410,6 +418,7 @@ public sealed class Aion2PowerLog
     {
         lock (_gate)
         {
+            _changes.RemoveAll(c => c is { Partial: true, Item: 0, Line: null, Source: null } && now - c.At >= Settled);
             var final = _changes.Where(c => c.Name.Length > 0 && now - c.At >= Settled).ToList();
             bool still = _changes.Count > 0 && now - _changes[^1].At < quiet;
             if (still && final.Count < max)
@@ -462,6 +471,8 @@ public sealed class Aion2PowerLog
             }
         }
     }
+
+    private static string? Key(Owner owner) => owner.Name is null ? null : $"{owner.Name}|{owner.Server}";
 
     private static string SnapshotKey(Snapshot s) => $"{s.Name}|{s.Server}|{s.Power}|{s.Skills is not null}";
 }

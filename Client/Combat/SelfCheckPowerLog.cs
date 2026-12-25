@@ -186,6 +186,28 @@ public static class SelfCheckPowerLog
         log.NoteLoad(t.AddMinutes(2));
         log.NoteSheet(t.AddMinutes(2), new Aion2PowerLog.Owner("Moi", 1303, "Elementalist", true), new Dictionary<int, int> { [1] = 5 }, null);
         ok &= Report("never given to a character of another class", log.Take(t.AddMinutes(3), TimeSpan.FromSeconds(30)) is { Changes.Count: 0, Snapshot.Name: "Moi" });
+
+        // wings only: no skill level goes by, so the class stays unknown until the login that follows (Stacy, 2026-12-25 17:38: all 36 changes were lost)
+        Aion2PowerLog Wings(string who, long after)
+        {
+            var wings = new Aion2PowerLog();
+            wings.Observe(Aion2PowerLog.PowerOpcode, power(276_300), t.AddSeconds(-5), () => saved);
+            wings.NoteStats(t, me, [(28, 3925)]);
+            wings.Observe(Aion2PowerLog.WingOpcode, [0x95, 0xE2, 3, 0xD0, 0xD2, 0xCC, 0x01], t, () => saved);
+            wings.Observe(Aion2PowerLog.PowerOpcode, power(275_000), t, () => saved);
+            wings.NoteStats(t.AddSeconds(2), me, [(28, 3975)]);
+            wings.Observe(Aion2PowerLog.PowerOpcode, power(276_300), t.AddSeconds(2), () => saved);
+            wings.Observe(Aion2PowerLog.PowerOpcode, power(after), t.AddMinutes(2).AddMilliseconds(-50), () => saved);
+            wings.NoteLoad(t.AddMinutes(2));
+            wings.NoteSkillList([(16300000, 22)]);
+            wings.NoteSheet(t.AddMinutes(2), new Aion2PowerLog.Owner(who, 1303, "Elementalist", true), new Dictionary<int, int> { [1] = 5, [28] = 3975 }, null);
+            return wings;
+        }
+
+        ok &= Report("wings only, then a zone change: kept and named", Wings("Moi", 276_300).Take(t.AddMinutes(3), TimeSpan.FromSeconds(30)) is
+            { Changes: [{ Name: "Moi", To: 275_000, Stats.Count: 0, Source: [1, 30_200_528] }, { To: 276_300, Stats.Count: 1, Source: null }] });
+        ok &= Report("wings only, then another character logs in: left out", Wings("Autre", 276_300).Take(t.AddMinutes(3), TimeSpan.FromSeconds(30)) is { Changes.Count: 0 }
+            && Wings("Moi", 150_000).Take(t.AddMinutes(3), TimeSpan.FromSeconds(30)) is { Changes.Count: 0 });
         return ok;
     }
 
