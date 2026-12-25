@@ -5645,13 +5645,13 @@
     "fr": "Aider à calculer la puissance (CP)"
   },
   "Settings.Forge.Power.Hint": {
-    "en": "Each time your combat power changes (a piece taken off or put on, a level, a stat), the meter sends the site what moved: your power, your stats, your skill levels, the piece, with your character's name. Never the chat, never the other players. To help: take a piece off, wait 2 seconds, put it back on.",
-    "de": "Jedes Mal, wenn sich deine Kampfkraft ändert (ein Teil an- oder abgelegt, eine Stufe, ein Wert), sendet das Meter der Website, was sich bewegt hat: deine Kampfkraft, deine Werte, deine Fertigkeitsstufen, das Teil, mit dem Namen deines Charakters. Nie den Chat, nie die anderen Spieler. Zum Helfen: ein Teil ablegen, 2 Sekunden warten, wieder anlegen.",
-    "fr": "À chaque fois que ta puissance change (une pièce enlevée ou remise, un niveau, une stat), le meter envoie au site ce qui a bougé : ta puissance, tes stats, tes niveaux de compétences, la pièce, avec le nom de ton perso. Jamais le chat, jamais les autres joueurs. Pour aider : enlève une pièce, attends 2 secondes, remets-la."
+    "en": "Each time your combat power changes (a piece taken off or put on, a level, a stat), the meter sends the site what moved: your power, your stats, your skill levels, the piece, with your character's name. It serves to work out what each stat, level and piece is worth. Never the chat, never the other players. On by default, untick to stop.",
+    "de": "Jedes Mal, wenn sich deine Kampfkraft ändert (ein Teil an- oder abgelegt, eine Stufe, ein Wert), sendet das Meter der Website, was sich bewegt hat: deine Kampfkraft, deine Werte, deine Fertigkeitsstufen, das Teil, mit dem Namen deines Charakters. So lässt sich berechnen, was jeder Wert, jede Stufe und jedes Teil bringt. Nie den Chat, nie die anderen Spieler. Standardmäßig an, Häkchen entfernen zum Abschalten.",
+    "fr": "À chaque fois que ta puissance change (une pièce enlevée ou remise, un niveau, une stat), le meter envoie au site ce qui a bougé : ta puissance, tes stats, tes niveaux de compétences, la pièce, avec le nom de ton perso. Ça sert à calculer ce que rapporte chaque stat, niveau et pièce. Jamais le chat, jamais les autres joueurs. Activé au départ : décoche pour arrêter."
   },
-  "Main.ForgePower.Sent": {
-    "en": "Aion 2 Forge: {0} power change(s) sent, thank you!",
-    "de": "Aion 2 Forge: {0} Kampfkraft-Änderung(en) gesendet, danke!",
-    "fr": "Aion 2 Forge : {0} variation(s) de puissance envoyée(s), merci !"
+  "Main.ForgePower.On": {
+    "en": "New: the changes of your combat power are sent to Aion 2 Forge (Settings > Forge to switch it off).",
+    "de": "Neu: Die Änderungen deiner Kampfkraft werden an Aion 2 Forge gesendet (abschalten: Einstellungen > Forge).",
+    "fr": "Nouveau : les variations de ta puissance sont envoyées à Aion 2 Forge (pour couper : Paramètres > Forge)."
   }
 }

@@ -442,7 +442,7 @@ public partial class MainWindow : Window
         _pvpVolume = Math.Clamp(settings.PvpAlertVolume is double pv && double.IsFinite(pv) ? pv : _cubeVolume, 0, 1);
         _cubeDistance = settings.CubeDistance;
         _forgeAuto = settings.ForgeUpload;
-        _forgePower = settings.ForgePower;
+        _forgePower = settings.ForgeUpload && settings.ForgePower;
         _showMapOnCube = settings.ShowMapOnCube;
         _cubeNotify = settings.CubeNotify;
         _detailParts = (settings.DetailHeal ? PlayerRow.DetailHeal : 0) | (settings.DetailTaken ? PlayerRow.DetailTaken : 0) | (settings.DetailDeaths ? PlayerRow.DetailDeaths : 0);
@@ -1742,10 +1742,11 @@ public partial class MainWindow : Window
 
     private bool _forgePower;
     private DateTime _forgePowerNext;
-    private int _forgePowerSent;
+    private bool _forgePowerTold;
 
     /// <summary>The changes of the own combat power sent to Aion 2 Forge (Aion2PowerLog, ForgeUpload.BuildPower), only when its setting is on: once the player has left the
-    /// gear alone for 30 s, or when 50 changes are waiting. Who volunteers sees on the status line that it went. A failed batch is tried again 5 min later, unless
+    /// gear alone for 30 s, or when 50 changes are waiting. On by default, so the status line says it once, a minute before anything leaves, with where to switch it off;
+    /// after that only a failure is told. A failed batch is tried again 5 min later, unless
     /// the site refused it for good (4xx).</summary>
     private void AutoSendPower()
     {
@@ -1761,6 +1762,20 @@ public partial class MainWindow : Window
         }
 
         DateTime now = DateTime.Now;
+        if (!_forgePowerTold)
+        {
+            _forgePowerTold = true;
+            var told = MeterSettings.Load();
+            if (!told.ForgePowerTold)
+            {
+                told.ForgePowerTold = true;
+                told.Save();
+                ShowUploadStatus(LocalizationManager.Instance["Main.ForgePower.On"]);
+                _forgePowerNext = now.AddMinutes(1);
+                return;
+            }
+        }
+
         if (now < _forgePowerNext || directory.Power.Take(now, TimeSpan.FromSeconds(30)) is not var (changes, snapshot))
         {
             return;
@@ -1786,20 +1801,19 @@ public partial class MainWindow : Window
             {
                 if (ok)
                 {
-                    _forgePowerSent += changes.Count;
-                    if (changes.Count > 0)
-                    {
-                        ShowUploadStatus(string.Format(LocalizationManager.Instance["Main.ForgePower.Sent"], _forgePowerSent));
-                    }
-
                     return;
                 }
 
-                bool refused = message.StartsWith('4') && !message.StartsWith("429", StringComparison.Ordinal);
-                if (!refused)
+                bool full = message.StartsWith("429", StringComparison.Ordinal); // enough for today: later, and nothing the player can do about it
+                if (full || !message.StartsWith('4'))
                 {
                     directory.Power.PutBack(changes, snapshot);
-                    _forgePowerNext = DateTime.Now.AddMinutes(5);
+                    _forgePowerNext = DateTime.Now.AddMinutes(full ? 60 : 5);
+                }
+
+                if (full)
+                {
+                    return;
                 }
 
                 ShowUploadStatus($"Aion 2 Forge : {message}");

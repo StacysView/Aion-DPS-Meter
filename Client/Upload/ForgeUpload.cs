@@ -63,7 +63,7 @@ public static class ForgeUpload
     public sealed record PowerReport(string Id, IReadOnlyList<PowerChange> Changes, PowerSnapshot? Snapshot);
 
     /// <summary>The changes of the own combat power for the site's price table (Stacy, 2026-12-25: his friends test pieces, "sent by itself"): own numbers only, no name
-    /// but the character's, no chat. Only with the setting <see cref="MeterSettings.ForgePower"/>, off by default. Null when there is nothing to send.</summary>
+    /// but the character's, no chat. Only with the setting <see cref="MeterSettings.ForgePower"/> (on by default since 1.1.175) and never with <see cref="MeterSettings.ForgeUpload"/> off. Null when there is nothing to send.</summary>
     public static Payload? BuildPower(string install, string version, IReadOnlyList<Aion2.Aion2PowerLog.Change> changes, Aion2.Aion2PowerLog.Snapshot? snapshot)
     {
         string? name = changes.Count > 0 ? changes[0].Name : snapshot?.Name;

@@ -88,7 +88,10 @@ public static class SelfCheckPowerLog
             && json.Contains("\"power\":{\"id\":") && json.Contains("\"skills\":{\"16760000\":[23,22]}") && !json.Contains("fight") && !json.Contains("\"name\":\"Copain\"")
             && ForgeUpload.BuildPower(new string('b', 32), "test", taken.Value.Changes, load.Value.Snapshot)!.Power!.Id == payload!.Power!.Id
             && ForgeUpload.BuildPower(new string('a', 32), "test", [], null) is null);
-        ok &= Report("off unless the player ticks it", !new Ui.MeterSettings().ForgePower);
+        var old = Ui.MeterSettings.Parse("{\"ForgePower\":false}", out bool dirty);
+        var chosen = Ui.MeterSettings.Parse("{\"ForgePower\":false,\"ForgePowerMigrated\":true}", out _);
+        ok &= Report("on by default, switched on once in settings of before 1.1.175, and an unticked box stays unticked",
+            new Ui.MeterSettings().ForgePower && old is { ForgePower: true, ForgePowerMigrated: true } && dirty && chosen is { ForgePower: false });
 
         See(PowerFrame(270_000), z.AddMinutes(10));
         log.Clear();
@@ -97,8 +100,34 @@ public static class SelfCheckPowerLog
         See(PowerFrame(269_000), z.AddMinutes(31));
         ok &= Report("an unknown character sends nothing", log.Take(z.AddMinutes(40), TimeSpan.FromSeconds(30)) is null);
 
+        ok &= PointByPoint(PowerFrame);
         ok &= MidGame(PowerFrame);
         return ok;
+    }
+
+    /// <summary>Points put in by hand (Stacy's stigma, 2026-12-16 12:43, its own numbers): the power first, the level 50 ms later; taken back, the level is 0.</summary>
+    private static bool PointByPoint(Func<long, byte[]> power)
+    {
+        DateTime t = new(2026, 12, 16, 12, 43, 20, 517);
+        var log = new Aion2PowerLog();
+        var owner = new Aion2PowerLog.Owner("Moi", 1303, "Elementalist", true);
+        void See(long p, DateTime at) => log.Observe(Aion2PowerLog.PowerOpcode, power(p), at, () => owner);
+        log.NoteSkillList([(16150000, 20), (16010000, 14)]);
+        See(242_529, t.AddSeconds(-60));
+        See(230_029, t);
+        log.NoteSkill(t.AddMilliseconds(46), 16150000, 0);
+        See(230_129, t.AddMilliseconds(1398));
+        log.NoteSkill(t.AddMilliseconds(1447), 16150000, 1);
+        See(230_229, t.AddMilliseconds(1549));
+        log.NoteSkill(t.AddMilliseconds(1549), 16150010, 2); // the variant, with the power: not the skill's own frame
+        log.NoteSkill(t.AddMilliseconds(1598), 16150000, 2);
+        log.NoteSkill(t.AddMilliseconds(1598), 16010000, 14); // sent again, nothing changed
+        See(230_329, t.AddSeconds(5)); // nothing behind it
+        log.NoteSkill(t.AddSeconds(6), 16010000, 15); // too late to be its cause
+        var sent = log.Take(t.AddMinutes(2), TimeSpan.FromSeconds(30));
+        return Report("points put in by hand: each change is named by the level that follows it, from 20 to 0, then 1, then 2; a change with nothing behind it stays without a name",
+            sent is { Changes: [var off, var one, var two, { Skills.Count: 0 }] } && off.Skills.Count == 1 && off.Skills[16150000] is [20, 0]
+            && one.Skills[16150000] is [0, 1] && two.Skills.Count == 1 && two.Skills[16150000] is [1, 2]);
     }
 
     /// <summary>A meter started in the middle of the game (Stacy, 2026-12-25 16:48: updated, tested his arcana cards at once, nothing was sent), with the frames' own numbers.</summary>

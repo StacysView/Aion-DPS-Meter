@@ -1284,8 +1284,8 @@
                                         </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
-                                    <!-- What changes the own combat power, for the site's price table (Upload/ForgeUpload.BuildPower). Off by default. -->
-                                    <CheckBox x:Name="ForgePowerBox">
+                                    <!-- What changes the own combat power, for the site's price table (Upload/ForgeUpload.BuildPower). On by default; needs the box above. -->
+                                    <CheckBox x:Name="ForgePowerBox" IsEnabled="{Binding IsChecked, ElementName=ForgeUploadBox}">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.Forge.Power}" Style="{StaticResource RowTitle}"/>
                                             <TextBlock Text="{local:Loc Settings.Forge.Power.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>

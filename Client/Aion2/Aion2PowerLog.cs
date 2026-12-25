@@ -7,7 +7,7 @@ namespace AionDPS.Aion2;
 /// own combat power live in the frame 0x5636 (opcode | power u64 | best ever u64) at the very moment something changes it, behind the stat updates (0x4A36)
 /// and skill levels (0x1338, 0x0F38) that caused it: same instant, same capture time. A piece taken off gives two changes, its stats first and its skill
 /// levels 50 ms later. Found on Stacy's test of 2026-12-25 16:06 (20 pieces off and on again: the same numbers both ways).
-/// Kept in memory only, a bounded list; it leaves the PC only through <see cref="Upload.ForgeUpload.BuildPower"/>, which its own setting (off by default) rules.
+/// Kept in memory only, a bounded list; it leaves the PC only through <see cref="Upload.ForgeUpload.BuildPower"/>, which its own setting (on by default since 1.1.175) rules.
 /// Own numbers only: no name of anybody, no chat, no recording.
 /// It keeps its own stat table and levels, because it must work in a meter started in the middle of the game too (2026-12-25: Stacy updated, tested his arcana cards at once, and
 /// nothing was kept: the character was not known yet). The frames it reads are about the own character only (0x4A36: one id at a time in all 40 recordings of 22 to 25 December).
@@ -128,7 +128,9 @@ public sealed class Aion2PowerLog
         }
     }
 
-    /// <summary>A level of an own skill as the game sends it (gear and arcana bonuses included), changed or not.</summary>
+    /// <summary>A level of an own skill as the game sends it (gear and arcana bonuses included), changed or not; 0 = its points were taken back.
+    /// A point put in by hand gives the power first and the skill's level 50 ms later (Stacy's stigma, 2026-12-16, 22 times out of 22; what comes with the power is only the
+    /// skill's variant, 16150010 for 16150000): that level goes to the change that still waits for its cause.</summary>
     public void NoteSkill(DateTime at, int id, int level)
     {
         if (id % 10000 != 0 || Protocol.Aion2SkillNames.ClassOf(id) is not { } of)
@@ -139,7 +141,13 @@ public sealed class Aion2PowerLog
         lock (_gate)
         {
             _class = of;
+            bool known = _levels.TryGetValue(id, out int before) || _levelsWhole;
             Moved(at, id, level, _levels, _levelsWhole, _skills);
+            if (known && before != level && _changes.Count > 0 && _changes[^1] is { Stats.Count: 0, Skills.Count: 0 } late && at - late.At > SameMoment && at - late.At <= SamePiece)
+            {
+                late.Skills[id] = [before, level];
+                _skills.Remove(id);
+            }
         }
     }
 

@@ -1634,6 +1634,12 @@ public sealed class Aion2FrameDecoder
         int id = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(variant ? idAt : 8)..]));
         int level = frame[levelAt];
         int baseLevel = frame[levelAt + 1];
+        if (id >= 1_000_000 && level == 0 && baseLevel == 0)
+        {
+            _entities.Power.NoteSkill(timestamp, id, 0); // all its points taken back: a cause of a power change, no entry of the skill list
+            return;
+        }
+
         if (id < 1_000_000 || level is < 1 or > 60 || baseLevel > level)
         {
             return;

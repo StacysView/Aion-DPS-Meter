@@ -240,9 +240,16 @@ public sealed class MeterSettings
     /// <summary>The local player's boss fights sent to Aion 2 Forge, Stacy's site (Upload/ForgeUpload.cs; Stacy, 2026-11-28: automatic, can be switched off).</summary>
     public bool ForgeUpload { get; set; } = true;
 
-    /// <summary>The changes of the own combat power sent to Aion 2 Forge, for its table of what each stat and level is worth (Upload/ForgeUpload.BuildPower; Stacy,
-    /// 2026-12-25). Off by default: only who volunteers.</summary>
-    public bool ForgePower { get; set; }
+    /// <summary>The changes of the own combat power sent to Aion 2 Forge, for the table of what each stat and level is worth (Upload/ForgeUpload.BuildPower; Stacy,
+    /// 2026-12-25). On by default since 1.1.175 (Stacy, the same evening: "leave it on, or my friends will not bother"), one click to switch off;
+    /// never sent when <see cref="ForgeUpload"/> is off.</summary>
+    public bool ForgePower { get; set; } = true;
+
+    /// <summary>Settings saved before 1.1.175 hold the old default (off): switched on once, then the box is the player's.</summary>
+    public bool ForgePowerMigrated { get; set; }
+
+    /// <summary>The status line has said once that the changes of the own power are sent and where to switch it off.</summary>
+    public bool ForgePowerTold { get; set; }
 
     /// <summary>The secret of this install that the site ties the character to on the first fight sent (made once, kept).</summary>
     public string? ForgeInstallKey { get; set; }
@@ -484,6 +491,13 @@ public sealed class MeterSettings
         if (loaded.TimerPlace is not ("Overlay" or "Window" or "None"))
         {
             loaded.TimerPlace = "Overlay";
+            dirty = true;
+        }
+
+        if (!loaded.ForgePowerMigrated)
+        {
+            loaded.ForgePower = true;
+            loaded.ForgePowerMigrated = true;
             dirty = true;
         }
 
