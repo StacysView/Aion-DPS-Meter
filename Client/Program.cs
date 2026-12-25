@@ -804,6 +804,14 @@ internal static class Program
                     Row(1604190, last, 7000), Row(1604330, last, 7500), Row(Ui.BossCastBarData.DramataHatch, last, 8000)];
             }
 
+            if (args.Length > 2 && args[2] == "transcendance")
+            {
+                // the Transcendence spin, both ways: cast-shot <file.png> transcendance
+                Ui.LocalizationManager.Instance.Language = "fr";
+                all = loc["Combat.AllAround"];
+                moments = [.. new[] { "S2SpinLeft", "S2BackRight", "S2SpinRight", "S2BackLeft" }.Select(key => ("", new Ui.CastRowData[] { new(loc["Combat.Mechanic." + key], "Pydeon des abysses", all, false, 700, 1670, false) }))];
+            }
+
             var stack = new System.Windows.Controls.StackPanel { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x2F, 0x36)) };
             foreach (var (_, rows) in moments)
             {

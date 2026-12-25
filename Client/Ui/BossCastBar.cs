@@ -90,6 +90,12 @@ public static class BossCastBarData
                 skill = loc[cast.SkillId == DramataLink ? "Combat.Mechanic.DraLinkYou" : "Combat.Mechanic.DraBubbleYou"];
             }
 
+            if (cast.SkillId is SpinClockwise or SpinCounter && now - cast.Start >= TimeSpan.FromSeconds(6.8))
+            {
+                // the first beams are over, the ones going the other way come 1.1 s later: the row turns into the other side, said aloud
+                skill = loc[cast.SkillId == SpinClockwise ? "Combat.Mechanic.S2BackRight" : "Combat.Mechanic.S2BackLeft"];
+            }
+
             if (cast.SkillId == BalkanJump && now - cast.Start >= TimeSpan.FromSeconds(3))
             {
                 // after the jump (lands at +2.5 s) comes the inner circle (1804050 at +5.2 s, no windup of its own): the row turns into it, said aloud
@@ -161,6 +167,8 @@ public static class BossCastBarData
     private static readonly TimeSpan BingoTail = TimeSpan.FromSeconds(2.5); // the Bingo's hits go on up to 3 s after its cast
     private const int DurvatiRain = 1604230, DurvatiRing = 1604335;
     private const int BalkanBlue = 1804070, BalkanRed = 1804080, BalkanJump = 1804010;
+    /// <summary>The spin of the Transcendence second boss: its beams go clockwise first (seen from above: to your left when you face the boss), or the other way.</summary>
+    private const int SpinClockwise = 1804870, SpinCounter = 1804860;
     private const int BakarmaSpread = 1804300; // Bakarma tourmenté: move away from the player it aims at (not 1804274, a cleave)
     private static readonly TimeSpan NorthFor = TimeSpan.FromSeconds(35); // 34 s from the Bingo's end to Zikel on 2026-11-20
     private static DateTime _ludraBingoEnd = DateTime.MinValue;
@@ -187,8 +195,9 @@ public static class BossCastBarData
         // the 18048xx boss (capture 2026-12-17 11:32, Stacy: « le diamant c'est pas du tout bon »): shown until it really lands
         [1804890] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // diamond: 2.5 s windup, hits 3.5 s after it began
         [1804893] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // the same diamond under another id (11:42:10)
-        [1804870] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // spin, then the other way: hits at +2.4 s, the reverse one at +8.6 to +9.7 s
-        [1804860] = (TimeSpan.Zero, TimeSpan.FromSeconds(10)), // the same spin starting the other way (hits +2 to +6.5 s, then +8 to +9.7 s)
+        // the spin, then the other way: six beams 60 degrees apart from +1.9 s, 27 degrees a second, hits to +6.85 s; the reverse ones from +7.9 to +10.8 s
+        [SpinClockwise] = (TimeSpan.Zero, TimeSpan.FromSeconds(10.8)),
+        [SpinCounter] = (TimeSpan.Zero, TimeSpan.FromSeconds(10.8)),
         [1804850] = (TimeSpan.Zero, TimeSpan.FromSeconds(8)), // 5 Draupnir: 1 s windup, the waves land from +1.8 s to +7.7 s
         // Balkan solennel and Bakarma tourmenté (capture 2026-12-18 21:45, mechanic notes of 2026-12-19 01:51-01:57): shown until the last hit
         [1804210] = (TimeSpan.Zero, TimeSpan.FromSeconds(4)), // soak: 1.8 s windup, hits at +2.6 s then 1804212 at +3.5 s
@@ -298,7 +307,9 @@ public static class BossCastBarData
         // the 18048xx boss, named again by Stacy (capture and mechanic notes of 2026-12-17 11:39-11:43): the same mechanic was called « esquive » and « dodge »
         1804830 => "Combat.Mechanic.S2Dodge",
         1804890 or 1804893 => "Combat.Mechanic.S2Diamond",
-        1804870 or 1804860 => "Combat.Mechanic.S2SpinReverse", // the spin that turns the other way at the end and spins again
+        // the spin that turns the other way at the end and spins again: the id says which way first, so the side to run to, facing the boss
+        SpinClockwise => "Combat.Mechanic.S2SpinLeft",
+        SpinCounter => "Combat.Mechanic.S2SpinRight",
         1804850 => "Combat.Mechanic.S2FiveDraupnir",
         1804810 => "Combat.Mechanic.S2DoubleLine",
         // the 18046xx boss: inside then outside (1804620 hits at +1.9 s, then 1804621 at +3.7 s), the wall, the donuts

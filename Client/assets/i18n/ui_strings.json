@@ -4800,10 +4800,25 @@
     "de": "Diamant",
     "fr": "Diamant"
   },
-  "Combat.Mechanic.S2SpinReverse": {
-    "en": "Spin, then the other way",
-    "de": "Wirbel, dann andersrum",
-    "fr": "Tourniquet puis inversé"
+  "Combat.Mechanic.S2SpinLeft": {
+    "en": "Spin: go left",
+    "de": "Wirbel: nach links",
+    "fr": "Tourniquet : va à gauche"
+  },
+  "Combat.Mechanic.S2SpinRight": {
+    "en": "Spin: go right",
+    "de": "Wirbel: nach rechts",
+    "fr": "Tourniquet : va à droite"
+  },
+  "Combat.Mechanic.S2BackLeft": {
+    "en": "Reversed: go left",
+    "de": "Umgekehrt: nach links",
+    "fr": "Inversé : va à gauche"
+  },
+  "Combat.Mechanic.S2BackRight": {
+    "en": "Reversed: go right",
+    "de": "Umgekehrt: nach rechts",
+    "fr": "Inversé : va à droite"
   },
   "Combat.Mechanic.S2FiveDraupnir": {
     "en": "5 Draupnir in a row",

@@ -273,9 +273,16 @@ public static class SelfCheckBossCast
             return rows.Count == 1 ? rows[0].Skill : "-";
         }
 
-        string diamond = BossCastBarData.SkillText(1804890, out _), spin = BossCastBarData.SkillText(1804870, out _), five = BossCastBarData.SkillText(1804850, out _);
-        string[] s2 = [Lands(1804890, 500, 2500, 3.6), Lands(1804893, 520, 2500, 3.6), Lands(1804890, 540, 2500, 4.6), Lands(1804860, 560, 1670, 9.2), Lands(1804870, 580, 1670, 9.2), Lands(1804850, 600, 1000, 7)];
-        ok &= Report($"18048xx at landing: {string.Join(", ", s2)}", s2.SequenceEqual([diamond, diamond, "-", spin, spin, five]) && diamond != "-");
+        string diamond = BossCastBarData.SkillText(1804890, out _), five = BossCastBarData.SkillText(1804850, out _);
+        string[] s2 = [Lands(1804890, 500, 2500, 3.6), Lands(1804893, 520, 2500, 3.6), Lands(1804890, 540, 2500, 4.6), Lands(1804850, 600, 1000, 7)];
+        ok &= Report($"18048xx at landing: {string.Join(", ", s2)}", s2.SequenceEqual([diamond, diamond, "-", five]) && diamond != "-");
+
+        // which way the spin turns first is known from the cast's id, 2 s before the beams (261 hits of 14 spins, 2026-12-17 to 12-25): the side to run to, then the other
+        // one a second before the beams come back
+        string[] turns = [Lands(1804870, 620, 1670, 0.2), Lands(1804870, 640, 1670, 6.5), Lands(1804870, 660, 1670, 7), Lands(1804870, 680, 1670, 10.3), Lands(1804870, 560, 1670, 11.2),
+            Lands(1804860, 440, 1670, 0.2), Lands(1804860, 460, 1670, 6.5), Lands(1804860, 480, 1670, 7), Lands(1804860, 580, 1670, 10.3)];
+        ok &= Report($"18048xx spin: {string.Join(", ", turns)}", turns.SequenceEqual(["Tourniquet : va à gauche", "Tourniquet : va à gauche", "Inversé : va à droite", "Inversé : va à droite", "-",
+            "Tourniquet : va à droite", "Tourniquet : va à droite", "Inversé : va à gauche", "Inversé : va à gauche"]));
 
         // Balkan and Bakarma (capture 2026-12-18 21:45): the blue and red charges; Bakarma keeps only the soak, the line, the front spin and the gather zone
         // (Stacy, 2026-12-19 evening); the purple zone (1804030, also a plain attack), the pizzas, the green zone, the unsoak and the cleave are no mechanics
