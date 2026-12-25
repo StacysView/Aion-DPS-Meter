@@ -4910,11 +4910,6 @@
     "de": "Soak vorne",
     "fr": "Soak devant"
   },
-  "Combat.Mechanic.BakLine": {
-    "en": "Line in front",
-    "de": "Linie vorne",
-    "fr": "Attaque en ligne devant"
-  },
   "Combat.Mechanic.BakSpread": {
     "en": "Move away",
     "de": "Weg von ihm",
@@ -4947,10 +4942,8 @@
   "Combat.Mechanic.DraPillar": {"en": "Go to the pillar!", "de": "Zur Säule!", "fr": "Va au pilier !"},
   "Combat.Mechanic.DraEggs": {"en": "Adds incoming", "de": "Adds kommen", "fr": "Les adds arrivent"},
   "Combat.Mechanic.DraHatch": {"en": "Kill the small adds!", "de": "Kleine Adds töten!", "fr": "Tue les petits adds !"},
-  "Combat.Mechanic.DraLink": {"en": "Link", "de": "Verbindung", "fr": "Lien"},
-  "Combat.Mechanic.DraLinkYou": {"en": "Link: on you", "de": "Verbindung: auf dir", "fr": "Lien : sur toi"},
-  "Combat.Mechanic.DraBubble": {"en": "Bubble", "de": "Blase", "fr": "Bulle"},
-  "Combat.Mechanic.DraBubbleYou": {"en": "Bubble: on you", "de": "Blase: auf dir", "fr": "Bulle : sur toi"},
+  "Combat.Mechanic.DraLink": {"en": "Links", "de": "Verbindungen", "fr": "Liens"},
+  "Combat.Mechanic.DraLinkYou": {"en": "Links on you", "de": "Verbindung auf dir", "fr": "Liens sur toi"},
   "Combat.Mechanic.BakGather": {
     "en": "Move away, then back to melee",
     "de": "Weg, dann zurück in den Nahkampf",

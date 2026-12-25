@@ -105,12 +105,12 @@ public static class SelfCheckBossCast
             panel.Apply(on);
             string first = string.Join("|", said);
             panel.SetHidden(true);
-            dir.Casts.NoteWindup(new CastNotice(36741, 1804280, 0, DateTime.Now, 5000));
+            dir.Casts.NoteWindup(new CastNotice(36741, 1804210, 0, DateTime.Now, 5000));
             panel.Apply(on);
             string second = string.Join("|", said);
             dir.Casts.NoteWindup(new CastNotice(36741, 1804260, 0, DateTime.Now, 5000));
             panel.Apply(off);
-            bool ok = first == "Rouge" && second == "Rouge|Attaque en ligne devant" && said.Count == 2 && !panel.IsVisible && !panel.Failed;
+            bool ok = first == "Rouge" && second == "Rouge|Soak devant" && said.Count == 2 && !panel.IsVisible && !panel.Failed;
             Console.WriteLine($"  -> the voice without the bar, then minimized (\"{string.Join("|", said)}\"), silent when unticked, no window: {ok}");
             return ok;
         }
@@ -284,14 +284,15 @@ public static class SelfCheckBossCast
         ok &= Report($"18048xx spin: {string.Join(", ", turns)}", turns.SequenceEqual(["Tourniquet : va à gauche", "Tourniquet : va à gauche", "Inversé : va à droite", "Inversé : va à droite", "-",
             "Tourniquet : va à droite", "Tourniquet : va à droite", "Inversé : va à gauche", "Inversé : va à gauche"]));
 
-        // Balkan and Bakarma (capture 2026-12-18 21:45): the blue and red charges; Bakarma keeps only the soak, the line, the front spin and the gather zone
-        // (Stacy, 2026-12-19 evening); the purple zone (1804030, also a plain attack), the pizzas, the green zone, the unsoak and the cleave are no mechanics
-        string[] bb = [Lands(1804070, 700, 2000, 1), Lands(1804080, 720, 2000, 1), Lands(1804210, 740, 1800, 1), Lands(1804280, 760, 1170, 1),
+        // Balkan and Bakarma (capture 2026-12-18 21:45): the blue and red charges; Bakarma keeps only the soak, the front spin and the gather zone
+        // (Stacy, 2026-12-19 evening); the purple zone (1804030, also a plain attack), the pizzas, the green zone, the unsoak, the cleave and the line in front (2026-12-25) are no mechanics
+        string[] bb = [Lands(1804070, 700, 2000, 1), Lands(1804080, 720, 2000, 1), Lands(1804210, 740, 1800, 1),
             Lands(1804260, 780, 1000, 2), Lands(1804290, 800, 1000, 4.5), Lands(1804240, 820, 4000, 8.5), Lands(1804241, 840, 4000, 9.5),
             Lands(1804010, 900, 1300, 2), Lands(1804060, 920, 1830, 7), Lands(1804270, 940, 1000, 3.5), Lands(1804274, 960, 1000, 3.5), Lands(1804010, 1040, 1300, 4.5), Lands(1804030, 1060, 1000, 1), Lands(1804030, 1080, 1000, 4)];
-        int[] gone = [1804350, 1804272, 1804220];
+        string line = Lands(BossCastBarData.BakarmaLine, 760, 1170, 1);
+        int[] gone = [1804350, 1804272, 1804220, 1804280];
         ok &= Report($"Balkan/Bakarma: {string.Join(", ", bb)}",
-            bb.SequenceEqual(["Bleu", "Rouge", "Soak devant", "Attaque en ligne devant", "Spin avant", "Éloigne-toi puis reviens au cac", "Pizza droite", "-", "Attaque sautée", "Éloigne-toi du boss", "Cleave", "Cleave", "Cercle intérieur", "-", "Cercle intérieur"]) && gone.All(id => BossCastBarData.MechanicKey(id) is null));
+            bb.SequenceEqual(["Bleu", "Rouge", "Soak devant", "Spin avant", "Éloigne-toi puis reviens au cac", "Pizza droite", "-", "Attaque sautée", "Éloigne-toi du boss", "Cleave", "Cleave", "Cercle intérieur", "-", "Cercle intérieur"]) && gone.All(id => BossCastBarData.MechanicKey(id) is null) && line == "-");
         // a blue charge aimed at you says so
         dir.Casts.NoteWindup(new CastNotice(36741, 1804070, 3279, t0.AddSeconds(860), 2000));
         string blueYou = BossCastBarData.Build(dir, t0.AddSeconds(861), "fr") is [var r2] ? r2.Skill : "-";
@@ -303,7 +304,7 @@ public static class SelfCheckBossCast
         string spreadYou = BossCastBarData.Build(dir, t0.AddSeconds(1021), "fr") is [var r4] ? r4.Skill : "-";
         ok &= Report($"Balkan jump at you: {jumpYou}, Bakarma unsoak at you: {spreadYou}", jumpYou == "Attaque sautée sur toi" && spreadYou == "Éloigne-toi des autres");
 
-        // Dying Dramata's Nest (2026-12-23): Durvati's attacks stay until their last hits; the link, the bubble and the hatching eggs have no windup: one row
+        // Dying Dramata's Nest (2026-12-23): Durvati's attacks stay until their last hits; the link and the hatching eggs have no windup (no call for the bubble, 2026-12-25): one row
         // for the two linked players, red when it is you, gone when the link breaks
         string[] dra = [Lands(1604230, 1100, 3330, 8), RowsAt(1109.5), Lands(1604190, 1120, 2230, 6.5), Lands(1805110, 1140, 4000, 7.5), Lands(1805120, 1160, 4000, 11), Lands(1604330, 1180, 2000, 7), Lands(1604330, 1200, 2000, 8.5), Lands(1604140, 1260, 1600, 4),
             Lands(1604335, 1280, 2000, 4), Lands(1606200, 1340, 1000, 5)];
@@ -314,22 +315,12 @@ public static class SelfCheckBossCast
         Shows(BossCastBarData.DramataLink, 3279, 1220.1, 10_000);
         string linkYou = RowsAt(1220.2);
         dir.Casts.EndShown(BossCastBarData.DramataLink);
-        Shows(BossCastBarData.DramataBubble, 111, 1224, 3000);
-        string bubble = RowsAt(1224.5);
-        Shows(BossCastBarData.DramataLink, 3279, 1228, 10_000);
-        var aloud = new MechanicCalls();
-        var said = aloud.New(BossCastBarData.Build(dir, t0.AddSeconds(1228.1), "fr")).ToList();
-        dir.Casts.EndShown(BossCastBarData.DramataLink);
-        Shows(BossCastBarData.DramataBubble, 3279, 1231, 3000);
-        string bubbleYou = RowsAt(1231.5);
-        said.AddRange(aloud.New(BossCastBarData.Build(dir, t0.AddSeconds(1231.5), "fr")));
-        ok &= Report($"link then bubble on you: said {string.Join(", ", said)}, shown {bubbleYou}", said.SequenceEqual(["Lien : sur toi"]) && bubbleYou == "Bulle : sur toi");
         Shows(BossCastBarData.DramataHatch, 0, 1240, 8000);
         Shows(BossCastBarData.DramataHatch, 0, 1240.2, 8000);
         string hatch = RowsAt(1241);
-        ok &= Report($"Dramata's Nest: {string.Join(", ", dra)}, {link}, {linkYou}, {bubble}, {hatch}",
+        ok &= Report($"Dramata's Nest: {string.Join(", ", dra)}, {link}, {linkYou}, {hatch}",
             dra.SequenceEqual(["Pluie de poison : petits œufs !", "Va au cac, colle le boss !", "Souffle tournant", "Va au pilier !", "Va au pilier !", "Les adds arrivent", "-", "Draupnir/Vague", "Va au cac, colle le boss !", "Lames : va au pilier !"])
-            && link == "Lien" && linkYou == "Lien : sur toi" && bubble == "Bulle" && hatch == "Tue les petits adds !");
+            && link == "Liens" && linkYou == "Liens sur toi" && hatch == "Tue les petits adds !");
 
         // the Bingo is wound up by an entity that is no boss (37413 on 2026-11-20): still shown, « OK pour sortir » from 1 s before its end until its hits
         // are over, 2.5 s after it (Stacy, 2026-12-21: 2 s too early before)

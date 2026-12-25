@@ -1829,7 +1829,6 @@ public sealed class Aion2FrameDecoder
     // (16053770); each of them then carries 16053712 or 16053714 and must take its bubble within 3 s (who did not took 22,500, 14:24:43).
     // The eggs left at the end of Durvati's cast 1604330 hatch about 7.6 s after it began: 2921009 the small ones (they break the pillars), 2921011 the big ones.
     private int _nayatman, _durvati;
-    private DateTime _linkedAt; // when the link was last put on the local player: the bubble that follows is theirs too
 
     private void NoteDramataSpawn(int entity, int npcId, DateTime timestamp)
     {
@@ -1872,20 +1871,10 @@ public sealed class Aion2FrameDecoder
         switch (effect)
         {
             case 16053771 or 16053772:
-                if (target == _entities.LocalPlayerId)
-                {
-                    _linkedAt = timestamp;
-                }
-
                 _entities.Casts.NoteShown(new CastNotice(_nayatman, Ui.BossCastBarData.DramataLink, target, timestamp, 10_000), _entities.LocalPlayerId, TimeSpan.FromSeconds(4));
                 break;
-            case 16053770:
-                _entities.Casts.EndShown(Ui.BossCastBarData.DramataLink);
-                break;
-            case 16053712 or 16053714:
-                _entities.Casts.EndShown(Ui.BossCastBarData.DramataLink);
-                _entities.Casts.NoteShown(new CastNotice(_nayatman, Ui.BossCastBarData.DramataBubble,
-                    timestamp - _linkedAt < TimeSpan.FromSeconds(12) ? _entities.LocalPlayerId : target, timestamp, 3000), _entities.LocalPlayerId, TimeSpan.FromSeconds(3));
+            case 16053770 or 16053712 or 16053714:
+                _entities.Casts.EndShown(Ui.BossCastBarData.DramataLink); // the bubble has no call: it always follows the link (Stacy, 2026-12-25: « le reste on sait quand même »)
                 break;
         }
     }

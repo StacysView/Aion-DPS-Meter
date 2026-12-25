@@ -44,6 +44,11 @@ public static class BossCastBarData
                 continue; // a player's windup is no boss attack, an ordinary monster's is not shown
             }
 
+            if (cast.SkillId == BakarmaLine)
+            {
+                continue; // neither said nor written, not even as a plain "Attack in a line" (Stacy, 2026-12-25)
+            }
+
             if (!bingo && cast.SkillId / 1000 == 1803)
             {
                 _ludraBoss = cast.Actor;
@@ -85,11 +90,9 @@ public static class BossCastBarData
                 skill = loc["Combat.Mechanic.DraMelee"];
             }
 
-            if (atYou && cast.SkillId is DramataLink or DramataBubble)
+            if (atYou && cast.SkillId == DramataLink)
             {
-                skill = loc[cast.SkillId == DramataLink ? "Combat.Mechanic.DraLinkYou" : "Combat.Mechanic.DraBubbleYou"];
-                // who had the link always has the bubble too: only the link is said aloud (Stacy, 2026-12-25: « ne pas dire les deux »), the row still shows the 3 s left
-                speech = cast.SkillId == DramataBubble ? "" : null;
+                skill = loc["Combat.Mechanic.DraLinkYou"];
             }
 
             if (cast.SkillId is SpinClockwise or SpinCounter && now - cast.Start >= TimeSpan.FromSeconds(6.8))
@@ -165,7 +168,8 @@ public static class BossCastBarData
     private const int LudraBingo = 1803011;
 
     /// <summary>Mechanics of Dying Dramata's Nest without a windup, ids of our own (Aion2FrameDecoder.NoteDramataEffect).</summary>
-    public const int DramataLink = 99160501, DramataBubble = 99160502, DramataHatch = 99160401;
+    public const int BakarmaLine = 1804280;
+    public const int DramataLink = 99160501, DramataHatch = 99160401;
     private static readonly TimeSpan BingoTail = TimeSpan.FromSeconds(2.5); // the Bingo's hits go on up to 3 s after its cast
     private const int DurvatiRain = 1604230, DurvatiRing = 1604335;
     private const int BalkanBlue = 1804070, BalkanRed = 1804080, BalkanJump = 1804010;
@@ -334,7 +338,6 @@ public static class BossCastBarData
         1804240 => "Combat.Mechanic.BakPizzaRight", // kept: « c'était super » (Stacy, 2026-12-19 evening)
         1804241 => "Combat.Mechanic.BakPizzaLeft",
         1804210 => "Combat.Mechanic.BakSoak",
-        1804280 => "Combat.Mechanic.BakLine",
         // the cleave: Stacy's 7 « CLEAVE » notes (2026-12-19 23:21-23:25) all fall on a copy's 1804272, which always follows one of these 4 boss windups
         // by 2.3 s: said from the boss's windup, every time
         1804270 or 1804271 or 1804273 or 1804274 => "Combat.Mechanic.BakCleave",
@@ -353,7 +356,6 @@ public static class BossCastBarData
         1606200 => "Combat.Mechanic.DraBlade", // « Blade, go to pillar », 5 notes
         DramataHatch => "Combat.Mechanic.DraHatch",
         DramataLink => "Combat.Mechanic.DraLink",
-        DramataBubble => "Combat.Mechanic.DraBubble",
         _ => (skillId / 10) switch
         {
             180183 => "Combat.Mechanic.KetuScythes",
@@ -493,7 +495,7 @@ public sealed class MechanicCalls
     public IReadOnlyList<string> New(IReadOnlyList<CastRowData> rows)
     {
         List<CastRowData> named = rows.Where(r => r.Mechanic && !r.Sample).ToList();
-        List<string> calls = named.Where(r => !_shown.Contains(r.Skill)).Select(r => r.Speech ?? r.Skill).Where(s => s.Length > 0).ToList();
+        List<string> calls = named.Where(r => !_shown.Contains(r.Skill)).Select(r => r.Speech ?? r.Skill).ToList();
         _shown = named.Select(r => r.Skill).ToHashSet();
         return calls;
     }
