@@ -1525,6 +1525,10 @@ internal static class Program
         Aion2.ChecklistManual.PathOverride = Path.Combine(Path.GetTempPath(), $"aion2-replay-checklist-{Environment.ProcessId}.json");
         var protocol = Aion2.Protocol.Aion2Protocol.Load();
         using var source = new Aion2.Aion2PacketCombatSource(protocol);
+        if (Environment.GetEnvironmentVariable("REPLAY_AS")?.Split(':') is [var savedName, var savedServer, var savedClass] && source.Entities is Aion2.Aion2EntityDirectory savedIn)
+        {
+            savedIn.RestoreFrom(new Aion2.Aion2SavedCharacter { Name = savedName, ServerId = int.Parse(savedServer), ClassCode = int.Parse(savedClass), Level = 45 });
+        }
         (source.Entities as Aion2.Aion2EntityDirectory)?.SetConfiguredLocalName(ownName);
         var marks = new List<int>();
         if (source.Entities is Aion2.Aion2EntityDirectory watched)
@@ -1622,6 +1626,7 @@ internal static class Program
         if (Environment.GetEnvironmentVariable("REPLAY_POWER") == "1" && source.Entities is Aion2.Aion2EntityDirectory powered)
         {
             // what the meter would send to the forge (ForgeUpload.BuildPower), a line per batch; the key is a stand-in
+            // (REPLAY_AS=name:server:class code stands in for the character saved from an earlier run, as in a meter started in the middle of the game)
             while (powered.Power.Take(DateTime.MaxValue, TimeSpan.Zero) is var (powerChanges, powerSnapshot))
             {
                 if (Upload.ForgeUpload.BuildPower(new string('a', 32), "replay", powerChanges, powerSnapshot) is { } powerPayload)

@@ -9,6 +9,9 @@ namespace AionDPS.Aion2;
 /// levels 50 ms later. Found on Stacy's test of 2026-12-25 16:06 (20 pieces off and on again: the same numbers both ways).
 /// Kept in memory only, a bounded list; it leaves the PC only through <see cref="Upload.ForgeUpload.BuildPower"/>, which its own setting (off by default) rules.
 /// Own numbers only: no name of anybody, no chat, no recording.
+/// It keeps its own stat table and levels, because it must work in a meter started in the middle of the game too (2026-12-25: Stacy updated, tested his arcana cards at once, and
+/// nothing was kept: the character was not known yet). The frames it reads are about the own character only (0x4A36: one id at a time in all 40 recordings of 22 to 25 December).
+/// A value the meter never saw before its change makes that change useless, so it is left out: the piece put back gives it.
 /// </summary>
 public sealed class Aion2PowerLog
 {
@@ -24,6 +27,10 @@ public sealed class Aion2PowerLog
 
     /// <summary>What a total is made of (ForgeUpload.Totals): sent with every change, so a percent bonus that moves can be worked out.</summary>
     public static readonly IReadOnlyList<int> BaseIds = [317, 19, 31, 33, 425, 52, 307, 426, 104, 318, 427, 116, 312, 428, 128, 429, 133, 430, 193, 196, 199, 197, 255, 432];
+
+    /// <summary>Who plays, as far as known: <paramref name="Sure"/> when the game itself said it, not when it is the character saved from an earlier run. The saved one is
+    /// taken only once a skill level of its class went by; until then the changes wait without a name.</summary>
+    public readonly record struct Owner(string? Name, int Server, string? Class, bool Sure);
 
     /// <summary>Causes and power arrive in one go; 12 ms covers a frame cut over two segments.</summary>
     private static readonly TimeSpan SameMoment = TimeSpan.FromMilliseconds(12);
@@ -43,7 +50,8 @@ public sealed class Aion2PowerLog
     private sealed class Draft
     {
         public DateTime At;
-        public string Name = "";
+        public string Name = ""; // empty: not known yet whose
+        public string? Class;
         public int Server, Item;
         public long From, To;
         public Dictionary<int, int[]> Stats = [], Skills = [];
@@ -54,6 +62,10 @@ public sealed class Aion2PowerLog
     private readonly object _gate = new();
     private readonly List<Draft> _changes = [];
     private readonly Dictionary<int, int[]> _stats = [], _skills = [];
+    private readonly Dictionary<int, int> _table = [], _levels = [];
+    private bool _tableWhole, _levelsWhole, _partial;
+    private int _own;
+    private string? _class;
     private DateTime _causeAt, _itemAt, _lineAt, _loadAt;
     private int _item;
     private int[]? _line;
@@ -79,27 +91,78 @@ public sealed class Aion2PowerLog
         {
             _stats.Clear();
             _skills.Clear();
+            _partial = false;
             _causeAt = at;
         }
     }
 
-    /// <summary>A stat of the own character moved (0x4A36, or a whole table outside a zone load).</summary>
-    public void NoteStat(DateTime at, int id, int before, int after)
+    private void Moved(DateTime at, int id, int value, Dictionary<int, int> known, bool whole, Dictionary<int, int[]> causes)
+    {
+        bool seen = known.TryGetValue(id, out int before);
+        known[id] = value;
+        if (seen && before == value)
+        {
+            return;
+        }
+
+        At(at);
+        if (!seen && !whole)
+        {
+            _partial = true; // from what to this value: not known
+            return;
+        }
+
+        causes[id] = causes.TryGetValue(id, out int[]? had) ? [had[0], value] : [before, value];
+    }
+
+    /// <summary>The own character's stats that moved (0x4A36: what changed only).</summary>
+    public void NoteStats(DateTime at, int entity, IReadOnlyList<(int Id, int Value)> changes)
     {
         lock (_gate)
         {
-            At(at);
-            _stats[id] = _stats.TryGetValue(id, out int[]? had) ? [had[0], after] : [before, after];
+            _own = entity;
+            foreach ((int id, int value) in changes)
+            {
+                Moved(at, id, value, _table, _tableWhole, _stats);
+            }
         }
     }
 
-    /// <summary>A skill of the own character changed its level (gear and arcana bonuses included).</summary>
-    public void NoteSkill(DateTime at, int id, int before, int after)
+    /// <summary>A level of an own skill as the game sends it (gear and arcana bonuses included), changed or not.</summary>
+    public void NoteSkill(DateTime at, int id, int level)
     {
+        if (id % 10000 != 0 || Protocol.Aion2SkillNames.ClassOf(id) is not { } of)
+        {
+            return;
+        }
+
         lock (_gate)
         {
-            At(at);
-            _skills[id] = _skills.TryGetValue(id, out int[]? had) ? [had[0], after] : [before, after];
+            _class = of;
+            Moved(at, id, level, _levels, _levelsWhole, _skills);
+        }
+    }
+
+    /// <summary>The whole skill list of a login: maybe another character, so what waits without a name stays only when it is the same class.</summary>
+    public void NoteSkillList(IReadOnlyList<(int Id, int Level)> skills)
+    {
+        var own = skills.Where(s => s.Id % 10000 == 0 && Protocol.Aion2SkillNames.ClassOf(s.Id) is not null).ToList();
+        if (own.Count == 0)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            _class = Protocol.Aion2SkillNames.ClassOf(own[0].Id);
+            _changes.RemoveAll(c => c.Name.Length == 0 && c.Class != _class);
+            _levels.Clear();
+            foreach ((int id, int level) in own)
+            {
+                _levels[id] = Math.Max(level, _levels.GetValueOrDefault(id));
+            }
+
+            _levelsWhole = true;
         }
     }
 
@@ -113,36 +176,71 @@ public sealed class Aion2PowerLog
         }
     }
 
-    /// <summary>True right behind a zone load.</summary>
-    public bool IsLoading(DateTime at)
-    {
-        lock (_gate)
-        {
-            return at >= _loadAt && at - _loadAt < LoadAfter;
-        }
-    }
+    private bool IsLoading(DateTime at) => at >= _loadAt && at - _loadAt < LoadAfter;
 
-    /// <summary>The whole stat table of a zone load, with the power of that moment.</summary>
-    public void NoteSheet(DateTime at, string? name, int server, IReadOnlyDictionary<int, int> stats, IReadOnlyDictionary<int, int>? skills)
+    /// <summary>The whole stat table (0x4936). Behind a zone load it gives the power with everything it is made of; elsewhere an attribute moved, and what differs is a cause.
+    /// A table without the main attributes (ids 1 to 6) is a stand-in some places put on: what it leaves out is not known then.</summary>
+    public void NoteSheet(DateTime at, Owner owner, IReadOnlyDictionary<int, int> stats, IReadOnlyDictionary<int, int>? skills)
     {
         lock (_gate)
         {
-            if (_power > 0 && name is not null && server > 0)
+            bool main = stats.Keys.Any(id => id is >= 1 and <= 6);
+            if (main && _tableWhole && !IsLoading(at))
             {
-                _snapshot = new Snapshot(at, name, server, _power, stats, skills);
+                foreach (int id in _table.Keys.Union(stats.Keys).ToList())
+                {
+                    Moved(at, id, stats.GetValueOrDefault(id), _table, true, _stats);
+                }
+            }
+            else if (main && !IsLoading(at))
+            {
+                At(at);
+                _partial = true;
+            }
+
+            _table.Clear();
+            foreach ((int id, int value) in stats)
+            {
+                _table[id] = value;
+            }
+
+            _tableWhole = main;
+            Claim(owner);
+            if (main && _power > 0 && owner is { Sure: true, Name: { } name, Server: > 0 })
+            {
+                _snapshot = new Snapshot(at, name, owner.Server, _power, stats, skills);
             }
         }
     }
 
-    /// <summary>Reads the frames this log needs itself: the power, the piece and the changed line. <paramref name="table"/> is the own stat table as it stands now.</summary>
-    public void Observe(int opcode, ReadOnlySpan<byte> frame, DateTime at, Func<int, bool> isOwn, Func<(string? Name, int Server)> owner, Func<IReadOnlyDictionary<int, int>?> table)
+    /// <summary>Gives the changes that wait without a name to <paramref name="owner"/> once it is certain enough; another class's are thrown away.</summary>
+    private void Claim(Owner owner)
+    {
+        if (owner.Name is null || owner.Server <= 0 || !owner.Sure && (_class is null || owner.Class != _class))
+        {
+            return;
+        }
+
+        if (owner.Sure)
+        {
+            _changes.RemoveAll(c => c.Name.Length == 0 && c.Class is not null && owner.Class is not null && c.Class != owner.Class);
+        }
+
+        foreach (Draft c in _changes.Where(c => c.Name.Length == 0))
+        {
+            (c.Name, c.Server) = (owner.Name, owner.Server);
+        }
+    }
+
+    /// <summary>Reads the frames this log needs itself: the power, the piece and the changed line.</summary>
+    public void Observe(int opcode, ReadOnlySpan<byte> frame, DateTime at, Func<Owner> owner)
     {
         switch (opcode)
         {
             case PowerOpcode when frame.Length == 18:
-                NotePower(at, BinaryPrimitives.ReadInt64LittleEndian(frame[2..]), owner, table);
+                NotePower(at, BinaryPrimitives.ReadInt64LittleEndian(frame[2..]), owner);
                 break;
-            case EquipOpcode when TryReadEquip(frame, out int entity, out int item) && isOwn(entity):
+            case EquipOpcode when TryReadEquip(frame, out int entity, out int item) && entity == _own:
                 NoteItem(at, item);
                 break;
             case InventoryOpcode when frame.Length >= 17 && frame[2] == 1 && frame[3] == 1 && frame[4] == 1:
@@ -190,33 +288,32 @@ public sealed class Aion2PowerLog
         return item > 0;
     }
 
-    private void NotePower(DateTime at, long power, Func<(string? Name, int Server)> owner, Func<IReadOnlyDictionary<int, int>?> table)
+    private void NotePower(DateTime at, long power, Func<Owner> owner)
     {
         if (power is < 1 or > 100_000_000)
         {
             return;
         }
 
-        (string? name, int server) = owner();
-        var now = table();
+        Owner who = owner();
         lock (_gate)
         {
             long before = _power;
             _power = power;
-            if (before <= 0 || before == power || name is null || server <= 0 || now is null || at >= _loadAt && at - _loadAt < LoadAfter)
+            bool caused = at >= _causeAt && at - _causeAt <= SameMoment;
+            if (before <= 0 || before == power || IsLoading(at) || caused && _partial)
             {
                 return;
             }
 
-            bool caused = at >= _causeAt && at - _causeAt <= SameMoment;
             var change = new Draft
             {
-                At = at, Name = name, Server = server, From = before, To = power,
+                At = at, Class = _class, From = before, To = power,
                 Stats = caused ? new Dictionary<int, int[]>(_stats) : [],
                 Skills = caused ? new Dictionary<int, int[]>(_skills) : [],
                 Item = at - _itemAt <= SamePiece && at >= _itemAt ? _item : 0,
                 Line = at - _lineAt <= SamePiece && at >= _lineAt ? _line : null,
-                Base = BaseIds.Where(now.ContainsKey).ToDictionary(id => id, id => now[id]),
+                Base = BaseIds.Where(_table.ContainsKey).ToDictionary(id => id, id => _table[id]),
             };
             _stats.Clear();
             _skills.Clear();
@@ -225,6 +322,8 @@ public sealed class Aion2PowerLog
             {
                 _changes.RemoveAt(0);
             }
+
+            Claim(who);
         }
     }
 
@@ -273,7 +372,7 @@ public sealed class Aion2PowerLog
     {
         lock (_gate)
         {
-            var final = _changes.Where(c => now - c.At >= Settled).ToList();
+            var final = _changes.Where(c => c.Name.Length > 0 && now - c.At >= Settled).ToList();
             bool still = _changes.Count > 0 && now - _changes[^1].At < quiet;
             if (still && final.Count < max)
             {
@@ -311,7 +410,7 @@ public sealed class Aion2PowerLog
         {
             _changes.InsertRange(0, changes.Select(c => new Draft
             {
-                At = c.At, Name = c.Name, Server = c.Server, From = c.From, To = c.To, Stats = new Dictionary<int, int[]>(c.Stats), Skills = new Dictionary<int, int[]>(c.Skills),
+                At = c.At, Name = c.Name, Server = c.Server, From = c.From, To = c.To, Class = _class, Stats = new Dictionary<int, int[]>(c.Stats), Skills = new Dictionary<int, int[]>(c.Skills),
                 Item = c.Item, Line = c.Line, Base = new Dictionary<int, int>(c.Base),
             }));
             if (_changes.Count > MaxKept)

@@ -14,8 +14,10 @@ public static class SelfCheckPowerLog
         const int me = 0x26C3;
         DateTime t = new(2026, 12, 25, 16, 6, 58, 202);
         var log = new Aion2PowerLog();
-        var table = new Dictionary<int, int> { [317] = 2000, [425] = 3300, [307] = 9000, [426] = 3010, [4242] = 7 };
-        (string?, int) owner = ("Moi", 1303);
+        var table = new Dictionary<int, int> { [1] = 90, [317] = 2038, [443] = 1208, [193] = 12_000, [425] = 3300, [307] = 9000, [426] = 3010, [4242] = 7 };
+        var levels = new Dictionary<int, int> { [16760000] = 23 };
+        var known = new Aion2PowerLog.Owner("Moi", 1303, "Elementalist", true);
+        var owner = known;
 
         static byte[] PowerFrame(long now)
         {
@@ -26,7 +28,8 @@ public static class SelfCheckPowerLog
             return f;
         }
 
-        void See(byte[] f, DateTime at) => log.Observe((f[0] << 8) | f[1], f, at, id => id == me, () => owner, () => table);
+        void See(byte[] f, DateTime at) => log.Observe((f[0] << 8) | f[1], f, at, () => owner);
+        void Stats(DateTime at, params (int, int)[] changes) => log.NoteStats(at, me, changes);
 
         // the helmet taken off (frame as recorded, slot 2, Nuakum Helm 210330053), its stats first, its skill level 50 ms later
         byte[] off = new byte[66];
@@ -36,16 +39,19 @@ public static class SelfCheckPowerLog
         ok &= Report("the piece is read when it goes off and when it comes back", Aion2PowerLog.TryReadEquip(off, out int who, out int gone) && who == me && gone == 210330053
             && Aion2PowerLog.TryReadEquip(on, out _, out int back) && back == 210330053);
 
+        log.NoteSkillList([(16760000, 23), (16760010, 5), (100011, 1)]);
+        log.NoteLoad(t.AddSeconds(-61));
         See(PowerFrame(275_970), t.AddSeconds(-60));
-        log.NoteStat(t.AddSeconds(-1), 317, 1990, 2000); // a buff a second earlier: not a cause
-        log.NoteStat(t, 317, 2038, 2000);
-        log.NoteStat(t, 443, 1208, 1000);
+        log.NoteSheet(t.AddSeconds(-60), owner, table, null);
+        Stats(t.AddSeconds(-1), (307, 9100)); // a buff a second earlier: not a cause
+        Stats(t, (317, 2000), (443, 1000));
         See(PowerFrame(271_339), t);
         See(off, t);
-        log.NoteSkill(t.AddMilliseconds(49), 16760000, 23, 22);
+        log.NoteSkill(t.AddMilliseconds(49), 16760000, 22);
         See(PowerFrame(271_039), t.AddMilliseconds(49));
         ok &= Report("nothing is sent while the player is still at it", log.Take(t.AddSeconds(10), TimeSpan.FromSeconds(30)) is null && log.Take(t.AddSeconds(25), TimeSpan.FromSeconds(30)) is null);
         var taken = log.Take(t.AddSeconds(40), TimeSpan.FromSeconds(30));
+        ok &= Report("the power of the zone load goes with it", taken is { Snapshot: { Power: 275_970, Stats.Count: 8 } });
         ok &= Report("a helmet off: -4,631 for its two stats, then -300 for its skill level, both named", taken is { Changes: [var stats, var skill] }
             && stats is { From: 275_970, To: 271_339, Item: 210330053, Stats.Count: 2, Skills.Count: 0 } && stats.Stats[317] is [2038, 2000]
             && skill is { From: 271_339, To: 271_039, Item: 210330053, Stats.Count: 0, Skills.Count: 1 } && skill.Skills[16760000] is [23, 22]
@@ -56,7 +62,7 @@ public static class SelfCheckPowerLog
 
         // a rerolled line of a ring: 168 HP -> 30 block (as recorded)
         DateTime r = t.AddMinutes(10);
-        log.NoteStat(r, 193, 12_000, 11_832);
+        Stats(r, (193, 11_832));
         See(PowerFrame(271_036), r);
         See(Convert.FromHexString("32560000FD0D030000270100C1000000000001FF001E0000000000000000"), r.AddMilliseconds(24));
         var line = log.Take(r.AddMinutes(1), TimeSpan.FromSeconds(30));
@@ -68,11 +74,11 @@ public static class SelfCheckPowerLog
         See(PowerFrame(231_861), z.AddMilliseconds(150));
         See(PowerFrame(275_970), z.AddMilliseconds(195));
         log.NoteLoad(z.AddSeconds(5.4));
-        ok &= Report("the table right behind a load is the load's", log.IsLoading(z.AddSeconds(5.6)) && !log.IsLoading(z.AddSeconds(9)));
-        log.NoteSheet(z.AddSeconds(5.6), "Moi", 1303, table, new Dictionary<int, int> { [16760000] = 23 });
+        log.NoteSheet(z.AddSeconds(5.6), owner, table, levels);
         var load = log.Take(z.AddMinutes(1), TimeSpan.FromSeconds(30));
-        ok &= Report("a zone load is no change, but gives the power with the whole table", load is { Changes.Count: 0, Snapshot: { Power: 275_970, Stats.Count: 5, Skills.Count: 1 } });
-        log.NoteSheet(z.AddMinutes(3), "Moi", 1303, table, new Dictionary<int, int> { [16760000] = 23 });
+        ok &= Report("a zone load is no change, but gives the power with the whole table", load is { Changes.Count: 0, Snapshot: { Power: 275_970, Stats.Count: 8, Skills.Count: 1 } });
+        log.NoteLoad(z.AddMinutes(3));
+        log.NoteSheet(z.AddMinutes(3), owner, table, levels);
         ok &= Report("the same power at the next load is not sent again", log.Take(z.AddMinutes(5), TimeSpan.FromSeconds(30)) is null);
 
         // what leaves the PC: own numbers and the own character's name
@@ -87,9 +93,56 @@ public static class SelfCheckPowerLog
         See(PowerFrame(270_000), z.AddMinutes(10));
         log.Clear();
         ok &= Report("switched off, nothing is kept", log.Take(z.AddMinutes(30), TimeSpan.FromSeconds(30)) is null && log.Power == 270_000);
-        owner = (null, 0);
+        owner = default;
         See(PowerFrame(269_000), z.AddMinutes(31));
         ok &= Report("an unknown character sends nothing", log.Take(z.AddMinutes(40), TimeSpan.FromSeconds(30)) is null);
+
+        ok &= MidGame(PowerFrame);
+        return ok;
+    }
+
+    /// <summary>A meter started in the middle of the game (Stacy, 2026-12-25 16:48: updated, tested his arcana cards at once, nothing was sent), with the frames' own numbers.</summary>
+    private static bool MidGame(Func<long, byte[]> power)
+    {
+        bool ok = true;
+        const int me = 0x13E4;
+        DateTime t = new(2026, 12, 25, 16, 48, 59, 732);
+        var saved = new Aion2PowerLog.Owner("Moi", 1303, "Elementalist", false);
+
+        // a card off, on, off again: 6,957 then the levels; the first time the values before it are not known
+        static void Card(Aion2PowerLog log, Func<long, byte[]> power, DateTime t, Aion2PowerLog.Owner owner, int skill)
+        {
+            void See(long p, DateTime at) => log.Observe(Aion2PowerLog.PowerOpcode, power(p), at, () => owner);
+            See(276_297, t.AddSeconds(-5));
+            log.NoteStats(t, me, [(11, 51), (56, 223), (282, 4825)]);
+            See(275_000, t);
+            log.NoteSkill(t.AddMilliseconds(50), skill, 18);
+            See(273_720, t.AddMilliseconds(50));
+            log.NoteStats(t.AddSeconds(2), me, [(11, 76), (56, 283), (282, 5075)]);
+            See(275_045, t.AddSeconds(2));
+            log.NoteSkill(t.AddSeconds(2.05), skill, 22);
+            See(276_297, t.AddSeconds(2.05));
+        }
+
+        var log = new Aion2PowerLog();
+        Card(log, power, t, saved, 16300000);
+        var sent = log.Take(t.AddMinutes(1), TimeSpan.FromSeconds(30));
+        ok &= Report("started in the middle of the game: the card put back is kept whole, taken off it is left out (from what is not known)",
+            sent is { Snapshot: null, Changes: [{ Name: "Moi", From: 273_720, To: 275_045 } a, { From: 275_045, To: 276_297 } b] }
+            && a.Stats[56] is [223, 283] && a.Stats.Count == 3 && b.Skills[16300000] is [18, 22] && !a.Base.ContainsKey(425));
+
+        log = new Aion2PowerLog();
+        Card(log, power, t, saved, 11300000);
+        ok &= Report("another class than the saved character's: kept without a name", log.Take(t.AddMinutes(1), TimeSpan.FromSeconds(30)) is null);
+        log.NoteLoad(t.AddMinutes(2));
+        log.NoteSheet(t.AddMinutes(2), new Aion2PowerLog.Owner("Autre", 1303, "Gladiator", true), new Dictionary<int, int> { [1] = 5, [425] = 3300 }, null);
+        ok &= Report("named at the next zone change", log.Take(t.AddMinutes(3), TimeSpan.FromSeconds(30)) is { Changes: [{ Name: "Autre" }, _], Snapshot.Name: "Autre" });
+
+        log = new Aion2PowerLog();
+        Card(log, power, t, saved, 11300000);
+        log.NoteLoad(t.AddMinutes(2));
+        log.NoteSheet(t.AddMinutes(2), new Aion2PowerLog.Owner("Moi", 1303, "Elementalist", true), new Dictionary<int, int> { [1] = 5 }, null);
+        ok &= Report("never given to a character of another class", log.Take(t.AddMinutes(3), TimeSpan.FromSeconds(30)) is { Changes.Count: 0, Snapshot.Name: "Moi" });
         return ok;
     }
 

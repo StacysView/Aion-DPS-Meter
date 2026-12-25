@@ -109,8 +109,7 @@ public sealed class Aion2FrameDecoder
         }
         else if (opcode is Aion2PowerLog.PowerOpcode or Aion2PowerLog.EquipOpcode or Aion2PowerLog.InventoryOpcode or Aion2PowerLog.LineOpcode)
         {
-            _entities.Power.Observe(opcode, frame, timestamp, _entities.IsSettledLocalPlayer,
-                () => _entities.LocalCharacter is { Restored: false } me ? (me.Name, me.ServerId) : (null, 0), () => _entities.LocalStats?.Values);
+            _entities.Power.Observe(opcode, frame, timestamp, () => _entities.PowerOwner);
         }
 
         // Entering the lower Abyss: the keys of the corridor were handed out, and when the next siege begins (Aion2Tickets.CorridorKeysId).
@@ -1764,6 +1763,8 @@ public sealed class Aion2FrameDecoder
         {
             changes.Add((BinaryPrimitives.ReadUInt16LittleEndian(frame[p..]), BinaryPrimitives.ReadInt32LittleEndian(frame[(p + 2)..])));
         }
+
+        _entities.Power.NoteStats(timestamp, (int)entity, changes);
 
         // The whole table is the first frame after a login, often before the character is recognised: keep it until it is (2026-10-23, the table was
         // always partial and the comparison called missing stats different).
