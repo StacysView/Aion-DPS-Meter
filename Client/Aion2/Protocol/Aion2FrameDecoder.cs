@@ -125,7 +125,7 @@ public sealed class Aion2FrameDecoder
 
         // Which opcodes arrive and when, for the dummy test's question of whether the skills tab resends the skill list (two array writes).
         _entities.Own.ObserveOpcode(opcode, timestamp);
-        if (LogOpcodes.Length > 0 && (LogOpcodes == "*" || LogOpcodes.Contains(opcode.ToString("X4"), StringComparison.OrdinalIgnoreCase))) Console.WriteLine($"aion2-replay: frame {timestamp:HH:mm:ss.fff} {opcode:X4} {frame.Length} {Convert.ToHexString(frame[..Math.Min(frame.Length, 600)])}");
+        if (LogOpcodes.Length > 0 && (LogOpcodes == "*" || LogOpcodes.Contains(opcode.ToString("X4"), StringComparison.OrdinalIgnoreCase))) Console.WriteLine($"aion2-replay: frame {timestamp:HH:mm:ss.fff} {opcode:X4} {frame.Length} {Convert.ToHexString(frame[..Math.Min(frame.Length, 6000)])}");
 
         if (opcode == PartyListOpcode)
         {
