@@ -155,6 +155,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             }
 
             _character = info;
+            Pantheon.NoteCharacter();
             _explicitLocalId = info.CombatId;
             _names[info.CombatId] = info.Name;
             _ids[info.Name] = info.CombatId;
@@ -621,6 +622,9 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             _genus = boards.ToList();
         }
     }
+
+    /// <summary>The own Pantheon pieces, owned and placed (see <see cref="Aion2Pantheon"/>).</summary>
+    public Aion2Pantheon Pantheon { get; } = new();
 
     /// <summary>What each change of the own combat power came from (see <see cref="Aion2PowerLog"/>).</summary>
     public Aion2PowerLog Power { get; } = new();

@@ -51,7 +51,12 @@ public static class ForgeUpload
     public sealed record SkillLevel(int Id, int Level);
 
     public sealed record Payload(string Version, string Install, Character Character, Fight? Fight, Stats? Stats = null, Genus? Genus = null,
-        IReadOnlyList<SkillLevel>? Learned = null, PowerReport? Power = null);
+        IReadOnlyList<SkillLevel>? Learned = null, PowerReport? Power = null, Pantheon? Pantheon = null);
+
+    /// <summary>The own Pantheon pieces by the game's numbers, for the page "CP gains" of the site (what to replace with what; Stacy, 2026-12-26).</summary>
+    public sealed record Pantheon(IReadOnlyList<int> Owned, IReadOnlyList<int> Placed);
+
+    public static Pantheon? PantheonOf(Aion2.Aion2Pantheon.State? state) => state is { Owned.Count: > 0 } ? new Pantheon(state.Owned, state.Placed) : null;
 
     /// <summary>One change of the own combat power and what moved at the same moment (<see cref="Aion2.Aion2PowerLog.Change"/>): ids to [before, after].</summary>
     public sealed record PowerChange(long At, long From, long To, IReadOnlyDictionary<int, int[]>? Stats, IReadOnlyDictionary<int, int[]>? Skills, int? Item, int[]? Line,
@@ -86,7 +91,8 @@ public static class ForgeUpload
     /// <summary>A sync without a fight (the "Send to Aion 2 Forge now" menu item, 1.1.100): the stat sheet and the Genus only, so they reach the site
     /// without waiting for a boss. Null when there is nothing to send. The site accepts a body without "fight" when stats or genus are there.</summary>
     public static Payload? BuildSync(string characterName, int serverId, string install, string version,
-        StatSnapshot? stats, StatSnapshot? sheet, IReadOnlyList<Aion2.Aion2GenusBoard>? genus, IReadOnlyList<SkillLevel>? learned = null)
+        StatSnapshot? stats, StatSnapshot? sheet, IReadOnlyList<Aion2.Aion2GenusBoard>? genus, IReadOnlyList<SkillLevel>? learned = null,
+        Aion2.Aion2Pantheon.State? pantheon = null)
     {
         if (serverId <= 0 || string.IsNullOrWhiteSpace(characterName))
         {
@@ -95,7 +101,7 @@ public static class ForgeUpload
 
         var s = StatsOf(sheet, SheetBasis) ?? StatsOf(stats, LiveBasis);
         var g = GenusOf(genus);
-        return s is null && g is null ? null : new Payload(version, install, new Character(characterName, serverId), null, s, g, learned);
+        return s is null && g is null ? null : new Payload(version, install, new Character(characterName, serverId), null, s, g, learned, Pantheon: PantheonOf(pantheon));
     }
 
     // no "stats": null for a player whose stat table has not come yet: the field is left out, as an older meter does

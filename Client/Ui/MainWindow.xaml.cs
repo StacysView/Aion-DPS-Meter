@@ -1661,7 +1661,7 @@ public partial class MainWindow : Window
         }
 
         var payload = Upload.ForgeUpload.BuildSync(me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text,
-            directory.LocalStats, directory.StatSheet, directory.LocalGenus, Upload.ForgeUpload.LearnedOf(directory));
+            directory.LocalStats, directory.StatSheet, directory.LocalGenus, Upload.ForgeUpload.LearnedOf(directory), directory.Pantheon.Now);
         if (payload is null)
         {
             ShowUploadStatus("Aion 2 Forge : rien à envoyer pour l'instant (ouvre ta fiche de stats et ton Genus en jeu)");
@@ -1703,8 +1703,10 @@ public partial class MainWindow : Window
         _forgeSentSheetAt = sheet.At;
         // the learned skills count too: a stigma swapped without a stat change still goes with the next table (2026-12-23)
         var learned = Upload.ForgeUpload.LearnedOf(directory);
+        var pantheon = directory.Pantheon.Now;
         string key = me.Name + "|" + string.Join(",", sheet.Values.OrderBy(v => v.Key).Select(v => v.Key + "=" + v.Value))
-            + "|" + string.Join(",", (learned ?? []).Select(s => s.Id + "=" + s.Level));
+            + "|" + string.Join(",", (learned ?? []).Select(s => s.Id + "=" + s.Level))
+            + "|" + (pantheon is null ? "" : string.Join(",", pantheon.Owned) + "/" + string.Join(",", pantheon.Placed));
         if (key == _forgeSentKey)
         {
             return;
@@ -1718,7 +1720,7 @@ public partial class MainWindow : Window
         }
 
         var payload = Upload.ForgeUpload.BuildSync(me.Name, me.ServerId, settings.ForgeInstallKey!, AppVersion.Text, directory.LocalStats, sheet, directory.LocalGenus,
-            learned);
+            learned, pantheon);
         if (payload is null)
         {
             return;

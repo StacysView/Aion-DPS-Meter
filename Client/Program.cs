@@ -1644,6 +1644,7 @@ internal static class Program
             }
         }
 
+        if ((source.Entities as Aion2.Aion2EntityDirectory)?.Pantheon.Now is { } pantheon) Console.WriteLine($"aion2-replay: pantheon {pantheon.Owned.Count} owned, placed {string.Join(",", pantheon.Placed)}, owned {string.Join(",", pantheon.Owned)}");
         Console.WriteLine($"aion2-replay: bag read={Aion2.Aion2Stock.HasData}, hidden cube keys in bag={(Aion2.Aion2Stock.HiddenCubeKeys()?.ToString() ?? "unknown")}, zone={source.Position.ZoneId} map={source.Position.Map?.Key ?? "none"}, own power={(source.Entities as Aion2.Aion2EntityDirectory)?.OwnCombatPower?.ToString() ?? "unknown"}, cubes seen={source.Cubes.Arrivals}, keys in all places={Aion2.Aion2Stock.HiddenCubeKeyItems.Sum(i => Aion2.Aion2Stock.Count(i, Aion2.StockSources.All))}");
         foreach (var ticketOwner in Aion2.Aion2Tickets.Snapshot()) Console.WriteLine($"aion2-replay: corridor keys of {ticketOwner.Name}: {Aion2.Aion2Tickets.CorridorKeys(ticketOwner, DateTime.Now)?.ToString() ?? "to do"} (raw {ticketOwner.Tickets.GetValueOrDefault(Aion2.Aion2Tickets.CorridorKeysId)})");
         if (source.Position.Last is { } lastPlace)

@@ -36,6 +36,7 @@ public static class SelfCheck
         ok &= SelfCheckBossLoot.Run();
         ok &= SelfCheckRankPoints.Run();
         ok &= SelfCheckPowerLog.Run();
+        ok &= SelfCheckPantheon.Run();
         ok &= SelfCheckBossCast.Run();
         ok &= SelfCheckOwnActivity.Run();
         ok &= SelfCheckRecap.Run();

@@ -113,6 +113,8 @@ public sealed class Aion2FrameDecoder
             _entities.Power.Observe(opcode, frame, timestamp, () => _entities.PowerOwner);
         }
 
+        _entities.Pantheon.Note(opcode, frame);
+
         // Entering the lower Abyss: the keys of the corridor were handed out, and when the next siege begins (Aion2Tickets.CorridorKeysId).
         if (opcode == CorridorSiegeOpcode && Aion2Tickets.TryParseCorridorSiege(frame, out long nextSiege))
         {
