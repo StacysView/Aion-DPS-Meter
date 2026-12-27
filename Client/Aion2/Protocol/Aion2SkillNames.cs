@@ -136,9 +136,11 @@ public static class Aion2SkillNames
     /// healing bar and every statistic built on it. Such an amount is dropped.
     /// </summary>
     /// <remarks>Same case for the Cleric's "Benevolence" (06/12/2026, capture of a friend's group): one of its effects lands exactly 20,000 on every member of the group at once,
-    /// never more, never less, no crit and no healing-power scaling, unlike its real heal ticks (2,000 - 10,000). Stacy: not a real heal, it swelled every healing bar.</remarks>
+    /// never more, never less, no crit and no healing-power scaling, unlike its real heal ticks (2,000 - 10,000). Stacy: not a real heal, it swelled every healing bar.
+    /// And for the Chanter's "Healing Touch" (Stacy, 27/12/2026, ten recordings): every cast sends two heals on each member at once, the real one (~3,000, the hit points rise by it) and
+    /// one of exactly 100,000 that never reaches the hit points (11,515 to 14,609 of 30,888 at 12:32:18). Capped at the missing hit points, it passed for a heal of up to a full bar.</remarks>
     public static bool IsPlaceholderHeal(int skillId, long amount) =>
-        (amount == 100_000 && NameOf(skillId) == "Defiance") || (amount == 20_000 && NameOf(skillId) == "Benevolence");
+        (amount == 100_000 && NameOf(skillId) is ("Defiance" or "Healing Touch")) || (amount == 20_000 && NameOf(skillId) == "Benevolence");
 
     private static readonly string[] ClassByPrefix =
     {
