@@ -606,7 +606,9 @@ public sealed class Aion2FrameDecoder
         // bytes). The NPC table decides when both readings are possible; an id neither reading knows is read the new way (SkeeveTV a44e324a).
         int npcOld = frame.Length >= p + 3 + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 3)..])) : 0;
         int npcNew = frame.Length >= p + 5 + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 5)..])) : 0;
-        p += npcNew != 0 && (Aion2Npcs.Knows(npcNew) || !Aion2Npcs.Knows(npcOld)) ? 5 : 3;
+        // the Bingo's cells are in no NPC table: without this, a recording from before the patch would be read the new way
+        p += npcOld is not (Aion2BingoCells.SafeNpc or Aion2BingoCells.OtherNpc)
+             && npcNew != 0 && (Aion2Npcs.Knows(npcNew) || !Aion2Npcs.Knows(npcOld)) ? 5 : 3;
         if (frame.Length < p + 7)
         {
             return;
@@ -617,6 +619,13 @@ public sealed class Aion2FrameDecoder
         if (_guards is not null && frame.Length >= p + 14)
         {
             _guards.NoteSpawn(unchecked((int)entityId), npcId, BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 6)..]),
+                BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 10)..]), timestamp);
+        }
+
+        if (frame.Length >= p + 14)
+        {
+            // the Bingo's safe cell: the spawn of 2920771 stands on it (SkeeveTV; the cell is its position)
+            Aion2BingoCells.Note(npcId, BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 6)..]),
                 BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 10)..]), timestamp);
         }
 

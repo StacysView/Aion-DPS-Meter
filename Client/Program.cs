@@ -812,12 +812,26 @@ internal static class Program
                 moments = [.. new[] { "S2SpinLeft", "S2BackRight", "S2SpinRight", "S2BackLeft" }.Select(key => ("", new Ui.CastRowData[] { new(loc["Combat.Mechanic." + key], "Pydeon des abysses", all, false, 700, 1670, false) }))];
             }
 
+            if (args.Length > 2 && args[2] == "bingo")
+            {
+                // the Bingo's row with its safe cell and the grid: cast-shot <file.png> bingo [cell]
+                Ui.LocalizationManager.Instance.Language = "fr";
+                string safe = args.Length > 3 ? args[3] : "C4";
+                moments = [("", [new(loc["Combat.Mechanic.LudraBingo"], boss, string.Format(loc["Combat.Mechanic.LudraBingoCell"], safe), false, 6000, 16000, false, Cell: safe)])];
+            }
+
             var stack = new System.Windows.Controls.StackPanel { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2A, 0x2F, 0x36)) };
             foreach (var (_, rows) in moments)
             {
                 var view = new Ui.BossCastView { Width = 340, Margin = new System.Windows.Thickness(10, 6, 10, 6) };
                 view.Show(rows);
                 stack.Children.Add(view);
+                if (rows.FirstOrDefault(r => r.Cell is not null)?.Cell is { } shownCell)
+                {
+                    var grid = new Ui.BingoGridView { Width = 340, Margin = new System.Windows.Thickness(10, 0, 10, 6) };
+                    grid.Show(shownCell);
+                    stack.Children.Add(grid);
+                }
             }
 
             stack.Measure(new System.Windows.Size(360, double.PositiveInfinity));
@@ -1559,6 +1573,7 @@ internal static class Program
         if (Environment.GetEnvironmentVariable("REPLAY_BAR") == "1")
         {
             Ui.LocalizationManager.Instance.Language = "fr";
+            Ui.BossCastBarData.ShowBingoCell = true;
         }
 
         var events = new List<Combat.DamageEvent>();

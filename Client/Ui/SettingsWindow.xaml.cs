@@ -117,6 +117,7 @@ public partial class SettingsWindow : Window
         ShortcutBarBox.IsChecked = settings.ShortcutBar;
         ShowDevMode(settings.DevMode);
         MechanicVoiceBox.IsChecked = settings.MechanicVoice;
+        BingoCellBox.IsChecked = settings.BingoCell;
         MechanicVoiceKeyBox.ItemsSource = MechanicVoice.Keys.Select(k => k.Label).ToList();
         MechanicVoiceKeyBox.SelectedIndex = Math.Max(0, Array.FindIndex(MechanicVoice.Keys, k => k.Name == settings.MechanicVoiceKey));
         if (settings.DevMode)
@@ -280,6 +281,7 @@ public partial class SettingsWindow : Window
         _settings.TimerPanel = _settings.TimerPlace == "Window";
         _settings.ShortcutBar = ShortcutBarBox.IsChecked ?? false;
         _settings.MechanicVoice = MechanicVoiceBox.IsChecked ?? true;
+        _settings.BingoCell = BingoCellBox.IsChecked ?? true;
         if (MechanicVoiceKeyBox.SelectedIndex >= 0)
         {
             _settings.MechanicVoiceKey = MechanicVoice.Keys[MechanicVoiceKeyBox.SelectedIndex].Name;

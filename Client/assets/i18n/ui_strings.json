@@ -4650,6 +4650,21 @@
     "de": "Bingo",
     "fr": "Bingo"
   },
+  "Combat.Mechanic.LudraBingoCell": {
+    "en": "safe cell {0}",
+    "de": "sichere Zelle {0}",
+    "fr": "case sûre {0}"
+  },
+  "Dev.Bingo": {
+    "en": "Ludra's Bingo: safe cell and grid",
+    "de": "Ludras Bingo: sichere Zelle und Raster",
+    "fr": "Bingo de Ludra : case sûre et grille"
+  },
+  "Dev.Bingo.Hint": {
+    "en": "During a Bingo, the boss cast bar names the safe cell and draws the grid under it (north up). The boss cast bar must be on.",
+    "de": "Während eines Bingos nennt die Boss-Zauberleiste die sichere Zelle und zeigt darunter das Raster (Norden oben). Die Leiste muss aktiv sein.",
+    "fr": "Pendant un Bingo, la barre des sorts du boss nomme la case sûre et dessine la grille en dessous (nord en haut). La barre doit être activée."
+  },
   "Combat.Mechanic.LudraSafe": {
     "en": "Safe to get out",
     "de": "Sicher raus",

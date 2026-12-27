@@ -155,6 +155,9 @@ public sealed class MeterSettings
     /// <summary>The hidden developer mode (Stacy, 2026-12-12): six clicks on « Aion DPS x.y.z » at the bottom left of Settings; it opens the « Développeur » page.</summary>
     public bool DevMode { get; set; }
 
+    /// <summary>Developer mode: the safe cell of Ludra's Bingo on the boss cast bar, with the grid.</summary>
+    public bool BingoCell { get; set; } = true;
+
     /// <summary>Developer mode: name boss mechanics aloud while a key is held (Ui/MechanicVoice).</summary>
     public bool MechanicVoice { get; set; } = true;
 

@@ -11,7 +11,7 @@ namespace AionDPS.Ui;
 /// <summary>One skill a boss is winding up, as the bar shows it: the skill's name (its client text in the game language,
 /// or what it paints on the floor when it has none), who casts it, whom it is aimed at, and how far the cast has come.
 /// <see cref="Generic"/>: the skill has no name of its own ("Attack"), so the caster leads and the skill sits below.</summary>
-public sealed record CastRowData(string Skill, string Caster, string Target, bool AtYou, double ElapsedMs, int CastMs, bool Generic, bool Sample = false, bool Mechanic = false, string? Speech = null);
+public sealed record CastRowData(string Skill, string Caster, string Target, bool AtYou, double ElapsedMs, int CastMs, bool Generic, bool Sample = false, bool Mechanic = false, string? Speech = null, string? Cell = null);
 
 /// <summary>
 /// The boss cast bar's rows from what the windup frames said (<see cref="Aion2BossCasts"/>): no window, so the self-test
@@ -30,6 +30,9 @@ public static class BossCastBarData
 
     public const int MaxRows = 3;
 
+    /// <summary>Developer mode with its Bingo option: the Bingo's row names the safe cell and the grid is drawn under the bar.</summary>
+    public static bool ShowBingoCell { get; set; }
+
     public static IReadOnlyList<CastRowData> Build(Aion2EntityDirectory dir, DateTime now, string language)
     {
         var loc = LocalizationManager.Instance;
@@ -38,7 +41,7 @@ public static class BossCastBarData
         foreach (CastNotice cast in dir.Casts.Running(now, Landing))
         {
             // Ludra's Bingo is wound up by another entity than Ludra (2026-11-20: 37413 while Ludra was 33714), not a boss of its own
-            bool bingo = cast.SkillId is LudraBingo or 1803010;
+            bool bingo = cast.SkillId is LudraBingo or LudraBingo2 or 1803010;
             if (cast.Actor == local || dir.IsKnownPlayer(cast.Actor) || (!bingo && !IsBoss(dir, cast.Actor)))
             {
                 continue; // a player's windup is no boss attack, an ordinary monster's is not shown
@@ -55,7 +58,7 @@ public static class BossCastBarData
             }
 
             // shown when it lands, not when it is wound up (Stacy, 2026-12-13): from its window's start to its end
-            DateTime shownFrom = cast.Start, shownTo = cast.SkillId == LudraBingo ? cast.End + BingoTail : cast.End + Grace;
+            DateTime shownFrom = cast.Start, shownTo = cast.SkillId is LudraBingo or LudraBingo2 ? cast.End + BingoTail : cast.End + Grace;
             if (LandsLater.TryGetValue(cast.SkillId, out var window))
             {
                 shownFrom = cast.Start + window.From;
@@ -127,7 +130,8 @@ public static class BossCastBarData
                 }
             }
 
-            if (cast.SkillId == LudraBingo)
+            string? cell = null;
+            if (cast.SkillId is LudraBingo or LudraBingo2)
             {
                 // Bingo (16 s): "safe to get out" 3 s before its hits end, about 3 s after the cast (hits to +19 s in the captures of 2026-11-19):
                 // 1 s before the cast's end (Stacy, 2026-12-21: « il arrive à 5 secondes au lieu de 3 »; it was 3 s before the cast's end), shown until
@@ -137,7 +141,16 @@ public static class BossCastBarData
                     skill = loc["Combat.Mechanic.LudraSafe"];
                 }
 
-                _ludraBingoEnd = cast.End;
+                if (ShowBingoCell && Aion2BingoCells.SafeCellFor(cast.Start) is { } safeCell)
+                {
+                    cell = safeCell; // the safe cell, from the spawns (Aion2BingoCells)
+                    target = string.Format(loc["Combat.Mechanic.LudraBingoCell"], safeCell); // the skill's text stays, its recording is found by it
+                }
+
+                if (cast.SkillId == LudraBingo)
+                {
+                    _ludraBingoEnd = cast.End; // the second Bingo of a fight opens no walk north
+                }
             }
             else if (cast.Actor == _ludraBoss && cast.SkillId / 10 is >= 180328 and <= 180339)
             {
@@ -148,10 +161,10 @@ public static class BossCastBarData
             bool late = shownFrom != cast.Start;
             var row = new CastRowData(skill, NameOf(dir, caster, language) ?? LocalizationManager.Instance["Combat.Sample.Boss"], target, atYou,
                 Math.Max(0, (now - shownFrom).TotalMilliseconds), late ? (int)(shownTo - shownFrom).TotalMilliseconds : cast.DurationMs, generic,
-                Mechanic: MechanicKey(cast.SkillId) is not null || cast.SkillId == LudraBingo, Speech: speech);
+                Mechanic: MechanicKey(cast.SkillId) is not null || cast.SkillId is LudraBingo or LudraBingo2, Speech: speech, Cell: cell);
             // the Bingo always shows: the short casts repeated inside it (1803012, 21 in 16 s) end sooner and used to push it off the 3 rows
             // (Stacy, 2026-12-13: « OK pour sortir », je l'ai pas vu)
-            int score = cast.SkillId == LudraBingo ? 300 : (atYou ? 200 : 0) + (dir.BossNpcIdOf(cast.Actor) is not null ? 40 : 0);
+            int score = cast.SkillId is LudraBingo or LudraBingo2 ? 300 : (atYou ? 200 : 0) + (dir.BossNpcIdOf(cast.Actor) is not null ? 40 : 0);
             scored.Add((score, late ? shownTo : cast.End, row));
         }
 
@@ -171,6 +184,8 @@ public static class BossCastBarData
     // Ludra de perpétuité's phase change at 55-59 %: Fulguration violette (1803010, 1.7 s) then the Bingo itself (1803011, 16 s), then about
     // 35 s of pause in which the boss goes north, then phase 2, opened by Zikel (skills 180328x to 180339x; captures of 2026-11-17 and 2026-11-20).
     private const int LudraBingo = 1803011;
+    /// <summary>The second Bingo of a fight (about 23 %): its own skill, no 1803010 before it.</summary>
+    private const int LudraBingo2 = 1803041;
 
     /// <summary>Mechanics of Dying Dramata's Nest without a windup, ids of our own (Aion2FrameDecoder.NoteDramataEffect).</summary>
     public const int BakarmaLine = 1804280;
@@ -297,7 +312,7 @@ public static class BossCastBarData
         1803250 => "Combat.Mechanic.LudraDodge",
         1803120 => "Combat.Mechanic.LudraSpit",
         1803230 => "Combat.Mechanic.LudraGetOut", // the attack 5.4 s after the second fire spit of a pair: that is when to get out (Stacy, 2026-12-13)
-        1803010 or LudraBingo => "Combat.Mechanic.LudraBingo",
+        1803010 or LudraBingo or LudraBingo2 => "Combat.Mechanic.LudraBingo",
         1803390 => "Combat.Mechanic.LudraZikel",
         1803225 => "Combat.Mechanic.LudraMeteors", // said three times (2026-12-13, 00:41-00:43)
         // the first meteor shower: 1803220 always comes 5.5 s before 1803225 (6 captures of 2026-11-17 to 11-20), hits +5.9 s after its windup
@@ -537,6 +552,7 @@ public sealed class BossCastBarPanel : PetPanelWindow
 
     private readonly Aion2EntityDirectory _entities;
     private readonly BossCastView _view = new();
+    private readonly BingoGridView _grid = new();
     private readonly DispatcherTimer _timer;
     private DateTime _lastTop = DateTime.MinValue;
     private readonly MechanicCalls _calls = new();
@@ -546,7 +562,10 @@ public sealed class BossCastBarPanel : PetPanelWindow
     {
         _entities = entities;
         FramePadding = new Thickness(6);
-        Body = _view;
+        var body = new StackPanel();
+        body.Children.Add(_view);
+        body.Children.Add(_grid);
+        Body = body;
         SetWidth(DefaultBarWidth);
         Aion2Npcs.Warm();
         _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = Tick };
@@ -581,6 +600,7 @@ public sealed class BossCastBarPanel : PetPanelWindow
 
         _speak = settings.SpeakMechanics;
         _showBar = settings.BossCastBar;
+        BossCastBarData.ShowBingoCell = settings.DevMode && settings.BingoCell;
         MechanicSpeech.Accent = settings.MechanicAccent ?? "";
 
         try
@@ -631,6 +651,7 @@ public sealed class BossCastBarPanel : PetPanelWindow
     {
         BarWidth = Math.Clamp(double.IsFinite(width) ? width : DefaultBarWidth, MinBarWidth, MaxBarWidth);
         _view.Width = BarWidth;
+        _grid.Width = BarWidth;
     }
 
     /// <summary>The rows for a moment, a sample one while unlocked and nothing is cast (to place the bar).</summary>
@@ -677,6 +698,7 @@ public sealed class BossCastBarPanel : PetPanelWindow
             }
 
             _view.Show(rows);
+            _grid.Show(rows.FirstOrDefault(r => r.Cell is not null)?.Cell);
             if (!IsVisible)
             {
                 Show();

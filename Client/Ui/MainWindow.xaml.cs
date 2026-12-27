@@ -6256,7 +6256,12 @@ public partial class MainWindow : Window
         _settingsWindow.OpenRankStats = () => OnRankStatsClicked(this, new RoutedEventArgs());
         _settingsWindow.OpenCraft = () => OnCraftClicked(this, new RoutedEventArgs());
         _settingsWindow.OpenMechanicNotes = OpenMechanicNotes;
-        _settingsWindow.DevModeChanged = () => _mechanicVoice?.Apply(MeterSettings.Load());
+        _settingsWindow.DevModeChanged = () =>
+        {
+            MeterSettings now = MeterSettings.Load();
+            _mechanicVoice?.Apply(now);
+            ApplyCastBar(now);
+        };
         _settingsWindow.CurrentDiagnostic = () => _diagnosticFile;
         _settingsWindow.BeforeUpdateRestart = PrepareForUpdateRestart;
         _settingsWindow.ArrangeScreen = () => Dispatcher.BeginInvoke(ArrangeScreen, System.Windows.Threading.DispatcherPriority.Background);
