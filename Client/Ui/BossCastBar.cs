@@ -202,8 +202,8 @@ public static class BossCastBarData
     {
         [1803225] = (TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(6.5)),
         [1803220] = (TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(6.5)), // the first of the two meteor showers, same landing
-        // the tornadoes (1803201, cast by the tornadoes themselves) appear 3.3 s after Ludra's windup 1803200, which came 5.4 s after the meteors and was
-        // said on top of them: said when they appear (Stacy, 2026-12-21: « les tornades, elles sont pas call »)
+        // the orbs (1803201, cast by the orbs themselves) appear 3.3 s after Ludra's windup 1803200, which came 5.4 s after the meteors and was
+        // said on top of them: said when they appear (Stacy, 2026-12-21: « les tornades, elles sont pas call »: they are orbs)
         [1803200] = (TimeSpan.FromSeconds(2.5), TimeSpan.FromSeconds(5.5)),
         [1803140] = (TimeSpan.FromSeconds(4.5), TimeSpan.FromSeconds(7.5)),
         [1803310] = (TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(4.5)), // phase 2's wave hits as 1803315, 3 to 4.3 s after
@@ -310,7 +310,7 @@ public static class BossCastBarData
         1803280 => "Combat.Mechanic.LudraLaserLeftRight",
         1803370 => "Combat.Mechanic.LudraPizza",
         1803360 => "Combat.Mechanic.LudraOrbs",
-        1803200 => "Combat.Mechanic.LudraTornado", // « les tornades », understood by Whisper on 2026-12-13 (Windows had heard « embruns »)
+        1803200 => "Combat.Mechanic.LudraOrbs", // orbs, not tornadoes (Stacy, 2026-12-27)
         1803400 => "Combat.Mechanic.LudraColor", // « couleur », a new attack of phase 2 (Stacy, 2026-12-13); twice a fight, 2.5 s
         // the three bosses of the season 2 Transcendence, named aloud by Stacy (mechanic notes of 2026-12-16, sorted by him; no capture of these fights yet,
         // so shown during the windup). The last boss: the blue Draupnir comes twice in a row ("double vague" on 1803550), the purple one once (1803560).
