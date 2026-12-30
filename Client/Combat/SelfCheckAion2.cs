@@ -2464,7 +2464,11 @@ public static class SelfCheckAion2
         abyssFarm &= Aion2PetZones.SourceOf(1018) == PetSource.AltgardOnly;
         Aion2PetZones.UtcNow = realClock;
         Console.WriteLine($"  -> pets of Altgard that also live in an open Abyss are farmed there: {abyssFarm}");
-        starter &= beforeNine && afterNine && abyssFarm;
+        // The 14 pets of the shop added since October (game data of 2026-12-30): named, and told as sold in the shop, not farmed.
+        int[] recent = [1211, 1225, 1226, 1242, 1243, 1244, 1245, 1250, 1253, 1325, 1343, 1363, 1384, 1387];
+        bool shopPets = recent.All(p => Aion2PetCatalog.PetIds.Contains(p) && Aion2PetZones.SourceOf(p) == PetSource.ShopOnly);
+        Console.WriteLine($"  -> the 14 recent pets are in the list, from the shop: {shopPets} ({string.Join(", ", recent.Select(p => Aion2PetZones.SourceOf(p)).Distinct())})");
+        starter &= beforeNine && afterNine && abyssFarm && shopPets;
         bool unknown = Aion2PetZones.ZonesOf(99999).Count == 0 && Aion2PetZones.MonsterNames(99999, "fr").Count == 0;
         int spawnsA = Aion2PetZones.SpawnsOn("World/World_L/World_L_A").Count;
         bool spawns = spawnsA > 100 && Aion2PetZones.SpawnTableOf("Abyss_Reshanta_A") == "Intersever/Abyss/Abyss_Reshanta_A";
@@ -2505,7 +2509,7 @@ public static class SelfCheckAion2
             && Aion2PetCatalog.MonstersOf(1034).Contains(2000924);
         Console.WriteLine($"  -> {count} pets; fr \"{Aion2PetCatalog.Name(1117, "fr")}\", en \"{Aion2PetCatalog.Name(1117, "en")}\", unknown id \"{Aion2PetCatalog.Name(99999, "fr")}\": {names}");
         Console.WriteLine($"  -> soul item 534660086 = pet {Aion2PetCatalog.PetOfSoulItem(534660086)}, species {Aion2PetCatalog.Species(1117)}, pet 1034 mobs {Aion2PetCatalog.MonstersOf(1034).Count}: {lookups}");
-        return count == 207 && names && lookups;
+        return count == 221 && names && lookups;
     }
 
     /// <summary>

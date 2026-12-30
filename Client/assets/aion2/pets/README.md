@@ -1,7 +1,7 @@
 # Pet data
 
 `pets.json` is a byte-exact copy of `Client/assets/aion2/pets/pets.json` from SkeeveTV's Aion 2 DPS meter
-(https://github.com/SkeeveTV, MIT licence), taken on 2026-10-16.
+(https://github.com/SkeeveTV, MIT licence), taken on 2026-10-16, again on 2026-12-30 (14 more pets).
 
 Layout: `pets` (id -> key, category = species, names per language), `monsters` (npc id -> pet id or list of
 pet ids), `souls` (soul item id -> pet id), `shop`.
