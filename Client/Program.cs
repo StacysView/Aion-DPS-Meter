@@ -1047,6 +1047,13 @@ internal static class Program
             Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
             Ui.MainWindow.Headless = true;
             var window = new Ui.MainWindow();
+            if (Environment.GetEnvironmentVariable("SHOT_THEME") is { Length: > 0 } again)
+            {
+                Ui.ThemeManager.Apply(app, again, settings.FontSize); // the window's constructor put the saved theme back
+                typeof(Ui.MainWindow).GetField("_themeName", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, again);
+                typeof(Ui.MainWindow).GetMethod("ApplySeasonLooks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(window, null);
+            }
+
             if (Environment.GetEnvironmentVariable("SHOT_LANG") is { Length: > 0 } shotLang)
             {
                 Ui.LocalizationManager.Instance.Language = shotLang; // SHOT_LANG=en / fr / de: the overlay's words in that language
