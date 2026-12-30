@@ -166,6 +166,57 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "details-shot")
+        {
+            // One player's details drawn into a picture from made-up hits, never shown on screen: details-shot <file.png> [stagger|heal|old]
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.ThemeManager.Apply(app, Environment.GetEnvironmentVariable("SHOT_THEME") ?? "Dark", null);
+            string kind = args.Length > 2 ? args[2] : "";
+            var random = new Random(7);
+            DateTime from = DateTime.Now.AddMinutes(-5);
+            var hits = new List<Combat.DamageEvent>();
+            foreach ((int id, int count, int amount, bool multi) in new[] { (15040450, 210, 61_000, true), (15280122, 240, 34_000, true), (15050350, 90, 72_000, true), (15200048, 110, 30_000, false), (15390048, 105, 22_000, false), (15710008, 60, 18_000, false) })
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    Combat.HitKind how = (random.Next(100) < 27 ? Combat.HitKind.Perfect : 0) | (random.Next(100) < 14 ? Combat.HitKind.Double : 0) | (random.Next(100) < 3 ? Combat.HitKind.Parry : 0);
+                    bool crit = random.Next(100) < 44;
+                    int extra = multi && random.Next(100) < 32 ? random.Next(1, 5) : 0;
+                    double size = amount * (crit ? 1.7 : 1) * (how.HasFlag(Combat.HitKind.Double) ? 2 : 1) * (1 + 0.1 * extra) * (0.9 + 0.2 * random.NextDouble());
+                    hits.Add(new Combat.DamageEvent(from.AddSeconds(280.0 * i / count), 1, 2, (long)size, kind == "heal", Aion2.Protocol.Aion2SkillNames.NameOf(id), crit, SkillId: id,
+                        Kind: kind == "old" ? Combat.HitKind.None : how | (crit ? Combat.HitKind.Crit : 0), MultiHits: kind == "old" ? null : extra));
+                }
+            }
+
+            var data = new Ui.PlayerDetailsData("Boulenbouche", "Elementalist", "", true, 2, hits, hits.Sum(e => e.Amount) * 4, (from, from.AddSeconds(280)), _ => null, Heals: kind == "heal",
+                Stagger: kind == "stagger" ? new Combat.StaggerSummary(5200, 21000, new Dictionary<string, long> { [Aion2.Protocol.Aion2SkillNames.NameOf(15040450)] = 5200 }) : null);
+            var window = new Ui.PlayerDetailsWindow(data, _ => data) { WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
+            window.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var content = (System.Windows.FrameworkElement)window.Content;
+                content.UpdateLayout();
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(content);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine("details-shot: written");
+                window.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "history-shot")
         {
             // The fight history drawn into a picture from three made-up fights in a throwaway database, never shown on screen: history-shot <file.png>
@@ -1715,6 +1766,27 @@ internal static class Program
         }
         if (Environment.GetEnvironmentVariable("REPLAY_GROUP") == "1" && source.Entities is Aion2.Aion2EntityDirectory grouped) Console.WriteLine("aion2-replay: group " + Uri.EscapeDataString(string.Join(",", grouped.GroupForForge(events.Select(e => e.SourceObjectId).Distinct()).Select(g => $"{g.Name}@{g.Server}"))));
         if (int.TryParse(Environment.GetEnvironmentVariable("REPLAY_FROM_ID"), out int fromId)) foreach (var ev in events.Where(e => e.SourceObjectId == fromId && !e.IsHeal)) Console.WriteLine($"aion2-replay: from {ev.Timestamp:HH:mm:ss.fff} {ev.Amount} skill {ev.SkillId} summon {ev.FromSummon} tick {ev.IsTick}");
+        if (int.TryParse(Environment.GetEnvironmentVariable("REPLAY_KINDS"), out int kindsMin)) // REPLAY_KINDS=30: per player and skill with that many hits, how they landed
+        {
+            foreach (var g in events.Where(e => !e.IsHeal && !e.IsTick && e.MultiHits is not null).GroupBy(e => (e.SourceObjectId, e.SkillId, e.FromSummon)).Where(g => g.Count() >= kindsMin).OrderBy(g => g.Key.SourceObjectId).ThenByDescending(g => g.Count()))
+            {
+                double Rate(Func<Combat.DamageEvent, bool> which) => 100.0 * g.Count(which) / g.Count();
+                double Median(Func<Combat.DamageEvent, bool> which) => g.Where(which).Select(e => (double)e.Amount).Order().ToList() is { Count: > 4 } a ? a[a.Count / 2] : double.NaN;
+                bool Plain(Combat.DamageEvent e) => e.Kind == Combat.HitKind.None;
+                Console.WriteLine($"kinds {g.Key.SourceObjectId} {g.Key.SkillId} {(g.Key.FromSummon ? "S" : "-")} n={g.Count()} crit={Rate(e => e.IsCritical):0} perfect={Rate(e => e.Kind.HasFlag(Combat.HitKind.Perfect)):0} double={Rate(e => e.Kind.HasFlag(Combat.HitKind.Double)):0} multi={Rate(e => e.MultiHits > 0):0} extra=[{string.Join(" ", g.GroupBy(e => e.MultiHits).OrderBy(k => k.Key).Select(k => $"{k.Key}:{k.Count()}"))}] x2={Median(e => e.Kind == Combat.HitKind.Double) / Median(Plain):0.00} xperf={Median(e => e.Kind == Combat.HitKind.Perfect) / Median(Plain):0.00} xmulti={Median(e => Plain(e) && e.MultiHits > 0) / Median(e => Plain(e) && e.MultiHits == 0):0.00}");
+            }
+        }
+
+        if (Environment.GetEnvironmentVariable("REPLAY_HP") == "1" && source.Entities is Aion2.Aion2EntityDirectory lives) // the damage read against the hit points a monster lost
+        {
+            foreach (var g in events.Where(e => !e.IsHeal).GroupBy(e => e.TargetObjectId))
+            {
+                var samples = lives.HitPoints.SamplesAround(g.Key, g.Min(e => e.Timestamp).AddSeconds(-5), g.Max(e => e.Timestamp).AddSeconds(5));
+                if (samples.Count < 5) { continue; }
+                Console.WriteLine($"hp {g.Key} hits={g.Count()} from={samples[0].Hp} to={samples[^1].Hp} max={lives.HitPoints.HighestSeen(g.Key)} damage={g.Sum(e => e.Amount)} player={lives.IsKnownPlayer(g.Key)}");
+            }
+        }
+
         if (long.TryParse(Environment.GetEnvironmentVariable("REPLAY_BIG"), out long big)) foreach (var ev in events.Where(e => e.Amount >= big)) Console.WriteLine($"aion2-replay: big {ev.Timestamp:HH:mm:ss.fff} {ev.Amount:N0} skill {ev.SkillId} from {ev.SourceObjectId} to {ev.TargetObjectId}");
         if (Environment.GetEnvironmentVariable("REPLAY_POWER") == "1" && source.Entities is Aion2.Aion2EntityDirectory powered)
         {

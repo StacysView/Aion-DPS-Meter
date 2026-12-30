@@ -63,17 +63,25 @@ public static class RunDeaths
 public static class HitRate
 {
     /// <summary>Hits counted (a damage-over-time tick is not a hit) and how many were parried.</summary>
-    public readonly record struct Result(int Hits, int Parried)
+    public readonly record struct Result(int Hits, int Parried, int Crits = 0, int Perfects = 0, int Doubles = 0, int Multis = 0, int MultiKnown = 0, bool KindsKnown = false)
     {
         public int Landed => Hits - Parried;
 
         /// <summary>Percent of the hits that were not parried; null with no hit.</summary>
         public double? LandedPercent => Hits > 0 ? 100.0 * Landed / Hits : null;
+
+        /// <summary>The other rates a character sheet has: critical, perfect, powerful (the game's "Double Chance") and multi-hit; null when the fight does not
+        /// tell (stored before the meter read it).</summary>
+        public double? CritPercent => Hits > 0 ? 100.0 * Crits / Hits : null;
+        public double? PerfectPercent => Hits > 0 && KindsKnown ? 100.0 * Perfects / Hits : null;
+        public double? DoublePercent => Hits > 0 && KindsKnown ? 100.0 * Doubles / Hits : null;
+        public double? MultiPercent => MultiKnown > 0 ? 100.0 * Multis / MultiKnown : null;
     }
 
     public static Result Of(IEnumerable<DamageEvent> events)
     {
-        int hits = 0, parried = 0;
+        int hits = 0, parried = 0, crits = 0, perfects = 0, doubles = 0, multis = 0, multiKnown = 0;
+        bool kinds = false;
         foreach (DamageEvent e in events)
         {
             if (e.IsHeal || e.IsTick)
@@ -86,8 +94,15 @@ public static class HitRate
             {
                 parried++;
             }
+
+            crits += e.IsCritical ? 1 : 0;
+            perfects += (e.Kind & HitKind.Perfect) != 0 ? 1 : 0;
+            doubles += (e.Kind & HitKind.Double) != 0 ? 1 : 0;
+            multis += e.MultiHits > 0 ? 1 : 0;
+            multiKnown += e.MultiHits is not null ? 1 : 0;
+            kinds |= e.MultiHits is not null || (e.Kind & ~HitKind.Crit) != 0;
         }
 
-        return new Result(hits, parried);
+        return new Result(hits, parried, crits, perfects, doubles, multis, multiKnown, kinds);
     }
 }

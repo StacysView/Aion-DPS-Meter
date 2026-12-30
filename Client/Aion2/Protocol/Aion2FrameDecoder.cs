@@ -898,7 +898,31 @@ public sealed class Aion2FrameDecoder
             kind |= HitKind.Crit;
         }
 
-        return new[] { new DamageEvent(timestamp, source, (int)target, amount, isHeal, skill, critical && !isHeal, SkillId: skillId, Kind: kind, FromSummon: source != (int)actor) };
+        return new[] { new DamageEvent(timestamp, source, (int)target, amount, isHeal, skill, critical && !isHeal, SkillId: skillId, Kind: kind, FromSummon: source != (int)actor, MultiHits: isHeal ? null : ReadMultiHits(frame, q, frame[marker], amount)) };
+    }
+
+    /// <summary>
+    /// The extra hits of the multi-hit stat, after the damage (<paramref name="p"/>): the frame goes on with the strike's number in the skill (the same as the marker before the
+    /// damage: 1, 2, 3... of a skill of several strikes, not a multi-hit) and 00; when the hit was a multi-hit, their count and the damage of each (varints, a tenth of
+    /// the hit, already in its damage) come before that. Found on Stacy's recordings of 25 to 30 December 2026.
+    /// </summary>
+    private static int ReadMultiHits(ReadOnlySpan<byte> frame, int p, int strike, long amount)
+    {
+        if (p + 1 >= frame.Length || (frame[p] == strike && frame[p + 1] == 0) || frame[p] is 0 or > 9)
+        {
+            return 0;
+        }
+
+        int count = frame[p++];
+        for (int i = 0; i < count; i++)
+        {
+            if (p >= frame.Length || !TryReadVarint(frame, ref p, out long extra) || extra <= 0 || extra > amount)
+            {
+                return 0;
+            }
+        }
+
+        return p + 1 < frame.Length && frame[p] == strike && frame[p + 1] == 0 ? count : 0;
     }
 
     /// <summary>

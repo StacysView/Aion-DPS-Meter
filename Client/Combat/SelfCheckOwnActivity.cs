@@ -71,6 +71,14 @@ public static class SelfCheckOwnActivity
             && perfect.Kind == HitKind.Perfect
             && parry.Kind == HitKind.Parry
             && mixed.Kind == (HitKind.Crit | HitKind.Double | HitKind.Perfect) && mixed.IsCritical;
+        // The multi-hit stat: count and amounts between the damage and the strike's number. A second strike of a skill (marker 2) is no multi-hit.
+        DamageEvent multi = One("0438 848403 06 00 be08 fe26a800 4f 02 00 00 02 433baf41 01000000 ba4f fd02 04 26 26 26 26 0100");
+        DamageEvent second = One("0438 848403 06 00 be08 fe26a800 4f 02 00 00 02 433baf41 02000000 ba4f fd02 0200");
+        DamageEvent secondMulti = One("0438 848403 06 00 be08 fe26a800 4f 02 00 00 02 433baf41 02000000 ba4f fd02 01 26 0200");
+        HitRate.Result rates = HitRate.Of(new[] { multi, second, perfect, mixed });
+        kinds &= plain.MultiHits == 0 && multi.MultiHits == 4 && multi.Amount == 381 && second.MultiHits == 0 && secondMulti.MultiHits == 1
+            && rates.MultiPercent == 25 && rates.PerfectPercent == 50 && rates.DoublePercent == 25 && rates.CritPercent == 25
+            && HitRate.Of(new[] { plain with { MultiHits = null } }) is { MultiPercent: null, PerfectPercent: null, CritPercent: 0.0 };
         return Report("a hit of 381 keeps its number and crit flag; plain, crit, double, perfect, parry, a mix and unknown bits read as their kinds", numbers && none && kinds);
     }
 

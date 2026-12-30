@@ -15,7 +15,8 @@ public enum DetailKind { Damage, Heal, Taken }
 /// (the bar under its name), <see cref="Rate"/> its damage (or healing) per second of the fight.</summary>
 public sealed record SkillRow(string Skill, int Hits, int CritHits, double CritRate, long Total, long Min, long Max, long Average,
     double SharePercent, double BarPercent, double Rate, string TotalText, string ShareText, string RateText, string CritText,
-    Brush Bar, ImageSource? Icon = null, string LandedText = "-", double LandedRate = 0, string StaggerText = "-", long StaggerValue = 0);
+    Brush Bar, ImageSource? Icon = null, string LandedText = "-", double LandedRate = 0, string StaggerText = "-", long StaggerValue = 0,
+    string PerfectText = "-", double PerfectRate = 0, string DoubleText = "-", double DoubleRate = 0, string MultiText = "-", double MultiRate = 0);
 
 /// <summary>Everything the details window shows of one player in one fight.</summary>
 /// <param name="Events">What the tabs break down: the player's damage, their heals with
@@ -158,12 +159,17 @@ public partial class PlayerDetailsWindow : Window
         // Hits that landed: the share of the hits that were not parried (damage view only).
         bool showLanded = !heals && !data.Taken;
         LandedTile.Visibility = showLanded ? Visibility.Visible : Visibility.Collapsed;
-        LandedColumn.Visibility = showLanded ? Visibility.Visible : Visibility.Collapsed;
+        LandedColumn.Visibility = PerfectColumn.Visibility = DoubleColumn.Visibility = MultiColumn.Visibility = RatesRow.Visibility =
+            showLanded ? Visibility.Visible : Visibility.Collapsed;
         if (showLanded)
         {
             HitRate.Result landed = HitRate.Of(shown);
             LandedTileText.Text = landed.LandedPercent is double pct ? pct.ToString("0.0", CultureInfo.CurrentCulture) + " %" : "-";
             LandedTile.ToolTip = loc["Details.LandedTip"] + $"\n{landed.Landed:N0} / {landed.Hits:N0}";
+            CritRateText.Text = Percent(landed.CritPercent, "0.0");
+            PerfectRateText.Text = Percent(landed.PerfectPercent, "0.0");
+            DoubleRateText.Text = Percent(landed.DoublePercent, "0.0");
+            MultiRateText.Text = Percent(landed.MultiPercent, "0.0");
         }
 
         // Stagger: what this player took off the monsters' stagger bars (damage view, when a bar was read in the fight).
@@ -194,7 +200,9 @@ public partial class PlayerDetailsWindow : Window
                 heals ? "-" : crit.ToString("0", CultureInfo.CurrentCulture) + " %", bar, IconFor(u.SkillId),
                 landedOfSkill is null ? "-" : landedOfSkill.Value.ToString("0", CultureInfo.CurrentCulture) + " %", landedOfSkill ?? 0,
                 data.Stagger is not null && data.Stagger.PerSkill.TryGetValue(u.Skill, out long staggerOfSkill) && staggerOfSkill > 0 ? staggerOfSkill.ToString("N0", CultureInfo.CurrentCulture) : "-",
-                data.Stagger is not null ? data.Stagger.PerSkill.GetValueOrDefault(u.Skill) : 0);
+                data.Stagger is not null ? data.Stagger.PerSkill.GetValueOrDefault(u.Skill) : 0,
+                Percent(u.Rates.PerfectPercent, "0"), u.Rates.PerfectPercent ?? 0, Percent(u.Rates.DoublePercent, "0"), u.Rates.DoublePercent ?? 0,
+                Percent(u.Rates.MultiPercent, "0"), u.Rates.MultiPercent ?? 0);
         }).ToList();
         SkillsGrid.ItemsSource = rows;
 
@@ -228,6 +236,9 @@ public partial class PlayerDetailsWindow : Window
             ApplySort(SkillsGrid, totalColumn, ListSortDirection.Descending);
         }
     }
+
+    /// <summary>"27 %", or "-" when the fight does not tell.</summary>
+    private static string Percent(double? value, string format) => value is double v ? v.ToString(format, CultureInfo.CurrentCulture) + " %" : "-";
 
     /// <summary>"3:11", or "1:02:05" past an hour.</summary>
     private static string Clock(TimeSpan time) =>

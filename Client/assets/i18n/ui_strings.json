@@ -2968,6 +2968,61 @@
     "de": "Getroffen",
     "fr": "Touché"
   },
+  "Details.Tile.Crit": {
+    "en": "CRITICAL HITS",
+    "de": "KRITISCHE TREFFER",
+    "fr": "COUPS CRITIQUES"
+  },
+  "Details.Tile.Perfect": {
+    "en": "PERFECT HITS",
+    "de": "PERFEKTE TREFFER",
+    "fr": "COUPS PARFAITS"
+  },
+  "Details.Tile.Double": {
+    "en": "DOUBLE HITS",
+    "de": "WUCHTTREFFER",
+    "fr": "COUPS PUISSANTS"
+  },
+  "Details.Tile.Multi": {
+    "en": "MULTI-HITS",
+    "de": "MEHRFACHTREFFER",
+    "fr": "MULTI-COUPS"
+  },
+  "Details.Col.Perfect": {
+    "en": "Perfect",
+    "de": "Perfekt",
+    "fr": "Parfait"
+  },
+  "Details.Col.Double": {
+    "en": "Double",
+    "de": "Wucht",
+    "fr": "Puissant"
+  },
+  "Details.Col.Multi": {
+    "en": "Multi",
+    "de": "Mehrf.",
+    "fr": "Multi"
+  },
+  "Details.CritTip": {
+    "en": "Share of the hits that were critical.",
+    "de": "Anteil der kritischen Treffer.",
+    "fr": "Part des coups qui ont été critiques."
+  },
+  "Details.PerfectTip": {
+    "en": "Share of the hits that were perfect: about 10 % more damage each.",
+    "de": "Anteil der perfekten Treffer: je etwa 10 % mehr Schaden.",
+    "fr": "Part des coups parfaits : environ 10 % de dégâts en plus chacun."
+  },
+  "Details.DoubleTip": {
+    "en": "Share of the hits the game doubled (Double Chance): twice the damage.",
+    "de": "Anteil der Treffer mit Wucht: doppelter Schaden.",
+    "fr": "Part des coups puissants : dégâts doublés."
+  },
+  "Details.MultiTip": {
+    "en": "Share of the hits that set off extra ones (Multi-hit Chance): 1 to 4 more, about 10 % of the hit each. Their damage is already in the totals. Some skills never do it.",
+    "de": "Anteil der Treffer, die weitere auslösen (Mehrfachtreffer): 1 bis 4 mehr, je etwa 10 % des Treffers. Ihr Schaden ist in den Summen schon enthalten. Manche Fertigkeiten lösen es nie aus.",
+    "fr": "Part des coups qui en déclenchent d'autres (Taux multi-coups) : 1 à 4 de plus, environ 10 % du coup chacun. Leurs dégâts sont déjà dans les totaux. Certaines compétences ne le font jamais."
+  },
   "Details.LandedTip": {
     "en": "Hits that were not parried (a parried hit does about 40 % of its damage). The game sends no miss for a monster, so this is what Accuracy has to push up.",
     "de": "Treffer ohne Parade (ein parierter Treffer macht etwa 40 % Schaden). Das Spiel meldet keine Fehlschläge gegen Monster; das ist es, was Präzision erhöhen muss.",
