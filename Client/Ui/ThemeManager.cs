@@ -21,8 +21,8 @@ public static class ThemeManager
     /// <summary>The Winter theme: 2 November to 1 December, every year (Stacy, 2026-10-29), with the Auto theme.</summary>
     public static bool IsWinter(DateTime day) => day.Month == 11 && day.Day >= 2 || day.Month == 12 && day.Day <= 1;
 
-    /// <summary>The Christmas and winter look: 1 December to 6 January, every year (Stacy, 2026-10-28), with the "Auto" theme.</summary>
-    public static bool IsChristmas(DateTime day) => day.Month == 12 && day.Day >= 2 || day.Month == 1 && day.Day <= 6;
+    /// <summary>The Christmas and winter look: 2 to 30 December, every year, with the "Auto" theme (until 6 January before 2026-12-30: Stacy wants "La Forge" from the 31st).</summary>
+    public static bool IsChristmas(DateTime day) => day.Month == 12 && day.Day is >= 2 and <= 30;
 
     /// <summary>The theme picked in Settings ("Auto" until one is picked): a picked theme is complete and always wins - its look, its sounds and its phrases together, any time of
     /// year, the default one included (Stacy, 2026-10-29: "si on remet le thème par défaut, tout change").</summary>

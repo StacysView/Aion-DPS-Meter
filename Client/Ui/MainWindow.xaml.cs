@@ -530,6 +530,12 @@ public partial class MainWindow : Window
             // Halloween and Christmas come (or go) at midnight, the meter left running.
             if (HalloweenWanted() != _halloweenLook || ChristmasWanted() != _christmasLook || WinterWanted() != _winterLook || ForgeWanted() != _forgeLook)
             {
+                if (ThemeManager.Effective(ThemeManager.Mode, DateTime.Now) != ThemeManager.CurrentTheme)
+                {
+                    ThemeManager.Apply(Application.Current, ThemeManager.Mode, MeterSettings.Load().FontSize); // the windows' colours too, not only the overlay's look
+                    Resources["Brush.OverlayBg"] = ThemeManager.OverlayBackground(Application.Current.Resources, _overlayOpacity);
+                }
+
                 ApplySeasonLooks();
             }
         };

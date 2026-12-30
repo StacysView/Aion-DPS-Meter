@@ -799,14 +799,14 @@
     "fr": "Hiver"
   },
   "Settings.ThemeDark": {
-    "en": "Dark",
-    "de": "Dunkel",
-    "fr": "Sombre",
-    "es": "Oscuro",
-    "ru": "Тёмная",
-    "pl": "Ciemny",
-    "tr": "Koyu",
-    "zh": "深色"
+    "en": "La Forge",
+    "de": "La Forge",
+    "fr": "La Forge",
+    "es": "La Forge",
+    "ru": "La Forge",
+    "pl": "La Forge",
+    "tr": "La Forge",
+    "zh": "La Forge"
   },
   "Settings.ThemeMidnight": {
     "en": "Night",
@@ -2094,9 +2094,9 @@
     "fr": "Sons et phrases de Noël"
   },
   "Settings.ChristmasSounds.Hint": {
-    "en": "From 1 December to 6 January: carols for a hidden cube, the MVP and the teased, and Christmas lines in the banner.",
-    "de": "Vom 1. Dezember bis zum 6. Januar: Weihnachtslieder für einen versteckten Würfel, den MVP und die Gehänselten sowie Weihnachtssprüche im Banner.",
-    "fr": "Du 1er décembre au 6 janvier : des chants de Noël pour un cube caché, le MVP et le taquiné, et des phrases de Noël dans le bandeau."
+    "en": "From 2 to 30 December: carols for a hidden cube, the MVP and the teased, and Christmas lines in the banner.",
+    "de": "Vom 2. bis zum 30. Dezember: Weihnachtslieder für einen versteckten Würfel, den MVP und die Gehänselten sowie Weihnachtssprüche im Banner.",
+    "fr": "Du 2 au 30 décembre : des chants de Noël pour un cube caché, le MVP et le taquiné, et des phrases de Noël dans le bandeau."
   },
   "Settings.Section.Sounds": {
     "en": "Sounds",

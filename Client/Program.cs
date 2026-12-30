@@ -1112,6 +1112,16 @@ internal static class Program
             type.GetMethod("SetHideUi", flags)!.Invoke(window, null);
             window.Left = -20000;
             window.Opacity = 1;
+            bool midnight = Environment.GetEnvironmentVariable("SHOT_MIDNIGHT") == "1"; // as if the date had just changed: Christmas still drawn, the theme now another one; the meter's own timer must follow
+            if (midnight)
+            {
+                Ui.ThemeManager.Apply(app, "Christmas", null);
+                type.GetField("_themeName", flags)!.SetValue(window, "Christmas");
+                type.GetMethod("ApplySeasonLooks", flags)!.Invoke(window, null);
+                type.GetField("_themeName", flags)!.SetValue(window, theme);
+                Ui.ThemeManager.Mode = theme;
+            }
+
             string port = ":" + (args.Length > 3 ? args[3] : "13328");
             foreach (var segment in Aion2.Capture.SegmentRecording.Read(args[1]).Where(s => s.Source.EndsWith(port, StringComparison.Ordinal) || s.Destination.EndsWith(port, StringComparison.Ordinal)))
             {
@@ -1144,8 +1154,8 @@ internal static class Program
                 }
 
                 int rows = ((System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!).Count;
-                bool good = errors.Count == 0 && window.IsVisible && handle != IntPtr.Zero && window.Left < -5000 && rows > 0 && window.ActualHeight < 170 + 40 * rows; // no taller than its rows: a skin's frame once stretched it to the screen
-                Console.WriteLine($"window-test: {(good ? "OK" : "FAILED")} - visible {window.IsVisible}, at {window.Left:0}, {window.ActualWidth:0} x {window.ActualHeight:0}, {rows} rows, {errors.Count} error(s)");
+                bool good = errors.Count == 0 && window.IsVisible && handle != IntPtr.Zero && window.Left < -5000 && rows > 0 && window.ActualHeight < 170 + 40 * rows && Ui.ThemeManager.CurrentTheme == Ui.ThemeManager.Effective(theme, DateTime.Now); // no taller than its rows: a skin's frame once stretched it to the screen
+                Console.WriteLine($"window-test: {(good ? "OK" : "FAILED")} - visible {window.IsVisible}, at {window.Left:0}, {window.ActualWidth:0} x {window.ActualHeight:0}, {rows} rows, theme {Ui.ThemeManager.CurrentTheme}, {errors.Count} error(s)");
                 errors.ForEach(Console.WriteLine);
                 Environment.Exit(good ? 0 : 1);
             };

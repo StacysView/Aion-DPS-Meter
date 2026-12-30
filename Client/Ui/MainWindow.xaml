@@ -1450,7 +1450,7 @@
                     </Viewbox>
                 </Canvas>
             </Grid>
-            <!-- Christmas and winter, "Christmas Luxury" (1 December - 6 January, ThemeManager.IsChristmas, or the theme picked by hand; Stacy, 2026-10-29: the decor is a chat's answer to
+            <!-- Christmas and winter, "Christmas Luxury" (2 - 30 December, ThemeManager.IsChristmas, or the theme picked by hand; Stacy, 2026-10-29: the decor is a chat's answer to
                  his brief, taken as it came): a champagne double frame with a cranberry line, a bow with holly on the left, a star on the right, gifts and a fir tree at the
                  bottom left, a candy cane at the bottom right. The snow and the string of twinkling lights along the top edge are drawn by ApplyChristmasLook (the decor
                  spans exactly the panel: x = 0 to 320). Never over a name, a number, a bar, a tab or a button, never in the way of a click; behind everything. -->
