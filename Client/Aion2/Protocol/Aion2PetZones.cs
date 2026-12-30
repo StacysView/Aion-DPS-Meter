@@ -176,7 +176,8 @@ public static class Aion2PetZones
     {
         if (SoulMaps().TryGetValue(petId, out HashSet<int>? maps))
         {
-            bool altgardOnly = !(maps.Contains(1010) || maps.Contains(20) || !maps.Contains(1110));
+            // The list knows nothing of the middle and outer Abyss: a pet of Altgard whose monsters spawn there too is farmed there by an Elyos (Berserker Varg, 2026-12-30).
+            bool altgardOnly = !(maps.Contains(1010) || maps.Contains(20) || !maps.Contains(1110) || LivesInNewAbyss(petId));
             // Altgard only, but none of its monsters has a spawn point there (Tog, Armadon): no monster to farm, the game's own window says chests
             // only (Stacy, 2026-11-21) - it is told as a pet with no zone below.
             if (!altgardOnly || SpawnsOn(TableAltgard).Keys.Intersect(Aion2PetCatalog.MonstersOf(petId)).Any())
@@ -235,12 +236,17 @@ public static class Aion2PetZones
     /// the next pet down (Biruta Herbalist, Altgard only) has 4 (2026-11-17).</summary>
     private const int BossOnlyMaxPoints = 2;
 
-    /// <summary>How many spawn points the pet's monsters have on the open-world maps that are out (Verteron, Altgard, the lower and outer Abyss).</summary>
+    /// <summary>Whether one of the pet's monsters spawns in the middle or the outer Abyss, when that map is out.</summary>
+    private static bool LivesInNewAbyss(int petId) =>
+        new[] { (TableAbyssMiddle, "Abyss_Reshanta_C"), (TableAbyssUpper, "Abyss_Reshanta_D") }
+            .Any(t => IsReleased(t.Item2) && SpawnsOn(t.Item1).Keys.Intersect(Aion2PetCatalog.MonstersOf(petId)).Any());
+
+    /// <summary>How many spawn points the pet's monsters have on the open-world maps that are out (Verteron, Altgard, the lower and outer Abyss, the middle one once it is out).</summary>
     public static int OpenWorldSpawnPoints(int petId)
     {
         IReadOnlyList<int> monsters = Aion2PetCatalog.MonstersOf(petId);
         int points = 0;
-        foreach (string table in new[] { TableA, TableAltgard, TableAbyss, TableAbyssUpper })
+        foreach (string table in new[] { TableA, TableAltgard, TableAbyss, TableAbyssUpper }.Concat(IsReleased("Abyss_Reshanta_C") ? [TableAbyssMiddle] : []))
         {
             IReadOnlyDictionary<int, float[]> onMap = SpawnsOn(table);
             foreach (int npc in monsters)

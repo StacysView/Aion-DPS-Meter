@@ -2457,8 +2457,14 @@ public static class SelfCheckAion2
         bool beforeNine = !Aion2PetZones.IsReleased("Abyss_Reshanta_C") && Aion2PetZones.All.All(z => z.Map != "Abyss_Reshanta_C");
         Aion2PetZones.UtcNow = () => new DateTime(2026, 11, 25, 8, 0, 0, DateTimeKind.Utc);
         bool afterNine = Aion2PetZones.IsReleased("Abyss_Reshanta_C") && Aion2PetZones.All.Any(z => z.Map == "Abyss_Reshanta_C") && !Aion2PetZones.IsReleased("World_L_B");
+        // Pets of Altgard whose monsters also live in the middle or outer Abyss: an Elyos farms them there once it is out (Stacy, 2026-12-30): Berserker Varg (middle),
+        // Dull Mutant and Dull Mutant Brute (middle and outer).
+        bool abyssFarm = new[] { 1018, 1180, 1154 }.All(p => Aion2PetZones.SourceOf(p) == PetSource.Farm);
+        Aion2PetZones.UtcNow = () => new DateTime(2026, 11, 24, 12, 0, 0, DateTimeKind.Utc);
+        abyssFarm &= Aion2PetZones.SourceOf(1018) == PetSource.AltgardOnly;
         Aion2PetZones.UtcNow = realClock;
-        starter &= beforeNine && afterNine;
+        Console.WriteLine($"  -> pets of Altgard that also live in an open Abyss are farmed there: {abyssFarm}");
+        starter &= beforeNine && afterNine && abyssFarm;
         bool unknown = Aion2PetZones.ZonesOf(99999).Count == 0 && Aion2PetZones.MonsterNames(99999, "fr").Count == 0;
         int spawnsA = Aion2PetZones.SpawnsOn("World/World_L/World_L_A").Count;
         bool spawns = spawnsA > 100 && Aion2PetZones.SpawnTableOf("Abyss_Reshanta_A") == "Intersever/Abyss/Abyss_Reshanta_A";
