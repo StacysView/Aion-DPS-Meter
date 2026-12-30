@@ -166,17 +166,25 @@ public partial class PlayerDetailsWindow : Window
             HitRate.Result landed = HitRate.Of(shown);
             LandedTileText.Text = landed.LandedPercent is double pct ? pct.ToString("0.0", CultureInfo.CurrentCulture) + " %" : "-";
             LandedTile.ToolTip = loc["Details.LandedTip"] + $"\n{landed.Landed:N0} / {landed.Hits:N0}";
-            // in large what those hits did in all, under it how many of the hits they were (Stacy, 2026-12-31)
-            void Tile(System.Windows.Controls.TextBlock damageText, System.Windows.Controls.TextBlock rateText, long damage, double? rate)
+            // the damage without any bonus and what each kind of hit added, with its share: the five make 100 % (Stacy, 2026-12-31); under them how often each came
+            HitBonus.Result? bonus = HitBonus.Of(shown);
+            void Tile(System.Windows.Documents.Run amountText, System.Windows.Documents.Run shareText, long? amount, string sign)
             {
-                damageText.Text = rate is null ? "-" : PlayerRow.Compact(damage);
-                rateText.Text = rate is null ? "" : string.Format(loc["Details.RateOfHits"], Percent(rate, "0.0"));
+                amountText.Text = amount is long value ? sign + PlayerRow.Compact(value) : "-";
+                shareText.Text = amount is long part && total > 0 ? "  " + Percent(100.0 * part / total, "0.0") : "";
             }
 
-            Tile(CritDamageText, CritRateText, landed.CritDamage, landed.CritPercent);
-            Tile(PerfectDamageText, PerfectRateText, landed.PerfectDamage, landed.PerfectPercent);
-            Tile(DoubleDamageText, DoubleRateText, landed.DoubleDamage, landed.DoublePercent);
-            Tile(MultiDamageText, MultiRateText, landed.MultiDamage, landed.MultiPercent);
+            string Often(double? rate) => rate is null ? "" : string.Format(loc["Details.RateOfHits"], Percent(rate, "0.0"));
+            Tile(NormalAddedText, NormalShareText, bonus?.Normal, "");
+            Tile(CritAddedText, CritShareText, bonus?.Crit, "+");
+            Tile(PerfectAddedText, PerfectShareText, bonus?.Perfect, "+");
+            Tile(DoubleAddedText, DoubleShareText, bonus?.Double, "+");
+            Tile(MultiAddedText, MultiShareText, bonus?.Multi, "+");
+            NormalRateText.Text = loc[bonus is null ? "Details.BonusUnknown" : "Details.WithoutBonus"];
+            CritRateText.Text = Often(landed.CritPercent);
+            PerfectRateText.Text = Often(landed.PerfectPercent);
+            DoubleRateText.Text = Often(landed.DoublePercent);
+            MultiRateText.Text = Often(landed.MultiPercent);
         }
 
         // Stagger: what this player took off the monsters' stagger bars (damage view, when a bar was read in the fight).

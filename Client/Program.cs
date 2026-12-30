@@ -1857,6 +1857,28 @@ internal static class Program
             }
         }
 
+        if (Environment.GetEnvironmentVariable("REPLAY_BONUS") == "1") // what each kind of hit added, per player
+        {
+            foreach (var g in events.Where(e => !e.IsHeal).GroupBy(e => e.SourceObjectId).Where(g => g.Count() >= 300).OrderByDescending(g => g.Count()))
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                Combat.HitBonus.Result? r = Combat.HitBonus.Of(g);
+                Console.WriteLine($"bonus {g.Key} n={g.Count()} " + (r is null ? "-" : $"crit x{r.CritFactor:0.000} perfect x{r.PerfectFactor:0.000} multi x{r.MultiFactor:0.000} normal {100.0 * r.Normal / r.Total:0} crit {100.0 * r.Crit / r.Total:0} perfect {100.0 * r.Perfect / r.Total:0} double {100.0 * r.Double / r.Total:0} multi {100.0 * r.Multi / r.Total:0} exact {r.Total == g.Sum(e => e.Amount)}") + $" {clock.ElapsedMilliseconds} ms");
+                if (r is not null) // the same two minutes at a time, as a boss fight: how often it can tell, and how far the critical factor is from the whole recording's
+                {
+                    var pieces = g.GroupBy(e => e.Timestamp.Ticks / TimeSpan.FromMinutes(2).Ticks).Where(p => p.Count() >= 60).Select(p => Combat.HitBonus.Of(p)).ToList();
+                    var off = pieces.Where(p => p is not null).Select(p => Math.Abs(p!.CritFactor / r.CritFactor - 1)).Order().ToList();
+                    Console.WriteLine($"bonus2 {g.Key} pieces={pieces.Count} told={off.Count} off={(off.Count > 0 ? off[off.Count / 2] : 0):0.000} worst={(off.Count > 0 ? off[^1] : 0):0.000}");
+                }
+
+                foreach (var s in g.Where(e => !e.IsTick).GroupBy(e => (e.SkillId, e.FromSummon)).Where(s => s.Count() >= 60).OrderByDescending(s => s.Count())) // the same, one skill at a time: is a critical worth the same everywhere?
+                {
+                    Combat.HitBonus.Result? one = Combat.HitBonus.Of(s);
+                    Console.WriteLine($"bonus1 {g.Key} {s.Key.SkillId} {(s.Key.FromSummon ? "summon" : "own")} n={s.Count()} dmg={100.0 * s.Sum(e => e.Amount) / g.Sum(e => e.Amount):0.0}% crits={s.Count(e => e.IsCritical)} " + (one is null ? "-" : $"crit x{one.CritFactor:0.00} perfect x{one.PerfectFactor:0.00} multi x{one.MultiFactor:0.00}"));
+                }
+            }
+        }
+
         if (Environment.GetEnvironmentVariable("REPLAY_HP") == "1" && source.Entities is Aion2.Aion2EntityDirectory lives) // the damage read against the hit points a monster lost
         {
             foreach (var g in events.Where(e => !e.IsHeal).GroupBy(e => e.TargetObjectId))

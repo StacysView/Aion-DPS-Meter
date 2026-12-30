@@ -3004,29 +3004,49 @@
     "fr": "Multi"
   },
   "Details.RateOfHits": {
-    "en": "damage done · {0} of hits",
-    "de": "Schaden · {0} der Treffer",
-    "fr": "de dégâts · {0} des coups"
+    "en": "{0} of hits",
+    "de": "{0} der Treffer",
+    "fr": "{0} des coups"
+  },
+  "Details.Tile.Normal": {
+    "en": "NORMAL DAMAGE",
+    "de": "NORMALER SCHADEN",
+    "fr": "DÉGÂTS NORMAUX"
+  },
+  "Details.WithoutBonus": {
+    "en": "without any bonus",
+    "de": "ohne jeden Bonus",
+    "fr": "sans aucun bonus"
+  },
+  "Details.BonusUnknown": {
+    "en": "too few hits to tell",
+    "de": "zu wenige Treffer",
+    "fr": "pas assez d'infos"
+  },
+  "Details.NormalTip": {
+    "en": "What your hits would have done without critical, perfect, powerful or multi-hits. The five boxes add up to your damage. Measured on your own hits of this fight, right within a few percent; \"-\" when the fight is too short or too old to tell.",
+    "de": "Was deine Treffer ohne kritische, perfekte, Wucht- oder Mehrfachtreffer gemacht hätten. Die fünf Felder ergeben zusammen deinen Schaden. An deinen eigenen Treffern dieses Kampfes gemessen, auf wenige Prozent genau; „-“, wenn der Kampf zu kurz oder zu alt ist.",
+    "fr": "Ce que tes coups auraient fait sans critique, parfait, puissant ni multi-coups. Les cinq cases additionnées donnent tes dégâts. Mesuré sur tes propres coups de ce combat, juste à quelques % près ; « - » si le combat est trop court ou trop ancien pour le savoir."
   },
   "Details.CritTip": {
-    "en": "Share of the hits that were critical.",
-    "de": "Anteil der kritischen Treffer.",
-    "fr": "Part des coups qui ont été critiques."
+    "en": "Damage your critical hits added on top of the normal damage. What a critical is worth depends on your critical damage.",
+    "de": "Schaden, den deine kritischen Treffer zusätzlich gebracht haben. Wie viel ein kritischer Treffer bringt, hängt von deinem kritischen Schaden ab.",
+    "fr": "Dégâts que tes coups critiques ont ajoutés aux dégâts normaux. Ce que vaut un critique dépend de tes dégâts critiques."
   },
   "Details.PerfectTip": {
-    "en": "Share of the hits that were perfect: they always use your maximum Attack instead of a random value in your Attack range. Usually 5 to 10 % more than a normal hit, depending on the gap between your minimum and maximum.",
-    "de": "Anteil der perfekten Treffer: Sie nutzen immer deinen maximalen Angriff statt eines Zufallswerts aus deiner Angriffsspanne. Meist 5 bis 10 % mehr als ein normaler Treffer, je nach Abstand zwischen Minimum und Maximum.",
-    "fr": "Part des coups parfaits : ils prennent toujours ton attaque maximum, au lieu d'une valeur au hasard dans ta fourchette d'attaque. En général 5 à 10 % de plus qu'un coup normal, selon l'écart entre ton minimum et ton maximum."
+    "en": "Damage your perfect hits added: they always use your maximum Attack instead of a random value in your Attack range, usually 6 to 11 % more.",
+    "de": "Schaden, den deine perfekten Treffer zusätzlich gebracht haben: Sie nutzen immer deinen maximalen Angriff statt eines Zufallswerts, meist 6 bis 11 % mehr.",
+    "fr": "Dégâts que tes coups parfaits ont ajoutés : ils prennent toujours ton attaque maximum, au lieu d'une valeur au hasard dans ta fourchette. En général 6 à 11 % de plus."
   },
   "Details.DoubleTip": {
-    "en": "Share of the hits the game doubled (Double Chance): twice the damage.",
-    "de": "Anteil der Treffer mit Wucht: doppelter Schaden.",
-    "fr": "Part des coups puissants : dégâts doublés."
+    "en": "Damage your double hits (Double Chance) added: the hit does exactly twice its damage.",
+    "de": "Schaden, den deine Wuchttreffer zusätzlich gebracht haben: Der Treffer macht genau doppelten Schaden.",
+    "fr": "Dégâts que tes coups puissants ont ajoutés : le coup fait exactement le double."
   },
   "Details.MultiTip": {
-    "en": "Share of the hits that set off extra ones (Multi-hit Chance): 1 to 4 more, about 10 % of the hit each. Their damage is already in the totals. Some skills never do it.",
-    "de": "Anteil der Treffer, die weitere auslösen (Mehrfachtreffer): 1 bis 4 mehr, je etwa 10 % des Treffers. Ihr Schaden ist in den Summen schon enthalten. Manche Fertigkeiten lösen es nie aus.",
-    "fr": "Part des coups qui en déclenchent d'autres (Taux multi-coups) : 1 à 4 de plus, environ 10 % du coup chacun. Leurs dégâts sont déjà dans les totaux. Certaines compétences ne le font jamais."
+    "en": "Damage your multi-hits added: 1 to 4 extra hits, from about 6 % more for one to about 25 % more for four. Some skills never do it.",
+    "de": "Schaden, den deine Mehrfachtreffer zusätzlich gebracht haben: 1 bis 4 weitere Treffer, von etwa 6 % mehr bei einem bis etwa 25 % bei vieren. Manche Fertigkeiten lösen es nie aus.",
+    "fr": "Dégâts que tes multi-coups ont ajoutés : 1 à 4 petits coups en plus, d'environ 6 % de plus pour un à environ 25 % pour quatre. Certaines compétences ne le font jamais."
   },
   "Details.LandedTip": {
     "en": "Hits that were not parried (a parried hit does about 40 % of its damage). The game sends no miss for a monster, so this is what Accuracy has to push up.",

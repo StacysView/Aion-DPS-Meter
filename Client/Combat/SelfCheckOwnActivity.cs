@@ -29,6 +29,7 @@ public static class SelfCheckOwnActivity
         Console.WriteLine("[selftest] Dummy test frames (hit kinds, own skill uses, skill entries, stats, effects, opcode log):");
         bool ok = true;
         ok &= RunHitKinds();
+        ok &= RunHitBonus();
         ok &= RunSkillUses();
         ok &= RunSkillEntries();
         ok &= RunStats();
@@ -78,9 +79,39 @@ public static class SelfCheckOwnActivity
         HitRate.Result rates = HitRate.Of(new[] { multi, second, perfect, mixed });
         kinds &= plain.MultiHits == 0 && multi.MultiHits == 4 && multi.Amount == 381 && second.MultiHits == 0 && secondMulti.MultiHits == 1
             && rates.MultiPercent == 25 && rates.PerfectPercent == 50 && rates.DoublePercent == 25 && rates.CritPercent == 25
-            && rates.MultiDamage == 381 && rates.PerfectDamage == 762 && rates.DoubleDamage == 381 && rates.CritDamage == 381
             && HitRate.Of(new[] { plain with { MultiHits = null } }) is { MultiPercent: null, PerfectPercent: null, CritPercent: 0.0 };
         return Report("a hit of 381 keeps its number and crit flag; plain, crit, double, perfect, parry, a mix and unknown bits read as their kinds", numbers && none && kinds);
+    }
+
+    /// <summary>A made-up player whose criticals are worth x1.9, perfects x1.08 and multi-hits up to x1.25: the split finds their factors and the normal damage back, adds up to the
+    /// damage to the point, and says nothing when it cannot know.</summary>
+    private static bool RunHitBonus()
+    {
+        var random = new Random(3);
+        var hits = new List<DamageEvent>();
+        double normal = 0;
+        double[] multi = { 1, 1.06, 1.12, 1.17, 1.25 };
+        for (int i = 0; i < 1200; i++)
+        {
+            bool crit = random.Next(100) < 45;
+            HitKind kind = (random.Next(100) < 28 ? HitKind.Perfect : 0) | (random.Next(100) < 15 ? HitKind.Double : 0);
+            int extra = random.Next(100) < 40 ? random.Next(1, 5) : 0;
+            double plain = (i % 3 + 1) * 4000 * (0.97 + 0.06 * random.NextDouble());
+            normal += plain;
+            hits.Add(new DamageEvent(T0.AddSeconds(0.3 * i), 1, 2, (long)(plain * (crit ? 1.9 : 1) * (kind.HasFlag(HitKind.Perfect) ? 1.08 : 1) * (kind.HasFlag(HitKind.Double) ? 2 : 1) * multi[extra]), false,
+                "S" + i % 3, crit, SkillId: i % 3 + 1, Kind: kind | (crit ? HitKind.Crit : 0), MultiHits: extra));
+        }
+
+        hits.Add(new DamageEvent(T0, 1, 2, 5000, false, "Dot", IsTick: true, SkillId: 9));
+        HitBonus.Result? all = HitBonus.Of(hits);
+        bool found = all is not null && all.Total == hits.Sum(e => e.Amount) && Math.Abs(all.Normal / (normal + 5000) - 1) < 0.01 && Math.Abs(all.CritFactor - 1.9) < 0.02
+            && Math.Abs(all.PerfectFactor - 1.08) < 0.01 && Math.Abs(all.MultiFactor - 1.25) < 0.02 && all.Crit > all.Double && all.Double > all.Multi && all.Multi > all.Perfect && all.Perfect > 0;
+        // a spirit whose criticals are worth x1.36: measured apart, the player's own factor untouched
+        var spirit = hits.Where(e => !e.IsTick).Select(e => e with { FromSummon = true, SkillId = 77, Skill = "Spirit", Amount = (long)(e.IsCritical ? e.Amount * 1.36 / 1.9 : e.Amount) });
+        HitBonus.Result? both = HitBonus.Of(hits.Concat(spirit));
+        found &= both is not null && Math.Abs(both.CritFactor - 1.9) < 0.02 && Math.Abs(both.Normal / (2 * normal + 5000) - 1) < 0.01;
+        bool silent = HitBonus.Of(hits.Select(e => e with { MultiHits = null })) is null && HitBonus.Of(hits.Take(8)) is null && HitBonus.Of(Array.Empty<DamageEvent>()) is null;
+        return Report("normal damage and what each kind of hit added: the factors are found back, the parts add up to the damage, nothing said of an old or a very short fight", found && silent);
     }
 
     private static bool RunSkillUses()

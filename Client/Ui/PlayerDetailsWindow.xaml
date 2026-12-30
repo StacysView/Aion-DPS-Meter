@@ -263,33 +263,40 @@
             </Border>
         </UniformGrid>
 
-        <!-- How the hits landed, what the player did with their critical, perfect, powerful and multi-hits, in large (Stacy, 2026-12-31: « j'ai fait 3 millions avec »), and how often they came. -->
+        <!-- The damage without any bonus, then what the critical, perfect, powerful and multi-hits added to it: the five add up to the damage (Stacy, 2026-12-31; Combat/HitBonus). -->
         <UniformGrid x:Name="RatesRow" DockPanel.Dock="Top" Rows="1" Margin="0,8,-10,0">
+            <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.NormalTip}">
+                <StackPanel>
+                    <TextBlock Text="{local:Loc Details.Tile.Normal}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Style="{StaticResource TileValue}"><Run x:Name="NormalAddedText"/><Run x:Name="NormalShareText" FontSize="{DynamicResource Fs.12}" FontWeight="Normal" Foreground="{DynamicResource Brush.Muted}"/></TextBlock>
+                    <TextBlock x:Name="NormalRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.CritTip}">
                 <StackPanel>
                     <TextBlock Text="{local:Loc Details.Tile.Crit}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="CritDamageText" Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"/>
+                    <TextBlock Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"><Run x:Name="CritAddedText"/><Run x:Name="CritShareText" FontSize="{DynamicResource Fs.12}" FontWeight="Normal" Foreground="{DynamicResource Brush.Muted}"/></TextBlock>
                     <TextBlock x:Name="CritRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.PerfectTip}">
                 <StackPanel>
                     <TextBlock Text="{local:Loc Details.Tile.Perfect}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="PerfectDamageText" Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"/>
+                    <TextBlock Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"><Run x:Name="PerfectAddedText"/><Run x:Name="PerfectShareText" FontSize="{DynamicResource Fs.12}" FontWeight="Normal" Foreground="{DynamicResource Brush.Muted}"/></TextBlock>
                     <TextBlock x:Name="PerfectRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.DoubleTip}">
                 <StackPanel>
                     <TextBlock Text="{local:Loc Details.Tile.Double}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="DoubleDamageText" Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"/>
+                    <TextBlock Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"><Run x:Name="DoubleAddedText"/><Run x:Name="DoubleShareText" FontSize="{DynamicResource Fs.12}" FontWeight="Normal" Foreground="{DynamicResource Brush.Muted}"/></TextBlock>
                     <TextBlock x:Name="DoubleRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.MultiTip}">
                 <StackPanel>
                     <TextBlock Text="{local:Loc Details.Tile.Multi}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="MultiDamageText" Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"/>
+                    <TextBlock Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"><Run x:Name="MultiAddedText"/><Run x:Name="MultiShareText" FontSize="{DynamicResource Fs.12}" FontWeight="Normal" Foreground="{DynamicResource Brush.Muted}"/></TextBlock>
                     <TextBlock x:Name="MultiRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
                 </StackPanel>
             </Border>

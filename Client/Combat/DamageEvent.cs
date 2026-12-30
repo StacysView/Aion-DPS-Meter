@@ -19,7 +19,7 @@ namespace AionDPS.Combat;
 /// and for events from a source that does not read them.</param>
 /// <param name="FromSummon">The hit was struck by a summon (a Spiritmaster's spirit) and credited to its owner. It counts as the owner's damage everywhere,
 /// but it is not something the owner just did: the dummy test's clock never starts on it.</param>
-/// <param name="MultiHits">The multi-hit stat: how many extra hits came with this one (0 to 4 or so, each a tenth of it); their damage is already in <paramref name="Amount"/> (checked against the hit points seven bosses lost, 2026-12-30); null when not known: a heal, a tick, a fight stored before 1.1.181.</param>
+/// <param name="MultiHits">The multi-hit stat: how many extra hits came with this one (0 to 4 or so, shown by the game as a tenth of it each, worth about 6 % more damage for one and 25 % for four, see HitBonus); their damage is already in <paramref name="Amount"/> (checked against the hit points seven bosses lost, 2026-12-30); null when not known: a heal, a tick, a fight stored before 1.1.181.</param>
 public readonly record struct DamageEvent(
     DateTime Timestamp,
     int SourceObjectId,
