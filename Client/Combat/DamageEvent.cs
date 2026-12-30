@@ -36,7 +36,7 @@ public readonly record struct DamageEvent(
 
 /// <summary>What a damage hit's own data says about it besides the number. Crit is also in
 /// <see cref="DamageEvent.IsCritical"/>; the others come from the hit frame's extra flags (measured
-/// on 170,000 hits: double about x2.0, perfect about x1.1, parry about x0.4). A hit with no flag is
+/// on 170,000 hits: double about x2.0, perfect about x1.1 (it takes the top of the attack range, not a random value: same-cast perfect hits all agree, 2026-12-30), parry about x0.4). A hit with no flag is
 /// a "plain hit", the only kind a skill-level comparison averages.</summary>
 [Flags]
 public enum HitKind

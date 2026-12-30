@@ -3009,9 +3009,9 @@
     "fr": "Part des coups qui ont été critiques."
   },
   "Details.PerfectTip": {
-    "en": "Share of the hits that were perfect: about 10 % more damage each.",
-    "de": "Anteil der perfekten Treffer: je etwa 10 % mehr Schaden.",
-    "fr": "Part des coups parfaits : environ 10 % de dégâts en plus chacun."
+    "en": "Share of the hits that were perfect: they always use your maximum Attack instead of a random value in your Attack range. Usually 5 to 10 % more than a normal hit, depending on the gap between your minimum and maximum.",
+    "de": "Anteil der perfekten Treffer: Sie nutzen immer deinen maximalen Angriff statt eines Zufallswerts aus deiner Angriffsspanne. Meist 5 bis 10 % mehr als ein normaler Treffer, je nach Abstand zwischen Minimum und Maximum.",
+    "fr": "Part des coups parfaits : ils prennent toujours ton attaque maximum, au lieu d'une valeur au hasard dans ta fourchette d'attaque. En général 5 à 10 % de plus qu'un coup normal, selon l'écart entre ton minimum et ton maximum."
   },
   "Details.DoubleTip": {
     "en": "Share of the hits the game doubled (Double Chance): twice the damage.",
