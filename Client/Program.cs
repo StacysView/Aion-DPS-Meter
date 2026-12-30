@@ -1917,6 +1917,13 @@ internal static class Program
                 Console.WriteLine($"aion2-replay: seen {id} {seenIn.NameFor(id) ?? "?"} class {seenIn.SeenProfileOf(id)?.ClassId} power {seenIn.SeenProfileOf(id)?.CombatPower}");
             }
 
+            // class told by the "player appeared" record against the one told by the skills used (Stacy, 2026-12-31: a mage not shown as one in PvP)
+            foreach (var (id, votes) in seenIn.ClassVotes())
+            {
+                int? told = seenIn.SeenProfileOf(id)?.ClassId;
+                Console.WriteLine($"aion2-replay: classes {id} {seenIn.NameFor(id) ?? "?"} told {(told is int c ? Aion2.Protocol.Aion2SkillNames.ClassFromCode(c * 4 + 1) : "-")} shown {seenIn.ClassOf(id)} votes {string.Join(",", votes.OrderByDescending(v => v.Value).Select(v => v.Key + "=" + v.Value))}");
+            }
+
             var appeared = seenIn.AppearedPlayers();
             Console.WriteLine($"aion2-replay: own id {seenIn.LocalPlayerId} faction {seenIn.OwnFaction}; appeared {appeared.Count}: faction1 {appeared.Count(a => a.Value.Faction == 1)}, faction2 {appeared.Count(a => a.Value.Faction == 2)}, untold {appeared.Count(a => a.Value.Faction == 0)}");
             Console.WriteLine($"aion2-replay: own server {seenIn.OwnServer}; servers of those seen: " + string.Join(", ", seenIn.SeenProfileIds().GroupBy(i => seenIn.ServerOfId(i)).Select(g => $"{g.Key}x{g.Count()}")));

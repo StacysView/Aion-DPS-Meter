@@ -156,6 +156,10 @@ public static class Aion2SkillNames
         return skillId >= 10000000 && prefix is >= 11 and <= 19 ? ClassByPrefix[prefix - 11] : null;
     }
 
+    /// <summary>A class's effect that every class of the group lands: the Gladiator's "Predation" (11340028) was 3,509 of the 3,522 hits of another class than the player's own in six
+    /// recordings (2026-12-31). It shows a player, not which class they play.</summary>
+    public static bool IsSharedEffect(int skillId) => skillId / 10000 == 1134;
+
     /// <summary>The class by class id (code = 4 * id + 1..4). The Brawler is id 11 (codes 45 to 48), not 9: seen on a new character (code 46) and in NC's class list
     /// (Skeeve, 20/12/2026); ids 9 and 10 are not used. Before, a Brawler's record was dropped (no class, no own character).</summary>
     private static readonly Dictionary<int, string> ClassById = new()

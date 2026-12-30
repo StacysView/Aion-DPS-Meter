@@ -732,7 +732,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             return party.Where(name => _ids.ContainsKey(name)).Select(name => _ids[name]).Distinct()
-                .Where(id => _classVotes.TryGetValue(id, out var votes) && votes.MaxBy(v => v.Value).Key == className)
+                .Where(id => _classVotes.TryGetValue(id, out var votes) && VotedClass(votes) == className)
                 .ToList();
         }
     }
@@ -1273,6 +1273,13 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _seen[id] = profile;
+            // Ids are used again: a player of another class appearing under this one is somebody else, whose class the hits of the one before do not tell
+            // (2026-12-26: an Assassin shown as the Cleric who had the id before).
+            if (profile.ClassId is int classId && Protocol.Aion2SkillNames.ClassFromCode(classId * 4 + 1) is string announced
+                && _classVotes.TryGetValue(id, out var votes) && VotedClass(votes) is string voted && voted != announced)
+            {
+                _classVotes[id] = new Dictionary<string, int> { [announced] = 0 };
+            }
         }
     }
 
@@ -1496,7 +1503,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             var candidates = _fightingAlongside
                 .Where(id => !_names.ContainsKey(id) && id != local && !_spawned.Contains(id)
                     && _skillsSeen.TryGetValue(id, out var skills) && skills.Count >= MinSkillsOfAPlayer
-                    && _classVotes.TryGetValue(id, out var votes) && votes.MaxBy(v => v.Value).Key == member.Key)
+                    && _classVotes.TryGetValue(id, out var votes) && VotedClass(votes) == member.Key)
                 .Select(id => (Id: id, Casts: _classVotes[id].Values.Sum()))
                 .OrderByDescending(c => c.Casts)
                 .ToList();
@@ -1570,7 +1577,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 return byStats;
             }
 
-            var unnamed = _classVotes.Where(kv => !_names.ContainsKey(kv.Key))
+            var unnamed = _classVotes.Where(kv => !_names.ContainsKey(kv.Key) && VotedClass(kv.Value) is not null)
                 .Select(kv => (Id: kv.Key, Votes: kv.Value.Values.Sum()))
                 .OrderByDescending(x => x.Votes)
                 .ToList();
@@ -1669,20 +1676,41 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             }
         }
 
-        return registered ?? (ClassOf(id) is not null ? $"Player #{id}" : null);
+        return registered ?? (IsKnownPlayer(id) ? $"Player #{id}" : null);
     }
 
-    /// <summary>The class an object has most often been seen casting, or null.</summary>
+    /// <summary>The class most often seen in the skills used; null when only effects shared by all classes were.</summary>
+    private static string? VotedClass(Dictionary<string, int> votes) => votes.Count > 0 && votes.MaxBy(v => v.Value) is { Value: > 0 } best ? best.Key : null;
+
+    /// <summary>Hits of another class, and none of the announced one, after which the announcement is taken for somebody else's (an id used again by a player whose arrival was missed).</summary>
+    private const int VotesAgainstAnnounced = 5;
+
+    /// <summary>The class of an object, or null: for another player the one the game announced when they appeared, else the one of the skills they use most. The announcement alone
+    /// is right from the first second, and for a player who has not struck yet.</summary>
     public string? ClassOf(int id)
     {
         lock (_gate)
         {
-            return _classVotes.TryGetValue(id, out var votes) ? votes.MaxBy(v => v.Value).Key : null;
+            var votes = _classVotes.GetValueOrDefault(id);
+            string? voted = votes is null ? null : VotedClass(votes);
+            // the own id may have been another player's before: what was announced for it says nothing
+            string? announced = id != _explicitLocalId && _seen.GetValueOrDefault(id)?.ClassId is int classId ? Protocol.Aion2SkillNames.ClassFromCode(classId * 4 + 1) : null;
+            return announced is null || (voted is not null && voted != announced && votes!.GetValueOrDefault(announced) == 0 && votes![voted] >= VotesAgainstAnnounced) ? voted : announced;
+        }
+    }
+
+    /// <summary>Every object seen using class skills, with how often it used each class's (for the replay's check).</summary>
+    public IReadOnlyList<(int Id, IReadOnlyDictionary<string, int> Votes)> ClassVotes()
+    {
+        lock (_gate)
+        {
+            return _classVotes.Select(kv => (kv.Key, (IReadOnlyDictionary<string, int>)new Dictionary<string, int>(kv.Value))).ToList();
         }
     }
 
     /// <summary>Remembers which class an object plays, learned from the class prefix of its skills.</summary>
-    public void NoteClass(int id, string className)
+    /// <param name="shared">An effect other classes land too: it shows a player, but does not tell the class.</param>
+    public void NoteClass(int id, string className, bool shared = false)
     {
         lock (_gate)
         {
@@ -1692,7 +1720,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 _classVotes[id] = votes;
             }
 
-            votes[className] = votes.GetValueOrDefault(className) + 1;
+            votes[className] = votes.GetValueOrDefault(className) + (shared ? 0 : 1);
         }
     }
 

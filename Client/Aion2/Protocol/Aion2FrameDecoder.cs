@@ -835,7 +835,7 @@ public sealed class Aion2FrameDecoder
             ?? LeftoverSummonOwner((int)actor, skillId) ?? (int)actor;
         if (Aion2SkillNames.ClassOf(skillId) is string className)
         {
-            _entities.NoteClass(source, className);
+            _entities.NoteClass(source, className, Aion2SkillNames.IsSharedEffect(skillId));
         }
 
         // No "skill used" notification for the window: its handler (Chat.log's way of finding the

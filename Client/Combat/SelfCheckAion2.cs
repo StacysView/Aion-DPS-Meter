@@ -26,6 +26,7 @@ public static class SelfCheckAion2
         ok &= RunTcpReassemblerScenario();
         ok &= RunBigLoginBundleScenario();
         ok &= RunAion2ProtocolScenario();
+        ok &= RunPlayerClass();
         ok &= RunAion2RealCaptureScenario();
         ok &= RunAion2BundleScenario();
         ok &= RunAion2NoDamageFrameScenario();
@@ -847,6 +848,43 @@ public static class SelfCheckAion2
 
     /// <summary>Solo, the local player is only ever inferred (no party roster, no frame naming it):
     /// its row must carry the name from Settings rather than "Player #id".</summary>
+    /// <summary>The class shown for another player (Stacy, 2026-12-31: a mage in PvP not shown as one).</summary>
+    private static bool RunPlayerClass()
+    {
+        var dir = new Aion2EntityDirectory();
+        // the group's shared Gladiator effect lands first: a player, of a class not known yet, then a Cleric however often it lands
+        dir.NoteClass(1, "Gladiator", shared: true);
+        bool sharedOnly = dir.ClassOf(1) is null && dir.IsKnownPlayer(1) && dir.NameFor(1) == "Player #1";
+        dir.NoteClass(1, "Cleric");
+        for (int i = 0; i < 9; i++)
+        {
+            dir.NoteClass(1, "Gladiator", shared: true);
+        }
+
+        bool cleric = dir.ClassOf(1) == "Cleric";
+        // an id used again: ten hits of a Cleric, then a Sorcerer appears under it
+        for (int i = 0; i < 10; i++)
+        {
+            dir.NoteClass(2, "Cleric");
+        }
+
+        dir.SetSeenProfile(2, new Aion2SeenProfile(6, 1, []));
+        bool reused = dir.ClassOf(2) == "Sorcerer";
+        // announced and not a hit yet: known already; and an announcement of the player before gives way to five hits of another class, not to one
+        dir.SetSeenProfile(3, new Aion2SeenProfile(6, 1, []));
+        bool announced = dir.ClassOf(3) == "Sorcerer";
+        dir.NoteClass(3, "Ranger");
+        announced &= dir.ClassOf(3) == "Sorcerer";
+        for (int i = 0; i < 4; i++)
+        {
+            dir.NoteClass(3, "Ranger");
+        }
+
+        bool stale = dir.ClassOf(3) == "Ranger";
+        Console.WriteLine($"[selftest] class of a player: shared effect {sharedOnly && cleric}, id used again {reused}, announced before the first hit {announced}, old announcement {stale}");
+        return sharedOnly && cleric && reused && announced && stale;
+    }
+
     private static bool RunAion2SoloLocalNameScenario()
     {
         Console.WriteLine("[selftest] Aion 2 solo: the local player shows the configured name:");
