@@ -142,7 +142,12 @@ public static class ThemeManager
     /// not new colours (Stacy, 2026-10-29), so it uses Dark's.</summary>
     /// The Christmas theme too since 2026-12-05: its reds were hard to read (Stacy: « reviens à un thème plus sobre, comme le thème classique »);
     /// its snow, garlands and sounds stay.
-    private static string FileOf(string theme) => theme is "Halloween" or "Auto" or "Christmas" ? "Dark" : theme;
+    private static string FileOf(string theme) => theme switch
+    {
+        "Dark" or "Auto" => "Forge", // the basic theme has the colours of aion2forge.app since 2026-12-31
+        "Halloween" or "Christmas" => "Dark",
+        _ => theme,
+    };
 
     /// <summary>Tokens a theme leaves undefined - empty for a complete theme.</summary>
     public static IReadOnlyList<string> MissingTokens(string theme)

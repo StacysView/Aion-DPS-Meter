@@ -227,6 +227,10 @@ public sealed class PetTierBar : System.Windows.FrameworkElement
     private static readonly Brush Fill = PetLook.Frozen(PetLook.FlashColor);
     private static readonly Brush DoneFill = PetLook.Frozen(Color.FromRgb(0x5E, 0x47, 0xC0));
 
+    /// <summary>The same two in the basic theme's turquoise (2026-12-31).</summary>
+    private static readonly Brush ForgeFill = PetLook.Frozen(Color.FromRgb(0x5E, 0xE6, 0xC5));
+    private static readonly Brush ForgeDoneFill = PetLook.Frozen(Color.FromRgb(0x35, 0x93, 0x80));
+
     public int Level
     {
         get => (int)GetValue(LevelProperty);
@@ -258,6 +262,8 @@ public sealed class PetTierBar : System.Windows.FrameworkElement
             return;
         }
 
+        bool forge = ThemeManager.CurrentTheme == "Dark";
+        Brush doneFill = forge ? ForgeDoneFill : DoneFill, currentFill = forge ? ForgeFill : Fill;
         double radius = Math.Min(h / 2, 3);
         for (int tier = 0; tier < tiers; tier++)
         {
@@ -266,8 +272,8 @@ public sealed class PetTierBar : System.Windows.FrameworkElement
             double fill = PetLook.TierFill(Level, Souls, tier);
             if (fill > 0)
             {
-                // The tiers done are a deeper purple, the one being filled the bright one.
-                dc.DrawRoundedRectangle(fill >= 1 && tier < Level ? DoneFill : Fill, null, new System.Windows.Rect(x, 0, Math.Max(segment * fill, Math.Min(segment, h)), h), radius, radius);
+                // The tiers done are deeper, the one being filled the bright one.
+                dc.DrawRoundedRectangle(fill >= 1 && tier < Level ? doneFill : currentFill, null, new System.Windows.Rect(x, 0, Math.Max(segment * fill, Math.Min(segment, h)), h), radius, radius);
             }
         }
     }

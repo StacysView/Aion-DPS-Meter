@@ -63,14 +63,15 @@ public static class SelfCheckThemes
         }
 
         var dark = ThemeManager.Load("Dark");
-        overlay &= (System.Windows.Media.Color)dark["Color.SurfaceTop"] == System.Windows.Media.Color.FromRgb(0x14, 0x1C, 0x24)
-            && (System.Windows.Media.Color)dark["Color.Brand"] == System.Windows.Media.Color.FromRgb(0x7B, 0x5C, 0xF0);
-        Console.WriteLine($"  -> overlay background from the theme's colours at the set opacity, Dark unchanged: {overlay}");
+        overlay &= (System.Windows.Media.Color)dark["Color.SurfaceTop"] == System.Windows.Media.Color.FromRgb(0x10, 0x18, 0x26)
+            && (System.Windows.Media.Color)dark["Color.Brand"] == System.Windows.Media.Color.FromRgb(0x5E, 0xE6, 0xC5)
+            && (System.Windows.Media.Color)ThemeManager.Load("Christmas")["Color.Brand"] == System.Windows.Media.Color.FromRgb(0x7B, 0x5C, 0xF0);
+        Console.WriteLine($"  -> overlay background from the theme's colours at the set opacity, the basic theme in the site's turquoise, Christmas's windows unchanged: {overlay}");
 
         // Each variant really differs from Dark (a theme that changes nothing is the bug of 2026-10-16).
         bool distinct = ThemeManager.Themes.Where(t => t is not ("Auto" or "Dark" or "Halloween" or "Christmas")).All(t => // Halloween and Christmas: a decor over Dark's colours
-            !Equals(ThemeManager.Load(t)["Color.Brand"], dark["Color.Brand"]) && !Equals(ThemeManager.Load(t)["Color.SurfaceTop"], dark["Color.SurfaceTop"]));
-        Console.WriteLine($"  -> every other theme has its own surfaces and brand colour: {distinct}");
+            (t == "Winter" || !Equals(ThemeManager.Load(t)["Color.Brand"], dark["Color.Brand"])) && /* Winter had this turquoise first: its surfaces and its ice tell it apart */ !Equals(ThemeManager.Load(t)["Color.SurfaceTop"], dark["Color.SurfaceTop"]));
+        Console.WriteLine($"  -> every other theme has its own surfaces, and its own brand colour but Winter: {distinct}");
         // The Auto theme (Stacy, 2026-10-29) lets the dates choose - Winter from 2 November to 1 December, Halloween from 20 October to 1 November, else the dark one -
         // and a theme picked by hand, the default one included, always wins over them.
         bool season = ThemeManager.IsWinter(new DateTime(2026, 11, 2)) && ThemeManager.IsWinter(new DateTime(2026, 12, 1, 23, 0, 0)) && !ThemeManager.IsWinter(new DateTime(2026, 11, 1))
