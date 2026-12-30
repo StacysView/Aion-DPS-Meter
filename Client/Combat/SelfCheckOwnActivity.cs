@@ -78,6 +78,7 @@ public static class SelfCheckOwnActivity
         HitRate.Result rates = HitRate.Of(new[] { multi, second, perfect, mixed });
         kinds &= plain.MultiHits == 0 && multi.MultiHits == 4 && multi.Amount == 381 && second.MultiHits == 0 && secondMulti.MultiHits == 1
             && rates.MultiPercent == 25 && rates.PerfectPercent == 50 && rates.DoublePercent == 25 && rates.CritPercent == 25
+            && rates.MultiDamage == 381 && rates.PerfectDamage == 762 && rates.DoubleDamage == 381 && rates.CritDamage == 381
             && HitRate.Of(new[] { plain with { MultiHits = null } }) is { MultiPercent: null, PerfectPercent: null, CritPercent: 0.0 };
         return Report("a hit of 381 keeps its number and crit flag; plain, crit, double, perfect, parry, a mix and unknown bits read as their kinds", numbers && none && kinds);
     }

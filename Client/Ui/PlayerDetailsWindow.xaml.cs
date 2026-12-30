@@ -170,6 +170,13 @@ public partial class PlayerDetailsWindow : Window
             PerfectRateText.Text = Percent(landed.PerfectPercent, "0.0");
             DoubleRateText.Text = Percent(landed.DoublePercent, "0.0");
             MultiRateText.Text = Percent(landed.MultiPercent, "0.0");
+            // under each rate: what those hits did, and their share of the player's damage (Stacy, 2026-12-30)
+            string Did(long damage, double? known) => known is null || total <= 0 ? "-"
+                : string.Format(loc["Details.RateDamage"], PlayerRow.Compact(damage), (100.0 * damage / total).ToString("0.0", CultureInfo.CurrentCulture) + " %");
+            CritDamageText.Text = Did(landed.CritDamage, landed.CritPercent);
+            PerfectDamageText.Text = Did(landed.PerfectDamage, landed.PerfectPercent);
+            DoubleDamageText.Text = Did(landed.DoubleDamage, landed.DoublePercent);
+            MultiDamageText.Text = Did(landed.MultiDamage, landed.MultiPercent);
         }
 
         // Stagger: what this player took off the monsters' stagger bars (damage view, when a bar was read in the fight).

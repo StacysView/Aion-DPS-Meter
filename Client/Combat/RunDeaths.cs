@@ -63,7 +63,8 @@ public static class RunDeaths
 public static class HitRate
 {
     /// <summary>Hits counted (a damage-over-time tick is not a hit) and how many were parried.</summary>
-    public readonly record struct Result(int Hits, int Parried, int Crits = 0, int Perfects = 0, int Doubles = 0, int Multis = 0, int MultiKnown = 0, bool KindsKnown = false)
+    public readonly record struct Result(int Hits, int Parried, int Crits = 0, int Perfects = 0, int Doubles = 0, int Multis = 0, int MultiKnown = 0, bool KindsKnown = false,
+        long CritDamage = 0, long PerfectDamage = 0, long DoubleDamage = 0, long MultiDamage = 0)
     {
         public int Landed => Hits - Parried;
 
@@ -81,6 +82,7 @@ public static class HitRate
     public static Result Of(IEnumerable<DamageEvent> events)
     {
         int hits = 0, parried = 0, crits = 0, perfects = 0, doubles = 0, multis = 0, multiKnown = 0;
+        long critDamage = 0, perfectDamage = 0, doubleDamage = 0, multiDamage = 0; // a hit can be critical and perfect: it counts in both
         bool kinds = false;
         foreach (DamageEvent e in events)
         {
@@ -99,10 +101,14 @@ public static class HitRate
             perfects += (e.Kind & HitKind.Perfect) != 0 ? 1 : 0;
             doubles += (e.Kind & HitKind.Double) != 0 ? 1 : 0;
             multis += e.MultiHits > 0 ? 1 : 0;
+            critDamage += e.IsCritical ? e.Amount : 0;
+            perfectDamage += (e.Kind & HitKind.Perfect) != 0 ? e.Amount : 0;
+            doubleDamage += (e.Kind & HitKind.Double) != 0 ? e.Amount : 0;
+            multiDamage += e.MultiHits > 0 ? e.Amount : 0;
             multiKnown += e.MultiHits is not null ? 1 : 0;
             kinds |= e.MultiHits is not null || (e.Kind & ~HitKind.Crit) != 0;
         }
 
-        return new Result(hits, parried, crits, perfects, doubles, multis, multiKnown, kinds);
+        return new Result(hits, parried, crits, perfects, doubles, multis, multiKnown, kinds, critDamage, perfectDamage, doubleDamage, multiDamage);
     }
 }
