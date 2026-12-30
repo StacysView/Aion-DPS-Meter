@@ -1036,12 +1036,12 @@ internal static class Program
         if (args.Length > 2 && args[0] == "overlay-shot")
         {
             // The overlay's rows drawn into a picture from a recording, never shown: overlay-shot <recording.jsonl> <file.png> [server-port]
-            // SHOT_THEME=Christmas (or Winter, Halloween...) draws that theme instead of the one picked in the settings.
+            // SHOT_THEME=Christmas (or Winter, Halloween...) draws that theme instead of the one picked in the settings; Dark>Christmas>Dark goes through several, as a player who changes his mind.
             var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
             var settings = Ui.MeterSettings.Load();
             if (Environment.GetEnvironmentVariable("SHOT_THEME") is { Length: > 0 } shotTheme)
             {
-                settings.Theme = shotTheme;
+                settings.Theme = shotTheme.Split('>')[^1];
             }
 
             Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
@@ -1049,9 +1049,12 @@ internal static class Program
             var window = new Ui.MainWindow();
             if (Environment.GetEnvironmentVariable("SHOT_THEME") is { Length: > 0 } again)
             {
-                Ui.ThemeManager.Apply(app, again, settings.FontSize); // the window's constructor put the saved theme back
-                typeof(Ui.MainWindow).GetField("_themeName", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, again);
-                typeof(Ui.MainWindow).GetMethod("ApplySeasonLooks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(window, null);
+                foreach (string step in again.Split('>'))
+                {
+                    Ui.ThemeManager.Apply(app, step, settings.FontSize); // the window's constructor put the saved theme back
+                    typeof(Ui.MainWindow).GetField("_themeName", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(window, step);
+                    typeof(Ui.MainWindow).GetMethod("ApplySeasonLooks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(window, null);
+                }
             }
 
             if (Environment.GetEnvironmentVariable("SHOT_LANG") is { Length: > 0 } shotLang)
@@ -1128,7 +1131,7 @@ internal static class Program
             // SHOT_W / SHOT_H: the overlay's size in the picture (the frame of a skin needs room around the rows)
             double shotW = double.TryParse(Environment.GetEnvironmentVariable("SHOT_W"), System.Globalization.CultureInfo.InvariantCulture, out var sw) ? sw : panel.Width > 0 ? panel.Width : 320;
             bool fixedH = double.TryParse(Environment.GetEnvironmentVariable("SHOT_H"), System.Globalization.CultureInfo.InvariantCulture, out var sh);
-            if (Environment.GetEnvironmentVariable("SHOT_W") is { Length: > 0 })
+            if (Environment.GetEnvironmentVariable("SHOT_W") is { Length: > 0 } || Environment.GetEnvironmentVariable("SHOT_ROOM") is { Length: > 0 })
             {
                 panel.Width = shotW;
                 var scale = (System.Windows.Media.ScaleTransform)window.FindName("CompactOverlayScale");
@@ -1136,9 +1139,30 @@ internal static class Program
                 panel.Margin = new System.Windows.Thickness(0);
             }
             if (fixedH) { panel.Height = sh; }
-            panel.Measure(new System.Windows.Size(shotW, fixedH ? sh : double.PositiveInfinity));
+            panel.Measure(new System.Windows.Size(Environment.GetEnvironmentVariable("SHOT_ROOM") is { Length: > 0 } ? double.PositiveInfinity : shotW, fixedH ? sh : double.PositiveInfinity));
             panel.Arrange(new System.Windows.Rect(panel.DesiredSize));
             panel.UpdateLayout();
+            if (double.TryParse(Environment.GetEnvironmentVariable("SHOT_ROOM"), System.Globalization.CultureInfo.InvariantCulture, out var shotRoom))
+            {
+                // SHOT_ROOM=30: that many points kept around the panel, for what a skin draws outside it (the anvil of the Forge, a garland)
+                var visual = new System.Windows.Media.DrawingVisual();
+                System.Windows.Rect whole = System.Windows.Media.VisualTreeHelper.GetDescendantBounds(panel);
+                using (var dc = visual.RenderOpen())
+                {
+                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(panel) { ViewboxUnits = System.Windows.Media.BrushMappingMode.Absolute, Viewbox = whole, Stretch = System.Windows.Media.Stretch.Fill },
+                        null, new System.Windows.Rect(shotRoom, shotRoom, whole.Width, whole.Height));
+                }
+
+                var around = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling((whole.Width + shotRoom * 2) * 2), (int)Math.Ceiling((whole.Height + shotRoom * 2) * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                around.Render(visual);
+                var aroundPng = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                aroundPng.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(around));
+                using var aroundFile = File.Create(args[2]);
+                aroundPng.Save(aroundFile);
+                Console.WriteLine($"overlay-shot: written with {shotRoom} around");
+                return;
+            }
+
             // the margin a skin gives the panel (and the overlay's scale) push the drawing past ActualWidth: leave room for it
             double extra = Environment.GetEnvironmentVariable("SHOT_W") is { Length: > 0 } ? 300 : 0;
             var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling((panel.ActualWidth + extra) * 2), (int)Math.Ceiling((panel.ActualHeight + extra) * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);

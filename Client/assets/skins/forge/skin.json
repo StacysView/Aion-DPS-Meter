@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "forge",
+  "name": "La Forge",
+  "theme": "Dark",
+  "frame": {
+    "ppp": 0.25,
+    "overhang": {
+      "left": 2.0,
+      "top": 2.0,
+      "right": 2.25,
+      "bottom": 2.0
+    },
+    "corner": {
+      "w": 25.75,
+      "h": 25.5
+    },
+    "pieces": {
+      "tl": "frame_tl.png",
+      "tr": "frame_tr.png",
+      "bl": "frame_bl.png",
+      "br": "frame_br.png",
+      "t": "frame_t.png",
+      "b": "frame_b.png",
+      "l": "frame_l.png",
+      "r": "frame_r.png"
+    },
+    "band": 1.75
+  },
+  "images": {
+    "bouton_degats": {
+      "file": "bouton_degats.png",
+      "w": 70.0,
+      "h": 21.0
+    },
+    "onglet_ouvert": {
+      "file": "bouton_degats.png",
+      "w": 70.0,
+      "h": 21.0
+    },
+    "enclume": {
+      "file": "enclume.png",
+      "w": 34.0,
+      "h": 34.0
+    }
+  },
+  "panel": {
+    "width": 330,
+    "padding": [
+      11,
+      12,
+      11,
+      11
+    ]
+  }
+}

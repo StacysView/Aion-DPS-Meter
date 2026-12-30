@@ -24,6 +24,12 @@ public static class SmoothBar
     {
         if (element is RangeBase bar && e.NewValue is double target && double.IsFinite(target))
         {
+            if (MainWindow.Headless)
+            {
+                bar.Value = target; // a picture is taken at once: no time to slide
+                return;
+            }
+
             var slide = new DoubleAnimation(target, Slide) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
             bar.BeginAnimation(RangeBase.ValueProperty, slide, HandoffBehavior.SnapshotAndReplace);
         }

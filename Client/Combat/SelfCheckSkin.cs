@@ -76,10 +76,16 @@ public static class SelfCheckSkin
             File.WriteAllText(Path.Combine(folder, "skin.json"), "{ not json");
             bool broken = SkinPack.LoadFrom(folder) is null && SkinPack.LoadFrom(Path.Combine(folder, "none")) is null && SkinPack.Load("no-such-skin") is null;
             Console.WriteLine($"  -> a broken skin.json, a missing folder, a skin that is not there: nothing (the vector decor stays): {broken}");
-            bool ids = SkinPack.IdFor("Winter") == "hiver" && SkinPack.IdFor("Dark") is null;
+            bool ids = SkinPack.IdFor("Winter") == "hiver" && SkinPack.IdFor("Dark") == "forge" && SkinPack.IdFor("Midnight") is null;
             Console.WriteLine($"  -> the Winter theme is dressed by the skin 'hiver': {ids}");
 
-            return loaded && grid && picture && broken && ids;
+            // the basic theme's skin (2026-12-30): its frame, its button and tab, the anvil and the room it needs above the panel, a panel a little wider with room for the frame
+            SkinPack? forge = SkinPack.Load("forge");
+            bool forged = forge is { Theme: "Dark", Frame: not null, PanelWidth: > 320, PanelPadding: not null } && forge.Get("bouton_degats") is not null && forge.Get("onglet_ouvert") is not null
+                && forge.Get("enclume") is not null && SkinForge.RoomAbove(forge) is > 10 and < 40 && SkinFrame.Build(forge) is not null;
+            Console.WriteLine($"  -> the basic theme's skin 'forge' is whole (frame, button, tab, anvil): {forged}");
+
+            return loaded && grid && picture && broken && ids && forged;
         }
         finally
         {

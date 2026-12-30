@@ -528,7 +528,7 @@ public partial class MainWindow : Window
             CheckBossReminder();
             Aion2.Aion2Tickets.Flush(); // the Recap du jour counters: written at most every 5 s, only when something changed
             // Halloween and Christmas come (or go) at midnight, the meter left running.
-            if (HalloweenWanted() != _halloweenLook || ChristmasWanted() != _christmasLook || WinterWanted() != _winterLook)
+            if (HalloweenWanted() != _halloweenLook || ChristmasWanted() != _christmasLook || WinterWanted() != _winterLook || ForgeWanted() != _forgeLook)
             {
                 ApplySeasonLooks();
             }
@@ -2919,6 +2919,10 @@ public partial class MainWindow : Window
             {
                 segment.Background = new SolidColorBrush(selected ? Color.FromArgb(0xCC, 0xD8, 0x23, 0x2A) : Color.FromArgb(0x88, 0x5A, 0x1D, 0x24));
             }
+            else if (_forgeLook)
+            {
+                segment.Background = (selected ? Skin.SkinState.Current.TabOpen : null) ?? FrozenBrush(0x1A, 0x23, 0x33);
+            }
             else if (_winterLook || _christmasSkinned)
             {
                 // pine green tabs, the open one in brushed gold with dark text
@@ -2939,7 +2943,11 @@ public partial class MainWindow : Window
             if (segment.Child is TextBlock text)
             {
                 text.SetResourceReference(TextBlock.ForegroundProperty, selected ? "Brush.OverlayText" : "Brush.TextSubtle");
-                if ((_winterLook || _christmasSkinned) && selected)
+                if (_forgeLook && selected)
+                {
+                    text.Foreground = FrozenBrush(0x0B, 0x0F, 0x17); // the site's night blue on turquoise
+                }
+                else if ((_winterLook || _christmasSkinned) && selected)
                 {
                     text.Foreground = _christmasSkinned ? FrozenBrush(0x1B, 0x16, 0x08) : FrozenBrush(0x0B, 0x20, 0x36); // dark text on the bright tab
                 }
@@ -5428,9 +5436,104 @@ public partial class MainWindow : Window
         bool christmas = ChristmasWanted();
         bool winter = !christmas && WinterWanted();
         bool halloween = !christmas && !winter && HalloweenWanted();
+        bool forge = ForgeWanted();
+        if (_forgeLook && !forge)
+        {
+            ClearForgeLook(); // before the season's look, which sets its own
+        }
+
         ApplyHalloweenLook(halloween);
         ApplyChristmasLook(christmas);
         ApplyWinterLook(winter);
+        if (forge)
+        {
+            ApplyForgeLook();
+        }
+    }
+
+    private bool _forgeLook;
+    private Brush? _plainRowTrack;
+
+    /// <summary>The basic theme wears the "La Forge" skin (Stacy, 2026-12-30); without its files the theme stays as it was.</summary>
+    private bool ForgeWanted() => ThemeManager.Effective(_themeName, DateTime.Now) == "Dark" && ForgeSkin()?.Frame is not null;
+
+    private static Skin.SkinPack? ForgeSkin() => Skin.SkinPack.Load(Skin.SkinPack.IdFor("Dark") ?? "");
+
+    /// <summary>
+    /// The basic theme in the look of aion2forge.app (Stacy, 2026-12-30: "le theme basique, mais premium"; "encore plus dans le theme du site"): the site's night blue at the opacity set in
+    /// Settings with its two soft lights, a frame of blue steel and copper with ether crystals, the site's anvil on the top edge, turquoise tab and mode button with night-coloured words,
+    /// pale gold for the time, a few embers at the bottom. Names, numbers and the players' class-coloured bars are untouched; nothing of it is in the way of a click.
+    /// </summary>
+    private void ApplyForgeLook()
+    {
+        Skin.SkinPack? skin = ForgeSkin();
+        if (skin is null || !ApplyWinterSkin(skin))
+        {
+            return;
+        }
+
+        _forgeLook = true;
+        var panel = CompactOverlayPanel;
+        _titleFont ??= OverlayTargetText.FontFamily;
+        Skin.SkinState.Current.Use(skin);
+        double anvil = Skin.SkinForge.RoomAbove(skin);
+        if (_skinRoom is Thickness room)
+        {
+            _skinRoom = new Thickness(room.Left, Math.Max(room.Top, anvil + 2), room.Right, room.Bottom);
+            ApplySkinRoom();
+        }
+
+        byte alpha = (byte)Math.Round(_overlayOpacity * 255);
+        var background = new LinearGradientBrush(Color.FromArgb(alpha, 0x10, 0x18, 0x26), Color.FromArgb(alpha, 0x0B, 0x0F, 0x17), 90);
+        background.Freeze();
+        panel.Resources["Brush.OverlayBg"] = background;
+        panel.Resources["Brush.Accent"] = FrozenBrush(0xE6, 0xC3, 0x5E);
+        panel.Resources["Brush.TextSubtle"] = FrozenBrush(0xAA, 0xB4, 0xC8);
+        _plainRowTrack ??= panel.Resources["Brush.RowTrack"] as Brush;
+        var track = new SolidColorBrush(Color.FromArgb(0x80, 0x22, 0x2C, 0x3D));
+        track.Freeze();
+        panel.Resources["Brush.RowTrack"] = track;
+        panel.Width = skin.PanelWidth ?? 330;
+        panel.Padding = skin.PanelPadding ?? new Thickness(11);
+        panel.BorderThickness = new Thickness(0);
+        AlignSkinHost(panel.Padding);
+        OverlayTargetText.FontFamily = new System.Windows.Media.FontFamily("Palatino Linotype, Georgia");
+        if (Skin.SkinState.Current.ModeButton is Brush button)
+        {
+            OverlayModeSwitch.Background = button;
+            OverlayModeText.Foreground = FrozenBrush(0x0B, 0x0F, 0x17);
+        }
+
+        WinterOrnament.Visibility = Visibility.Collapsed;
+        WinterSkinHost.Visibility = Visibility.Visible;
+        Skin.SkinForge.Start(WinterSkinHost, skin);
+        UpdateScopeControls();
+    }
+
+    /// <summary>Takes the Forge look off: the panel as the plain themes have it.</summary>
+    private void ClearForgeLook()
+    {
+        _forgeLook = false;
+        var panel = CompactOverlayPanel;
+        Skin.SkinForge.Stop(WinterSkinHost);
+        WinterSkinHost.Children.Clear();
+        WinterSkinHost.Visibility = Visibility.Collapsed;
+        Skin.SkinState.Current.Use(null);
+        _skinRoom = null;
+        foreach (string key in new[] { "Brush.OverlayBg", "Brush.Accent", "Brush.TextSubtle" })
+        {
+            panel.Resources.Remove(key);
+        }
+
+        panel.Resources["Brush.RowTrack"] = _plainRowTrack;
+        panel.Width = 320;
+        panel.Margin = new Thickness(0);
+        panel.Padding = new Thickness(6, 5, 6, 5);
+        panel.BorderThickness = new Thickness(1);
+        OverlayTargetText.FontFamily = _titleFont;
+        OverlayModeSwitch.SetResourceReference(Border.BackgroundProperty, "Brush.ModeSwitch");
+        OverlayModeText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.OverlayText");
+        UpdateScopeControls();
     }
 
     private bool _winterLook;

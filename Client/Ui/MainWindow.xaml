@@ -1286,6 +1286,8 @@
                 <ScaleTransform x:Name="CompactOverlayScale" ScaleX="1" ScaleY="1"/>
             </Border.LayoutTransform>
             <Border.Resources>
+                <!-- behind each player's bar; the Forge look puts the site's slate there (ApplyForgeLook) -->
+                <SolidColorBrush x:Key="Brush.RowTrack" Color="#12FFFFFF"/>
                 <ControlTemplate x:Key="FlatBar" TargetType="ProgressBar">
                     <Grid>
                         <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3"/>
@@ -1842,7 +1844,7 @@
                                     </EventTrigger>
                                 </Grid.Triggers>
                                 <ProgressBar Template="{StaticResource ClassBar}" Minimum="0" Maximum="100"
-                                             local:SmoothBar.Target="{Binding ShareOfTop, Mode=OneWay}" Background="#12FFFFFF">
+                                             local:SmoothBar.Target="{Binding ShareOfTop, Mode=OneWay}" Background="{DynamicResource Brush.RowTrack}">
                                     <ProgressBar.Style>
                                         <Style TargetType="ProgressBar">
                                             <Setter Property="Foreground" Value="{Binding ClassGradient}"/>
