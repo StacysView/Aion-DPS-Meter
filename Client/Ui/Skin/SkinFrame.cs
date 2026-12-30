@@ -504,6 +504,19 @@ public static class SkinFrame
 
     private static void Add(Grid grid, BitmapSource source, int row, int column, BitmapScalingMode mode)
     {
+        if (row == 1 || column == 1)
+        {
+            // An edge stretched between two corners. Not an Image: stretched, it asks for all the height the window offers, and the real window (sized to its content)
+            // then opened as tall as the screen (seen by window-test before the 1.1.181). A rectangle asks for nothing.
+            var brush = new ImageBrush(source) { Stretch = Stretch.Fill };
+            RenderOptions.SetBitmapScalingMode(brush, mode);
+            var edge = new System.Windows.Shapes.Rectangle { Fill = brush, IsHitTestVisible = false };
+            Grid.SetRow(edge, row);
+            Grid.SetColumn(edge, column);
+            grid.Children.Add(edge);
+            return;
+        }
+
         var image = new Image { Source = source, Stretch = Stretch.Fill, IsHitTestVisible = false };
         RenderOptions.SetBitmapScalingMode(image, mode);
         Grid.SetRow(image, row);

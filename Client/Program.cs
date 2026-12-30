@@ -17,6 +17,9 @@ internal static class Program
 {
     private const int AttachParentProcess = -1;
 
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static extern IntPtr SendTestMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
     [DllImport("kernel32.dll")]
     private static extern bool AttachConsole(int dwProcessId);
 
@@ -1081,6 +1084,73 @@ internal static class Program
                 Console.WriteLine($"run-deaths: {data.NameOf(row.PlayerId),-16} {string.Join(" ", row.PerBoss.Select(d => d?.ToString() ?? "-")),-14} total {row.Total?.ToString() ?? "-"}");
             }
 
+            return;
+        }
+
+        if (args.Length > 2 && args[0] == "window-test")
+        {
+            // Before a release: the overlay as a real window (native handle, hooks, hotkeys, theme animations), kept far off the screen and never given the focus, fed with a recording:
+            // window-test <recording> <file.png> [server-port]. Nothing is captured or sent (Headless), and it works on a throwaway data folder: the player's own meter may be running.
+            string scratch = Directory.CreateTempSubdirectory("window-test-").FullName;
+            typeof(AppDataFolder).GetField("_path", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.SetValue(null, scratch);
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            string theme = Environment.GetEnvironmentVariable("SHOT_THEME") ?? "Dark";
+            Ui.ThemeManager.Apply(app, theme, null);
+            Ui.MainWindow.Headless = true;
+            var errors = new List<string>();
+            app.DispatcherUnhandledException += (_, e) => { errors.Add(e.Exception.ToString()); e.Handled = true; };
+            var window = new Ui.MainWindow { WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0, ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
+            Ui.ThemeManager.Apply(app, theme, null); // the constructor put the saved theme back
+            var type = typeof(Ui.MainWindow);
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            type.GetField("_themeName", flags)!.SetValue(window, theme);
+            var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
+            type.GetField("_source", flags)!.SetValue(window, source);
+            window.Show();
+            type.GetMethod("ApplySeasonLooks", flags)!.Invoke(window, null);
+            type.GetMethod("SetHideUi", flags)!.Invoke(window, null);
+            window.Left = -20000;
+            window.Opacity = 1;
+            string port = ":" + (args.Length > 3 ? args[3] : "13328");
+            foreach (var segment in Aion2.Capture.SegmentRecording.Read(args[1]).Where(s => s.Source.EndsWith(port, StringComparison.Ordinal) || s.Destination.EndsWith(port, StringComparison.Ordinal)))
+            {
+                source.Ingest(segment with { FromServer = segment.Source.EndsWith(port, StringComparison.Ordinal) });
+            }
+
+            IntPtr handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+            var tick = type.GetMethod("OnPollTimerTick", flags)!;
+            int ticks = 0;
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            timer.Tick += (_, _) =>
+            {
+                tick.Invoke(window, new object?[] { null, EventArgs.Empty });
+                SendTestMessage(handle, 0x0400 + 77, unchecked((IntPtr)0x7FFF_FFFF_FFFF_FFF0), IntPtr.Zero); // a 64-bit wParam crashed 0.9.13 and 0.9.14
+                SendTestMessage(handle, 0x0312, (IntPtr)0x7FFFFFF0, IntPtr.Zero); // WM_HOTKEY of nobody
+                if (++ticks < 10)
+                {
+                    return;
+                }
+
+                timer.Stop();
+                var content = (System.Windows.FrameworkElement)window.Content;
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(Math.Max(1, (int)(content.ActualWidth * 2)), Math.Max(1, (int)(content.ActualHeight * 2)), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(content);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[2]))
+                {
+                    encoder.Save(file);
+                }
+
+                int rows = ((System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!).Count;
+                bool good = errors.Count == 0 && window.IsVisible && handle != IntPtr.Zero && window.Left < -5000 && rows > 0 && window.ActualHeight < 170 + 40 * rows; // no taller than its rows: a skin's frame once stretched it to the screen
+                Console.WriteLine($"window-test: {(good ? "OK" : "FAILED")} - visible {window.IsVisible}, at {window.Left:0}, {window.ActualWidth:0} x {window.ActualHeight:0}, {rows} rows, {errors.Count} error(s)");
+                errors.ForEach(Console.WriteLine);
+                Environment.Exit(good ? 0 : 1);
+            };
+            timer.Start();
+            app.Run();
             return;
         }
 
