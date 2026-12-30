@@ -2028,6 +2028,11 @@
     "de": "Riss offen · {0}",
     "fr": "Faille ouverte · {0}"
   },
+  "Main.Overlay.OutlandNext": {"en": "Outland in {0}", "de": "Outland in {0}", "fr": "Outland dans {0}"},
+  "Main.Overlay.OutlandOpen": {"en": "Outland open · {0}", "de": "Outland offen · {0}", "fr": "Outland ouvert · {0}"},
+  "Main.Timer.Outland": {"en": "Abyss Outland", "de": "Abyss-Outland", "fr": "Outland (Abysse)"},
+  "Settings.ShowOutlandTimer": {"en": "Abyss Outland", "de": "Abyss-Outland", "fr": "Outland (Abysse)"},
+  "Settings.ShowOutlandTimer.Hint": {"en": "Countdown to the next round (every 30 min, 11:10 to 13:40 and 20:10 to 23:40).", "de": "Countdown bis zur nächsten Runde (alle 30 Min., 11:10 bis 13:40 und 20:10 bis 23:40).", "fr": "Compte à rebours de la prochaine partie (toutes les 30 min, de 11 h 10 à 13 h 40 et de 20 h 10 à 23 h 40)."},
   "Main.Overlay.ShugoNext": {
     "en": "Shugo in {0}",
     "de": "Shugo in {0}",

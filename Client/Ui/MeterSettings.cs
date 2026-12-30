@@ -44,6 +44,9 @@ public sealed class MeterSettings
     /// <summary>The Shugo Festival's countdown in the overlay's footer.</summary>
     public bool ShowShugoTimer { get; set; } = true;
 
+    /// <summary>The Abyss Outland's countdown (Stacy, 2026-12-30).</summary>
+    public bool ShowOutlandTimer { get; set; } = true;
+
     /// <summary>Reminders in the middle of the screen 5 minutes before the Shugo Festival opens and on
     /// the hour (Schedule/GameEventTimers.ShugoReminder) - on by default since 2026-10-17 (Stacy).</summary>
     public bool ShugoReminder { get; set; } = true;

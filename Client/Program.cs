@@ -299,6 +299,7 @@ internal static class Program
             panel.ShowLines([
                 new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Faille", When: "1 h 12"),
                 new Ui.TimerLine("", Ui.TimerTone.Open, Label: "Festival Shugo", When: "ouvert · 2:41"),
+                new Ui.TimerLine("", Ui.TimerTone.Soon, Label: "Outland (Abysse)", When: "8:20"),
                 new Ui.TimerLine("", Ui.TimerTone.Soon, Label: "Gartua (TP 33)", When: "7 min"),
                 new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Ragnar", When: "48 min"),
                 new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Hydre de feu", When: "?"),
@@ -590,6 +591,7 @@ internal static class Program
             timers.ShowLines([
                 new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Faille", When: "1 h 12"),
                 new Ui.TimerLine("", Ui.TimerTone.Open, Label: "Festival Shugo", When: "ouvert · 2:41"),
+                new Ui.TimerLine("", Ui.TimerTone.Soon, Label: "Outland (Abysse)", When: "8:20"),
                 new Ui.TimerLine("", Ui.TimerTone.Soon, Label: "Gartua (TP 33)", When: "7 min"),
                 new Ui.TimerLine("", Ui.TimerTone.Plain, Label: "Ragnar", When: "48 min"),
             ]);

@@ -16,7 +16,16 @@ public enum TimerTone
 /// <summary>One line of the timers: the Rift, the Shugo Festival or a watched field boss.</summary>
 /// <summary>One line of the timers: the Rift, the Shugo Festival or a watched field boss. <see cref="Text"/> is the footer's whole
 /// line; the panel shows <see cref="Label"/> on the left and <see cref="When"/> on the right.</summary>
-public sealed record TimerLine(string Text, TimerTone Tone, string? Tip = null, string? Label = null, string? When = null);
+public sealed record TimerLine(string Text, TimerTone Tone, string? Tip = null, string? Label = null, string? When = null)
+{
+    /// <summary>Left out of the line under the meter while far off (the small window always shows it).</summary>
+    public bool FooterOnlyWhenNear { get; init; }
+
+    /// <summary>The line under the meter is cut at the overlay's width (three timers fill it): what is open comes first, then what is near, so the cut only takes the least urgent.</summary>
+    public static IReadOnlyList<TimerLine> ForFooter(IEnumerable<TimerLine> lines) =>
+        lines.Where(l => !l.FooterOnlyWhenNear || l.Tone != TimerTone.Plain)
+            .OrderBy(l => l.Tone switch { TimerTone.Open => 0, TimerTone.Soon => 1, _ => 2 }).ToList();
+}
 
 /// <summary>
 /// The timers in a small window of their own over the game (Stacy, 2026-12-05: « le minuteur, il faut créer la petite fenêtre de

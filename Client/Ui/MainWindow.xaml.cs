@@ -247,6 +247,7 @@ public partial class MainWindow : Window
     // The overlay's Rift / Shugo countdowns tick on their own: the rows only refresh on new hits.
     private readonly DispatcherTimer _eventsTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _showRiftTimer;
+    private bool _showOutlandTimer;
     private bool _showShugoTimer;
     // The mid-screen Shugo reminders (a setting), and the last one shown: one of each per opening.
     private bool _shugoReminder;
@@ -424,6 +425,7 @@ public partial class MainWindow : Window
         _showBossHp = settings.ShowBossHp;
         _showRiftTimer = settings.ShowRiftTimer;
         _showShugoTimer = settings.ShowShugoTimer;
+        _showOutlandTimer = settings.ShowOutlandTimer;
         _shugoReminder = settings.ShugoReminder;
         ApplyFieldBossSettings(settings);
         _runDeathsRecap = settings.RunDeathsRecap;
@@ -5323,6 +5325,12 @@ public partial class MainWindow : Window
             Add(Schedule.GameEventTimers.Shugo(now), "Main.Overlay.ShugoOpen", "Main.Overlay.ShugoNext", "Main.Timer.Shugo");
         }
 
+        if (_showOutlandTimer)
+        {
+            Add(Schedule.GameEventTimers.Outland(now), "Main.Overlay.OutlandOpen", "Main.Overlay.OutlandNext", "Main.Timer.Outland");
+            lines[^1] = lines[^1] with { FooterOnlyWhenNear = true };
+        }
+
         if (_showFieldBossTimer)
         {
             string language = loc.Language;
@@ -5355,7 +5363,7 @@ public partial class MainWindow : Window
         }
         else if (_timerPlace != "None")
         {
-            foreach (TimerLine line in lines)
+            foreach (TimerLine line in TimerLine.ForFooter(lines))
             {
                 if (OverlayEventsText.Inlines.Count > 0)
                 {

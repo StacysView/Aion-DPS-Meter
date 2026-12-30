@@ -313,7 +313,19 @@ public static class SelfCheck
         Console.WriteLine($"  -> the Shugo is open 3 minutes: 1:30 left at 20:01:30, shut at 20:03: {threeMinutes}");
         Console.WriteLine($"  -> the Shugo reminders for 21:00: 'soon' from 20:55, 'open' from 21:00 to 21:03: {reminder}");
         Console.WriteLine($"  -> written 2h20 / 20 min / 4:05: {text}");
-        return site && open && midnight && threeMinutes && reminder && text;
+        // The Abyss Outland (patch of 2026-12-30): every 30 minutes, 11:10 to 13:40 and 20:10 to 23:40.
+        Schedule.EventTimer Outland(int hour, int minute) => Schedule.GameEventTimers.Outland(new DateTime(2026, 12, 30, hour, minute, 0));
+        bool outland = Outland(11, 0) == new Schedule.EventTimer(false, TimeSpan.FromMinutes(10)) && Outland(11, 10) == new Schedule.EventTimer(true, TimeSpan.FromMinutes(3))
+            && Outland(12, 43) == new Schedule.EventTimer(false, TimeSpan.FromMinutes(27)) && Outland(13, 41).IsOpen
+            && Outland(13, 43) == new Schedule.EventTimer(false, new TimeSpan(6, 27, 0)) && Outland(23, 40).IsOpen
+            && Outland(23, 43) == new Schedule.EventTimer(false, new TimeSpan(11, 27, 0));
+        Console.WriteLine($"  -> the Abyss Outland starts every 30 minutes, 11:10-13:40 and 20:10-23:40: {outland}");
+        Ui.TimerLine Line(string t, Ui.TimerTone tone, bool near = false) => new(t, tone) { FooterOnlyWhenNear = near };
+        string Footer(params Ui.TimerLine[] l) => string.Join(",", Ui.TimerLine.ForFooter(l).Select(x => x.Text));
+        bool footer = Footer(Line("rift", Ui.TimerTone.Plain), Line("shugo", Ui.TimerTone.Plain), Line("outland", Ui.TimerTone.Plain, true), Line("boss", Ui.TimerTone.Plain)) == "rift,shugo,boss"
+            && Footer(Line("rift", Ui.TimerTone.Plain), Line("shugo", Ui.TimerTone.Soon), Line("outland", Ui.TimerTone.Open, true), Line("boss", Ui.TimerTone.Plain)) == "outland,shugo,rift,boss";
+        Console.WriteLine($"  -> under the meter: the urgent first, the Outland only when near: {footer}");
+        return site && open && midnight && threeMinutes && reminder && text && outland && footer;
     }
 
     /// <summary>

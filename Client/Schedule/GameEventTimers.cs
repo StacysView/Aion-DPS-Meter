@@ -23,9 +23,38 @@ public static class GameEventTimers
 
     private static readonly TimeSpan ShugoOpenFor = TimeSpan.FromMinutes(3);
 
+    /// <summary>The Abyss Outland's rounds (patch of 2026-12-30: every day, every 30 minutes from 11:10 to 13:40 and from 20:10 to 23:40): first and last start.</summary>
+    private static readonly (TimeSpan First, TimeSpan Last)[] OutlandHours = [(new(11, 10, 0), new(13, 40, 0)), (new(20, 10, 0), new(23, 40, 0))];
+
+    /// <summary>How long a round shows as open: in the capture of 2026-12-30 the round of 12:40 was entered at 12:41:41 and the players were dropped at 12:43:04.</summary>
+    private static readonly TimeSpan OutlandOpenFor = TimeSpan.FromMinutes(3);
+
     public static EventTimer Shugo(DateTime now) => Cycle(now, TimeSpan.FromHours(1), TimeSpan.Zero, ShugoOpenFor);
 
     public static EventTimer Rift(DateTime now) => Cycle(now, TimeSpan.FromHours(3), TimeSpan.FromHours(2), TimeSpan.FromMinutes(10));
+
+    /// <summary>The Abyss Outland: open at the start of a round, else the time to the next one (tomorrow's first after the last of the evening).</summary>
+    public static EventTimer Outland(DateTime now)
+    {
+        TimeSpan time = now.TimeOfDay;
+        foreach ((TimeSpan first, TimeSpan last) in OutlandHours)
+        {
+            for (TimeSpan start = first; start <= last; start += TimeSpan.FromMinutes(30))
+            {
+                if (time < start)
+                {
+                    return new EventTimer(false, start - time);
+                }
+
+                if (time < start + OutlandOpenFor)
+                {
+                    return new EventTimer(true, start + OutlandOpenFor - time);
+                }
+            }
+        }
+
+        return new EventTimer(false, TimeSpan.FromDays(1) + OutlandHours[0].First - time);
+    }
 
     /// <summary>The Shugo reminder due at <paramref name="now"/> (Stacy, 2026-10-13): "soon" while the
     /// next opening is <see cref="ShugoReminderLead"/> away or less, "open" while it is open, else

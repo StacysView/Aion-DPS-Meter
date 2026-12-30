@@ -134,6 +134,10 @@ public static class SelfCheckBossLoot
         bool sorted = next.Count > 0 && next.Zip(next.Skip(1)).All(p => p.First.At <= p.Second.At) && next.All(n => n.At > sunday);
         bool ok = Report("executors on Thursday and Saturday only", executors);
         ok &= Report("Argo the Spirit King at 10:30 and 22:30", spirit);
+        // The middle Abyss, open since the patch of 30 December: its three bosses on Thursday and Saturday, no longer on Monday.
+        bool middle = new[] { 2600520, 2600521, 2600522 }.All(npc => Aion2FieldBosses.StatusOf(bosses.First(b => b.Npc == npc), new DateTime(2027, 1, 3, 12, 0, 0)).At == new DateTime(2027, 1, 7, 21, 30, 0));
+        ok &= Report("Dramos, Ducal and Marakha on Thursday and Saturday only", middle);
+        ok &= Report("no target power in the Abyss Outland (fixed by class there), shown elsewhere", AionDPS.Ui.TargetPowerView.HidesPower(190) && !AionDPS.Ui.TargetPowerView.HidesPower(20) && !AionDPS.Ui.TargetPowerView.HidesPower(1010));
         ok &= Report("next bosses, the soonest first", sorted);
         return ok;
     }

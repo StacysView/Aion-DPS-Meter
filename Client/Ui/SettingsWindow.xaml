@@ -976,6 +976,13 @@
                                         </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="ShowOutlandTimerBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.ShowOutlandTimer}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.ShowOutlandTimer.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
                                     <CheckBox x:Name="ShowFieldBossTimerBox">
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.ShowFieldBossTimer}" Style="{StaticResource RowTitle}"/>

@@ -18,6 +18,10 @@ public static class TargetPowerView
     /// <summary>The fixed number the 10 against 10 arena gives everybody: not a real power (SkeeveTV).</summary>
     public const int ArenaPower = 397_228;
 
+    /// <summary>The Abyss Outland, its waiting room included (zone 190): the game gives every player there a fixed power by class (1,000,192, 958,976, 892,416... in the
+    /// capture of 2026-12-30), so the panel stays away (Stacy: « des puissances vraiment aléatoires, quasiment un million »).</summary>
+    public static bool HidesPower(int zoneId) => zoneId == 190;
+
     /// <summary>Within 5 % either way the two powers count as equal.</summary>
     public const double EqualBand = 0.05;
 
@@ -186,7 +190,7 @@ public sealed class TargetPowerPanel : PetPanelWindow
             // the real power of an inspected enemy shows in every zone again (Stacy, 2026-11-24: "pour le PvP, l'arène, et quand on inspecte un ennemi, le remettre");
             // only the placement sample stays in the Abyss (or while the Settings window is open), so it does not come up elsewhere and stay
             bool zoneOk = _zone is null || ShownIn(_zone());
-            TargetPowerData? data = _hidden ? null : TargetPowerView.Build(_entities, _ownPower, _duels);
+            TargetPowerData? data = _hidden || (_zone is not null && TargetPowerView.HidesPower(_zone())) ? null : TargetPowerView.Build(_entities, _ownPower, _duels);
             bool placing = zoneOk || ArrangeWindow.IsOpen || Application.Current?.Windows.OfType<SettingsWindow>().Any() == true;
             if (data is null && !_hidden && !IsLocked && placing)
             {
