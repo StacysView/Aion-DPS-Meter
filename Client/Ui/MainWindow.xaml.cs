@@ -5454,6 +5454,10 @@ public partial class MainWindow : Window
     private bool _forgeLook;
     private Brush? _plainRowTrack;
 
+    /// <summary>Forum, the font of the site's titles (assets/fonts, SIL OFL); a serif of Windows for the letters it lacks or without the file.</summary>
+    internal static readonly System.Windows.Media.FontFamily ForumFont =
+        new(new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "fonts") + System.IO.Path.DirectorySeparatorChar), "./#Forum, Palatino Linotype, Georgia");
+
     /// <summary>The basic theme wears the "La Forge" skin (Stacy, 2026-12-30); without its files the theme stays as it was.</summary>
     private bool ForgeWanted() => ThemeManager.Effective(_themeName, DateTime.Now) == "Dark" && ForgeSkin()?.Frame is not null;
 
@@ -5497,7 +5501,9 @@ public partial class MainWindow : Window
         panel.Padding = skin.PanelPadding ?? new Thickness(11);
         panel.BorderThickness = new Thickness(0);
         AlignSkinHost(panel.Padding);
-        OverlayTargetText.FontFamily = new System.Windows.Media.FontFamily("Palatino Linotype, Georgia");
+        OverlayTargetText.FontFamily = ForumFont; // the site's titles; it has one weight and small letters: not thickened, a little larger
+        OverlayTargetText.FontWeight = FontWeights.Normal;
+        OverlayTargetText.SetResourceReference(TextBlock.FontSizeProperty, "Fs.14");
         if (Skin.SkinState.Current.ModeButton is Brush button)
         {
             OverlayModeSwitch.Background = button;
@@ -5531,6 +5537,8 @@ public partial class MainWindow : Window
         panel.Padding = new Thickness(6, 5, 6, 5);
         panel.BorderThickness = new Thickness(1);
         OverlayTargetText.FontFamily = _titleFont;
+        OverlayTargetText.FontWeight = FontWeights.Bold;
+        OverlayTargetText.SetResourceReference(TextBlock.FontSizeProperty, "Fs.12");
         OverlayModeSwitch.SetResourceReference(Border.BackgroundProperty, "Brush.ModeSwitch");
         OverlayModeText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.OverlayText");
         UpdateScopeControls();

@@ -1178,6 +1178,43 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "forge-shot")
+        {
+            // The moving parts of the basic theme's skin (crystals, embers) after a few seconds of life, off screen: forge-shot <file.png>; prints how many embers are seen
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            var skin = Ui.Skin.SkinPack.Load("forge")!;
+            var host = new System.Windows.Controls.Grid { Width = 330, Height = 160, Margin = new System.Windows.Thickness(30) };
+            host.Children.Add(Ui.Skin.SkinFrame.Build(skin)!);
+            Ui.Skin.SkinForge.Start(host, skin);
+            var back = new System.Windows.Controls.Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0B, 0x0F, 0x17)), Child = host };
+            var window = new System.Windows.Window
+            {
+                WindowStyle = System.Windows.WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -20000, Top = 0,
+                SizeToContent = System.Windows.SizeToContent.WidthAndHeight, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Content = back,
+            };
+            window.Show();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(back.ActualWidth * 2), (int)Math.Ceiling(back.ActualHeight * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(back);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using (var file = File.Create(args[1]))
+                {
+                    encoder.Save(file);
+                }
+
+                Console.WriteLine($"forge-shot: written, {Ui.Skin.SkinForge.EmbersIn(host)} embers");
+                window.Close();
+                app.Shutdown();
+            };
+            timer.Start();
+            app.Run();
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "banner-shot")
         {
             // The message shown before the meter closes to update, drawn into a picture (off screen): banner-shot <file.png>

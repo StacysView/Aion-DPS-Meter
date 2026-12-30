@@ -82,7 +82,8 @@ public static class SelfCheckSkin
             // the basic theme's skin (2026-12-30): its frame, its button and tab, the anvil and the room it needs above the panel, a panel a little wider with room for the frame
             SkinPack? forge = SkinPack.Load("forge");
             bool forged = forge is { Theme: "Dark", Frame: not null, PanelWidth: > 320, PanelPadding: not null } && forge.Get("bouton_degats") is not null && forge.Get("onglet_ouvert") is not null
-                && forge.Get("enclume") is not null && SkinForge.RoomAbove(forge) is > 10 and < 40 && SkinFrame.Build(forge) is not null;
+                && forge.Get("enclume") is not null && SkinForge.RoomAbove(forge) is > 10 and < 40 && SkinFrame.Build(forge) is not null
+                && new System.Windows.Media.Typeface(AionDPS.Ui.MainWindow.ForumFont, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal).TryGetGlyphTypeface(out var glyphs) && glyphs.FamilyNames.Values.Contains("Forum");
             Console.WriteLine($"  -> the basic theme's skin 'forge' is whole (frame, button, tab, anvil): {forged}");
 
             return loaded && grid && picture && broken && ids && forged;
