@@ -263,35 +263,35 @@
             </Border>
         </UniformGrid>
 
-        <!-- How the hits landed, the character sheet's rates as they really came out: critical, perfect, powerful, multi-hit (Stacy, 2026-12-30). -->
+        <!-- How the hits landed, what the player did with their critical, perfect, powerful and multi-hits, in large (Stacy, 2026-12-31: « j'ai fait 3 millions avec »), and how often they came. -->
         <UniformGrid x:Name="RatesRow" DockPanel.Dock="Top" Rows="1" Margin="0,8,-10,0">
-            <Border Style="{StaticResource Card}" Padding="14,6" ToolTip="{local:Loc Details.CritTip}">
-                <DockPanel>
-                    <TextBlock x:Name="CritDamageText" DockPanel.Dock="Bottom" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
-                    <TextBlock x:Name="CritRateText" DockPanel.Dock="Right" FontSize="{DynamicResource Fs.14}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock Text="{local:Loc Details.Tile.Crit}" Style="{StaticResource TileLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                </DockPanel>
+            <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.CritTip}">
+                <StackPanel>
+                    <TextBlock Text="{local:Loc Details.Tile.Crit}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="CritDamageText" Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"/>
+                    <TextBlock x:Name="CritRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
+                </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Padding="14,6" ToolTip="{local:Loc Details.PerfectTip}">
-                <DockPanel>
-                    <TextBlock x:Name="PerfectDamageText" DockPanel.Dock="Bottom" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
-                    <TextBlock x:Name="PerfectRateText" DockPanel.Dock="Right" FontSize="{DynamicResource Fs.14}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock Text="{local:Loc Details.Tile.Perfect}" Style="{StaticResource TileLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                </DockPanel>
+            <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.PerfectTip}">
+                <StackPanel>
+                    <TextBlock Text="{local:Loc Details.Tile.Perfect}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="PerfectDamageText" Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"/>
+                    <TextBlock x:Name="PerfectRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
+                </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Padding="14,6" ToolTip="{local:Loc Details.DoubleTip}">
-                <DockPanel>
-                    <TextBlock x:Name="DoubleDamageText" DockPanel.Dock="Bottom" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
-                    <TextBlock x:Name="DoubleRateText" DockPanel.Dock="Right" FontSize="{DynamicResource Fs.14}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock Text="{local:Loc Details.Tile.Double}" Style="{StaticResource TileLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                </DockPanel>
+            <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.DoubleTip}">
+                <StackPanel>
+                    <TextBlock Text="{local:Loc Details.Tile.Double}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="DoubleDamageText" Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"/>
+                    <TextBlock x:Name="DoubleRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
+                </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Padding="14,6" ToolTip="{local:Loc Details.MultiTip}">
-                <DockPanel>
-                    <TextBlock x:Name="MultiDamageText" DockPanel.Dock="Bottom" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
-                    <TextBlock x:Name="MultiRateText" DockPanel.Dock="Right" FontSize="{DynamicResource Fs.14}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock Text="{local:Loc Details.Tile.Multi}" Style="{StaticResource TileLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                </DockPanel>
+            <Border Style="{StaticResource Card}" ToolTip="{local:Loc Details.MultiTip}">
+                <StackPanel>
+                    <TextBlock Text="{local:Loc Details.Tile.Multi}" Style="{StaticResource TileLabel}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="MultiDamageText" Style="{StaticResource TileValue}" Foreground="{DynamicResource Brush.BrandLight}"/>
+                    <TextBlock x:Name="MultiRateText" FontSize="{DynamicResource Fs.11}" Foreground="{DynamicResource Brush.Muted}" Margin="0,1,0,0"/>
+                </StackPanel>
             </Border>
         </UniformGrid>
 

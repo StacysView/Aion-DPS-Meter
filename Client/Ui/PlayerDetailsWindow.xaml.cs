@@ -166,17 +166,17 @@ public partial class PlayerDetailsWindow : Window
             HitRate.Result landed = HitRate.Of(shown);
             LandedTileText.Text = landed.LandedPercent is double pct ? pct.ToString("0.0", CultureInfo.CurrentCulture) + " %" : "-";
             LandedTile.ToolTip = loc["Details.LandedTip"] + $"\n{landed.Landed:N0} / {landed.Hits:N0}";
-            CritRateText.Text = Percent(landed.CritPercent, "0.0");
-            PerfectRateText.Text = Percent(landed.PerfectPercent, "0.0");
-            DoubleRateText.Text = Percent(landed.DoublePercent, "0.0");
-            MultiRateText.Text = Percent(landed.MultiPercent, "0.0");
-            // under each rate: what those hits did, and their share of the player's damage (Stacy, 2026-12-30)
-            string Did(long damage, double? known) => known is null || total <= 0 ? "-"
-                : string.Format(loc["Details.RateDamage"], PlayerRow.Compact(damage), (100.0 * damage / total).ToString("0.0", CultureInfo.CurrentCulture) + " %");
-            CritDamageText.Text = Did(landed.CritDamage, landed.CritPercent);
-            PerfectDamageText.Text = Did(landed.PerfectDamage, landed.PerfectPercent);
-            DoubleDamageText.Text = Did(landed.DoubleDamage, landed.DoublePercent);
-            MultiDamageText.Text = Did(landed.MultiDamage, landed.MultiPercent);
+            // in large what those hits did in all, under it how many of the hits they were (Stacy, 2026-12-31)
+            void Tile(System.Windows.Controls.TextBlock damageText, System.Windows.Controls.TextBlock rateText, long damage, double? rate)
+            {
+                damageText.Text = rate is null ? "-" : PlayerRow.Compact(damage);
+                rateText.Text = rate is null ? "" : string.Format(loc["Details.RateOfHits"], Percent(rate, "0.0"));
+            }
+
+            Tile(CritDamageText, CritRateText, landed.CritDamage, landed.CritPercent);
+            Tile(PerfectDamageText, PerfectRateText, landed.PerfectDamage, landed.PerfectPercent);
+            Tile(DoubleDamageText, DoubleRateText, landed.DoubleDamage, landed.DoublePercent);
+            Tile(MultiDamageText, MultiRateText, landed.MultiDamage, landed.MultiPercent);
         }
 
         // Stagger: what this player took off the monsters' stagger bars (damage view, when a bar was read in the fight).

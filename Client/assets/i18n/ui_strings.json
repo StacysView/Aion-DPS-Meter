@@ -3003,10 +3003,10 @@
     "de": "Mehrf.",
     "fr": "Multi"
   },
-  "Details.RateDamage": {
-    "en": "{0} · {1} of damage",
-    "de": "{0} · {1} des Schadens",
-    "fr": "{0} · {1} des dégâts"
+  "Details.RateOfHits": {
+    "en": "damage done · {0} of hits",
+    "de": "Schaden · {0} der Treffer",
+    "fr": "de dégâts · {0} des coups"
   },
   "Details.CritTip": {
     "en": "Share of the hits that were critical.",
