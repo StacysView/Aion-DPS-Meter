@@ -1086,7 +1086,7 @@ public static class Aion2Tickets
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(StorePath)!);
-            File.WriteAllText(StorePath, JsonSerializer.Serialize(saved));
+            SafeFile.Write(StorePath, JsonSerializer.Serialize(saved));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

@@ -99,7 +99,7 @@ internal static class WindowMemory
         {
             Dictionary<string, Place> all = Load(path);
             all[key] = place;
-            File.WriteAllText(path, JsonSerializer.Serialize(all));
+            SafeFile.Write(path, JsonSerializer.Serialize(all));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

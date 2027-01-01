@@ -298,13 +298,16 @@ public static class ForgeUpload
     public static string ToJson(Payload payload) => JsonSerializer.Serialize(payload, Json);
 
     /// <summary>Sends the fight; the site's answer (or the error) as text, for the status line. Never throws.</summary>
-    public static async Task<(bool Ok, string Message)> SendAsync(Payload payload)
+    public static Task<(bool Ok, string Message)> SendAsync(Payload payload) => SendJsonAsync(ToJson(payload));
+
+    /// <summary>The same for a message already written out (<see cref="ForgeOutbox"/>).</summary>
+    public static async Task<(bool Ok, string Message)> SendJsonAsync(string json)
     {
         try
         {
             // a client per send: a few fights an hour, and no HttpClient field anywhere in the meter (see SelfCheck)
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-            using var content = new StringContent(ToJson(payload), Encoding.UTF8, "application/json");
+            using var content = new StringContent(json, Encoding.UTF8, "application/json");
             using var res = await http.PostAsync(Endpoint, content).ConfigureAwait(false);
             string body = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
             return (res.IsSuccessStatusCode, res.IsSuccessStatusCode ? "ok" : $"{(int)res.StatusCode} {body}");

@@ -244,7 +244,7 @@ public static class CraftPlan
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(_entries ?? new(), new JsonSerializerOptions { WriteIndented = true }));
+            SafeFile.Write(FilePath, JsonSerializer.Serialize(_entries ?? new(), new JsonSerializerOptions { WriteIndented = true }));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

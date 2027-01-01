@@ -17,6 +17,9 @@ public sealed class Aion2HitPoints
     /// it - small heals near full health are not a new attempt.</summary>
     private const double ResetFromBelow = 0.95;
 
+    /// <summary>How long before the signal "in combat" the first blows of a pull can come (50 ms in the recordings).</summary>
+    private static readonly TimeSpan PullLead = TimeSpan.FromSeconds(1);
+
     /// <summary>Readings kept per entity; a long session drops its oldest half past this.</summary>
     private const int MaxSamplesPerEntity = 20_000;
 
@@ -33,9 +36,12 @@ public sealed class Aion2HitPoints
                 _tracks[entityId] = track;
             }
 
-            if (track.Samples.Count > 0 && hp >= track.HighestSeen && track.Samples[^1].Hp < track.HighestSeen * ResetFromBelow)
+            if (track.Samples.Count > 0 && hp >= track.HighestSeen && track.Samples[^1].Hp < track.HighestSeen * (track.LeftCombat ? 1 : ResetFromBelow))
             {
-                track.Resets.Add(at);
+                // A boss that has just left combat is full again in the very instant of the last blows of the attempt before: the new one begins after them,
+                // not when the group is back half a minute later. Any other such reading came with the first blow of the new attempt.
+                track.AwaitsPull = track.LeftCombat && track.Samples[^1].Hp > 0;
+                track.Resets.Add(track.AwaitsPull ? at.AddTicks(1) : at);
             }
 
             if (hp == 0 && (track.Samples.Count == 0 || track.Samples[^1].Hp != 0))
@@ -44,12 +50,44 @@ public sealed class Aion2HitPoints
             }
 
             track.HighestSeen = Math.Max(track.HighestSeen, hp);
+            if (hp >= track.HighestSeen)
+            {
+                track.LeftCombat = false;
+            }
+
             if (track.Samples.Count >= MaxSamplesPerEntity)
             {
                 track.Samples.RemoveRange(0, MaxSamplesPerEntity / 2);
             }
 
             track.Samples.Add(new HpSample(at, hp));
+        }
+    }
+
+    /// <summary>The entity went out of combat or into it (0x218d): full health right after leaving is a new attempt, however little it had lost
+    /// (SkeeveAN, Afflicted Bakarma, 2026-12-21: a pull of 14 s broken off at 97 % was counted into the kill that followed).</summary>
+    public void NoteCombat(int entityId, bool inCombat, DateTime at)
+    {
+        lock (_gate)
+        {
+            if (!_tracks.TryGetValue(entityId, out Track? track))
+            {
+                return;
+            }
+
+            track.LeftCombat = !inCombat;
+
+            // The attempt after a reset begins when the boss is in combat again: a straggler of the one before can hit him when he is full already, and
+            // the retry would have begun with it, half a minute early (Bakarma, 2026-12-18 22:47:16). The first blows come a moment before the signal.
+            if (inCombat && track.AwaitsPull)
+            {
+                track.AwaitsPull = false;
+                DateTime pull = at - PullLead;
+                if (pull > track.Resets[^1])
+                {
+                    track.Resets[^1] = pull;
+                }
+            }
         }
     }
 
@@ -127,6 +165,8 @@ public sealed class Aion2HitPoints
     private sealed class Track
     {
         public long HighestSeen;
+        public bool LeftCombat;
+        public bool AwaitsPull;
         public readonly List<HpSample> Samples = new();
         public readonly List<DateTime> Resets = new();
         public readonly List<DateTime> Deaths = new();

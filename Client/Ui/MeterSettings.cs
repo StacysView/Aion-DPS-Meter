@@ -535,12 +535,18 @@ public sealed class MeterSettings
 
     public static MeterSettings Load()
     {
+        string path = File.Exists(SettingsPath) ? SettingsPath
+            : File.Exists(LegacySettingsPath) ? LegacySettingsPath
+            : SettingsPath;
+        // A damaged file (power cut while an older version wrote it) gives way to the version before it, then to the defaults.
+        return Read(path) ?? Read(SettingsPath + ".bak") ?? new MeterSettings();
+    }
+
+    /// <summary>The settings of one file; null when it is missing or damaged.</summary>
+    internal static MeterSettings? Read(string path)
+    {
         try
         {
-            string path = File.Exists(SettingsPath) ? SettingsPath
-                : File.Exists(LegacySettingsPath) ? LegacySettingsPath
-                : SettingsPath;
-
             if (File.Exists(path) && Parse(File.ReadAllText(path), out bool dirty) is MeterSettings loaded)
             {
                 if (dirty)
@@ -560,15 +566,15 @@ public sealed class MeterSettings
         }
         catch (JsonException)
         {
-            // Fall through to defaults -- a corrupt settings file should not block the app from starting.
+            // a corrupt settings file should not block the app from starting
         }
 
-        return new MeterSettings();
+        return null;
     }
 
     public void Save()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        SafeFile.Write(SettingsPath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }), keepPrevious: true);
     }
 }

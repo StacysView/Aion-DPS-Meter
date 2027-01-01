@@ -53,6 +53,9 @@ public static class HpCheck
     /// </summary>
     public static readonly TimeSpan FrozenGap = TimeSpan.FromSeconds(3);
 
+    /// <summary>Blows on a boss that is back at full health come this long after a wipe at most (1.9 s in the recordings).</summary>
+    private static readonly TimeSpan StragglerTime = TimeSpan.FromSeconds(10);
+
     /// <summary>Null when there is nothing to compare: fewer than two readings inside the run, or
     /// no hit points lost between them.</summary>
     /// <param name="readings">The target's hit-point readings, oldest first, covering the run.</param>
@@ -67,6 +70,14 @@ public static class HpCheck
         DateTime start = runHits.Min(h => h.Timestamp);
         DateTime end = runHits.Max(h => h.Timestamp);
         var inside = readings.Where(r => r.At >= start && r.At <= end).ToList();
+
+        // Back at full health with the last blow, or a moment before a straggler's: that is the reset after a wipe.
+        int back = inside.FindLastIndex(r => r.Hp >= highest);
+        if (back > 0 && inside[back - 1].Hp < inside[back].Hp && end - inside[back].At < StragglerTime)
+        {
+            inside.RemoveRange(back, inside.Count - back);
+        }
+
         bool killed = inside.Count > 0 && inside[^1].Hp == 0;
 
         // From the first reading to the last one above 0: every hit between them shows up in the

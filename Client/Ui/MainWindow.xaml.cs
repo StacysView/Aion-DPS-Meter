@@ -228,7 +228,6 @@ public partial class MainWindow : Window
     /// <summary>Set by the console test modes before they construct the window: nothing may open a dialog.</summary>
     internal static bool Headless { get; set; }
 
-    private string? _currentServerDisplayName;
 
     // Where combat data comes from (see Combat/Sources/ICombatSource) - the Aion 2 packet source; its Entities directory is what RefreshRows/RefreshMobBossFilterItems resolve names
     // through for ids this window didn't assign itself. Null until Settings name an install folder.
@@ -334,6 +333,7 @@ public partial class MainWindow : Window
             _updateTimer.Start();
             _forgeSyncTimer.Tick += (_, _) => AutoSyncForge();
             _forgeSyncTimer.Tick += (_, _) => AutoSendPower();
+            _forgeSyncTimer.Tick += (_, _) => RetryForgeFights();
             _forgeSyncTimer.Start();
             _ = RunUpdateCheck(announceResult: false);
             OldVersion.DeleteLater(AppContext.BaseDirectory);
@@ -1680,7 +1680,7 @@ public partial class MainWindow : Window
         _ = Task.Run(async () =>
         {
             var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
-            Dispatcher.BeginInvoke(() => ShowUploadStatus(ok ? "Aion 2 Forge : stats et Genus envoyés" : $"Aion 2 Forge : {message}"));
+            _ = Dispatcher.BeginInvoke(() => ShowUploadStatus(ok ? "Aion 2 Forge : stats et Genus envoyés" : $"Aion 2 Forge : {message}"));
         });
     }
 
@@ -1741,7 +1741,7 @@ public partial class MainWindow : Window
             var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
             if (!ok)
             {
-                Dispatcher.BeginInvoke(() =>
+                _ = Dispatcher.BeginInvoke(() =>
                 {
                     _forgeSentKey = null; // tried again with the next table
                     ShowUploadStatus($"Aion 2 Forge : {message}");
@@ -1807,7 +1807,7 @@ public partial class MainWindow : Window
         _ = Task.Run(async () =>
         {
             var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
-            Dispatcher.BeginInvoke(() =>
+            _ = Dispatcher.BeginInvoke(() =>
             {
                 if (ok)
                 {
@@ -1863,12 +1863,39 @@ public partial class MainWindow : Window
 
         _ = Task.Run(async () =>
         {
-            var (ok, message) = await Upload.ForgeUpload.SendAsync(payload).ConfigureAwait(false);
-            if (!ok)
+            string json = Upload.ForgeUpload.ToJson(payload);
+            var (ok, message) = await Upload.ForgeUpload.SendJsonAsync(json).ConfigureAwait(false);
+            if (ok)
             {
-                Dispatcher.BeginInvoke(() => ShowUploadStatus($"Aion 2 Forge : {message}"));
+                return;
             }
+
+            bool later = Upload.ForgeOutbox.IsPassing(message) && payload.Fight is not null;
+            if (later)
+            {
+                ForgeWaiting.Keep(payload.Fight!.Id, json);
+            }
+
+            _ = Dispatcher.BeginInvoke(() => ShowUploadStatus(later ? LocalizationManager.Instance["Main.Forge.Later"] : $"Aion 2 Forge : {message}"));
         });
+    }
+
+    /// <summary>The fights the site did not take (site or connection down), sent again every 5 minutes, also after a restart.</summary>
+    private static readonly Upload.ForgeOutbox ForgeWaiting = new(System.IO.Path.Combine(AppDataFolder.Path, "forge-outbox"), Upload.ForgeUpload.SendJsonAsync);
+    private DateTime _forgeRetryNext = DateTime.Now.AddMinutes(1);
+
+    private void RetryForgeFights()
+    {
+        if (Headless || DateTime.Now < _forgeRetryNext)
+        {
+            return;
+        }
+
+        _forgeRetryNext = DateTime.Now.AddMinutes(5);
+        if (MeterSettings.Load().ForgeUpload)
+        {
+            _ = Task.Run(() => ForgeWaiting.RetryAsync(DateTime.UtcNow));
+        }
     }
 
     /// <summary>The deaths and the stagger of every player of the fight, worked out now while the hit points and the monsters' bars are still there (FightExtras).</summary>
@@ -3600,8 +3627,6 @@ public partial class MainWindow : Window
 
     // ---- the Ludra recording: the capture on file by itself in Ludra, the diagnostic capture ----
 
-    private DateTime? _autoRecordZone;
-    private DateTime? _autoRecordDeclinedZone;
 
     private DateTime? _autoScopeZone;
 
@@ -4597,7 +4622,6 @@ public partial class MainWindow : Window
     // only the own one (other players' profiles still go with a boss upload or the manual upload), and
     // only when it differs from what was last sent this session.
 
-    private System.Windows.Threading.DispatcherTimer? _profileUploadTimer;
     private string? _lastProfileUploadHash;
     private bool _profileUploadHintShown;
 

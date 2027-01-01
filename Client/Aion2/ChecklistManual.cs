@@ -269,7 +269,7 @@ public static class ChecklistManual
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(StorePath)!);
-            File.WriteAllText(StorePath, JsonSerializer.Serialize(new Saved { Characters = Load() }));
+            SafeFile.Write(StorePath, JsonSerializer.Serialize(new Saved { Characters = Load() }));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

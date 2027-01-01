@@ -18,7 +18,7 @@ public sealed class DebuffPanel : PetPanelWindow
     private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan TopGap = TimeSpan.FromSeconds(2);
     private const int MaxLines = 2;
-    private static readonly Brush Accent = PetLook.Frozen(Color.FromRgb(0x6F, 0xC3, 0xFF));
+    private static new readonly Brush Accent = PetLook.Frozen(Color.FromRgb(0x6F, 0xC3, 0xFF));
     private static readonly Brush IconBack = PetLook.Frozen(Color.FromRgb(0x8E, 0x1F, 0x24));
 
     private readonly Aion2EntityDirectory _entities;

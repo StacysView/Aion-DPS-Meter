@@ -1402,6 +1402,7 @@ internal static class Program
             // and collide with this one. Building System.Windows.Application by hand keeps the
             // console entry points and the GUI in the same exe without fighting over program entry.
             var app = new System.Windows.Application();
+            AppDomain.CurrentDomain.UnhandledException += (_, e) => CrashLog.Write(e.ExceptionObject as Exception);
             try
             {
                 // Before the first window exists: every window's brushes resolve through the
@@ -1420,7 +1421,7 @@ internal static class Program
                 // Without a console there is nowhere for an unhandled startup exception to show
                 // up, so the failure looks like nothing happening at all -- put it on screen
                 // instead of letting the process die silently.
-                System.Windows.MessageBox.Show(ex.ToString(), "Aion DPS konnte nicht starten",
+                System.Windows.MessageBox.Show(CrashLog.Message(CrashLog.Write(ex)), "Aion DPS Meter",
                     System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             }
 

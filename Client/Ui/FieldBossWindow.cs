@@ -18,11 +18,22 @@ namespace AionDPS.Ui;
 /// </summary>
 public sealed class FieldBossWindow : Window
 {
-    private static readonly Brush Muted = Frozen(0x8F, 0xA3, 0xB3);
-    private static readonly Brush Quiet = Frozen(0xB4, 0xC3, 0xCF);
-    private static readonly Brush VioletText = Frozen(0xB7, 0xA4, 0xFF);
+    // The theme's own colours (Stacy, 2027-01-01: this window kept its grey cards and violet numbers when the others took the Forge look).
+    private static Brush Muted => Themed("Brush.Muted");
+    private static Brush Quiet => Themed("Brush.Body");
+    private static Brush Lit => Themed("Brush.BrandText");
+    private static Brush Heading => Themed("Brush.Heading");
     private static readonly Brush Green = Frozen(0x5B, 0xD7, 0x5B); // the overlay's EventOpenBrush
-    private static readonly Brush CardBack = Frozen(0x1A, 0xFF, 0xFF, 0xFF);
+
+    private static Brush Themed(string key) => Application.Current?.TryFindResource(key) as Brush ?? Brushes.Gray;
+
+    private static Border Card(UIElement child, Thickness padding)
+    {
+        var card = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = padding, Margin = new Thickness(12, 4, 8, 6), Child = child };
+        card.SetResourceReference(Border.BackgroundProperty, "Brush.Card");
+        card.SetResourceReference(Border.BorderBrushProperty, "Brush.Frame");
+        return card;
+    }
 
     private readonly StackPanel _list = new();
     private readonly ScrollViewer _scroll;
@@ -42,18 +53,13 @@ public sealed class FieldBossWindow : Window
         MinHeight = 320;
         FontSize = 13;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Foreground = Frozen(0xEA, 0xF0, 0xF5);
+        SetResourceReference(ForegroundProperty, "Brush.Body");
         FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
         System.Windows.Documents.Typography.SetNumeralAlignment(this, FontNumeralAlignment.Tabular);
         Language = System.Windows.Markup.XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag);
 
         _scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _list, Padding = new Thickness(0, 0, 4, 0) };
-        var root = new Grid
-        {
-            Background = new LinearGradientBrush(Color.FromRgb(0x14, 0x1C, 0x24), Color.FromRgb(0x0B, 0x10, 0x16), 90),
-        };
-        root.Children.Add(_scroll);
-        Content = root;
+        Content = _scroll;
         ThemedChrome.Apply(this);
 
         if (watchedForShot is not null)
@@ -140,7 +146,7 @@ public sealed class FieldBossWindow : Window
 
         _list.Children.Add(new TextBlock
         {
-            Text = loc["FieldBosses.Credit"], Foreground = Muted, FontSize = 11, Margin = new Thickness(18, 6, 14, 14),
+            Text = loc["FieldBosses.Credit"], Foreground = Muted, FontSize = 12, Margin = new Thickness(18, 6, 14, 14),
         });
     }
 
@@ -149,8 +155,8 @@ public sealed class FieldBossWindow : Window
     {
         var loc = LocalizationManager.Instance;
         var stack = new StackPanel();
-        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Next.Title"], FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
-        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Next.Hint"], TextWrapping = TextWrapping.Wrap, Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 2, 0, 4) });
+        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Next.Title"], FontWeight = FontWeights.SemiBold, Foreground = Heading });
+        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Next.Hint"], TextWrapping = TextWrapping.Wrap, Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 2, 0, 4) });
         var lines = Enumerable.Range(0, 3).Select(_ =>
         {
             var name = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 10, 0) };
@@ -162,7 +168,7 @@ public sealed class FieldBossWindow : Window
             stack.Children.Add(row);
             return (Row: row, Name: name, When: when);
         }).ToList();
-        var card = new Border { Background = CardBack, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 8), Margin = new Thickness(12, 4, 8, 4), Child = stack };
+        var card = Card(stack, new Thickness(12, 9, 12, 8));
         _updaters.Add(now =>
         {
             IReadOnlyList<(FieldBossMap Map, FieldBoss Boss, DateTime At)> next = FieldBossTimers.Soonest(now, lines.Count);
@@ -180,7 +186,7 @@ public sealed class FieldBossWindow : Window
                 lines[i].Name.Text = Aion2FieldBosses.DisplayName(next[i].Map, next[i].Boss, language) + "  ·  " + next[i].Map.NameIn(language)
                     + FieldBossTimers.TeleportSuffix(FieldBossTimers.TeleportOf(next[i].Boss));
                 lines[i].When.Text = string.Format(loc["FieldBosses.Next.In"], GameEventTimers.Countdown(left), Clock(next[i].At, now, language));
-                lines[i].When.Foreground = soon ? VioletText : Quiet;
+                lines[i].When.Foreground = soon ? Lit : Quiet;
                 lines[i].When.FontWeight = soon ? FontWeights.SemiBold : FontWeights.Normal;
             }
         });
@@ -205,15 +211,15 @@ public sealed class FieldBossWindow : Window
         }
 
         var stack = new StackPanel();
-        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Order.Title"], FontWeight = FontWeights.SemiBold, Foreground = Brushes.White });
-        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Order.Hint"], TextWrapping = TextWrapping.Wrap, Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 2, 0, 6) });
+        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Order.Title"], FontWeight = FontWeights.SemiBold, Foreground = Heading });
+        stack.Children.Add(new TextBlock { Text = loc["FieldBosses.Order.Hint"], TextWrapping = TextWrapping.Wrap, Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 2, 0, 6) });
 
         for (int i = 0; i < known.Count; i++)
         {
             (int npc, FieldBossMap? map) = known[i];
             FieldBoss boss = map!.Bosses.First(b => b.Npc == npc);
             var grip = new TextBlock { Text = "⠿", FontSize = 16, Foreground = Muted, Width = 22, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center };
-            var number = new TextBlock { Text = (i + 1).ToString(CultureInfo.InvariantCulture), Foreground = VioletText, FontWeight = FontWeights.SemiBold, Width = 20, VerticalAlignment = VerticalAlignment.Center };
+            var number = new TextBlock { Text = (i + 1).ToString(CultureInfo.InvariantCulture), Foreground = Lit, FontWeight = FontWeights.SemiBold, Width = 20, VerticalAlignment = VerticalAlignment.Center };
             var name = new TextBlock { Text = Aion2FieldBosses.DisplayName(map, boss, language), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             var line = new DockPanel { LastChildFill = true };
             DockPanel.SetDock(grip, Dock.Left);
@@ -224,7 +230,7 @@ public sealed class FieldBossWindow : Window
             var row = new Border
             {
                 Child = line, Height = 28, Margin = new Thickness(0, 1, 0, 1), Padding = new Thickness(4, 0, 6, 0), CornerRadius = new CornerRadius(6),
-                Background = CardBack, BorderThickness = new Thickness(0, 2, 0, 0), BorderBrush = Brushes.Transparent, Cursor = Cursors.SizeNS, AllowDrop = true,
+                Background = Themed("Brush.Button"), BorderThickness = new Thickness(0, 2, 0, 0), BorderBrush = Brushes.Transparent, Cursor = Cursors.SizeNS, AllowDrop = true,
             };
             Point? start = null;
             row.PreviewMouseLeftButtonDown += (_, e) => start = e.GetPosition(row);
@@ -237,7 +243,7 @@ public sealed class FieldBossWindow : Window
                     DragDrop.DoDragDrop(row, new DataObject("forge.boss", npc), DragDropEffects.Move);
                 }
             };
-            row.DragEnter += (_, e) => row.BorderBrush = VioletText;
+            row.DragEnter += (_, e) => row.BorderBrush = Lit;
             row.DragLeave += (_, _) => row.BorderBrush = Brushes.Transparent;
             row.DragOver += (_, e) =>
             {
@@ -257,7 +263,7 @@ public sealed class FieldBossWindow : Window
             stack.Children.Add(row);
         }
 
-        return new Border { Background = CardBack, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 8), Margin = new Thickness(12, 4, 8, 4), Child = stack };
+        return Card(stack, new Thickness(12, 9, 12, 8));
     }
 
     /// <summary>Puts <paramref name="moved"/> just above <paramref name="target"/> in the list, saves it and tells the meter.</summary>
@@ -298,7 +304,7 @@ public sealed class FieldBossWindow : Window
         var bosses = map.Bosses.OrderByDescending(b => _watched.Contains(b.Npc)).ToList(); // stable: the map's own order otherwise
 
         var body = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
-        var seenText = new TextBlock { FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+        var seenText = new TextBlock { FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
         _updaters.Add(now =>
         {
             DateTime? seen = map.Bosses.Select(b => Aion2FieldBosses.StatusOf(b, now).SeenAt).Where(s => s is not null).DefaultIfEmpty(null).Max();
@@ -326,7 +332,7 @@ public sealed class FieldBossWindow : Window
         head.Children.Add(new TextBlock
         {
             Text = map.NameIn(language), FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center,
-            Foreground = known ? Brushes.White : Quiet, TextTrimming = TextTrimming.CharacterEllipsis,
+            Foreground = known ? Heading : Quiet, TextTrimming = TextTrimming.CharacterEllipsis,
         });
         if (!known)
         {
@@ -349,10 +355,7 @@ public sealed class FieldBossWindow : Window
         var stack = new StackPanel();
         stack.Children.Add(head);
         stack.Children.Add(body);
-        return new Border
-        {
-            Background = CardBack, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 7), Margin = new Thickness(12, 4, 8, 4), Child = stack,
-        };
+        return Card(stack, new Thickness(12, 9, 12, 7));
     }
 
     private UIElement BuildBoss(FieldBossMap map, FieldBoss boss, string language)
@@ -361,7 +364,7 @@ public sealed class FieldBossWindow : Window
         bool watched = _watched.Contains(boss.Npc);
         var star = new TextBlock
         {
-            Text = watched ? "★" : "☆", FontSize = 17, Foreground = watched ? VioletText : Muted, Cursor = Cursors.Hand, Background = Brushes.Transparent,
+            Text = watched ? "★" : "☆", FontSize = 17, Foreground = watched ? Lit : Muted, Cursor = Cursors.Hand, Background = Brushes.Transparent,
             Width = 26, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, ToolTip = loc["FieldBosses.Watch"],
         };
         star.MouseLeftButtonUp += (_, e) =>
@@ -393,7 +396,7 @@ public sealed class FieldBossWindow : Window
             else if (s.Phase is BossPhase.Respawn or BossPhase.Fixed && s.At is { } at && left is { } l)
             {
                 status.Text = string.Format(loc["FieldBosses.Back"], GameEventTimers.Countdown(l), Clock(at, now, language));
-                status.Foreground = l <= TimeSpan.FromMinutes(10) ? VioletText : Quiet;
+                status.Foreground = l <= TimeSpan.FromMinutes(10) ? Lit : Quiet;
                 status.FontWeight = l <= TimeSpan.FromMinutes(10) ? FontWeights.SemiBold : FontWeights.Normal;
             }
             else

@@ -539,7 +539,7 @@
             <DockPanel Grid.Row="1" Grid.Column="1">
                 <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.SideLine}" BorderThickness="0,1,0,0" Padding="20,12,26,14">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="{local:Loc Settings.Close}" Click="OnCancelClicked" Margin="0,0,10,0"/>
+                        <Button Content="{local:Loc Settings.Cancel}" Click="OnCancelClicked" Margin="0,0,10,0"/>
                         <Button x:Name="SaveButton" Content="{local:Loc Settings.Save}" Click="OnSaveClicked" Style="{StaticResource Primary}" MinWidth="110"/>
                     </StackPanel>
                 </Border>
@@ -831,56 +831,12 @@
                             <TextBlock Text="{local:Loc Settings.Section.Screens}" Style="{StaticResource SectionLabel}"/>
                             <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <CheckBox x:Name="BossCastBarBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.BossCastBar.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="SpeakMechanicsBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.SpeakMechanics}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.SpeakMechanics.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <!-- accent of the French voice (Stacy, 2026-12-21) -->
-                                    <DockPanel Margin="16,4,16,12" IsEnabled="{Binding IsChecked, ElementName=SpeakMechanicsBox}">
-                                        <Button DockPanel.Dock="Right" Content="{local:Loc Settings.Accent.Listen}" Click="OnAccentListenClicked" Margin="8,0,0,0"/>
-                                        <ComboBox x:Name="MechanicAccentBox" DockPanel.Dock="Right" Width="210">
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.France}" Tag=""/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.German}" Tag="fr-de"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Italian}" Tag="fr-it"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Spanish}" Tag="fr-es"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.English}" Tag="fr-gb"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Russian}" Tag="fr-ru"/>
-                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Anime}" Tag="fr-anime"/>
-                                        </ComboBox>
-                                        <TextBlock Text="{local:Loc Settings.Accent}" Style="{StaticResource RowHint}" VerticalAlignment="Center"/>
-                                    </DockPanel>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <CheckBox x:Name="TargetPowerBox">
-                                        <StackPanel>
-                                            <TextBlock Text="{local:Loc Settings.TargetPower}" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="{local:Loc Settings.TargetPower.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <Border Style="{StaticResource Divider}"/>
                                     <!-- one line per family (Stacy, 2026-12-07: « regrouper, moins de blabla ») -->
                                     <DockPanel Margin="16,4,0,4">
                                         <TextBlock Text="{local:Loc Settings.Side.Row}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" MinWidth="150"/>
                                         <WrapPanel VerticalAlignment="Center">
                                             <CheckBox x:Name="HealWindowBox" Padding="0,8" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Side.HealShort}" Style="{StaticResource RowHint}"/></CheckBox>
                                             <CheckBox x:Name="TakenWindowBox" Padding="0,8"><TextBlock Text="{local:Loc Settings.Side.TakenShort}" Style="{StaticResource RowHint}"/></CheckBox>
-                                        </WrapPanel>
-                                    </DockPanel>
-                                    <Border Style="{StaticResource Divider}"/>
-                                    <DockPanel Margin="16,4,0,4">
-                                        <TextBlock Text="{local:Loc Settings.Debuffs.Row}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" MinWidth="150"/>
-                                        <WrapPanel VerticalAlignment="Center">
-                                            <CheckBox x:Name="CleanseMarksBox" Padding="0,8" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Debuffs.Party}" Style="{StaticResource RowHint}"/></CheckBox>
-                                            <CheckBox x:Name="SelfDebuffBox" Padding="0,8"><TextBlock Text="{local:Loc Settings.Debuffs.Self}" Style="{StaticResource RowHint}"/></CheckBox>
                                         </WrapPanel>
                                     </DockPanel>
                                 </StackPanel>
@@ -919,6 +875,26 @@
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{local:Loc Settings.Section.BossFight}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="BossCastBarBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.BossCastBar}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.BossCastBar.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <DockPanel Margin="16,4,0,4">
+                                        <TextBlock Text="{local:Loc Settings.Debuffs.Row}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" MinWidth="150"/>
+                                        <WrapPanel VerticalAlignment="Center">
+                                            <CheckBox x:Name="CleanseMarksBox" Padding="0,8" Margin="0,0,18,0"><TextBlock Text="{local:Loc Settings.Debuffs.Party}" Style="{StaticResource RowHint}"/></CheckBox>
+                                            <CheckBox x:Name="SelfDebuffBox" Padding="0,8"><TextBlock Text="{local:Loc Settings.Debuffs.Self}" Style="{StaticResource RowHint}"/></CheckBox>
+                                        </WrapPanel>
+                                    </DockPanel>
                                 </StackPanel>
                             </Border>
                             <TextBlock Text="{local:Loc Settings.Section.RaidDeaths}" Style="{StaticResource SectionLabel}"/>
@@ -1012,6 +988,17 @@
                                         <StackPanel>
                                             <TextBlock Text="{local:Loc Settings.RankPanel}" Style="{StaticResource RowTitle}"/>
                                             <TextBlock Text="{local:Loc Settings.RankPanel.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{local:Loc Settings.Section.Target}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="TargetPowerBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.TargetPower}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.TargetPower.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
                                         </StackPanel>
                                     </CheckBox>
                                 </StackPanel>
@@ -1274,6 +1261,31 @@
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{local:Loc Settings.Section.Voice}" Style="{StaticResource SectionLabel}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="SpeakMechanicsBox">
+                                        <StackPanel>
+                                            <TextBlock Text="{local:Loc Settings.SpeakMechanics}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{local:Loc Settings.SpeakMechanics.Hint}" Style="{StaticResource RowHint}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <!-- accent of the French voice (Stacy, 2026-12-21) -->
+                                    <DockPanel Margin="16,4,16,12" IsEnabled="{Binding IsChecked, ElementName=SpeakMechanicsBox}">
+                                        <Button DockPanel.Dock="Right" Content="{local:Loc Settings.Accent.Listen}" Click="OnAccentListenClicked" Margin="8,0,0,0"/>
+                                        <ComboBox x:Name="MechanicAccentBox" DockPanel.Dock="Right" Width="210">
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.France}" Tag=""/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.German}" Tag="fr-de"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Italian}" Tag="fr-it"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Spanish}" Tag="fr-es"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.English}" Tag="fr-gb"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Russian}" Tag="fr-ru"/>
+                                            <ComboBoxItem Content="{local:Loc Settings.Accent.Anime}" Tag="fr-anime"/>
+                                        </ComboBox>
+                                        <TextBlock Text="{local:Loc Settings.Accent}" Style="{StaticResource RowHint}" VerticalAlignment="Center"/>
+                                    </DockPanel>
                                 </StackPanel>
                             </Border>
                         </StackPanel>

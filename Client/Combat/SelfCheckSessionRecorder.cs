@@ -25,6 +25,7 @@ internal static class SelfCheckSessionRecorder
                 recorder.Enabled = true;
                 var sent = Enumerable.Range(0, 3000).Select(i => Segment(i, start.AddSeconds(i * 2))).ToList(); // 100 minutes
                 sent.ForEach(recorder.Add);
+                SpinWait.SpinUntil(() => recorder.Idle, TimeSpan.FromSeconds(30));
                 recorder.CloseFile();
                 var files = Directory.GetFiles(folder).Order(StringComparer.Ordinal).ToList();
                 hourly = files.Count == 2 && Path.GetFileName(files[0]) == "session_2026-12-22_20-00-00.jsonl.gz" && Path.GetFileName(files[1]) == "session_2026-12-22_21-00-00.jsonl.gz";
@@ -43,7 +44,7 @@ internal static class SelfCheckSessionRecorder
                 // still being written: opens and reads without an error
                 recorder.Add(Segment(1, start.AddHours(5)));
                 // the recorder writes on its own thread: a busy machine can take more than a moment (2026-12-22)
-                SpinWait.SpinUntil(() => File.Exists(Path.Combine(folder, "session_2026-12-23_01-00-00.jsonl.gz")), TimeSpan.FromSeconds(5));
+                SpinWait.SpinUntil(() => File.Exists(Path.Combine(folder, "session_2026-12-23_01-00-00.jsonl.gz")), TimeSpan.FromSeconds(20));
                 Thread.Sleep(100);
                 openReadable = SegmentRecording.Read(Path.Combine(folder, "session_2026-12-23_01-00-00.jsonl.gz")).Count() <= 1;
                 recorder.Enabled = false;

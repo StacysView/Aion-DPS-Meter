@@ -22,11 +22,9 @@ public sealed class RankStatsWindow : Window
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(20) };
     private readonly Func<IReadOnlyList<Aion2RankPoints.Gain>> _history;
     private readonly Func<string> _character;
-    private readonly bool _live;
 
     public RankStatsWindow() : this(Aion2RankPoints.History, () => Aion2RankPoints.Character)
     {
-        _live = true;
     }
 
     /// <summary>The preview gives its own history.</summary>

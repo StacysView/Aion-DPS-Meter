@@ -1,4 +1,9 @@
 {
+  "Settings.Section.BossFight": {"en": "During a boss fight", "de": "Im Bosskampf", "fr": "Pendant un combat de boss"},
+  "Settings.Section.Target": {"en": "The player you target", "de": "Dein Ziel", "fr": "Le joueur que tu cibles"},
+  "Settings.Section.Voice": {"en": "Voice", "de": "Stimme", "fr": "Voix"},
+  "Crash.Text": {"en": "Aion DPS Meter had to stop because of an error. Start it again; if it keeps happening, send this file:", "de": "Aion DPS Meter musste wegen eines Fehlers beendet werden. Starte ihn neu; wenn es wieder passiert, schick diese Datei:", "fr": "Aion DPS Meter a dû s'arrêter à cause d'une erreur. Relance-le ; si ça recommence, envoie ce fichier :"},
+  "Main.Forge.Later": {"en": "Aion 2 Forge cannot be reached: the fight is kept and will be sent again by itself.", "de": "Aion 2 Forge ist nicht erreichbar: der Kampf wird aufgehoben und von selbst erneut gesendet.", "fr": "Aion 2 Forge ne répond pas : le combat est gardé et sera renvoyé tout seul."},
   "Dev.Nav": {"en": "Developer", "de": "Entwickler", "fr": "Développeur"},
   "Dev.Hint": {"en": "Hidden page, for Stacy's own tools. Six clicks on the version at the bottom left switch it off again.", "de": "Versteckte Seite für Stacys eigene Werkzeuge. Sechs Klicks auf die Version unten links schalten sie wieder aus.", "fr": "Page cachée, pour tes outils perso. Six clics sur la version en bas à gauche la cachent à nouveau."},
   "Dev.Voice": {"en": "Name the mechanics aloud", "de": "Mechaniken laut benennen", "fr": "Nommer les mécaniques à la voix"},
@@ -909,9 +914,9 @@
     "fr": "Carte réseau"
   },
   "Settings.Aion2Hint": {
-    "en": "The meter reads the game's network traffic through the Npcap driver (passive, nothing is sent and the game process is never touched). Npcap must be installed from npcap.com.",
-    "de": "Der Meter liest den Netzwerkverkehr des Spiels über den Npcap-Treiber (passiv, es wird nichts gesendet und der Spielprozess wird nie angefasst). Npcap muss von npcap.com installiert sein.",
-    "fr": "Le meter lit le trafic réseau du jeu via le pilote Npcap, en simple lecture : rien n'est envoyé et le jeu n'est jamais touché. Npcap s'installe depuis npcap.com."
+    "en": "The meter reads the game's network traffic through the Npcap driver (passive: nothing is sent to the game and its process is never touched). Sending your fights to Aion 2 Forge is set on the Forge page. Npcap must be installed from npcap.com.",
+    "de": "Der Meter liest den Netzwerkverkehr des Spiels über den Npcap-Treiber (passiv: es wird nichts an das Spiel gesendet und der Spielprozess wird nie angefasst). Das Senden deiner Kämpfe an Aion 2 Forge stellst du auf der Seite Forge ein. Npcap muss von npcap.com installiert sein.",
+    "fr": "Le meter lit le trafic réseau du jeu via le pilote Npcap, en simple lecture : rien n'est envoyé au jeu, qui n'est jamais touché. L'envoi de tes combats vers Aion 2 Forge se règle dans la page Forge. Npcap s'installe depuis npcap.com."
   },
   "Settings.Cancel": {
     "en": "Cancel",
@@ -1046,7 +1051,7 @@
   "Main.HistoryBanner": {
     "en": "Viewing stored fight: {0} ({1}) - click to return to the live session.",
     "de": "Gespeicherter Kampf wird angezeigt: {0} ({1}) - klicken, um zur laufenden Sitzung zurückzukehren.",
-    "fr": "Combat enregistré affiché : {0} ({1}) - cliquez pour revenir à la session en direct.",
+    "fr": "Combat enregistré affiché : {0} ({1}) - clique pour revenir à la session en direct.",
     "es": "Mostrando combate guardado: {0} ({1}) - haz clic para volver a la sesión en vivo.",
     "ru": "Показан сохранённый бой: {0} ({1}) - нажмите, чтобы вернуться к текущей сессии.",
     "pl": "Wyświetlana zapisana walka: {0} ({1}) - kliknij, aby wrócić do bieżącej sesji.",
@@ -1056,7 +1061,7 @@
   "Main.SessionBanner": {
     "en": "Viewing a loaded session from {0} - click to return to the live session.",
     "de": "Geladene Sitzung vom {0} wird angezeigt - klicken, um zur laufenden Sitzung zurückzukehren.",
-    "fr": "Session chargée du {0} affichée - cliquez pour revenir à la session en direct.",
+    "fr": "Session chargée du {0} affichée - clique pour revenir à la session en direct.",
     "es": "Mostrando una sesión cargada del {0} - haz clic para volver a la sesión en vivo.",
     "ru": "Показана загруженная сессия от {0} - нажмите, чтобы вернуться к текущей сессии.",
     "pl": "Wyświetlana wczytana sesja z {0} - kliknij, aby wrócić do bieżącej sesji.",
@@ -2841,7 +2846,7 @@
   "History.Cleared": {
     "en": "Cleared",
     "de": "Besiegt",
-    "fr": "Cleared"
+    "fr": "Vaincu"
   },
   "History.PulledBy": {
     "en": "pulled by {0}",
@@ -3840,622 +3845,777 @@
   },
   "Main.MenuApp.DummyTest": {
     "en": "Dummy test",
+    "de": "Trainingspuppen-Test",
     "fr": "Test sur mannequin"
   },
   "DummyTest.Title": {
     "en": "Dummy test",
+    "de": "Trainingspuppen-Test",
     "fr": "Test sur mannequin"
   },
   "DummyTest.Heading": {
     "en": "Dummy test",
+    "de": "Trainingspuppen-Test",
     "fr": "Test sur mannequin"
   },
   "DummyTest.Intro": {
     "en": "Hit a training dummy for a fixed time, change one skill level, test again, and see what the change was really worth. Order: 1) Setup: read your skills (step 1). 2) Runs: hit the dummy. 3) change one skill level in game, then switch to another skill set and back to your main set so the game sends the new levels. 4) Read the skills again, hit the dummy again, then compare in Results.",
+    "de": "Schlag eine feste Zeit lang auf eine Trainingspuppe, ändere die Stufe einer Fertigkeit, teste erneut und sieh, was die Änderung wirklich gebracht hat. Reihenfolge: 1) Vorbereitung: Fertigkeiten lesen (Schritt 1). 2) Läufe: auf die Puppe schlagen. 3) Im Spiel eine Fertigkeitsstufe ändern, dann auf ein anderes Fertigkeitsset und zurück auf dein Hauptset wechseln, damit das Spiel die neuen Stufen sendet. 4) Fertigkeiten erneut lesen, wieder auf die Puppe schlagen und unter Ergebnisse vergleichen.",
     "fr": "Frappe un mannequin d'entraînement pendant une durée fixe, change un niveau de sort, recommence, puis vois ce que ce changement valait vraiment. Ordre : 1) Préparation : lis tes sorts (étape 1). 2) Essais : frappe le mannequin. 3) Change un niveau de sort en jeu, puis passe sur un autre set de sorts et reviens sur ton set de base : c'est ce qui fait envoyer les nouveaux niveaux par le jeu. 4) Relis les sorts, frappe de nouveau le mannequin, puis compare dans Résultats."
   },
   "DummyTest.Unavailable": {
     "en": "The dummy test is not available yet: the meter has not finished starting.",
+    "de": "Der Trainingspuppen-Test ist noch nicht verfügbar: der Meter ist noch nicht fertig gestartet.",
     "fr": "Le test sur mannequin n'est pas encore disponible : le compteur n'a pas fini de démarrer."
   },
   "DummyTest.Tab.Setup": {
     "en": "Setup",
+    "de": "Vorbereitung",
     "fr": "Préparation"
   },
   "DummyTest.Tab.Runs": {
     "en": "Runs",
+    "de": "Läufe",
     "fr": "Essais"
   },
   "DummyTest.Tab.Results": {
     "en": "Results",
+    "de": "Ergebnisse",
     "fr": "Résultats"
   },
   "DummyTest.Tab.Export": {
     "en": "Export",
+    "de": "Export",
     "fr": "Export"
   },
   "DummyTest.Setup.Length": {
     "en": "Length of the test",
+    "de": "Dauer des Tests",
     "fr": "Durée du test"
   },
   "DummyTest.Setup.Label": {
     "en": "Name of this setup",
+    "de": "Name dieser Konfiguration",
     "fr": "Nom de cette configuration"
   },
   "DummyTest.Setup.Label.Hint": {
     "en": "For example \"Smash 20 / Cleave 18\". Runs with the same name are pooled into one configuration.",
+    "de": "Zum Beispiel „Smash 20 / Cleave 18“. Läufe mit demselben Namen werden zu einer Konfiguration zusammengefasst.",
     "fr": "Par exemple « Fracas 20 / Entaille 18 ». Les essais portant le même nom sont regroupés en une seule configuration."
   },
   "DummyTest.Setup.Note": {
     "en": "Note (optional)",
+    "de": "Notiz (optional)",
     "fr": "Note (facultative)"
   },
   "DummyTest.Setup.Overlay": {
     "en": "Overlay over the game",
+    "de": "Anzeige über dem Spiel",
     "fr": "Overlay par-dessus le jeu"
   },
   "DummyTest.Setup.Overlay.Show": {
     "en": "Show the overlay",
+    "de": "Anzeige einblenden",
     "fr": "Afficher l'overlay"
   },
   "DummyTest.Setup.Overlay.Move": {
     "en": "Move the overlay",
+    "de": "Anzeige verschieben",
     "fr": "Déplacer l'overlay"
   },
   "DummyTest.Setup.Overlay.Move.Tip": {
     "en": "Unlocks the overlay so you can drag it and resize it by its corner. Untick to lock it again (clicks then go through to the game).",
+    "de": "Entsperrt die Anzeige, damit du sie ziehen und an der Ecke in der Größe ändern kannst. Häkchen entfernen sperrt sie wieder (Klicks gehen dann ans Spiel).",
     "fr": "Déverrouille l'overlay pour le faire glisser et le redimensionner par son coin. Décoche pour le reverrouiller (les clics passent alors à travers, jusqu'au jeu)."
   },
   "DummyTest.Run.Start": {
     "en": "Start the test",
+    "de": "Test starten",
     "fr": "Lancer le test"
   },
   "DummyTest.Run.Cancel": {
     "en": "Cancel the wait",
+    "de": "Warten abbrechen",
     "fr": "Annuler l'attente"
   },
   "DummyTest.Run.Stop": {
     "en": "Stop the test",
+    "de": "Test stoppen",
     "fr": "Arrêter le test"
   },
   "DummyTest.Run.StoppedNote": {
     "en": "Test stopped. The run is kept as incomplete and is never compared.",
+    "de": "Test gestoppt. Der Lauf wird als unvollständig gespeichert und nie verglichen.",
     "fr": "Test arrêté. L'essai est conservé comme incomplet et n'est jamais comparé."
   },
   "DummyTest.Run.Refused": {
     "en": "A test is already running.",
+    "de": "Es läuft bereits ein Test.",
     "fr": "Un test est déjà en cours."
   },
   "DummyTest.Run.Unconfirmed": {
     "en": "Started, but the skill levels are not confirmed: this run will count for the DPS history, not for the conclusions about levels.",
+    "de": "Gestartet, aber die Fertigkeitsstufen sind nicht bestätigt: dieser Lauf zählt für den DPS-Verlauf, nicht für die Aussagen über Stufen.",
     "fr": "Lancé, mais les niveaux de sorts ne sont pas confirmés : cet essai comptera pour l'historique de DPS, pas pour les conclusions sur les niveaux."
   },
   "DummyTest.Run.NoName": {
     "en": "(no name)",
+    "de": "(ohne Namen)",
     "fr": "(sans nom)"
   },
   "DummyTest.Run.Title": {
     "en": "#{0}  {1}",
+    "de": "#{0}  {1}",
     "fr": "#{0}  {1}"
   },
   "DummyTest.State.Idle": {
     "en": "Ready",
+    "de": "Bereit",
     "fr": "Prêt"
   },
   "DummyTest.State.Armed": {
     "en": "Waiting for the first hit",
+    "de": "Wartet auf den ersten Treffer",
     "fr": "En attente du premier coup"
   },
   "DummyTest.State.Running": {
     "en": "Running",
+    "de": "Läuft",
     "fr": "En cours"
   },
   "DummyTest.State.Finished": {
     "en": "Finished",
+    "de": "Beendet",
     "fr": "Terminé"
   },
   "DummyTest.State.Stopped": {
     "en": "Stopped early",
+    "de": "Vorzeitig gestoppt",
     "fr": "Arrêté avant la fin"
   },
   "DummyTest.Detail.Idle": {
     "en": "Nothing is running. Choose a length, check the list on the right, then start.",
+    "de": "Es läuft nichts. Wähle eine Dauer, prüfe die Liste rechts und starte dann.",
     "fr": "Rien n'est en cours. Choisis une durée, vérifie la liste à droite, puis lance le test."
   },
   "DummyTest.Detail.Armed": {
     "en": "The {0} clock starts at your first hit, skill or buff. Go to the dummy and attack.",
+    "de": "Die Uhr ({0}) startet mit deinem ersten Treffer, deiner ersten Fertigkeit oder deinem ersten Buff. Geh zur Puppe und greif an.",
     "fr": "Le chronomètre de {0} démarre à ton premier coup ou à ton premier sort lancé. Va sur le mannequin et attaque."
   },
   "DummyTest.Detail.Running": {
     "en": "Time left {0}  ·  {1} DPS  ·  {2} hits",
+    "de": "Restzeit {0}  ·  {1} DPS  ·  {2} Treffer",
     "fr": "Temps restant {0}  ·  {1} DPS  ·  {2} coups"
   },
   "DummyTest.Detail.Finished": {
     "en": "Run #{0} is saved in the Runs tab: {1} DPS, {2} hits.",
+    "de": "Lauf #{0} ist im Reiter Läufe gespeichert: {1} DPS, {2} Treffer.",
     "fr": "L'essai n°{0} est enregistré dans l'onglet Essais : {1} DPS, {2} coups."
   },
   "DummyTest.Detail.Stopped": {
     "en": "Run #{0} was stopped early. It is saved as incomplete and never compared.",
+    "de": "Lauf #{0} wurde vorzeitig gestoppt. Er ist als unvollständig gespeichert und wird nie verglichen.",
     "fr": "L'essai n°{0} a été arrêté avant la fin. Il est enregistré comme incomplet et n'est jamais comparé."
   },
   "DummyTest.Check.Title": {
     "en": "Before you start",
+    "de": "Bevor du startest",
     "fr": "Avant de commencer"
   },
   "DummyTest.Check.Sub": {
     "en": "Green means ready. Amber does not block the test, but the run will be worth less.",
+    "de": "Grün heißt bereit. Orange verhindert den Test nicht, aber der Lauf ist weniger aussagekräftig.",
     "fr": "Vert : prêt. Orange : rien ne t'empêche de lancer le test, mais il vaudra moins."
   },
   "DummyTest.Target.Unknown": {
     "en": "Target: known from your first hits. Attack a training dummy.",
+    "de": "Ziel: wird mit deinen ersten Treffern erkannt. Greif eine Trainingspuppe an.",
     "fr": "Cible : connue dès tes premiers coups. Attaque un mannequin d'entraînement."
   },
   "DummyTest.Target.Dummy": {
     "en": "Training dummy: {0}",
+    "de": "Trainingspuppe: {0}",
     "fr": "Mannequin d'entraînement : {0}"
   },
   "DummyTest.Target.Other": {
     "en": "Target: {0}. This is not a known training dummy. The test works, but only compare runs against the same target.",
+    "de": "Ziel: {0}. Das ist keine bekannte Trainingspuppe. Der Test funktioniert, aber vergleiche nur Läufe gegen dasselbe Ziel.",
     "fr": "Cible : {0}. Ce n'est pas un mannequin d'entraînement connu. Le test fonctionne, mais ne compare que des essais contre la même cible."
   },
   "DummyTest.Stats.Read": {
     "en": "Your stats are read: a change of gear between two runs will be noticed.",
+    "de": "Deine Werte sind gelesen: ein Ausrüstungswechsel zwischen zwei Läufen fällt auf.",
     "fr": "Tes statistiques sont lues : un changement d'équipement entre deux essais sera repéré."
   },
   "DummyTest.Stats.None": {
     "en": "Your stats have not been received yet. The game sends the whole table at login and at every map change: change map or log in again.",
+    "de": "Deine Werte sind noch nicht angekommen. Das Spiel sendet die ganze Tabelle beim Einloggen und bei jedem Kartenwechsel: wechsle die Karte oder logge dich neu ein.",
     "fr": "Tes statistiques n'ont pas encore été reçues. Le jeu envoie la table complète à la connexion et à chaque changement de carte : change de carte ou reconnecte-toi."
   },
   "DummyTest.Effects.Some": {
     "en": "Effects on you: {0} (buffs, potions, food), recorded with the run.",
+    "de": "Effekte auf dir: {0} (Buffs, Tränke, Essen), werden mit dem Lauf gespeichert.",
     "fr": "Effets sur toi : {0} (buffs, potions, nourriture), enregistrés avec l'essai."
   },
   "DummyTest.Effects.None": {
     "en": "No effect on you right now. The ones you put on during the run are recorded.",
+    "de": "Gerade kein Effekt auf dir. Die während des Laufs gesetzten werden gespeichert.",
     "fr": "Aucun effet sur toi pour le moment. Ceux que tu actives pendant l'essai sont enregistrés."
   },
   "DummyTest.Store.None": {
     "en": "Runs cannot be saved (the run file could not be opened). {0}",
+    "de": "Läufe können nicht gespeichert werden (die Datei ließ sich nicht öffnen). {0}",
     "fr": "Les essais ne peuvent pas être enregistrés (le fichier des essais n'a pas pu être ouvert). {0}"
   },
   "DummyTest.Store.Error": {
     "en": "The last save failed: {0}",
+    "de": "Das letzte Speichern ist fehlgeschlagen: {0}",
     "fr": "Le dernier enregistrement a échoué : {0}"
   },
   "DummyTest.Ago": {
     "en": "{0} ago",
+    "de": "vor {0}",
     "fr": "il y a {0}"
   },
   "DummyTest.Skills.Title": {
     "en": "Skill levels",
+    "de": "Fertigkeitsstufen",
     "fr": "Niveaux des sorts"
   },
   "DummyTest.Skills.None": {
     "en": "No skill list received yet since the meter started.",
+    "de": "Seit dem Start des Meters ist noch keine Fertigkeitsliste angekommen.",
     "fr": "Aucune liste de sorts reçue depuis le lancement du compteur."
   },
   "DummyTest.Skills.Confirmed": {
     "en": "Skills read and confirmed: {0} skills, list received {1}.",
+    "de": "Fertigkeiten gelesen und bestätigt: {0} Fertigkeiten, Liste empfangen {1}.",
     "fr": "Sorts lus et confirmés : {0} sorts, liste reçue {1}."
   },
   "DummyTest.Skills.Unconfirmed": {
     "en": "{0} skills known (list received {1}), not confirmed yet.",
+    "de": "{0} Fertigkeiten bekannt (Liste empfangen {1}), noch nicht bestätigt.",
     "fr": "{0} sorts connus (liste reçue {1}), pas encore confirmés."
   },
   "DummyTest.Skills.NoFrame": {
     "en": "You confirmed, but the game has sent no skill list since 'Prepare reading' ({0} skills known, list received {1}).",
+    "de": "Du hast bestätigt, aber das Spiel hat seit „Lesen vorbereiten“ keine Fertigkeitsliste gesendet ({0} Fertigkeiten bekannt, Liste empfangen {1}).",
     "fr": "Tu as confirmé, mais le jeu n'a envoyé aucune liste de sorts depuis « Préparer la lecture » ({0} sorts connus, liste reçue {1})."
   },
   "DummyTest.Skills.Prepare": {
     "en": "Prepare reading",
+    "de": "Lesen vorbereiten",
     "fr": "Préparer la lecture"
   },
   "DummyTest.Skills.Prepare.Tip": {
     "en": "Press this first, then open the skills tab in game. Only a skill list received after this press counts.",
+    "de": "Drück zuerst hier und öffne dann im Spiel den Reiter der Fertigkeiten. Nur eine danach empfangene Liste zählt.",
     "fr": "Appuie d'abord ici, puis ouvre l'onglet des sorts en jeu. Seule une liste de sorts reçue après cet appui compte."
   },
   "DummyTest.Skills.Read": {
     "en": "I read the skills",
+    "de": "Ich habe die Fertigkeiten geöffnet",
     "fr": "J'ai lu les sorts"
   },
   "DummyTest.Skills.Read.Tip": {
     "en": "Press it once you have opened the skills tab in game.",
+    "de": "Drück hier, sobald du im Spiel den Reiter der Fertigkeiten geöffnet hast.",
     "fr": "Appuie dessus une fois l'onglet des sorts ouvert en jeu."
   },
   "DummyTest.Skills.Hint.Prepare": {
     "en": "Step 1: press 'Prepare reading'. Step 2: open the skills tab in game. Step 3: press 'I read the skills'.",
+    "de": "Schritt 1: „Lesen vorbereiten“ drücken. Schritt 2: im Spiel den Reiter der Fertigkeiten öffnen. Schritt 3: „Ich habe die Fertigkeiten geöffnet“ drücken.",
     "fr": "Étape 1 : appuie sur « Préparer la lecture ». Étape 2 : ouvre l'onglet des sorts en jeu. Étape 3 : appuie sur « J'ai lu les sorts »."
   },
   "DummyTest.Skills.Hint.Open": {
     "en": "Open the skills tab in game, then press 'I read the skills'.",
+    "de": "Öffne im Spiel den Reiter der Fertigkeiten und drück dann „Ich habe die Fertigkeiten geöffnet“.",
     "fr": "Ouvre l'onglet des sorts en jeu puis appuie sur « J'ai lu les sorts ». Si tu viens de changer un niveau : change de set de sorts et reviens sur ton set de base d'abord, sinon le jeu n'envoie pas la nouvelle valeur."
   },
   "DummyTest.Skills.Hint.Waiting": {
     "en": "Waiting for the game's skill list. Open the skills tab in game (or change a level) so that it sends one. The line above turns green by itself.",
+    "de": "Warte auf die Fertigkeitsliste des Spiels. Öffne im Spiel den Reiter der Fertigkeiten (oder ändere eine Stufe), damit es eine sendet. Die Zeile oben wird von selbst grün.",
     "fr": "En attente de la liste de sorts du jeu. Ouvre l'onglet des sorts en jeu (ou change un niveau) pour qu'il en envoie une. La ligne ci-dessus passe au vert toute seule."
   },
   "DummyTest.Skills.Hint.Done": {
     "en": "The levels will be stored as confirmed. If you change a level, press 'Prepare reading' again.",
+    "de": "Die Stufen werden als bestätigt gespeichert. Wenn du eine Stufe änderst, drück erneut „Lesen vorbereiten“.",
     "fr": "Les niveaux seront enregistrés comme confirmés. Si tu changes un niveau, appuie de nouveau sur « Préparer la lecture »."
   },
   "DummyTest.Skills.NotYet": {
     "en": "The game has not sent a skill list since 'Prepare reading'. Open the skills tab in game (or change a level): the line turns green by itself when the list arrives.",
+    "de": "Das Spiel hat seit „Lesen vorbereiten“ keine Fertigkeitsliste gesendet. Öffne im Spiel den Reiter der Fertigkeiten (oder ändere eine Stufe): die Zeile wird von selbst grün, wenn die Liste ankommt.",
     "fr": "Le jeu n'a envoyé aucune liste de sorts depuis « Préparer la lecture ». Ouvre l'onglet des sorts en jeu (ou change de set de sorts et reviens sur ton set de base) : la ligne passe au vert toute seule quand la liste arrive."
   },
   "DummyTest.Skills.Why": {
     "en": "The meter reads your skill levels from the game's skill list. Only levels you confirmed count for the conclusions about levels; the damage of the run is kept either way.",
+    "de": "Der Meter liest deine Stufen aus der Fertigkeitsliste des Spiels. Nur bestätigte Stufen zählen für die Aussagen über Stufen; der Schaden des Laufs wird in jedem Fall behalten.",
     "fr": "Le compteur lit les niveaux de tes sorts dans la liste de sorts du jeu. Seuls les niveaux que tu as confirmés comptent pour les conclusions sur les niveaux ; les dégâts de l'essai sont conservés dans tous les cas."
   },
   "DummyTest.Runs.Hint": {
     "en": "Tick A, B, C or D on the runs of each configuration (up to four), then compare. A is the reference. Several runs on one side are pooled. A run stopped early cannot be compared.",
+    "de": "Setze A, B, C oder D bei den Läufen jeder Konfiguration (bis zu vier) und vergleiche dann. A ist die Referenz. Mehrere Läufe auf einer Seite werden zusammengefasst. Ein vorzeitig gestoppter Lauf kann nicht verglichen werden.",
     "fr": "Coche A, B, C ou D sur les essais de chaque configuration (jusqu'à quatre), puis compare. A sert de référence. Plusieurs essais du même côté sont regroupés. Un essai arrêté avant la fin ne peut pas être comparé."
   },
   "DummyTest.Runs.Sides": {
     "en": "A: {0}   ·   B: {1}",
+    "de": "A: {0}   ·   B: {1}",
     "fr": "A : {0}   ·   B : {1}"
   },
   "DummyTest.Runs.None": {
     "en": "none",
+    "de": "keiner",
     "fr": "aucun"
   },
   "DummyTest.Runs.One": {
     "en": "{0} run",
+    "de": "{0} Lauf",
     "fr": "{0} essai"
   },
   "DummyTest.Runs.Many": {
     "en": "{0} runs",
+    "de": "{0} Läufe",
     "fr": "{0} essais"
   },
   "DummyTest.Runs.Compare": {
     "en": "Compare",
+    "de": "Vergleichen",
     "fr": "Comparer"
   },
   "DummyTest.Runs.Clear": {
     "en": "Clear",
+    "de": "Leeren",
     "fr": "Effacer"
   },
   "DummyTest.Runs.Setups": {
     "en": "Configurations (runs with the same name)",
+    "de": "Konfigurationen (Läufe mit demselben Namen)",
     "fr": "Configurations (essais portant le même nom)"
   },
   "DummyTest.Runs.Setup.ToA": {
     "en": "Put all these runs in A",
+    "de": "Alle diese Läufe in A legen",
     "fr": "Mettre tous ces essais dans A"
   },
   "DummyTest.Runs.Setup.ToB": {
     "en": "Put all these runs in B",
+    "de": "Alle diese Läufe in B legen",
     "fr": "Mettre tous ces essais dans B"
   },
   "DummyTest.Runs.PutA": {
     "en": "Use this run for configuration A",
+    "de": "Diesen Lauf für Konfiguration A verwenden",
     "fr": "Utiliser cet essai pour la configuration A"
   },
   "DummyTest.Runs.PutB": {
     "en": "Use this run for configuration B",
+    "de": "Diesen Lauf für Konfiguration B verwenden",
     "fr": "Utiliser cet essai pour la configuration B"
   },
   "DummyTest.Runs.Empty": {
     "en": "No run yet. Start a test on the Setup tab.",
+    "de": "Noch kein Lauf. Starte einen Test im Reiter Vorbereitung.",
     "fr": "Aucun essai pour l'instant. Lance un test dans l'onglet Préparation."
   },
   "DummyTest.Badge.Incomplete": {
     "en": "Incomplete",
+    "de": "Unvollständig",
     "fr": "Incomplet"
   },
   "DummyTest.Badge.Confirmed": {
     "en": "Levels confirmed",
+    "de": "Stufen bestätigt",
     "fr": "Niveaux confirmés"
   },
   "DummyTest.Badge.Unconfirmed": {
     "en": "Levels not confirmed",
+    "de": "Stufen nicht bestätigt",
     "fr": "Niveaux non confirmés"
   },
   "DummyTest.Badge.Note": {
     "en": "Note",
+    "de": "Notiz",
     "fr": "Note"
   },
   "DummyTest.Detail.None": {
     "en": "Click a run to read or change its name and note.",
+    "de": "Klicke auf einen Lauf, um Name und Notiz zu lesen oder zu ändern.",
     "fr": "Clique sur un essai pour lire ou modifier son nom et sa note."
   },
   "DummyTest.Detail.Facts": {
     "en": "{0}  ·  {1} damage",
+    "de": "{0}  ·  {1} Schaden",
     "fr": "{0}  ·  {1} dégâts"
   },
   "DummyTest.Detail.Save": {
     "en": "Save",
+    "de": "Speichern",
     "fr": "Enregistrer"
   },
   "DummyTest.Detail.Saved": {
     "en": "Saved.",
+    "de": "Gespeichert.",
     "fr": "Enregistré."
   },
   "DummyTest.Detail.Delete": {
     "en": "Delete",
+    "de": "Löschen",
     "fr": "Supprimer"
   },
   "DummyTest.Detail.Deleted": {
     "en": "Run deleted.",
+    "de": "Lauf gelöscht.",
     "fr": "Essai supprimé."
   },
   "DummyTest.Detail.DeleteAsk": {
     "en": "Delete {0}? This cannot be undone.",
+    "de": "{0} löschen? Das lässt sich nicht rückgängig machen.",
     "fr": "Supprimer {0} ? Cette action est définitive."
   },
   "DummyTest.Results.Empty": {
     "en": "Nothing to compare yet. On the Runs tab, tick A and B (and C, D) on runs, then press 'Compare'.",
+    "de": "Noch nichts zu vergleichen. Setze im Reiter Läufe A und B (und C, D) bei Läufen und drück dann „Vergleichen“.",
     "fr": "Rien à comparer pour l'instant. Dans l'onglet Essais, coche A et B (et C, D) sur des essais, puis appuie sur « Comparer »."
   },
   "DummyTest.Results.Header": {
     "en": "[A]: {0}   against   [B]: {1}",
+    "de": "[A]: {0}   gegen   [B]: {1}",
     "fr": "[A] : {0}   contre   [B] : {1}"
   },
   "DummyTest.Results.Failed": {
     "en": "The comparison failed: {0}",
+    "de": "Der Vergleich ist fehlgeschlagen: {0}",
     "fr": "La comparaison a échoué : {0}"
   },
   "DummyTest.Results.Verdict": {
     "en": "What the level change did",
+    "de": "Was die Stufenänderung gebracht hat",
     "fr": "Ce qu'a changé le niveau"
   },
   "DummyTest.Results.Dps": {
     "en": "Total DPS, [A] to [B]",
+    "de": "Gesamt-DPS, [A] zu [B]",
     "fr": "DPS total, de [A] à [B]"
   },
   "DummyTest.Results.Skills": {
     "en": "Skill by skill, base hit",
+    "de": "Fertigkeit für Fertigkeit, Grundtreffer",
     "fr": "Sort par sort, coup de base"
   },
   "DummyTest.Results.Warnings": {
     "en": "Things to know",
+    "de": "Gut zu wissen",
     "fr": "À savoir"
   },
   "DummyTest.Results.PlainNote": {
     "en": "Base hit: the plain hit of a skill (no crit, double, perfect or parry). Crit, perfect and double hits are brought back to it with the multiplier measured for that skill in these runs (at least 10 hits of each kind), which gives about twice as many hits to compare. The interval is the 95 % range of the change; if it contains zero there is no measurable difference.",
+    "de": "Grundtreffer: der einfache Treffer einer Fertigkeit (ohne Krit, Doppel, Perfekt oder Parade). Kritische, perfekte und doppelte Treffer werden mit dem in diesen Läufen gemessenen Faktor der Fertigkeit darauf zurückgerechnet (mindestens 10 Treffer jeder Art), das ergibt etwa doppelt so viele vergleichbare Treffer. Das Intervall ist der 95-%-Bereich der Änderung; enthält es die Null, gibt es keinen messbaren Unterschied.",
     "fr": "Coup de base : le coup simple d'un sort (ni critique, ni double, ni parfait, ni parade). Les coups critiques, parfaits et doubles y sont ramenés avec le multiplicateur mesuré pour ce sort dans ces essais (au moins 10 coups de chaque type), ce qui donne environ deux fois plus de coups à comparer. L'intervalle est la fourchette à 95 % du changement ; s'il contient zéro, il n'y a pas de différence mesurable."
   },
   "DummyTest.Col.Skill": {
     "en": "Skill",
+    "de": "Fertigkeit",
     "fr": "Sort"
   },
   "DummyTest.Col.Level": {
     "en": "Level [A] to [B]",
+    "de": "Stufe [A] zu [B]",
     "fr": "Niveau [A] à [B]"
   },
   "DummyTest.Col.Uses": {
     "en": "Uses per minute",
+    "de": "Einsätze pro Minute",
     "fr": "Lancers par minute"
   },
   "DummyTest.Col.PlainA": {
     "en": "Base hit [A]",
+    "de": "Grundtreffer [A]",
     "fr": "Coup de base [A]"
   },
   "DummyTest.Col.PlainB": {
     "en": "Base hit [B]",
+    "de": "Grundtreffer [B]",
     "fr": "Coup de base [B]"
   },
   "DummyTest.Col.Change": {
     "en": "Change (95 % interval)",
+    "de": "Änderung (95-%-Intervall)",
     "fr": "Écart (intervalle à 95 %)"
   },
   "DummyTest.Col.Crit": {
     "en": "Crit rate [A] to [B]",
+    "de": "Kritrate [A] zu [B]",
     "fr": "Taux de crit. [A] à [B]"
   },
   "DummyTest.Col.Verdict": {
     "en": "Verdict",
+    "de": "Urteil",
     "fr": "Verdict"
   },
   "DummyTest.Crit.Differs.Tip": {
     "en": "The crit rate differs more than chance allows. A skill level cannot do that: your stats or buffs changed.",
+    "de": "Die Kritrate weicht stärker ab, als der Zufall erlaubt. Eine Fertigkeitsstufe kann das nicht: deine Werte oder Buffs haben sich geändert.",
     "fr": "Le taux de critique diffère plus que le hasard ne le permet. Un niveau de sort ne peut pas faire ça : tes statistiques ou tes buffs ont changé."
   },
   "DummyTest.Verdict.Better": {
     "en": "Better",
+    "de": "Besser",
     "fr": "Mieux"
   },
   "DummyTest.Verdict.Worse": {
     "en": "Worse",
+    "de": "Schlechter",
     "fr": "Moins bien"
   },
   "DummyTest.Verdict.None": {
     "en": "No measurable difference",
+    "de": "Kein messbarer Unterschied",
     "fr": "Pas de différence mesurable"
   },
   "DummyTest.Verdict.NotEnough": {
     "en": "Not enough data",
+    "de": "Zu wenig Daten",
     "fr": "Pas assez de données"
   },
   "DummyTest.Level.Unknown": {
     "en": "The skill levels are not confirmed on both sides, so there is no conclusion about levels. The skill table below still holds.",
+    "de": "Die Fertigkeitsstufen sind nicht auf beiden Seiten bestätigt, daher keine Aussage über Stufen. Die Tabelle unten gilt trotzdem.",
     "fr": "Les niveaux de sorts ne sont pas confirmés des deux côtés : pas de conclusion sur les niveaux. Le tableau par sort ci-dessous reste valable."
   },
   "DummyTest.Level.NoChange": {
     "en": "No skill level changed between [A] and [B]. Any difference in damage comes from something else (gear, luck, rotation, buffs).",
+    "de": "Zwischen [A] und [B] hat sich keine Fertigkeitsstufe geändert. Ein Schadensunterschied kommt von etwas anderem (Ausrüstung, Glück, Rotation, Buffs).",
     "fr": "Aucun niveau de sort n'a changé entre [A] et [B]. Une différence de dégâts vient d'autre chose (équipement, chance, rotation, buffs)."
   },
   "DummyTest.Level.Mixed": {
     "en": "Mixed: {0} skills changed level ({1}), so the DPS change cannot be put down to one of them. Each skill's own plain-hit change below is still valid. Change one skill at a time to learn what each level is worth.",
+    "de": "Gemischt: {0} Fertigkeiten haben die Stufe gewechselt ({1}), die DPS-Änderung lässt sich also keiner einzelnen zuordnen. Die Änderung des Grundtreffers jeder Fertigkeit unten gilt weiterhin. Ändere immer nur eine Fertigkeit, um den Wert jeder Stufe zu erfahren.",
     "fr": "Mixte : {0} sorts ont changé de niveau ({1}), l'écart de DPS ne peut donc pas être attribué à l'un d'eux. L'écart de coup simple de chaque sort, plus bas, reste valable. Change un seul sort à la fois pour savoir ce que vaut chaque niveau."
   },
   "DummyTest.Level.Single.Better": {
     "en": "Only one skill changed: {0} (level {1}). Its plain hit: {2} (95 % interval {3} to {4}). A measurable gain.",
+    "de": "Nur eine Fertigkeit wurde geändert: {0} (Stufe {1}). Ihr Grundtreffer: {2} (95-%-Intervall {3} bis {4}). Ein messbarer Gewinn.",
     "fr": "Un seul sort a changé : {0} (niveau {1}). Son coup simple : {2} (intervalle à 95 % : {3} à {4}). Un gain mesurable."
   },
   "DummyTest.Level.Single.Worse": {
     "en": "Only one skill changed: {0} (level {1}). Its plain hit: {2} (95 % interval {3} to {4}). A measurable loss.",
+    "de": "Nur eine Fertigkeit wurde geändert: {0} (Stufe {1}). Ihr Grundtreffer: {2} (95-%-Intervall {3} bis {4}). Ein messbarer Verlust.",
     "fr": "Un seul sort a changé : {0} (niveau {1}). Son coup simple : {2} (intervalle à 95 % : {3} à {4}). Une perte mesurable."
   },
   "DummyTest.Level.Single.None": {
     "en": "Only one skill changed: {0} (level {1}). Its plain hit: {2} (95 % interval {3} to {4}). No measurable difference.",
+    "de": "Nur eine Fertigkeit wurde geändert: {0} (Stufe {1}). Ihr Grundtreffer: {2} (95-%-Intervall {3} bis {4}). Kein messbarer Unterschied.",
     "fr": "Un seul sort a changé : {0} (niveau {1}). Son coup simple : {2} (intervalle à 95 % : {3} à {4}). Pas de différence mesurable."
   },
   "DummyTest.Level.Single.NoData": {
     "en": "Only one skill changed: {0}, but it has too few plain hits (at least {1} on each side) to say what the level did.",
+    "de": "Nur eine Fertigkeit wurde geändert: {0}, aber sie hat zu wenige Grundtreffer (mindestens {1} auf jeder Seite), um die Wirkung der Stufe zu beurteilen.",
     "fr": "Un seul sort a changé : {0}, mais il a trop peu de coups simples (au moins {1} de chaque côté) pour dire ce que le niveau a changé."
   },
   "DummyTest.Dps.Within": {
     "en": "DPS {0}: within the noise. A change that small is smaller than the ±{1} DPS of uncertainty given by {2}.",
+    "de": "DPS {0}: innerhalb der Schwankung. Eine so kleine Änderung liegt unter den ±{1} DPS Unsicherheit durch {2}.",
     "fr": "DPS {0} : dans le bruit. Un écart aussi petit est plus faible que les ±{1} DPS d'incertitude donnés par {2}."
   },
   "DummyTest.Dps.Beyond": {
     "en": "DPS {0}: beyond the noise (more than the ±{1} DPS of uncertainty given by {2}).",
+    "de": "DPS {0}: außerhalb der Schwankung (mehr als die ±{1} DPS Unsicherheit durch {2}).",
     "fr": "DPS {0} : au-delà du bruit (plus que les ±{1} DPS d'incertitude donnés par {2})."
   },
   "DummyTest.Dps.BasisRuns": {
     "en": "the spread between runs ({0} and {1} runs)",
+    "de": "die Streuung zwischen den Läufen ({0} und {1} Läufe)",
     "fr": "l'écart d'un essai à l'autre ({0} et {1} essais)"
   },
   "DummyTest.Dps.BasisHits": {
     "en": "the spread of the hits inside the runs (too few runs to measure the spread between them, three per side are needed)",
+    "de": "die Streuung der Treffer innerhalb der Läufe (zu wenige Läufe, um die Streuung zwischen ihnen zu messen, nötig sind drei pro Seite)",
     "fr": "la dispersion des coups à l'intérieur des essais (trop peu d'essais pour mesurer l'écart de l'un à l'autre, il en faut trois par côté)"
   },
   "DummyTest.Dps.WithinShort": {
     "en": "within the noise",
+    "de": "innerhalb der Schwankung",
     "fr": "dans le bruit"
   },
   "DummyTest.Dps.BeyondShort": {
     "en": "beyond the noise",
+    "de": "außerhalb der Schwankung",
     "fr": "au-delà du bruit"
   },
   "DummyTest.Warn.Lengths": {
     "en": "The runs do not have the same planned length ({0}): only runs of the same length are compared.",
+    "de": "Die Läufe haben nicht dieselbe geplante Dauer ({0}): nur Läufe gleicher Dauer werden verglichen.",
     "fr": "Les essais n'ont pas la même durée prévue ({0}) : seuls des essais de même durée sont comparés."
   },
   "DummyTest.Warn.NoComplete": {
     "en": "Each side needs at least one complete run.",
+    "de": "Jede Seite braucht mindestens einen vollständigen Lauf.",
     "fr": "Chaque côté a besoin d'au moins un essai complet."
   },
   "DummyTest.Warn.Incomplete": {
     "en": "Some runs were stopped early and left out of the comparison.",
+    "de": "Einige Läufe wurden vorzeitig gestoppt und nicht verglichen.",
     "fr": "Certains essais ont été arrêtés avant la fin et sont exclus de la comparaison."
   },
   "DummyTest.Warn.Target": {
     "en": "The runs were not against the same target ({0}): its defence differs, so the damage is not comparable.",
+    "de": "Die Läufe gingen nicht gegen dasselbe Ziel ({0}): seine Verteidigung ist anders, der Schaden ist nicht vergleichbar.",
     "fr": "Les essais n'étaient pas contre la même cible ({0}) : sa défense diffère, les dégâts ne sont donc pas comparables."
   },
   "DummyTest.Warn.Stats": {
     "en": "Your stats differ between the runs (stat ids {0}): not the same gear, so the damage is not comparable.",
+    "de": "Deine Werte unterscheiden sich zwischen den Läufen (Wert-IDs {0}): nicht dieselbe Ausrüstung, der Schaden ist nicht vergleichbar.",
     "fr": "Tes statistiques diffèrent entre les essais (stats n° {0}) : ce n'est pas le même équipement, les dégâts ne sont donc pas comparables."
   },
   "DummyTest.Warn.Effects": {
     "en": "Different buffs, potions or food were active (effect ids {0}): they multiply the damage.",
+    "de": "Es waren unterschiedliche Buffs, Tränke oder Speisen aktiv (Effekt-IDs {0}): sie vervielfachen den Schaden.",
     "fr": "Des buffs, potions ou nourritures différents étaient actifs (effets n° {0}) : ils multiplient les dégâts."
   },
   "DummyTest.Warn.Unconfirmed": {
     "en": "Some runs had no confirmed skill levels: they are left out of the conclusions about levels (their damage still counts).",
+    "de": "Einige Läufe hatten keine bestätigten Fertigkeitsstufen: sie fehlen in den Aussagen über Stufen (ihr Schaden zählt trotzdem).",
     "fr": "Certains essais n'avaient pas de niveaux de sorts confirmés : ils sont exclus des conclusions sur les niveaux (leurs dégâts comptent quand même)."
   },
   "DummyTest.Warn.Inconsistent": {
     "en": "Runs of one configuration report different levels for the same skill ({0}): the level of those skills is treated as unknown.",
+    "de": "Läufe einer Konfiguration melden verschiedene Stufen für dieselbe Fertigkeit ({0}): die Stufe dieser Fertigkeiten gilt als unbekannt.",
     "fr": "Des essais d'une même configuration indiquent des niveaux différents pour un même sort ({0}) : le niveau de ces sorts est considéré comme inconnu."
   },
   "DummyTest.Warn.FewHits": {
     "en": "{0}: too few usable hits to compare ({1} in [A], {2} in [B], at least {3} are needed on each side).",
+    "de": "{0}: zu wenige brauchbare Treffer zum Vergleichen ({1} in [A], {2} in [B], mindestens {3} sind auf jeder Seite nötig).",
     "fr": "{0} : trop peu de coups pour comparer ({1} dans [A], {2} dans [B], il en faut au moins {3} de chaque côté)."
   },
   "DummyTest.Warn.Crit": {
     "en": "{0}: crit rate {1} % in [A] against {2} % in [B], more than chance allows. A skill level cannot do that, so your stats or buffs changed.",
+    "de": "{0}: Kritrate {1} % in [A] gegen {2} % in [B], mehr als der Zufall erlaubt. Eine Fertigkeitsstufe kann das nicht, also haben sich deine Werte oder Buffs geändert.",
     "fr": "{0} : taux de critique de {1} % dans [A] contre {2} % dans [B], plus que le hasard ne le permet. Un niveau de sort ne peut pas faire ça : tes statistiques ou tes buffs ont changé."
   },
   "DummyTest.Ranking.Title": {
     "en": "Where the next point goes",
+    "de": "Wohin der nächste Punkt geht",
     "fr": "Où investir le prochain point"
   },
   "DummyTest.Ranking.Sub": {
     "en": "Every complete run with confirmed levels counts, whatever configurations you picked. Estimated DPS gain of one more level, from the slope of the plain hit over the levels you tested.",
+    "de": "Jeder vollständige Lauf mit bestätigten Stufen zählt, egal welche Konfigurationen du gewählt hast. Geschätzter DPS-Gewinn einer weiteren Stufe, aus der Steigung des Grundtreffers über die getesteten Stufen.",
     "fr": "Tous les essais complets aux niveaux confirmés comptent, quelles que soient les configurations choisies. Gain de DPS estimé pour un niveau de plus, d'après la pente du coup simple sur les niveaux testés."
   },
   "DummyTest.Ranking.Empty": {
     "en": "No ranking yet. Run tests with confirmed skill levels, changing one level at a time.",
+    "de": "Noch keine Rangliste. Mach Tests mit bestätigten Fertigkeitsstufen und ändere immer nur eine Stufe.",
     "fr": "Pas encore de classement. Fais des essais avec des niveaux de sorts confirmés, en changeant un niveau à la fois."
   },
   "DummyTest.Curve.Levels": {
     "en": "Levels tested: {0}",
+    "de": "Getestete Stufen: {0}",
     "fr": "Niveaux testés : {0}"
   },
   "DummyTest.Curve.Gain": {
     "en": "{0} DPS per level",
+    "de": "{0} DPS pro Stufe",
     "fr": "{0} DPS par niveau"
   },
   "DummyTest.Curve.Relative": {
     "en": "{0} per level on a plain hit",
+    "de": "{0} pro Stufe auf einen Grundtreffer",
     "fr": "{0} par niveau sur un coup simple"
   },
   "DummyTest.Curve.TestAnother": {
     "en": "Test another level",
+    "de": "Teste eine weitere Stufe",
     "fr": "Teste un autre niveau"
   },
   "DummyTest.Curve.Only": {
     "en": "Only level {0} was tested: test another level to see what a level is worth.",
+    "de": "Nur Stufe {0} wurde getestet: teste eine weitere, um den Wert einer Stufe zu sehen.",
     "fr": "Seul le niveau {0} a été testé : teste un autre niveau pour voir ce que vaut un niveau."
   },
   "DummyTest.Curve.TwoPoints": {
     "en": "A line through two levels: the slope has no reliable margin of error yet, test a third level.",
+    "de": "Eine Linie durch zwei Stufen: die Steigung hat noch keine verlässliche Fehlerspanne, teste eine dritte Stufe.",
     "fr": "Une droite entre deux niveaux : la pente n'a pas encore de marge d'erreur fiable, teste un troisième niveau."
   },
   "DummyTest.Curve.Measured": {
     "en": "Measured over {0} levels.",
+    "de": "Über {0} Stufen gemessen.",
     "fr": "Mesuré sur {0} niveaux."
   },
   "DummyTest.Curve.CritAssumed": {
     "en": "Crit multiplier not measured, x{0} assumed.",
+    "de": "Kritfaktor nicht gemessen, x{0} angenommen.",
     "fr": "Multiplicateur de critique non mesuré, x{0} supposé."
   },
   "DummyTest.Tier.Measured": {
     "en": "Measured",
+    "de": "Gemessen",
     "fr": "Mesuré"
   },
   "DummyTest.Tier.TwoPoints": {
     "en": "Two points",
+    "de": "Zwei Punkte",
     "fr": "Deux points"
   },
   "DummyTest.Tier.NotMeasurable": {
     "en": "Not measurable yet",
+    "de": "Noch nicht messbar",
     "fr": "Pas encore mesurable"
   },
   "DummyTest.Export.Intro": {
     "en": "Copy the skill-by-skill comparison as a table for Discord, or save it as a CSV file for a spreadsheet.",
+    "de": "Kopiere den Vergleich Fertigkeit für Fertigkeit als Tabelle für Discord oder speichere ihn als CSV-Datei für eine Tabellenkalkulation.",
     "fr": "Copie la comparaison par sort sous forme de tableau pour Discord, ou enregistre-la en CSV pour un tableur."
   },
   "DummyTest.Export.Copy": {
     "en": "Copy the table",
+    "de": "Tabelle kopieren",
     "fr": "Copier le tableau"
   },
   "DummyTest.Export.Csv": {
     "en": "Save as CSV",
+    "de": "Als CSV speichern",
     "fr": "Enregistrer en CSV"
   },
   "DummyTest.Export.Empty": {
     "en": "Nothing to export yet. Compare two configurations first (Runs tab).",
+    "de": "Noch nichts zu exportieren. Vergleiche zuerst zwei Konfigurationen (Reiter Läufe).",
     "fr": "Rien à exporter pour l'instant. Compare d'abord deux configurations (onglet Essais)."
   },
   "DummyTest.Export.Copied": {
     "en": "Table copied. Paste it in Discord.",
+    "de": "Tabelle kopiert. Füge sie in Discord ein.",
     "fr": "Tableau copié. Colle-le dans Discord."
   },
   "DummyTest.Export.ClipboardBusy": {
     "en": "The clipboard is busy. Try again.",
+    "de": "Die Zwischenablage ist belegt. Versuch es noch einmal.",
     "fr": "Le presse-papiers est occupé. Réessaie."
   },
   "DummyTest.Export.Saved": {
     "en": "Saved: {0}",
+    "de": "Gespeichert: {0}",
     "fr": "Enregistré : {0}"
   },
   "DummyTest.Export.SaveFailed": {
     "en": "Could not save the file: {0}",
+    "de": "Die Datei konnte nicht gespeichert werden: {0}",
     "fr": "Impossible d'enregistrer le fichier : {0}"
   },
   "DummyTest.Export.Header": {
     "en": "**Dummy test** [A]: {0} against [B]: {1} ({2})",
+    "de": "**Trainingspuppen-Test** [A]: {0} gegen [B]: {1} ({2})",
     "fr": "**Test sur mannequin** [A] : {0} contre [B] : {1} ({2})"
   },
   "DummyTest.Export.Dps": {
     "en": "DPS from [A] to [B]: {0}, {1}",
+    "de": "DPS von [A] zu [B]: {0}, {1}",
     "fr": "DPS de [A] à [B] : {0}, {1}"
   },
   "DummyTest.Overlay.Stats": {
     "en": "{0} DPS  ·  {1} hits",
+    "de": "{0} DPS  ·  {1} Treffer",
     "fr": "{0} DPS  ·  {1} coups"
   },
   "Settings.DummyTest": {
@@ -4515,95 +4675,118 @@
   },
   "DummyTest.Runs.Side": {
     "fr": "{0} : {1}",
-    "en": "{0}: {1}"
+    "en": "{0}: {1}",
+    "de": "{0}: {1}"
   },
   "DummyTest.Runs.Setup.ToC": {
     "fr": "Mettre tous ces essais dans C",
-    "en": "Put all these runs in C"
+    "en": "Put all these runs in C",
+    "de": "Alle diese Läufe in C legen"
   },
   "DummyTest.Runs.Setup.ToD": {
     "fr": "Mettre tous ces essais dans D",
-    "en": "Put all these runs in D"
+    "en": "Put all these runs in D",
+    "de": "Alle diese Läufe in D legen"
   },
   "DummyTest.Runs.PutC": {
     "fr": "Utiliser cet essai pour la configuration C",
-    "en": "Use this run for configuration C"
+    "en": "Use this run for configuration C",
+    "de": "Diesen Lauf für Konfiguration C verwenden"
   },
   "DummyTest.Runs.PutD": {
     "fr": "Utiliser cet essai pour la configuration D",
-    "en": "Use this run for configuration D"
+    "en": "Use this run for configuration D",
+    "de": "Diesen Lauf für Konfiguration D verwenden"
   },
   "DummyTest.Sides.Title": {
     "fr": "Classement des configurations",
-    "en": "Ranking of the configurations"
+    "en": "Ranking of the configurations",
+    "de": "Rangliste der Konfigurationen"
   },
   "DummyTest.Sides.Sub": {
     "fr": "Chaque configuration est comparée à la référence ({0}), avec la marge de bruit de leurs essais. Une différence « dans le bruit » ne prouve rien : refais des essais.",
-    "en": "Each configuration is compared with the reference ({0}), with the noise margin of their runs. A difference \"within noise\" proves nothing: do more runs."
+    "en": "Each configuration is compared with the reference ({0}), with the noise margin of their runs. A difference \"within noise\" proves nothing: do more runs.",
+    "de": "Jede Konfiguration wird mit der Referenz ({0}) verglichen, samt der Schwankung ihrer Läufe. Ein Unterschied „innerhalb der Schwankung“ beweist nichts: mach mehr Läufe."
   },
   "DummyTest.Sides.Reference": {
     "fr": "référence",
-    "en": "reference"
+    "en": "reference",
+    "de": "Referenz"
   },
   "DummyTest.Sides.Within": {
     "fr": "dans le bruit",
-    "en": "within noise"
+    "en": "within noise",
+    "de": "innerhalb der Schwankung"
   },
   "DummyTest.Sides.Beyond": {
     "fr": "au-delà du bruit",
-    "en": "beyond noise"
+    "en": "beyond noise",
+    "de": "außerhalb der Schwankung"
   },
   "DummyTest.Sides.NoRun": {
     "fr": "aucun essai complet",
-    "en": "no complete run"
+    "en": "no complete run",
+    "de": "kein vollständiger Lauf"
   },
   "DummyTest.Sides.NotComparable": {
     "fr": "non comparable",
-    "en": "not comparable"
+    "en": "not comparable",
+    "de": "nicht vergleichbar"
   },
   "DummyTest.Sides.Many": {
     "fr": "Plusieurs comparaisons à la fois : une différence juste au-dessus du bruit peut être due au hasard. Confirme-la par de nouveaux essais.",
-    "en": "Several comparisons at once: a difference just above the noise can be chance. Confirm it with new runs."
+    "en": "Several comparisons at once: a difference just above the noise can be chance. Confirm it with new runs.",
+    "de": "Mehrere Vergleiche auf einmal: ein Unterschied knapp über der Schwankung kann Zufall sein. Bestätige ihn mit neuen Läufen."
   },
   "DummyTest.Sides.Detail": {
     "fr": "Détail sort par sort : {0} contre",
-    "en": "Skill by skill: {0} against"
+    "en": "Skill by skill: {0} against",
+    "de": "Fertigkeit für Fertigkeit: {0} gegen"
   },
   "DummyTest.Rotation.Title": {
     "fr": "Rotation",
-    "en": "Rotation"
+    "en": "Rotation",
+    "de": "Rotation"
   },
   "DummyTest.Rotation.Sub": {
     "fr": "Comment chaque configuration a été jouée : ses premiers sorts et la répartition des dégâts dans le temps. Ça décrit ; le verdict reste le DPS total contre son bruit.",
-    "en": "How each configuration was played: its first skills and how its damage spread over time. This describes; the verdict stays the total DPS against its noise."
+    "en": "How each configuration was played: its first skills and how its damage spread over time. This describes; the verdict stays the total DPS against its noise.",
+    "de": "Wie jede Konfiguration gespielt wurde: ihre ersten Fertigkeiten und wie sich der Schaden über die Zeit verteilt. Das beschreibt nur; das Urteil bleibt die Gesamt-DPS im Vergleich zur Schwankung."
   },
   "DummyTest.Rotation.Opener": {
     "fr": "Ouverture (premiers sorts lancés, avec leur heure)",
-    "en": "Opener (first skills cast, with their time)"
+    "en": "Opener (first skills cast, with their time)",
+    "de": "Eröffnung (erste Fertigkeiten mit ihrem Zeitpunkt)"
   },
   "DummyTest.Rotation.NoCast": {
     "fr": "Aucun sort lancé enregistré",
-    "en": "No skill cast recorded"
+    "en": "No skill cast recorded",
+    "de": "Kein Fertigkeitseinsatz aufgezeichnet"
   },
   "DummyTest.Rotation.Varies": {
     "fr": "L'ouverture change d'un essai à l'autre : on montre la plus fréquente.",
-    "en": "The opener changes from run to run: the most common is shown."
+    "en": "The opener changes from run to run: the most common is shown.",
+    "de": "Die Eröffnung wechselt von Lauf zu Lauf: gezeigt wird die häufigste."
   },
   "DummyTest.Rotation.Curve": {
     "fr": "DPS dans le temps (moyenne des essais)",
-    "en": "DPS over time (average of the runs)"
+    "en": "DPS over time (average of the runs)",
+    "de": "DPS über die Zeit (Durchschnitt der Läufe)"
   },
   "DummyTest.Rotation.Slice": {
     "fr": "{0} à {1} s",
-    "en": "{0} to {1} s"
+    "en": "{0} to {1} s",
+    "de": "{0} bis {1} s"
   },
   "DummyTest.Rotation.Total": {
     "fr": "Total",
-    "en": "Total"
+    "en": "Total",
+    "de": "Gesamt"
   },
   "DummyTest.Rotation.CurveMixed": {
     "fr": "Les essais ne durent pas pareil : la courbe ne se compare pas.",
-    "en": "The runs have different lengths: the curve cannot be compared."
+    "en": "The runs have different lengths: the curve cannot be compared.",
+    "de": "Die Läufe sind unterschiedlich lang: die Kurve ist nicht vergleichbar."
   },
   "Monsters.Pokemon.Title": {
     "en": "Wild Pokémon of the day",
@@ -4716,9 +4899,9 @@
     "fr": "Envoyer mes combats de boss sur ma fiche"
   },
   "Settings.Forge.Hint": {
-    "en": "After each boss fight: your own damage per skill, crits, perfect, double and parried hits, and your share of the group. Also your stats, your Genus and your Pantheon pieces, for the site's advice. Never the other players' numbers or the chat. aion2-forge.stacysview.workers.dev",
-    "de": "Nach jedem Bosskampf: dein eigener Schaden pro Fertigkeit, Krits, perfekte, doppelte und parierte Treffer und dein Anteil an der Gruppe. Dazu deine Werte, dein Genus und deine Pantheon-Stücke für die Tipps der Website. Nie die Zahlen der anderen oder der Chat. aion2-forge.stacysview.workers.dev",
-    "fr": "Après chaque combat de boss : tes propres dégâts par compétence, critiques, coups parfaits, doubles et parés, et ta part du groupe. Aussi tes stats, ton Genus et tes pièces du Panthéon, pour les conseils du site. Jamais les chiffres des autres ni le chat. aion2-forge.stacysview.workers.dev"
+    "en": "After each boss fight: your own damage per skill, crits, perfect, double and parried hits, and your share of the group. Also your stats, your Genus and your Pantheon pieces, for the site's advice. Never the other players' numbers or the chat. aion2forge.app",
+    "de": "Nach jedem Bosskampf: dein eigener Schaden pro Fertigkeit, Krits, perfekte, doppelte und parierte Treffer und dein Anteil an der Gruppe. Dazu deine Werte, dein Genus und deine Pantheon-Stücke für die Tipps der Website. Nie die Zahlen der anderen oder der Chat. aion2forge.app",
+    "fr": "Après chaque combat de boss : tes propres dégâts par compétence, critiques, coups parfaits, doubles et parés, et ta part du groupe. Aussi tes stats, ton Genus et tes pièces du Panthéon, pour les conseils du site. Jamais les chiffres des autres ni le chat. aion2forge.app"
   },
   "Combat.Mechanic.LudraDodge": {
     "en": "Perfect dodge",
@@ -5195,9 +5378,9 @@
     "de": "Klassenfarben"
   },
   "Settings.ClassColors.Hint": {
-    "fr": "Chaque classe a sa couleur sur les barres. Cliquez sur un carré pour choisir, ou tapez un code (#RRGGBB). Les barres changent tout de suite ; Annuler remet les anciennes couleurs.",
+    "fr": "Chaque classe a sa couleur sur les barres. Clique sur un carré pour choisir, ou tape un code (#RRGGBB). Les barres changent tout de suite ; Annuler remet les anciennes couleurs.",
     "en": "Each class has its own colour on the bars. Click a square to pick one, or type a code (#RRGGBB). The bars change right away; Cancel puts the old colours back.",
-    "de": "Each class has its own colour on the bars. Click a square to pick one, or type a code (#RRGGBB). The bars change right away; Cancel puts the old colours back."
+    "de": "Jede Klasse hat ihre eigene Farbe auf den Balken. Klicke auf ein Quadrat, um eine zu wählen, oder tippe einen Code (#RRGGBB). Die Balken ändern sich sofort; Abbrechen stellt die alten Farben wieder her."
   },
   "Settings.ClassColors.Reset": {
     "fr": "Couleurs d'origine",

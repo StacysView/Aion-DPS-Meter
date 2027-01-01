@@ -26,6 +26,8 @@ public sealed class Aion2FrameDecoder
     // A shield's share of the blow a monster (actor) is striking a player (target) with, waiting for
     // that blow's hit frame (see DecodeVarintDot).
     private readonly Dictionary<(int Actor, int Target), (DateTime At, long Amount)> _shieldShares = new();
+    // Heals over time of a monster on another one that are running, with what is still to come (see DecodeVarintDot).
+    private readonly Dictionary<(int Actor, int Target, uint Effect), long> _mending = new();
 
     /// <summary>Cuts heals to the hit points they filled (no overheal), from the party's hit-point readings.</summary>
     private Aion2EffectiveHeal? _usefulHeal;
@@ -199,6 +201,12 @@ public sealed class Aion2FrameDecoder
                 }
             }
 
+            return Array.Empty<DamageEvent>();
+        }
+
+        if (opcode == EngageOpcode)
+        {
+            DecodeEngage(frame, timestamp);
             return Array.Empty<DamageEvent>();
         }
 
@@ -556,6 +564,27 @@ public sealed class Aion2FrameDecoder
     private const int ChestRewardOpcode = 0x1557;
     /// <summary>The local player's whole stat table, the one the game's stat window shows (bytes 49 36, SkeeveTV's "attributes" frame): see <see cref="DecodeStatSheet"/>.</summary>
     private const int StatSheetOpcode = 0x4936;
+
+    /// <summary>An entity going into or out of combat (read by SkeeveAN): <c>opcode | entity (varint) | 01 01 | server time u64</c> or <c>| 00 01</c> in, <c>| 00 00</c> out.</summary>
+    private const int EngageOpcode = 0x218d;
+
+    private void DecodeEngage(ReadOnlySpan<byte> frame, DateTime timestamp)
+    {
+        int p = 2;
+        if (!TryReadVarint(frame, ref p, out long id))
+        {
+            return;
+        }
+
+        if (frame.Length == p + 2 && frame[p] == 0 && frame[p + 1] <= 1)
+        {
+            _entities.HitPoints.NoteCombat(unchecked((int)id), inCombat: frame[p + 1] == 1, timestamp);
+        }
+        else if (frame.Length >= p + 10 && frame[p] == 1 && frame[p + 1] == 1)
+        {
+            _entities.HitPoints.NoteCombat(unchecked((int)id), inCombat: true, timestamp);
+        }
+    }
     private const int ActorTargetOpcode = 0x3238, OwnTargetOpcode = 0x3138, PlayerGoneOpcode = 0x4736;
 
     private const int DodgeSkillId = 11000100;
@@ -829,6 +858,16 @@ public sealed class Aion2FrameDecoder
             return Array.Empty<DamageEvent>();
         }
 
+        // A monster's heal in the shape of a blow (Necromancer Duanka's helper, 2026-12-21: 1,140,480, 5 % of his hit points; read as damage he had taken
+        // 110 % of what he lost): the target healing itself, like the ticks of DecodeVarintDot.
+        if (Aion2SkillNames.IsMonsterHeal(skillId))
+        {
+            // Only what the game announced as a monster: a player healed by a place's effect before the meter knew them (1900910, 2026-12-26) is no healer.
+            return _entities.IsKnownPlayer((int)target) || _entities.NpcIdOf((int)target) is null
+                ? Array.Empty<DamageEvent>()
+                : new[] { new DamageEvent(timestamp, (int)target, (int)target, amount, IsHeal: true, Aion2SkillNames.NameOf(skillId), SkillId: skillId) };
+        }
+
         // A summoned spirit's hits are its summoner's, as in the game's own combat analyzer. The heal
         // test below still looks at the spirit itself: its spawn "heal" targets its own id.
         int source = _entities.SummonOwnerOf((int)actor) ?? GuessSummonOwner((int)actor, skillId, (int)target)
@@ -969,6 +1008,12 @@ public sealed class Aion2FrameDecoder
     /// times the hit - Deadshot 30,697, tick 122,788, hit points 665,980 -> 758,071, up exactly
     /// 122,788 - 30,697. Counted as damage, the Ranger dealt 1.4 M to a boss of 869 K (HP check
     /// 163 %). It is the target healing itself, recorded as such (source = target).</para>
+    /// <para>A monster's helper mending it has the heal's shape as well: Nayatman's (2026-12-30, skill 1232680)
+    /// announced 3,349,995 and gave 669,999 five times, the last time as 0x0a with what was left. Read as
+    /// damage, the boss had taken 143 % of the hit points it lost.</para>
+    /// <para>Thrown-back damage (flags 0x4a): Wave Armor returning a monster's blow, or a boss's thorns on a
+    /// player. The target's hit points go down by exactly that (7,780 + 492 = 8,272, same recording); the hit
+    /// frame that comes with it has no skill id and is not counted.</para>
     /// </summary>
     private IEnumerable<DamageEvent> DecodeVarintDot(ReadOnlySpan<byte> frame, DateTime timestamp)
     {
@@ -994,7 +1039,8 @@ public sealed class Aion2FrameDecoder
         uint effectId = BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]);
         p += 4;
         long healed = 0;
-        if (!TryReadVarint(frame, ref p, out long amount) || (flags & 0x01) != 0 && !TryReadVarint(frame, ref p, out healed) || frame.Length != p + 4)
+        if (!TryReadVarint(frame, ref p, out long amount) || (flags & 0x01) != 0 && !TryReadVarint(frame, ref p, out healed)
+            || frame.Length != (p += (flags & 0x40) != 0 ? 4 : 0) + 4)
         {
             SkippedShortFrames++;
             return Array.Empty<DamageEvent>();
@@ -1003,10 +1049,12 @@ public sealed class Aion2FrameDecoder
         int skillId = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]));
 
         // A monster's effect (nine digits) set off by a player's class skill: the target healing
-        // itself by the amount (see the remarks above), never the player's damage.
-        if (effectId < 1_000_000_000 && Aion2SkillNames.ClassOf(skillId) is not null)
+        // itself by the amount (see the remarks above), never the player's damage. A hit of the player's
+        // equipment, or of his spirit's, sets it off too and has no class (Thamon, 2026-12-16: 108 % of the hit points lost).
+        int effectSkill = (int)(effectId / 100);
+        if (effectId < 1_000_000_000 && (Aion2SkillNames.ClassOf(skillId) is not null
+            || effectSkill is >= 1_000_000 and < 2_000_000 && effectSkill != skillId && _entities.IsKnownPlayer(_entities.SummonOwnerOf((int)actor) ?? (int)actor) && !_entities.IsKnownPlayer((int)target)))
         {
-            int effectSkill = (int)(effectId / 100);
             return amount > 0 && amount <= MaxPlausibleAmount
                 ? new[] { new DamageEvent(timestamp, (int)target, (int)target, amount, IsHeal: true, Aion2SkillNames.NameOf(effectSkill), IsTick: true, SkillId: effectSkill) }
                 : Array.Empty<DamageEvent>();
@@ -1032,6 +1080,30 @@ public sealed class Aion2FrameDecoder
         if (amount <= 0 || amount > MaxPlausibleAmount || target == actor)
         {
             return Array.Empty<DamageEvent>();
+        }
+
+        // A helper mending its monster (see the remarks above): the heal field counts, and the last tick is what was still to come.
+        if (Aion2SkillNames.ClassOf(skillId) is null)
+        {
+            var mending = ((int)actor, (int)target, effectId);
+            bool last = _mending.Remove(mending, out long left) && (flags & 0x01) == 0 && left == amount;
+            if ((flags & 0x01) != 0 || last)
+            {
+                if (!last)
+                {
+                    if (_mending.Count > 512)
+                    {
+                        _mending.Clear(); // helpers whose last tick never came
+                    }
+
+                    _mending[mending] = amount;
+                }
+
+                long given = last ? amount : healed;
+                return given > 0 && given <= MaxPlausibleAmount && !_entities.IsKnownPlayer((int)target)
+                    ? new[] { new DamageEvent(timestamp, (int)target, (int)target, given, IsHeal: true, Aion2SkillNames.NameOf(skillId), IsTick: true, SkillId: skillId) }
+                    : Array.Empty<DamageEvent>();
+            }
         }
 
         // A shield's share of a blow: a monster's tick naming the shield a player wears. The blow

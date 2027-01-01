@@ -643,7 +643,51 @@ public static class SelfCheckAion2
         var hotEvents = hotSource.Poll(false).Damage;
         bool hotTicks = hotEvents.Count == 2 && hotEvents.All(e => e.IsHeal && e.IsTick && e.Amount == 83 && e.Skill == "Recuperation");
         Console.WriteLine($"  -> Recuperation's ticks are heals of 83 each, the announcement is no heal: {hotTicks}");
-        return all && ticksNotHits && recuperationIsHeal && hotTicks;
+        // Nayatman's helper mends him (2026-12-30 17:38:12): 3,349,995 announced, then five ticks of 669,999, the last one in the shape of a damage tick.
+        // The boss's hit points went down by that much less than the group hit; read as damage, the ticks put 7,369,989 on him.
+        string[] mend =
+        {
+            "053888EB05098A8406AC0113A04607EBBBCC0128CF1200",
+            "053888EB050B8A8406AC0113A04607BCC9A301AFF22828CF1200",
+            "053888EB050B8A8406AC0113A046078DD77AAFF22828CF1200",
+            "053888EB050B8A8406AC0113A04607DEE451AFF22828CF1200",
+            "053888EB050B8A8406AC0113A04607AFF228AFF22828CF1200",
+            "053888EB050A8A8406AC0113A04607AFF22828CF1200",
+        };
+        // Wave Armor throws a monster's blow back (flags 0x4a): the skill that set it off stands between the amount and the skill.
+        const string thrownBack = "053891AF054AFC108701EC560244F6022CD51200781AAE00";
+        var mendWire = new List<byte>();
+        foreach (string hex in mend.Append(thrownBack))
+        {
+            byte[] body = Convert.FromHexString(hex);
+            mendWire.Add((byte)(body.Length + 4));
+            mendWire.AddRange(body);
+        }
+
+        using var mendSource = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        mendSource.Ingest(Segment(9000, mendWire.ToArray()));
+        var mendEvents = mendSource.Poll(false).Damage;
+        var mended = mendEvents.Where(e => e.TargetObjectId == 95624).ToList();
+        bool mends = mended.Count == 5 && mended.All(e => e.IsHeal && e.IsTick && e.SourceObjectId == 95624 && e.Amount == 669_999);
+        var back = mendEvents.Where(e => e.TargetObjectId != 95624).ToList();
+        bool reflected = back.Count == 1 && !back[0].IsHeal && back[0].IsTick && back[0].Amount == 374 && back[0].SourceObjectId == 2172 && back[0].Skill == "Wave Armor";
+        // Two more heals in the shape of a blow. Necromancer Duanka's helper (2026-12-21 17:45:29): one hit frame of 1,140,480, 5 % of his hit points - the
+        // game's table says HpHealRatio. Thamon (2026-12-16 20:44): in his phase every hit heals him by four times as much, also a hit of a player's
+        // equipment (100014), which has no class; what a player's own effect does to him stays damage.
+        var healDirectory = new Aion2EntityDirectory();
+        healDirectory.NoteClass(158774, "Spiritmaster");
+        healDirectory.RegisterNpc(217782, 2920111);
+        healDirectory.SetSummonOwner(158773, 158774); // the spirit strikes, its owner wears the equipment
+        var healDecoder = new Aion2FrameDecoder(Aion2Protocol.Load(), healDirectory);
+        DamageEvent[] Decoded(string hex) => healDecoder.Decode(Convert.FromHexString(hex), new DateTime(2026, 12, 21, 17, 45, 29, DateTimeKind.Local)).ToArray();
+        bool direct = Decoded("0438B6A50D0400B1E8057185180009023020940901000000904E80CE450100") is [{ IsHeal: true, Amount: 1_140_480, SourceObjectId: 217782, TargetObjectId: 217782 }];
+        bool phase = Decoded("053892E1040AB5D8092543889009A475AE860100") is [{ IsHeal: true, Amount: 15_012, SourceObjectId: 77970, TargetObjectId: 77970 }]
+            && Decoded("053892E1040AB5D80925039C9800A475AE860100") is [{ IsHeal: false, Amount: 15_012, SourceObjectId: 158774 }];
+        mends &= direct && phase;
+        Console.WriteLine($"  -> a boss's heal in one hit frame (Duanka, 1,140,480): {direct}; Thamon's heal set off by a player's equipment: {phase}");
+        Console.WriteLine($"  -> a helper mending its boss is a heal of 669,999 five times, never damage: {mends}");
+        Console.WriteLine($"  -> the blow Wave Armor throws back counts, 374: {reflected}");
+        return all && ticksNotHits && recuperationIsHeal && hotTicks && mends && reflected;
     }
 
     /// <summary>
@@ -687,11 +731,57 @@ public static class SelfCheckAion2
         var player = dir.HitPoints.SamplesAround(3279, t, t.AddMinutes(1));
         bool playerHp = player.Count == 1 && player[0].Hp == 9_405;
 
+        // A pull broken off at once (Afflicted Bakarma, 2026-12-21 20:07): 97 % left, out of combat, full again. The same rise without leaving combat is a heal.
+        DateTime[] ResetsOfShortPull(bool leaves)
+        {
+            var pulled = new Aion2EntityDirectory();
+            var decoder = new Aion2FrameDecoder(Aion2Protocol.Load(), pulled);
+            foreach (var (seconds, hex) in new (double, string)[]
+                     {
+                         (-14.65, "008DD8F40102010040E7970400000000"), // 77,064,000: full
+                         (-13.9, "218DD8F4010101A40C049AA2010000"),    // into combat
+                         (-0.1, "008DD8F401020100F3CE780400000000"),   // 75,026,163
+                         (0, leaves ? "218DD8F4010000" : ""),          // out of combat
+                         (0, "008DD8F40102010059A0780400000000"),      // the last blow is still told after it
+                         (0.05, "008DD8F40102010040E7970400000000"),   // full
+                         (0.1, "008DD8F40102010011DC970400000000"),    // a straggler takes 2,863 off the full boss (as on 2026-12-18 22:47:16)
+                         (26.1, "218DD8F4010101E5A8049AA2010000"),     // the real pull
+                         (26.2, "008DD8F401020100BEBE970400000000"),
+                     })
+            {
+                if (hex.Length > 0)
+                {
+                    decoder.Decode(Convert.FromHexString(hex), t.AddSeconds(100 + seconds));
+                }
+            }
+
+            return pulled.HitPoints.ResetsOf(31320).ToArray();
+        }
+
+        bool shortPull = ResetsOfShortPull(leaves: true) is [var again] && again == t.AddSeconds(125.1) && ResetsOfShortPull(leaves: false).Length == 0;
         Console.WriteLine($"  -> Berk's readings 122,120 / 98,804 / 123,000 / 122,259: {readings}");
         Console.WriteLine($"  -> highest seen = its full health, 123,000: {maximum}");
         Console.WriteLine($"  -> exactly one reset, when it came back to full for the retry: {oneReset}");
         Console.WriteLine($"  -> a player's hit points behind 4-byte stats (9,405), a stats-only frame adds nothing: {playerHp}");
-        return readings && maximum && oneReset && playerHp;
+        // The same id again after a kill: the first reading comes with the first blow, so the new run begins with it, not after it.
+        var respawned = new Aion2HitPoints();
+        foreach (var (seconds, hp) in new[] { (0, 1_000L), (10, 0L), (60, 1_000L) })
+        {
+            respawned.Note(1, t.AddSeconds(seconds), hp);
+            respawned.NoteCombat(1, inCombat: hp > 0, t.AddSeconds(seconds));
+        }
+
+        shortPull &= respawned.ResetsOf(1) is [var born] && born == t.AddSeconds(60);
+
+        // The full reading that comes in the instant of a wipe's last blow is the reset, not hit points the boss had back in the run.
+        var wipe = Combat.HpCheck.Evaluate(new[] { (t, 1_000L), (t.AddSeconds(1), 900L), (t.AddSeconds(2), 700L), (t.AddSeconds(2), 1_000L) },
+            new[] { new DamageEvent(t, 2, 1, 50, false, "Strike"), new DamageEvent(t.AddSeconds(1), 2, 1, 100, false, "Strike"), new DamageEvent(t.AddSeconds(2), 2, 1, 200, false, "Strike") }, 1_000);
+        shortPull &= wipe is { Lost: 300, Counted: 300, Killed: false };
+        var straggler = Combat.HpCheck.Evaluate(new[] { (t, 1_000L), (t.AddSeconds(1), 900L), (t.AddSeconds(2), 700L), (t.AddSeconds(2.05), 1_000L), (t.AddSeconds(4), 990L) },
+            new[] { new DamageEvent(t.AddSeconds(1), 2, 1, 100, false, "Strike"), new DamageEvent(t.AddSeconds(2), 2, 1, 200, false, "Strike"), new DamageEvent(t.AddSeconds(4), 2, 1, 10, false, "Strike") }, 1_000);
+        shortPull &= straggler is { Lost: 200, Counted: 200, Killed: false };
+        Console.WriteLine($"  -> a pull broken off at 97 % is a reset when the boss left combat, and only then: {shortPull}");
+        return readings && maximum && oneReset && playerHp && shortPull;
     }
 
     /// <summary>

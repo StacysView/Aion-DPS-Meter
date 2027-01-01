@@ -31,7 +31,7 @@ public sealed class CraftWindow : Window
     private readonly StackPanel _browse = new() { Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBox _search = new() { Padding = new Thickness(6, 3, 6, 3), BorderThickness = new Thickness(1) };
     private readonly TextBlock _stock = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 12) };
-    private readonly CheckBox _overGame = new() { Margin = new Thickness(0, 0, 0, 12) };
+    private readonly CheckBox _overGame = new() { Style = ThemedChrome.Switch, Margin = new Thickness(0, 0, 0, 12), HorizontalAlignment = HorizontalAlignment.Left };
     private readonly HashSet<string> _open = new();
 
     public Action<bool>? OverGameChanged { get; set; }

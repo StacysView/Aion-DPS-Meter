@@ -59,6 +59,7 @@ public static class SelfCheck
         ok &= SelfCheckHotkeys.Run();
         ok &= RunNoUploadScenario();
         ok &= RunForgeUploadScenario();
+        ok &= RunSafeFilesScenario();
         return ok;
     }
 
@@ -75,6 +76,62 @@ public static class SelfCheck
         bool nothingSent = !sent.Success && sent.Error == AionDPS.Upload.UploadClient.Disabled;
         Console.WriteLine($"  -> no HTTP client anywhere in the meter; an upload sends nothing; no profile after a login: {noHttp && nothingSent}");
         return noHttp && nothingSent;
+    }
+
+    /// <summary>What must survive a bad moment (Stacy, 2027-01-01): the settings after a power cut, a fight while the site is down, the reason of a crash.
+    /// All in a folder of its own, nothing is sent.</summary>
+    private static bool RunSafeFilesScenario()
+    {
+        Console.WriteLine("[selftest] settings, unsent fights and crashes are not lost");
+        string folder = Path.Combine(Path.GetTempPath(), $"aiondps-selftest-safe-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string file = Path.Combine(folder, "settings.json");
+            SafeFile.Write(file, "{\"ForgeInstallKey\":\"one\"}", keepPrevious: true);
+            SafeFile.Write(file, "{\"ForgeInstallKey\":\"two\"}", keepPrevious: true);
+            bool written = Ui.MeterSettings.Read(file)?.ForgeInstallKey == "two" && Ui.MeterSettings.Read(file + ".bak")?.ForgeInstallKey == "one" && !File.Exists(file + ".tmp");
+            File.WriteAllText(file, "{\"ForgeInsta");
+            bool damaged = Ui.MeterSettings.Read(file) is null;
+            File.WriteAllText(file, "");
+            damaged &= Ui.MeterSettings.Read(file) is null && Ui.MeterSettings.Read(file + ".bak")?.ForgeInstallKey == "one";
+
+            string answer = "503 down";
+            var got = new List<string>();
+            var box = new Upload.ForgeOutbox(Path.Combine(folder, "outbox"), json =>
+            {
+                got.Add(json);
+                return Task.FromResult((answer == "ok", answer));
+            });
+            int Left() => Directory.GetFiles(Path.Combine(folder, "outbox")).Length;
+            int Retry(DateTime at) => box.RetryAsync(at).GetAwaiter().GetResult();
+            box.Keep("a", "fight a");
+            File.SetLastWriteTimeUtc(Path.Combine(folder, "outbox", "a.json"), DateTime.UtcNow.AddMinutes(-5));
+            box.Keep("b", "fight b");
+            bool waits = Retry(DateTime.UtcNow) == 0 && Left() == 2 && got.Count == 1;
+            answer = "ok";
+            got.Clear();
+            bool sent = Retry(DateTime.UtcNow) == 2 && Left() == 0 && got is ["fight a", "fight b"];
+            box.Keep("c", "fight c");
+            answer = "400 no";
+            bool refused = Retry(DateTime.UtcNow) == 0 && Left() == 0;
+            box.Keep("d", "fight d");
+            got.Clear();
+            bool old = Retry(DateTime.UtcNow.AddDays(4)) == 0 && Left() == 0 && got.Count == 0;
+            bool kinds = Upload.ForgeOutbox.IsPassing("No such host") && Upload.ForgeOutbox.IsPassing("429 many") && Upload.ForgeOutbox.IsPassing("500 x") && !Upload.ForgeOutbox.IsPassing("403 no");
+
+            string? log = CrashLog.Write(new InvalidOperationException("boum"), folder);
+            bool crash = log is not null && File.ReadAllText(log).Contains("boum") && CrashLog.Message(log) is var told && told.EndsWith(log, StringComparison.Ordinal) && !told.Contains("boum");
+
+            Console.WriteLine($"  -> a damaged settings file gives way to the one before: {written && damaged}");
+            Console.WriteLine($"  -> a fight the site missed waits ({waits}), leaves later ({sent}), is dropped when refused ({refused}) or after three days ({old}): {kinds}");
+            Console.WriteLine($"  -> a crash leaves its reason in crash.log and a short message: {crash}");
+            return written && damaged && waits && sent && refused && old && kinds && crash;
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     /// <summary>What goes to Aion 2 Forge (Upload/ForgeUpload.cs): only the local player's own hits on a boss, to Stacy's site and nowhere else;

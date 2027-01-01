@@ -126,8 +126,9 @@ public partial class PlayerDetailsWindow : Window
         SubText.Text = string.Join(" · ", new[] { data.Rank > 0 ? $"#{data.Rank}" : null, className }.Where(part => !string.IsNullOrEmpty(part)));
 
         // Taken: one line per attacker and attack.
+        Func<DamageEvent, string?> attacker = Deaths.AttackerNames(data.Taken ? data.Events.ToList() : [], data.NameOf);
         var events = data.Taken
-            ? data.Events.Select(e => e with { Skill = $"{data.NameOf(e.SourceObjectId) ?? monster} : {e.Skill ?? "?"}", SkillId = 0 }).ToList()
+            ? data.Events.Select(e => e with { Skill = $"{attacker(e) ?? monster} : {e.Skill ?? "?"}", SkillId = 0 }).ToList()
             : data.Events.ToList();
         bool heals = data.Heals && !data.Taken;
         var shown = events.Where(e => e.IsHeal == heals).ToList();

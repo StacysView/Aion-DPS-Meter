@@ -43,4 +43,37 @@ public static class Deaths
 
         return deaths;
     }
+
+    /// <summary>
+    /// The name of who struck <paramref name="blow"/>. A boss leaves some attacks to invisible helpers, many of which have no name in the game's data (Broodkeeper
+    /// Nayatman's 2920407 to 2920409, 2026-12-30). Their skills are of the boss's family (1605345 and 1605304: the same but for the last two digits), so the one
+    /// named attacker of <paramref name="hits"/> with that family is named; null when there is none, or more than one.
+    /// </summary>
+    public static string? KillerName(DamageEvent blow, IEnumerable<DamageEvent> hits, Func<int, string?> nameOf)
+    {
+        if (nameOf(blow.SourceObjectId) is { } own)
+        {
+            return own;
+        }
+
+        if (blow.SkillId <= 0)
+        {
+            return null;
+        }
+
+        var names = hits.Where(h => !h.IsHeal && h.SkillId / 100 == blow.SkillId / 100).Select(h => h.SourceObjectId).Distinct()
+            .Select(nameOf).OfType<string>().Distinct().Take(2).ToList();
+        return names.Count == 1 ? names[0] : null;
+    }
+
+    /// <summary><see cref="KillerName"/> for a whole list of blows: each attacker's attack family is looked up once.</summary>
+    public static Func<DamageEvent, string?> AttackerNames(IReadOnlyList<DamageEvent> hits, Func<int, string?> nameOf)
+    {
+        var known = new Dictionary<(int Source, int Family), string?>();
+        return blow =>
+        {
+            var key = (blow.SourceObjectId, blow.SkillId / 100);
+            return known.TryGetValue(key, out string? name) ? name : known[key] = KillerName(blow, hits, nameOf);
+        };
+    }
 }

@@ -114,7 +114,7 @@ public sealed class Aion2Duels
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, json);
+            SafeFile.Write(_path, json);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

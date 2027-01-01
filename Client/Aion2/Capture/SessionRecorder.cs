@@ -83,6 +83,9 @@ public sealed class SessionRecorder : IDisposable
         }
     }
 
+    /// <summary>Nothing waits and nothing is being written (the self-check waits for it: on a busy machine the two seconds of <see cref="CloseFile"/> are short).</summary>
+    internal bool Idle => _pending.Count == 0 && Volatile.Read(ref _inHand) == 0;
+
     /// <summary>Writes what is waiting (two seconds at most) and ends the file; the next segment opens a new one.</summary>
     public void CloseFile()
     {
@@ -138,7 +141,9 @@ public sealed class SessionRecorder : IDisposable
         {
             IsBackground = true,
             Name = "Session recorder",
-            Priority = ThreadPriority.BelowNormal,
+            // Not below normal: on a busy PC Windows then gives the thread next to no time (2027-01-01: 1 segment in 8 s, 300 at once at normal priority) and the
+            // recording loses segments; the writing itself is hardly any work.
+            Priority = ThreadPriority.Normal,
         };
         thread.Start();
         return thread;
